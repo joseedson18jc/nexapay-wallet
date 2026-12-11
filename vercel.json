@@ -1,5 +1,7 @@
 {
   "cleanUrls": true,
+  "functions": { "api/claude.js": { "maxDuration": 300 } },
+  "rewrites": [{ "source": "/api/claude/v1/messages", "destination": "/api/claude" }],
   "headers": [
     { "source": "/audio/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }] },
     { "source": "/(.*)", "headers": [

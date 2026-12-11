@@ -1,5 +1,5 @@
 import React from "react";
-import { LayoutGrid, Smartphone, SlidersHorizontal, ShieldCheck, MessageSquare, FileText, Presentation, Database, CircleHelp, BookOpen, Activity, KeyRound } from "lucide-react";
+import { LayoutGrid, Smartphone, SlidersHorizontal, ShieldCheck, MessageSquare, FileText, Presentation, Database, CircleHelp, BookOpen, Activity, KeyRound, Radar } from "lucide-react";
 import { setLang, setUI, type Page } from "@/lib/store";
 import { getLang, type Lang } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -10,6 +10,7 @@ export const NAV: { page: Page; icon: React.ComponentType<{ className?: string }
   { page: "buyer", icon: Smartphone, l: ["Fase 1 · Pagar", "Phase 1 · Pay", "阶段一 · 支付"], sub: ["App do comprador", "Buyer app", "买方应用"] },
   { page: "console", icon: SlidersHorizontal, l: ["Console", "Console", "控制台"], sub: ["11 módulos", "11 modules", "11 个模块"] },
   { page: "risk", icon: Activity, l: ["Análise de risco", "Risk analytics", "风险分析"], sub: ["Gráficos, fórmulas e matriz", "Charts, formulas and matrix", "图表、公式与矩阵"] },
+  { page: "radar", icon: Radar, l: ["Radar de clientes", "Prospect radar", "客户雷达"], sub: ["ICP e empresas-alvo", "ICP and target companies", "ICP 与目标企业"] },
   { page: "phases", icon: ShieldCheck, l: ["Fases 2 e 3", "Phases 2 and 3", "阶段二与三"], sub: ["Escrow e crédito", "Escrow and credit", "托管与融资"] },
 ];
 export const TOOLS = [

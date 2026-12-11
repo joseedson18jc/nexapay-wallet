@@ -28,6 +28,14 @@ export const NARR: Record<string, () => L3> = {
     "Esta é a página de análise de risco. Comece pela previsão com IA, que mostra para onde cada risco está indo, as chances de cada evento e os cenários. Depois veja o registro de riscos e os painéis por módulo. O maior risco aparece no topo do registro.",
     "This is the risk analytics page. Start with the AI forecast, which shows where each risk is heading, the odds of each event and the scenarios. Then look at the risk register and the panels for each module. The top risk is listed first in the register.",
     "这是风险分析页面。先看 AI 预测，了解各项风险的走向、各事件的概率和情景；再查看风险登记和各模块面板。最高风险列于登记表首位。"),
+  "p-radar": () => L(
+    "Este é o radar de clientes potenciais. Ele lista as empresas brasileiras que mais se parecem com o nosso cliente ideal: importam da China, pagam fornecedores em dólar ou yuan e fazem isso todo mês. Quanto mais perto do centro, maior a nota de aderência. Toque numa empresa para ver as fontes públicas, a conta da nota e o argumento de venda. Confirme as informações antes de qualquer contato.",
+    "This is the prospect radar. It lists the Brazilian companies that look most like our ideal customer: they import from China, pay suppliers in dollars or yuan, and do it every month. The closer to the centre, the higher the fit score. Tap a company to see the public sources, how the score adds up and the sales pitch. Check the facts before any outreach.",
+    "这是潜在客户雷达。它列出最符合我们理想客户画像的巴西企业：从中国进口、以美元或人民币向供应商付款，而且每月都有。越靠近中心，匹配分越高。点击企业可查看公开来源、得分构成和销售话术。联系之前请先核实信息。"),
+  "rd-icp": () => L(
+    "O perfil de cliente ideal tem seis critérios com pesos: quanto da compra vem da China, quantos pagamentos por mês, o porte, o setor, a proximidade de portos como Itajaí e Paranaguá, e o momento da empresa. A soma dá a nota de zero a cem.",
+    "The ideal customer profile has six weighted criteria: how much of the buying comes from China, how many payments a month, size, sector, closeness to ports such as Itajaí and Paranaguá, and the company's timing. They add up to a score from zero to one hundred.",
+    "理想客户画像有六项加权标准：对华采购占比、每月付款笔数、企业规模、行业、是否靠近伊塔雅伊和巴拉那瓜等港口，以及企业当前时机。合计得出零到一百的分数。"),
   "p-phases": () => L(
     "Esta página mostra as próximas fases. Na fase dois, o dinheiro fica protegido em escrow e só é liberado quando as condições combinadas são cumpridas. Na fase três, o histórico de pagamentos permite oferecer crédito aos importadores. O espaço de trabalho é uma prévia que já funciona.",
     "This page shows the next phases. In phase two, money is protected in escrow and released only when the agreed conditions are met. In phase three, the payment history lets partners offer credit to importers. The workspace is a preview that already works.",
@@ -37,6 +45,10 @@ export const NARR: Record<string, () => L3> = {
     "Números de hoje mostra cada moeda separada, sem misturar totais. Confira as entradas por Pix em reais, os pagamentos em dólar e em yuan, a exposição cambial e as diferenças de conciliação. Toque em um número para abrir o módulo responsável.",
     "Today's numbers shows each currency on its own, with no blended totals. Check the Pix inflows in reais, the payments in dollars and in yuan, the FX exposure and the reconciliation differences. Tap a figure to open the module that handles it.",
     "今日数据按币种分别显示，不合并汇总。查看雷亚尔 Pix 入金、美元与人民币付款、汇率敞口和对账差异。点击数字即可打开对应模块。"),
+  "o-pilot": () => L(
+    "O piloto automático do Claude relê a operação de tempos em tempos e age sozinho: ajusta metas de indicadores, abre e fecha alertas, cria tarefas e calibra a previsão. Cada mudança aparece aqui e na trilha de auditoria, e pode ser desfeita. No modo sugerir, ele só propõe e você aprova.",
+    "Claude's autopilot rereads the operation from time to time and acts on its own: it adjusts KPI goals, raises and closes alerts, adds tasks and tunes the forecast. Every change shows here and in the audit log, and can be undone. In suggest mode it only proposes and you approve.",
+    "Claude 自动驾驶会定期重新审视运营并自主行动：调整指标目标、发出和关闭预警、创建任务并校准预测。每项更改都显示在这里和审计日志中，并可撤销。在建议模式下，它只提出建议，由您批准。"),
   "o-todo": () => L(
     "A lista de tarefas junta tudo o que precisa de alguém: verificações de empresas, documentos, exceções e aprovações. Os itens estão ordenados por urgência. Toque no botão de cada item para resolver no lugar certo.",
     "The to-do list gathers everything that needs someone: business checks, documents, exceptions and approvals. Items are sorted by urgency. Tap each item's button to handle it in the right place.",

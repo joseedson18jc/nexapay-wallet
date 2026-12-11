@@ -1,8 +1,8 @@
 # NexaPay Trading Wallet
 
-Brazil ⇄ China B2B payments demo: buyer app, 11-module operations console, risk analytics with an AI forecast, escrow and trade-finance preview. Opens in the visitor's browser language (Portuguese, English or Chinese; Portuguese otherwise; `?lang=pt|en|zh` forces one) with a short tutorial; light theme by default; Portuguese, English and Chinese.
+Brazil ⇄ China B2B payments demo: buyer app, 11-module operations console, risk analytics with an AI forecast, a client radar, escrow and trade-finance preview. Opens in the visitor's browser language (Portuguese, English or Chinese; Portuguese otherwise; `?lang=pt|en|zh` forces one) with a short tutorial; light theme by default.
 
-**All companies, amounts, rates and events are demo data. No transaction is real.**
+**All companies, amounts, rates and events in the wallet are demo data. No transaction is real.** The client radar is the exception: it lists real Brazilian companies from cited public sources (see below).
 
 ## What's here
 
@@ -10,17 +10,36 @@ Brazil ⇄ China B2B payments demo: buyer app, 11-module operations console, ris
 |---|---|
 | `index.html` | The whole app, built into one file |
 | `audio/` | Recorded voice-overs (xAI voice) for the Listen buttons and the tutorial, in pt / en / zh |
-| `api/claude.js` | Server function that lets visitors ask Claude without exposing your API key |
-| `source/` | React + TypeScript source (Tailwind, shadcn/ui). `npm install && ./build.sh` rebuilds `out/` |
+| `api/claude.js` | Server function that lets visitors use Claude without exposing your API key |
+| `source/` | React + TypeScript source (Tailwind, shadcn/ui). `pnpm install && NEXAPAY_AI_ENDPOINT=/api/claude ./build.sh` rebuilds `out/` |
 
 ## Deploy on Vercel
 
 1. vercel.com → **Add New… → Project** → import this GitHub repo → **Deploy** (no build settings needed).
-2. To turn on the AI assistant and Claude's forecast: **Settings → Environment Variables** → add `ANTHROPIC_API_KEY` (your new key) → **Redeploy**.
-   The key lives only on Vercel's server; the page calls `/api/claude`.
+2. To turn on the AI: **Settings → Environment Variables** → add `ANTHROPIC_API_KEY`, mark it **Sensitive**, tick all environments, **Save** → **Deployments → ⋯ → Redeploy**.
+   The key lives only on Vercel's server; the page calls `/api/claude`, which forwards to Claude.
 
+Without the key the site works normally and the AI parts say "AI is not configured on this site yet".
 Every push to `main` redeploys automatically.
+
+Optional variables: `AI_RATE_LIMIT` (requests per visitor per 10 min, default 60), `ALLOWED_ORIGIN` (an extra site allowed to call `/api/claude`).
+
+## AI features (Claude Opus 5.5 by default; Sonnet 5.5 or Haiku 5.5 in AI settings)
+
+| Feature | Where | What it does |
+|---|---|---|
+| Assistant | `/` key, or Tools → Assistant | Answers from the live numbers on screen, searches the web with sources, and can act: set goals, create alerts and tasks, update prospects, open pages. Every action shows with an Undo button. |
+| Autopilot | Overview → "Claude autopilot" | Every 30 min (adjustable) while the page is open, Claude reviews the KPIs and acts on its own: changes goals within safe limits, opens and closes alerts, adds tasks, sets the forecast's stress scenario. Modes: Off / Suggest (you approve each change) / Act on its own. Every change is in the audit trail and can be undone. |
+| AI forecast | Risk analysis | Claude writes the risk forecast as structured data (scenarios, events, recommended buffer). |
+| Client radar | Client radar page (key 6) | See below. "Find more with Claude" searches the web for new companies that fit the ICP; "Briefing with Claude" researches one account. |
+
+Requests use adaptive thinking, prompt caching and server-side refusal fallbacks. The function only forwards requests whose model, tools and size are on its allowlist.
+
+## Client radar
+
+The 15 companies on the radar are real Brazilian importers, distributors and trading companies that match the ICP (registered company, imports from China and pays suppliers in USD/CNY, recurring orders, mid-to-large size without its own FX desk). Each has its fit score broken into six factors and links to its public sources. None is a client and nothing was confirmed with the companies: check before contacting anyone, and use business channels only. The list is visible to anyone who can open the site. Companies Claude finds are marked "found by Claude".
 
 ## Notes
 - The tutorial opens on every new visit; visitors can skip it.
 - Every Listen button and tutorial step has its own recording in `audio/<key>.<lang>.mp3` (pt, en, zh), with the exact text of the on-screen explanation. If a file is ever missing, that button falls back to the device's voice.
+- The GitHub Pages copy has no server function, so its AI parts work only with a visitor's own key (AI settings).

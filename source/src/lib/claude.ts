@@ -1,30 +1,51 @@
 /**
- * Optional connection to Claude through the Anthropic Messages API.
- * The key is kept in this browser's localStorage only: it is never written into the HTML file,
- * the exported data or the audit log. A proxy endpoint can be set for team use, so the key stays on a server.
+ * Connection to Claude through the official Anthropic SDK (@anthropic-ai/sdk).
+ * Three ways in, in this order:
+ *  1. a personal API key kept in this browser's localStorage only (never in the HTML, the data export or the audit log);
+ *  2. the site's own proxy, named in <meta name="nexapay-ai-endpoint"> (on Vercel: api/claude.js, which holds ANTHROPIC_API_KEY);
+ *  3. the claude.ai platform's built-in Claude, when the page is published there (text only).
+ * Without any of them the site works normally and the AI parts say so.
  */
 import { useSyncExternalStore } from "react";
+import Anthropic from "@anthropic-ai/sdk";
+import type { BetaMessage, BetaMessageParam } from "@anthropic-ai/sdk/resources/beta/messages/messages";
 import { T, TA, getLang } from "./i18n";
 import { app } from "./store";
 import { actions, cnProjection, custName, custProfit, excOpen, fxBook, kybOpen, overview, riskReg } from "./domain";
 import type { Forecast, Opts } from "./forecast";
 
-export interface AiCfg { key: string; model: string; endpoint: string; auto: boolean; every: number; autoApply: boolean; version: string }
-export const DEFAULT_EP = "https://api.anthropic.com/v1/messages";
+export type Pilot = "off" | "suggest" | "act";
+export interface AiCfg { key: string; model: string; endpoint: string; auto: boolean; every: number; autoApply: boolean; pilot: Pilot; pilotEvery: number }
+/** Empty endpoint = the SDK's default (api.anthropic.com). */
+export const DEFAULT_EP = "";
 export const MODELS = ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"];
+export const MODEL_L: Record<string, string> = { "claude-opus-5-5": "Claude Opus 5.5", "claude-sonnet-5-5": "Claude Sonnet 5.5", "claude-haiku-5-5": "Claude Haiku 5.5" };
+export const modelName = (m: string) => MODEL_L[m] || m;
 const K = "nxp-ai", KL = "nxp-ai-last";
 /** A published copy can name its own proxy in <meta name="nexapay-ai-endpoint">: visitors then need no key at all. */
 export const SITE_EP = (() => { try { return document.querySelector('meta[name="nexapay-ai-endpoint"]')?.getAttribute("content")?.trim() || ""; } catch { return ""; } })();
-const DEF: AiCfg = { key: "", model: MODELS[0], endpoint: SITE_EP || DEFAULT_EP, auto: false, every: 15, autoApply: false, version: "2023-06-01" };
+const DEF: AiCfg = { key: "", model: MODELS[0], endpoint: SITE_EP, auto: false, every: 15, autoApply: false, pilot: "act", pilotEvery: 30 };
 
-let cfg: AiCfg = (() => { try { return { ...DEF, ...JSON.parse(localStorage.getItem(K) || "{}") }; } catch { return { ...DEF }; } })();
+function loadCfg(): AiCfg {
+  try {
+    const o = { ...DEF, ...JSON.parse(localStorage.getItem(K) || "{}") } as AiCfg & { version?: string };
+    delete o.version;
+    // Older copies saved the raw Messages URL; the SDK wants the base, and the site's proxy wins over a saved default.
+    if (o.endpoint === "https://api.anthropic.com/v1/messages" || o.endpoint === "https://api.anthropic.com") o.endpoint = SITE_EP;
+    if (!MODELS.includes(o.model) && !/^claude-/.test(o.model)) o.model = MODELS[0];
+    if (!["off", "suggest", "act"].includes(o.pilot)) o.pilot = DEF.pilot;
+    return o;
+  } catch { return { ...DEF }; }
+}
+let cfg: AiCfg = loadCfg();
 let ver = 0; const subs = new Set<() => void>();
 const emit = () => { ver++; subs.forEach((f) => f()); };
 const sub = (f: () => void) => { subs.add(f); return () => subs.delete(f); };
 export const getAi = () => cfg;
-export function setAi(p: Partial<AiCfg>) { cfg = { ...cfg, ...p }; try { localStorage.setItem(K, JSON.stringify(cfg)); } catch { /* storage unavailable */ } emit(); }
+export function setAi(p: Partial<AiCfg>) { cfg = { ...cfg, ...p }; try { localStorage.setItem(K, JSON.stringify(cfg)); } catch { /* storage unavailable */ } client = null; emit(); if (p.endpoint !== undefined || p.key !== undefined) checkSite(); }
 export function clearKey() { setAi({ key: "" }); }
 export function useAi() { useSyncExternalStore(sub, () => ver); return cfg; }
+
 /** Published on claude.ai, the page can ask Claude through the platform with no key at all ("sample" capability). */
 type Sample = ((input: string | { role: "user" | "assistant"; content: string }[], opts?: Record<string, unknown>) => Promise<{ text: string; truncated?: boolean }>);
 let builtIn: Sample | null = null;
@@ -33,49 +54,119 @@ try {
   if (w.claude && typeof w.claude.use === "function") w.claude.use("sample").then((x) => { if (typeof x === "function") { builtIn = x as Sample; emit(); } }).catch(() => {});
 } catch { /* not on claude.ai */ }
 export const hasBuiltIn = () => !!builtIn;
-const useOwn = (c = cfg) => !!c.key || (!!c.endpoint && c.endpoint !== DEFAULT_EP);
-/** Ready with a personal key, a proxy that holds the key, or the platform's built-in Claude. */
-export const aiReady = (c = cfg) => useOwn(c) || !!builtIn;
-export const aiSource = (c = cfg): "key" | "proxy" | "builtin" | "none" => (c.key ? "key" : useOwn(c) ? "proxy" : builtIn ? "builtin" : "none");
-export const maskKey = (k: string) => (k ? k.slice(0, 7) + "…" + k.slice(-4) : "");
 
-export async function callClaude(system: string, messages: { role: "user" | "assistant"; content: string }[], maxTokens = 1200): Promise<string> {
-  const c = cfg;
-  if (!useOwn(c) && builtIn) {
-    const msgs = messages.map((m, i) => (i === 0 ? { ...m, content: system + "\n\n---\n\n" + m.content } : m));
-    try { const r = await builtIn(msgs, { cache: false, modelTier: "default" }); return (r.text || "").trim(); }
-    catch (e) { const er = e as { code?: string; message?: string }; throw new Error(er.code === "rate_limited" ? T("Muitas perguntas seguidas; tente em instantes.", "Too many questions in a row; try again shortly.", "提问过于频繁，请稍后再试。") : er.code === "not_granted" ? T("Permissão para usar o Claude não concedida.", "Permission to use Claude was not granted.", "未授予使用 Claude 的权限。") : (er.message || "Claude")); }
-  }
-  const h: Record<string, string> = { "content-type": "application/json", "anthropic-version": c.version || "2023-06-01" };
-  if (c.key) { h["x-api-key"] = c.key; h["anthropic-dangerous-direct-browser-access"] = "true"; }
-  let r: Response;
-  try { r = await fetch(c.endpoint || DEFAULT_EP, { method: "POST", headers: h, body: JSON.stringify({ model: c.model, max_tokens: maxTokens, system, messages }) }); }
-  catch { throw new Error(T("Sem conexão com a API. Abra o arquivo direto no navegador (algumas pré-visualizações bloqueiam a rede) ou confira o endereço.", "Could not reach the API. Open the file directly in a browser (some previews block the network) or check the endpoint.", "无法连接 API。请直接在浏览器中打开文件（部分预览会阻止网络），或检查地址。")); }
-  const j = await r.json().catch(() => null) as { content?: { type: string; text?: string }[]; error?: { message?: string } } | null;
-  if (!r.ok) {
-    const m = j?.error?.message || r.statusText;
-    if (r.status === 401) throw new Error(T("Chave recusada (401). Confira a chave da API.", "Key rejected (401). Check the API key.", "密钥被拒绝（401）。请检查 API 密钥。"));
-    if (r.status === 404) throw new Error(T("Modelo não encontrado: ", "Model not found: ", "未找到模型：") + c.model + " · " + m);
-    if (r.status === 429) throw new Error(T("Limite de uso atingido (429). Tente em instantes.", "Rate limit reached (429). Try again shortly.", "已达速率上限（429），请稍后再试。"));
-    throw new Error("API " + r.status + ": " + m);
-  }
-  return (j?.content || []).filter((x) => x.type === "text").map((x) => x.text || "").join("\n").trim();
+// ========== CONNECTION ==========
+/** Absolute base URL for the SDK: "/api/claude" → "https://site/api/claude"; a pasted ".../v1/messages" is trimmed. */
+function baseOf(ep: string) {
+  const e = ep.trim().replace(/\/+$/, "").replace(/\/v1\/messages$/, "");
+  try { return new URL(e, location.href).href.replace(/\/+$/, ""); } catch { return e; }
+}
+type Mode = "key" | "proxy" | "none";
+function conn(c = cfg): { mode: Mode; baseURL?: string } {
+  if (c.key) return { mode: "key", baseURL: c.endpoint && c.endpoint !== SITE_EP ? baseOf(c.endpoint) : undefined };
+  if (c.endpoint) return { mode: "proxy", baseURL: baseOf(c.endpoint) };
+  return { mode: "none" };
+}
+/** The site proxy reports whether ANTHROPIC_API_KEY is set: "off" means the owner has not added it yet. */
+type Site = "unknown" | "ready" | "off";
+let site: Site = "unknown";
+export const siteState = () => site;
+export async function checkSite() {
+  const k = conn(); if (k.mode !== "proxy" || !k.baseURL) return;
+  try {
+    const r = await fetch(k.baseURL, { method: "GET", cache: "no-store", headers: { accept: "application/json" } });
+    const j = (await r.json().catch(() => null)) as { configured?: boolean } | null;
+    site = j && j.configured === false ? "off" : r.ok ? "ready" : site;
+  } catch { /* offline or no proxy here: keep "unknown", calls will report the error */ }
+  emit();
+}
+if (typeof window !== "undefined") setTimeout(checkSite, 0);
+
+/** Ready with a personal key, a configured site proxy, or the platform's built-in Claude. */
+export const aiReady = (c = cfg) => { const m = conn(c).mode; return m === "key" || (m === "proxy" && site !== "off") || !!builtIn; };
+/** True when this site has a proxy but its owner has not set ANTHROPIC_API_KEY yet. */
+export const aiOff = (c = cfg) => conn(c).mode === "proxy" && site === "off" && !builtIn;
+/** Tools, web search and the autopilot need the real API (key or proxy), not the platform's text-only sample. */
+export const aiFull = (c = cfg) => { const m = conn(c).mode; return m === "key" || (m === "proxy" && site !== "off"); };
+export const aiSource = (c = cfg): "key" | "proxy" | "builtin" | "none" => { const m = conn(c).mode; return m === "key" ? "key" : m === "proxy" && site !== "off" ? "proxy" : builtIn ? "builtin" : "none"; };
+export const maskKey = (k: string) => (k ? k.slice(0, 7) + "…" + k.slice(-4) : "");
+export const NOT_CONFIGURED = () => T("A IA ainda não está configurada neste site.", "AI is not configured on this site yet.", "本站尚未配置 AI。");
+
+let client: Anthropic | null = null;
+/** One SDK client per connection; the proxy ignores the placeholder key and uses its own. */
+export function sdk(): Anthropic {
+  if (client) return client;
+  const k = conn();
+  client = new Anthropic({ apiKey: k.mode === "key" ? cfg.key : "site-proxy", baseURL: k.baseURL, dangerouslyAllowBrowser: true, maxRetries: 1, timeout: 5 * 60e3 });
+  return client;
 }
 
-const LANG_NAME = () => ({ pt: "Brazilian Portuguese", en: "English", zh: "Simplified Chinese" } as Record<string, string>)[getLang()] || "English";
+/** Server-side fallbacks on refusal: Opus 5.5 and Sonnet 5.5 route to a fallback model by refusal category. Haiku has none. */
+export function fallbackOpts(model: string): { betas?: string[]; fallbacks?: "default" } {
+  return /^claude-(opus|sonnet)-5-5|^claude-fable-5/.test(model) ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" } : {};
+}
+
+// ========== ERRORS ==========
+export type AiCode = "not_configured" | "auth" | "forbidden" | "model" | "rate" | "busy" | "network" | "refusal" | "truncated" | "aborted" | "bad_request" | "other";
+export class AiError extends Error { code: AiCode; constructor(code: AiCode, msg: string) { super(msg); this.code = code; } }
+/** Turns SDK errors into short messages in the visitor's language. */
+export function aiErr(e: unknown): AiError {
+  if (e instanceof AiError) return e;
+  if (e instanceof Anthropic.APIUserAbortError) return new AiError("aborted", T("Cancelado.", "Cancelled.", "已取消。"));
+  if (e instanceof Anthropic.APIConnectionError) return new AiError("network", T("Sem conexão com a API. Abra a página direto no navegador (algumas pré-visualizações bloqueiam a rede) ou confira o endereço.", "Could not reach the API. Open the page directly in a browser (some previews block the network) or check the endpoint.", "无法连接 API。请直接在浏览器中打开页面（部分预览会阻止网络），或检查地址。"));
+  if (e instanceof Anthropic.APIError) {
+    const body = e.error as { error?: { type?: string; message?: string } } | undefined, ty = body?.error?.type, m = body?.error?.message || e.message;
+    if (ty === "not_configured") { site = "off"; emit(); return new AiError("not_configured", NOT_CONFIGURED()); }
+    if (e.status === 401) return new AiError("auth", T("Chave recusada (401). Confira a chave da API.", "Key rejected (401). Check the API key.", "密钥被拒绝（401）。请检查 API 密钥。"));
+    if (e.status === 403) return new AiError("forbidden", T("Acesso recusado (403): ", "Access refused (403): ", "访问被拒绝（403）：") + m);
+    if (e.status === 404) return new AiError("model", T("Modelo não encontrado: ", "Model not found: ", "未找到模型：") + cfg.model);
+    if (e.status === 429) return new AiError("rate", T("Limite de uso atingido (429). Tente em instantes.", "Rate limit reached (429). Try again shortly.", "已达速率上限（429），请稍后再试。"));
+    if (e.status === 529 || ty === "overloaded_error") return new AiError("busy", T("O Claude está sobrecarregado agora. Tente em instantes.", "Claude is overloaded right now. Try again shortly.", "Claude 当前负载过高，请稍后再试。"));
+    if (e.status === 400) return new AiError("bad_request", "API 400: " + m);
+    return new AiError("other", "API " + (e.status || "") + ": " + m);
+  }
+  return new AiError("other", (e as Error)?.message || String(e));
+}
+export const refusalErr = () => new AiError("refusal", T("O Claude recusou este pedido.", "Claude declined this request.", "Claude 拒绝了此请求。"));
+
+/** Text of a finished message, checking the stop reason first. */
+export function textOf(m: BetaMessage) {
+  if (m.stop_reason === "refusal") throw refusalErr();
+  return m.content.filter((b) => b.type === "text").map((b) => (b as { text: string }).text).join("").trim();
+}
+
+/** A plain text question. Used by the settings test and as the chat fallback on claude.ai. */
+export async function callClaude(system: string, messages: { role: "user" | "assistant"; content: string }[], maxTokens = 1200, effort: "low" | "medium" | "high" = "low"): Promise<string> {
+  const c = cfg;
+  if (!aiFull(c) && builtIn) {
+    const msgs = messages.map((m, i) => (i === 0 ? { ...m, content: system + "\n\n---\n\n" + m.content } : m));
+    try { const r = await builtIn(msgs, { cache: false, modelTier: "default" }); return (r.text || "").trim(); }
+    catch (e) { const er = e as { code?: string; message?: string }; throw new AiError("other", er.code === "rate_limited" ? T("Muitas perguntas seguidas; tente em instantes.", "Too many questions in a row; try again shortly.", "提问过于频繁，请稍后再试。") : er.code === "not_granted" ? T("Permissão para usar o Claude não concedida.", "Permission to use Claude was not granted.", "未授予使用 Claude 的权限。") : (er.message || "Claude")); }
+  }
+  if (aiOff(c)) throw new AiError("not_configured", NOT_CONFIGURED());
+  try {
+    const msg = await sdk().beta.messages.stream({
+      model: c.model, max_tokens: maxTokens, system, messages: messages as BetaMessageParam[],
+      thinking: { type: "adaptive" }, output_config: { effort }, ...fallbackOpts(c.model),
+    }).finalMessage();
+    return textOf(msg);
+  } catch (e) { throw aiErr(e); }
+}
+
+export const LANG_NAME = () => ({ pt: "Brazilian Portuguese", en: "English", zh: "Simplified Chinese" } as Record<string, string>)[getLang()] || "English";
 
 /** A compact, current snapshot of the dashboard for the model. Demo data only. */
 export function snapshot(f?: Forecast) {
   const S = app.S, o = overview(), bk = fxBook(), pj = cnProjection();
   return {
     now: new Date().toISOString(), note: "NexaPay Trading Wallet demo: Brazil→China B2B payments. All companies and figures are demo data.",
-    today: { payments: o.n, usdPaid: o.usd, cnyPaid: o.cny, pixInflows: o.pixN, pixBrl: o.pixBrl, inFlight: o.flight, kybOpen: o.kyb, docsPending: o.docs, exceptionsOpen: o.exc, approvalsPending: o.appr, deltaPaymentsVsYesterdayPct: Math.round(o.dN * 10) / 10 },
+    today: { payments: o.n, usdPaid: Math.round(o.usd), cnyPaid: Math.round(o.cny), cnyShareOfPaymentsPct: Math.round(o.mixCny * 10) / 10, pixInflows: o.pixN, pixBrl: Math.round(o.pixBrl), inFlight: o.flight, longestProcessingMin: o.longest, kybOpen: o.kyb, docsPending: o.docs, exceptionsOpen: o.exc, approvalsPending: o.appr, deltaPaymentsVsYesterdayPct: Math.round(o.dN * 10) / 10, deltaUsdVsYesterdayPct: Math.round(o.dUsd * 10) / 10, yesterday: S.base.yday, reconciliationRatePct: S.base.recon.rate },
     partners: { brazilBRL: S.partners.br.brl, usdAccountUSD: S.partners.usd.usd, chinaCNY: S.partners.cn.cny, chinaSafetyLineCNY: S.partners.cn.safety, chinaOutflowPerHourCNY: S.partners.cn.rate, hoursToSafetyLine: Math.round(pj.hrs * 10) / 10 },
     fx: { routes: Object.values(S.routes).map((r) => ({ route: r.k, mid: r.mid, spreadPct: r.spread, fee: r.fee, status: r.st })), lockedCnyInFlight: bk.E, VaRusd: Math.round(bk.VaR * 100) / 100, breakEvenShockPct: Math.round(bk.be * 1000) / 1000, riskParams: S.riskp },
     riskRegister: riskReg().map((r) => ({ risk: TA(r.t), likelihood: r.L, impact: r.I, score: r.s })),
-    customerReturns: custProfit().map((r) => ({ customer: custName(r.cust), tier: S.custs.find((c) => c.id === r.cust)?.tier, trades: r.n, volumePaidUSD: Math.round(r.vol), revenueUSD: Math.round(r.rev * 100) / 100, feesUSD: Math.round(r.fee * 100) / 100, fxMarginUSD: Math.round(r.fx * 100) / 100, directCostUSD: Math.round(r.cost * 100) / 100, netUSD: Math.round(r.net * 100) / 100, roiPct: Math.round(r.roi), yieldBps: Math.round(r.bps * 10) / 10 })),
+    customerReturns: custProfit().map((r) => ({ customer: custName(r.cust), tier: S.custs.find((c) => c.id === r.cust)?.tier, trades: r.n, volumePaidUSD: Math.round(r.vol), revenueUSD: Math.round(r.rev * 100) / 100, netUSD: Math.round(r.net * 100) / 100, roiPct: Math.round(r.roi), yieldBps: Math.round(r.bps * 10) / 10 })),
     poolShareNexaPayPct: S.share,
-    todo: actions().slice(0, 10).map((a) => a.t + " — " + a.d),
+    todo: actions().slice(0, 12).map((a) => a.t + " — " + a.d),
     kybQueue: kybOpen().map((k) => ({ id: k.id, company: k.co, risk: k.risk, status: k.status, dueHours: Math.round((k.due - Date.now()) / 36e5) })),
     exceptions: excOpen().map((e) => ({ id: e.id, type: e.type, ref: e.ref })),
     forecast: f ? {
@@ -88,12 +179,12 @@ export function snapshot(f?: Forecast) {
   };
 }
 
+/** Text-only chat prompt for the claude.ai built-in Claude (no tools there). */
 export function chatSystem(f?: Forecast) {
   return "You are the AI analyst inside the NexaPay operations dashboard (Brazil→China B2B payments: Pix funding in BRL, USD named accounts, USD and CNY payouts via a licensed China partner, escrow and trade finance planned). " +
-    "Your job: analyse the dashboard's numbers, check that KPIs, formulas and calculations are right (point out any that look wrong and show the corrected figure and the formula), explain what each figure means, and give practical insights so users understand and improve their work. " +
-    "Answer using ONLY the live data snapshot below and general payments/risk knowledge. Show the calculation when you rank or compare (for example customer return: ROI = (revenue − direct cost) ÷ direct cost). Be concise (at most about 200 words), concrete, with numbers from the snapshot. " +
-    "When you estimate odds or where a measure is heading, say how confident you are and what would change your view. Use **bold** for key figures. Do not invent customers or figures. This is demo data, not financial advice. " +
-    "Reply in " + LANG_NAME() + ".\n\nSNAPSHOT:\n" + JSON.stringify(snapshot(f));
+    "Analyse the dashboard's numbers, check that KPIs, formulas and calculations are right (show the corrected figure and the formula), explain what each figure means, and give practical insights. " +
+    "Answer using ONLY the live data snapshot below and general payments/risk knowledge. Show the calculation when you rank or compare. Be concise (about 200 words), concrete, with numbers from the snapshot. Use **bold** for key figures. Do not invent customers or figures. This is demo data, not financial advice. " +
+    "Reply in " + LANG_NAME() + ".\n\n<live_data>\n" + JSON.stringify(snapshot(f)) + "\n</live_data>";
 }
 
 export interface ClaudeView {
@@ -107,30 +198,61 @@ export interface ClaudeView {
 export function lastView(): ClaudeView | null { try { const v = JSON.parse(localStorage.getItem(KL) || "null"); return v && v.at ? v : null; } catch { return null; } }
 function keepView(v: ClaudeView) { try { localStorage.setItem(KL, JSON.stringify(v)); } catch { /* storage unavailable */ } }
 
+/** JSON schema for Claude's forecast read (structured outputs: the reply is guaranteed to parse). Ranges are clamped after. */
+function forecastSchema(eventKeys: string[], seriesKeys: string[]) {
+  const str = { type: "string" }, num = { type: "number" };
+  return {
+    type: "object", additionalProperties: false, required: ["outlook", "temp", "events", "series", "actions", "adjust"],
+    properties: {
+      outlook: { type: "string", description: "2-3 sentences" },
+      temp: { type: "number", description: "overall risk temperature, 0-100" },
+      events: { type: "array", items: { type: "object", additionalProperties: false, required: ["k", "p", "why"], properties: { k: { type: "string", enum: eventKeys }, p: { type: "number", description: "probability 0-1" }, why: str } } },
+      series: { type: "array", items: { type: "object", additionalProperties: false, required: ["k", "direction", "note"], properties: { k: { type: "string", enum: seriesKeys }, direction: { type: "string", enum: ["up", "down", "flat"] }, note: str } } },
+      actions: { type: "array", items: str, description: "3 short imperative actions" },
+      adjust: { type: "object", additionalProperties: false, required: ["vol", "shift", "why"], properties: { vol: { ...num, description: "volatility stress multiplier 0.5-3" }, shift: { ...num, description: "volume shock percent -30..30" }, why: str } },
+    },
+  };
+}
+
 /** Asks Claude to read the statistical forecast and give its own probabilities, direction and settings. */
 export async function claudeForecast(f: Forecast, o: Opts): Promise<ClaudeView> {
-  const sys = "You are a senior risk analyst for a Brazil→China B2B payments operation. You receive a statistical forecast (damped Holt-Winters + bootstrapped Monte Carlo + GBM for FX) and the live data. " +
-    "Give your own independent judgement. Return ONLY a JSON object, no prose, with this shape: " +
-    '{"outlook": string (2-3 sentences), "temp": number 0-100 (overall risk temperature), "events": [{"k": one of the event keys given, "p": probability 0-1, "why": short reason}], ' +
-    '"series": [{"k": series key, "direction": "up"|"down"|"flat", "note": short}], "actions": [3 short imperative actions], "adjust": {"vol": volatility stress multiplier 0.5-3, "shift": volume shock percent -30..30, "why": short}}. ' +
+  const sys = "You are a senior risk analyst for NexaPay, a Brazil→China B2B payments operation. You receive a statistical forecast (damped Holt-Winters + bootstrapped Monte Carlo + GBM for FX) and the live data. " +
+    "Give your own independent judgement: an outlook, a 0-100 risk temperature, your own probability for each forecast event, the direction of each series, three short imperative actions, and the volatility stress (0.5-3) and volume shock (-30..30 %) you would run the model with. " +
     "Write the text fields in " + LANG_NAME() + ". Base everything on the numbers; say when the data is thin.";
-  const user = "Horizon " + o.h + " days, confidence " + o.conf + "%, current stress x" + o.vol + ", volume shock " + o.shift + "%.\n" + JSON.stringify(snapshot(f));
-  const txt = await callClaude(sys, [{ role: "user", content: user }], 1500);
-  const m = txt.match(/\{[\s\S]*\}/); if (!m) throw new Error(T("Resposta sem JSON.", "The reply had no JSON.", "回复中没有 JSON。"));
-  const j = JSON.parse(m[0]) as Partial<ClaudeView>;
+  const user = "Horizon " + o.h + " days, confidence " + o.conf + "%, current stress x" + o.vol + ", volume shock " + o.shift + "%.\n<live_data>\n" + JSON.stringify(snapshot(f)) + "\n</live_data>";
+  let j: Partial<ClaudeView>;
+  if (!aiFull() && builtIn) {
+    const txt = await callClaude(sys + ' Return ONLY a JSON object with keys outlook, temp, events[{k,p,why}], series[{k,direction,note}], actions[], adjust{vol,shift,why}.', [{ role: "user", content: user }], 1500);
+    const m = txt.match(/\{[\s\S]*\}/); if (!m) throw new AiError("other", T("Resposta sem JSON.", "The reply had no JSON.", "回复中没有 JSON。"));
+    j = JSON.parse(m[0]);
+  } else {
+    if (aiOff()) throw new AiError("not_configured", NOT_CONFIGURED());
+    let msg: BetaMessage;
+    try {
+      msg = await sdk().beta.messages.stream({
+        model: cfg.model, max_tokens: 12000, system: sys, messages: [{ role: "user", content: user }],
+        thinking: { type: "adaptive" },
+        output_config: { effort: "medium", format: { type: "json_schema", schema: forecastSchema(f.events.map((e) => e.k), f.series.map((s) => s.k)) } },
+        ...fallbackOpts(cfg.model),
+      }).finalMessage();
+    } catch (e) { throw aiErr(e); }
+    if (msg.stop_reason === "max_tokens") throw new AiError("truncated", T("Resposta cortada no limite de tokens; tente de novo.", "The reply hit the token limit; try again.", "回复达到长度上限，请重试。"));
+    const txt = textOf(msg);
+    try { j = JSON.parse(txt); } catch { throw new AiError("other", T("Resposta sem JSON válido.", "The reply was not valid JSON.", "回复不是有效的 JSON。")); }
+  }
   const cl = (x: unknown, a: number, b: number, d: number) => { const n = Number(x); return Number.isFinite(n) ? Math.min(b, Math.max(a, n)) : d; };
   const v: ClaudeView = {
-    at: Date.now(), model: cfg.model, lang: getLang(), outlook: String(j.outlook || ""), temp: cl(j.temp, 0, 100, f.temp),
+    at: Date.now(), model: aiSource() === "builtin" ? "claude.ai" : cfg.model, lang: getLang(), outlook: String(j.outlook || ""), temp: cl(j.temp, 0, 100, f.temp),
     events: (j.events || []).filter((e) => e && f.events.some((x) => x.k === e.k)).map((e) => ({ k: e.k, p: cl(e.p, 0, 1, 0), why: String(e.why || "") })),
     series: (j.series || []).filter((s) => s && s.k).map((s) => ({ k: s.k, direction: (["up", "down", "flat"].includes(s.direction) ? s.direction : "flat") as "up" | "down" | "flat", note: String(s.note || "") })),
     actions: (j.actions || []).slice(0, 4).map(String),
-    adjust: j.adjust ? { vol: cl(j.adjust.vol, 0.5, 3, 1), shift: Math.round(cl(j.adjust.shift, -30, 30, 0) / 5) * 5, why: String(j.adjust.why || "") } : undefined,
+    adjust: j.adjust ? { vol: Math.round(cl(j.adjust.vol, 0.5, 3, 1) * 4) / 4, shift: Math.round(cl(j.adjust.shift, -30, 30, 0) / 5) * 5, why: String(j.adjust.why || "") } : undefined,
   };
   keepView(v); return v;
 }
 
-/** Tiny markdown for chat replies: escapes HTML, then **bold** and line breaks. */
+/** Tiny markdown for chat replies: escapes HTML, then **bold**, bullets, headings and line breaks. */
 export function mdLite(s: string) {
   const e = s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  return e.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/^[-•] (.*)$/gm, "• $1").replace(/\n/g, "<br/>");
+  return e.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/^#{1,4} (.*)$/gm, "<b>$1</b>").replace(/^[-•*] (.*)$/gm, "• $1").replace(/\n/g, "<br/>");
 }

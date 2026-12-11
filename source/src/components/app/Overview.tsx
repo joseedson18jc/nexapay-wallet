@@ -11,6 +11,7 @@ import { Cols, Donut } from "./charts";
 import { RiskGlance, AiGlance } from "./RiskPage";
 import { OverviewInsights } from "./Insights";
 import { MoneyRoute } from "./Case";
+import { AutopilotPanel } from "./Autopilot";
 
 export function PageHead({ title, sub, right, listen }: { title: React.ReactNode; sub?: React.ReactNode; right?: React.ReactNode; listen?: string }) {
   return (
@@ -79,6 +80,8 @@ export default function Overview() {
       </div>
 
       <TodayNumbers />
+
+      <AutopilotPanel />
 
       <SecHead listen="o-todo" title={T("Para fazer", "To do", "待办")} note={T("Toque para abrir o módulo certo do console.", "Tap to open the right console module.", "点击打开对应的控制台模块。")} />
       <div className="grid grid-cols-2 gap-2 md:grid-cols-4">

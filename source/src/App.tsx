@@ -15,6 +15,9 @@ import Buyer from "@/components/app/Buyer";
 import Console from "@/components/app/Console";
 import Phases from "@/components/app/Phases";
 import RiskPage from "@/components/app/RiskPage";
+import Radar from "@/components/app/Radar";
+import { initAutopilot } from "@/lib/autopilot";
+import { areaGo } from "@/lib/domain";
 import { AssistantSheet, BriefDialog, DataDialog, SearchDialog } from "@/components/app/Tools";
 import { AiSettingsDialog } from "@/components/app/AiSettings";
 import Deck from "@/components/app/Deck";
@@ -117,7 +120,8 @@ function Bellbox() {
   const [open, setOpen] = React.useState(false), ref = React.useRef<HTMLDivElement>(null);
   React.useEffect(() => { if (!open) return; const f = (e: PointerEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); }; document.addEventListener("pointerdown", f); return () => document.removeEventListener("pointerdown", f); }, [open]);
   const ap = pendingAppr(), mine = ap.filter((a) => canApprove(a)), al = alertsOpen().filter((a) => a.risk === "high" || a.kind === "sanc"), un = S.threads.filter((t) => t.unread);
-  const n = mine.length + al.length + un.length;
+  const ai = (S.ai?.alerts || []).filter((a) => a.st === "open" && a.sev !== "low"), aiP = (S.ai?.log || []).filter((a) => a.st === "proposed").length;
+  const n = mine.length + al.length + un.length + ai.length + aiP;
   const item = (k: string, t: string, d: string, g: Parameters<typeof go>[0]) => <li key={k}><button type="button" onClick={() => { setOpen(false); go(g); }} className="flex w-full flex-col items-start gap-0.5 rounded-lg px-3 py-2 text-left hover:bg-sunk"><b className="text-[13px] leading-snug">{t}</b><span className="text-[12px] text-ink3">{d}</span></button></li>;
   return (
     <div ref={ref} className="relative">
@@ -127,6 +131,8 @@ function Bellbox() {
         <ul>{mine.slice(0, 4).map((a) => item(a.id, TA(a.what), opName(a.by) + " · " + when(a.at), apprGo(a)))}{!mine.length && <li className="px-3 py-1.5 text-[12.5px] text-ink3">{ap.length ? T("Há pedidos, mas não para o seu papel.", "There are requests, but not for your role.", "有申请，但不属于您的角色。") : "—"}</li>}</ul>
         <div className="px-3 pb-1 pt-2 text-[12px] font-semibold text-ink3">{T("Alertas altos", "High alerts", "高风险预警")} · {al.length}</div>
         <ul>{al.slice(0, 3).map((a) => item(a.id, a.who, TA(a.rule), goMod("comp", a.id, a.kind === "sanc" ? "sanc" : "tm")))}</ul>
+        {(ai.length > 0 || aiP > 0) && <><div className="px-3 pb-1 pt-2 text-[12px] font-semibold text-s7">✦ Claude · {ai.length + aiP}</div>
+        <ul>{aiP > 0 && item("aip", T(aiP + " proposta(s) aguardando você", aiP + " proposal(s) waiting for you", aiP + " 项建议待您处理"), T("Piloto automático no modo sugerir", "Autopilot in suggest mode", "自动驾驶建议模式"), { page: "overview", sec: "s-pilot" })}{ai.slice(0, 3).map((a) => item(a.id, a.title, a.detail, areaGo(a.area, a.ref)))}</ul></>}
         <div className="px-3 pb-1 pt-2 text-[12px] font-semibold text-ink3">{T("Mensagens", "Messages", "消息")} · {un.length}</div>
         <ul>{un.slice(0, 3).map((t) => item(t.id, t.who, TA(t.subj), goMod("msg", t.id)))}</ul>
       </div>}
@@ -174,13 +180,15 @@ export default function App() {
       const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((ev.target as HTMLElement).tagName);
       if (typing || ev.ctrlKey || ev.metaKey || ev.altKey || app.UI.dlg || app.UI.deck || app.UI.tour >= 0) return;
       if (ev.key === "/") { ev.preventDefault(); setUI({ dlg: "assistant" }); }
-      else if (/^[1-6]$/.test(ev.key)) go({ page: NAV[+ev.key - 1].page });
+      else if (/^[1-7]$/.test(ev.key) && NAV[+ev.key - 1]) go({ page: NAV[+ev.key - 1].page });
     };
     addEventListener("keydown", onKey);
     return () => removeEventListener("keydown", onKey);
   }, []);
   // First visit in this browser: open the tutorial straight away.
   React.useEffect(() => { if (!tutorialSeen()) setUI({ tour: 0 }); }, []);
+  // Claude's autopilot runs on its own schedule while the page is open (lib/autopilot.ts).
+  React.useEffect(() => { initAutopilot(); }, []);
   React.useEffect(() => { document.documentElement.lang = getLang() === "pt" ? "pt-BR" : getLang() === "zh" ? "zh-CN" : "en"; });
   return (
     <div className="min-h-screen bg-bg">
@@ -193,6 +201,7 @@ export default function App() {
           {UI.page === "buyer" && <Buyer />}
           {UI.page === "console" && <Console />}
           {UI.page === "risk" && <RiskPage />}
+          {UI.page === "radar" && <Radar />}
           {UI.page === "phases" && <Phases />}
           <footer className="mt-14 flex flex-wrap justify-between gap-x-6 gap-y-2 border-t border-line pt-5 text-[12.5px] leading-relaxed text-ink3">
             <span className="max-w-[78ch]"><b className="font-semibold text-ink2">NexaPay Trading Wallet</b> · {T("Baseado no vídeo da proposta (7 min 47 s), apresentado por Pedro Magalhães, e no material de estudo NexaPay. As telas do vídeo estão em chinês; este painel as traz em português, inglês e chinês.", "Based on the proposal video (7 min 47 s), presented by Pedro Magalhães, and the NexaPay study material. The video's screens are in Chinese; this panel brings them in Portuguese, English and Chinese.", "基于提案视频（7 分 47 秒，由 Pedro Magalhães 讲解）及 NexaPay 学习资料。视频界面为中文；本面板提供葡、英、中三语。")}</span>

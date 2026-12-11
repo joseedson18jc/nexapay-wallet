@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 import { H, T, TA, store, setLangRaw, ymd, type L3, type Lang } from "./i18n";
 import { OPS, PERMS, ROLES, rebase, seed, type AuditCat, type OpId, type Perm, type State } from "./data";
 
-export type Page = "overview" | "case" | "buyer" | "console" | "risk" | "phases";
+export type Page = "overview" | "case" | "buyer" | "console" | "risk" | "radar" | "phases";
 export type Dlg = null | "assistant" | "brief" | "data" | "more" | "search" | "ai";
 export interface UIState {
   page: Page; mod: string; sel: Record<string, string | null>; tab: Record<string, string>; payF: string; audF: string; q: string;
@@ -70,8 +70,8 @@ export function need(p: Perm) {
   return false;
 }
 /** Append-only audit log. */
-export function log(cat: AuditCat, a: L3, ref: string, o: { why?: string | L3; eyes?: "none" | "pending" | OpId; sys?: boolean; cust?: boolean } = {}) {
-  app.S.audit.unshift({ t: Date.now(), op: o.sys ? "S" : o.cust ? "C" : app.S.op, cat, a, ref, why: o.why, eyes: o.eyes || "none" });
+export function log(cat: AuditCat, a: L3, ref: string, o: { why?: string | L3; eyes?: "none" | "pending" | OpId; sys?: boolean; cust?: boolean; ai?: boolean } = {}) {
+  app.S.audit.unshift({ t: Date.now(), op: o.ai ? "AI" : o.sys ? "S" : o.cust ? "C" : app.S.op, cat, a, ref, why: o.why, eyes: o.eyes || "none" });
   if (app.S.audit.length > 400) app.S.audit.length = 400;
 }
 const p4 = (n: number, w = 4) => String(n).padStart(w, "0");
@@ -100,8 +100,8 @@ export function nextId(k: string) {
 }
 export function setOperator(op: OpId) { app.S.op = op; app.S.staff[op].last = Date.now(); commit(); const o = me(); toast(T("Agora operando como ", "Now operating as ", "当前操作身份：") + o.n + " · " + TA(ROLES[o.role])); }
 
-// ========== NAVIGATION (hash routing: #overview, #case, #pay, #console-kyb … #phases) ==========
-const PAGE_HASH: Record<Page, string> = { overview: "overview", case: "case", buyer: "pay", console: "console", risk: "risk", phases: "phases" };
+// ========== NAVIGATION (hash routing: #overview, #case, #pay, #console-kyb … #radar, #phases) ==========
+const PAGE_HASH: Record<Page, string> = { overview: "overview", case: "case", buyer: "pay", console: "console", risk: "risk", radar: "radar", phases: "phases" };
 export function hashFor(page: Page, mod?: string) { return page === "console" ? "console-" + (mod || app.UI.mod) : PAGE_HASH[page]; }
 export function parseHash(h: string): { page: Page; mod?: string } | null {
   h = h.replace(/^#/, "");
@@ -110,6 +110,7 @@ export function parseHash(h: string): { page: Page; mod?: string } | null {
   if (h === "phases") return { page: "phases" };
   if (h === "case") return { page: "case" };
   if (h === "risk") return { page: "risk" };
+  if (h === "radar") return { page: "radar" };
   if (h === "console") return { page: "console" };
   const m = /^console-([a-z]+)$/.exec(h);
   if (m) return { page: "console", mod: m[1] };

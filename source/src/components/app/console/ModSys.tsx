@@ -21,7 +21,7 @@ export default function ModSys() {
 function StaffTab() {
   const { S, UI } = useApp();
   const sub = UI.tab.staff || "roles", dis = !can("staff"), myRole = me().role;
-  const AF: [string, [string, string, string], AuditCat[] | null][] = [["all", ["Todas", "All", "全部操作"], null], ["kyb", ["KYB", "KYB", "KYB"], ["kyb"]], ["freeze", ["Congelar / descongelar", "Freeze / unfreeze", "冻结 / 解冻"], ["freeze"]], ["lim", ["Limites", "Limits", "限额"], ["lim"]], ["refund", ["Estornos", "Refunds", "退款"], ["refund"]], ["sid", ["Seller ID", "Seller ID", "Seller ID"], ["sid"]], ["staff", ["Equipe", "Staff", "员工"], ["staff"]], ["sys", ["Sistema", "System", "系统"], ["sys"]], ["other", ["Outros", "Other", "其他"], ["pay", "fx", "funds", "comp", "esc"]]];
+  const AF: [string, [string, string, string], AuditCat[] | null][] = [["all", ["Todas", "All", "全部操作"], null], ["kyb", ["KYB", "KYB", "KYB"], ["kyb"]], ["freeze", ["Congelar / descongelar", "Freeze / unfreeze", "冻结 / 解冻"], ["freeze"]], ["lim", ["Limites", "Limits", "限额"], ["lim"]], ["refund", ["Estornos", "Refunds", "退款"], ["refund"]], ["sid", ["Seller ID", "Seller ID", "Seller ID"], ["sid"]], ["staff", ["Equipe", "Staff", "员工"], ["staff"]], ["sys", ["Sistema", "System", "系统"], ["sys"]], ["ai", ["Claude (IA)", "Claude (AI)", "Claude（AI）"], ["ai"]], ["radar", ["Radar", "Radar", "雷达"], ["radar"]], ["other", ["Outros", "Other", "其他"], ["pay", "fx", "funds", "comp", "esc"]]];
   const af = AF.find((x) => x[0] === UI.audF) || AF[0], rows = S.audit.filter((a) => !af[2] || af[2].indexOf(a.cat) >= 0).filter((a) => Date.now() - a.t < 30 * D);
   const PR: (Perm | "view")[] = ["view", "kyb", "freeze", "lim", "refund", "sid", "staff", "keys", "pay", "exc", "fx", "funds", "comp", "esc", "msg", "sys"];
   return <>

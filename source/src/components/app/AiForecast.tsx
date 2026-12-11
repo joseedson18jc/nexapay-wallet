@@ -4,7 +4,8 @@ import { ArrowDownRight, ArrowRight, ArrowUpRight, KeyRound, Minus, Play, Rotate
 import { cn } from "@/lib/utils";
 import { H, T, TA, ago, clock, money, moneyShort, num, pct, signed } from "@/lib/i18n";
 import { app, go, setUI, useVersion } from "@/lib/store";
-import { aiReady, aiSource, claudeForecast, getAi, lastView, useAi, type ClaudeView } from "@/lib/claude";
+import { NOT_CONFIGURED, aiErr, aiOff, aiReady, aiSource, claudeForecast, getAi, lastView, modelName, useAi, type ClaudeView } from "@/lib/claude";
+import { ops, setStress } from "@/lib/aiops";
 import { CONF_Q, pTone, runForecast, tempBand, type Forecast, type Opts, type SeriesFc } from "@/lib/forecast";
 import { Btn, Chip, Panel, Seg, Table } from "./ui";
 import { LineChart, Legend } from "./charts";
@@ -42,7 +43,11 @@ const ACT: Record<string, () => string> = {
 };
 
 export function AiForecast() {
-  const [h, setH] = React.useState<7 | 14 | 30>(14), [cf, setCf] = React.useState<80 | 90 | 95>(90), [vol, setVol] = React.useState(1), [shift, setShift] = React.useState(0), [seed, setSeed] = React.useState(7), [live, setLive] = React.useState(false), [sel, setSel] = React.useState("alert");
+  useVersion();
+  // Stress lives in the saved state so Claude's autopilot can tune it too (lib/aiops.ts).
+  const stress = ops().stress, vol = stress.vol, shift = stress.shift;
+  const setVol = (v: number) => setStress(v, ops().stress.shift), setShift = (v: number) => setStress(ops().stress.vol, v);
+  const [h, setH] = React.useState<7 | 14 | 30>(14), [cf, setCf] = React.useState<80 | 90 | 95>(90), [seed, setSeed] = React.useState(7), [live, setLive] = React.useState(false), [sel, setSel] = React.useState("alert");
   const o: Opts = { h, conf: cf, vol, shift, seed };
   const f = useForecast(o), [ql, qh] = CONF_Q[cf];
   React.useEffect(() => { if (!live) return; const t = setInterval(() => setSeed((s) => s + 1), 3500); return () => clearInterval(t); }, [live]);
@@ -90,6 +95,7 @@ export function AiForecast() {
             <label className="flex flex-col gap-1 text-[12px] font-medium text-ink3">{T("Confiança", "Confidence", "置信度")}<Seg size="sm" value={String(cf) as "80" | "90" | "95"} onChange={(v) => setCf(+v as 80 | 90 | 95)} options={[["80", "80%"], ["90", "90%"], ["95", "95%"]]} /></label>
             <label className="flex min-w-[170px] flex-1 flex-col gap-1 text-[12px] font-medium text-ink3">{T("Estresse de volatilidade", "Volatility stress", "波动率压力")} · <b className="text-ink">×{num(vol, 2)}</b><input type="range" min={0.5} max={3} step={0.25} value={vol} onChange={(e) => setVol(+e.target.value)} className="accent-[var(--s7)]" /></label>
             <label className="flex min-w-[170px] flex-1 flex-col gap-1 text-[12px] font-medium text-ink3">{T("Choque de volume", "Volume shock", "交易量冲击")} · <b className="text-ink">{shift > 0 ? "+" : ""}{shift}%</b><input type="range" min={-30} max={30} step={5} value={shift} onChange={(e) => setShift(+e.target.value)} className="accent-[var(--s1)]" /></label>
+            {stress.by === "AI" && <span className="w-full text-[12px] leading-snug text-s7">✦ {T("Estresse definido pelo Claude", "Stress set by Claude", "压力由 Claude 设定")}{stress.why ? ": " + stress.why : ""}</span>}
           </div>
 
           {/* Temperature + analyst */}
@@ -110,7 +116,7 @@ export function AiForecast() {
             </div>
           </div>
 
-          <ClaudePanel f={f} o={o} apply={(v, sh) => { setVol(v); setShift(sh); }} />
+          <ClaudePanel f={f} o={o} apply={(v, sh) => setStress(v, sh)} />
 
           {/* Trend cards */}
           <h3 className="mb-3 mt-7 text-[16px] font-bold">{T("Tendências", "Trends", "趋势")} <span className="text-[12.5px] font-normal text-ink3">{T("· últimos 14 dias e previsão de " + h + " dias", "· last 14 days and a " + h + "-day forecast", "· 近 14 天与未来 " + h + " 天预测")}</span></h3>
@@ -241,7 +247,7 @@ function ClaudePanel({ f, o, apply }: { f: Forecast; o: Opts; apply: (vol: numbe
   const run = React.useCallback(async () => {
     setBusy(true); setErr("");
     try { const r = await claudeForecast(fr.current, or.current); setV(r); if (getAi().autoApply && r.adjust) apply(r.adjust.vol, r.adjust.shift); }
-    catch (e) { setErr((e as Error).message); }
+    catch (e) { setErr(aiErr(e).message); }
     setBusy(false);
   }, [apply]);
   React.useEffect(() => {
@@ -250,6 +256,9 @@ function ClaudePanel({ f, o, apply }: { f: Forecast; o: Opts; apply: (vol: numbe
     if (!last || Date.now() - last.at > ms) run();
     const t = setInterval(run, ms); return () => clearInterval(t);
   }, [ready, ai.auto, ai.every]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (aiOff(ai)) return (
+    <div className="mt-5 flex items-start gap-3 rounded-xl border border-dashed border-line2 bg-sunk p-4"><span className="grid h-9 w-9 flex-none place-items-center rounded-lg bg-panel text-ink3"><Sparkles className="h-4 w-4" /></span><div><b className="text-[14.5px]">{T("Leitura do Claude", "Claude's read", "Claude 的解读")}</b><p className="text-[13px] leading-snug text-ink2">{NOT_CONFIGURED()}</p></div></div>
+  );
   if (!ready) return (
     <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-s7 bg-s7-soft p-4">
       <div className="flex items-start gap-3"><span className="grid h-9 w-9 flex-none place-items-center rounded-lg bg-panel text-s7"><Sparkles className="h-4 w-4" /></span><div><b className="text-[14.5px]">{T("Leitura do Claude", "Claude's read", "Claude 的解读")}</b><p className="text-[13px] leading-snug text-ink2">{T("Adicione sua chave da API da Anthropic para o Claude dar a própria previsão, ajustar o modelo e se atualizar sozinho.", "Add your Anthropic API key so Claude gives its own forecast, tunes the model and refreshes by itself.", "添加 Anthropic API 密钥，Claude 将给出独立预测、调整模型并自动刷新。")}</p></div></div>
@@ -260,7 +269,7 @@ function ClaudePanel({ f, o, apply }: { f: Forecast; o: Opts; apply: (vol: numbe
   return (
     <div className="mt-5 rounded-xl border border-s7 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2"><span className="grid h-8 w-8 place-items-center rounded-lg bg-s7-soft text-s7"><Sparkles className="h-4 w-4" /></span><div><b className="text-[14.5px]">{T("Leitura do Claude", "Claude's read", "Claude 的解读")}</b><div className="text-[12px] text-ink3">{aiSource(ai) === "builtin" ? "claude.ai" : ai.model}{v ? " · " + T("atualizado ", "updated ", "更新于 ") + ago(v.at) : ""}{ai.auto ? " · " + T("auto a cada ", "auto every ", "每 ") + ai.every + " min" : ""}</div></div></div>
+        <div className="flex items-center gap-2"><span className="grid h-8 w-8 place-items-center rounded-lg bg-s7-soft text-s7"><Sparkles className="h-4 w-4" /></span><div><b className="text-[14.5px]">{T("Leitura do Claude", "Claude's read", "Claude 的解读")}</b><div className="text-[12px] text-ink3">{aiSource(ai) === "builtin" ? "claude.ai" : modelName(ai.model)}{v ? " · " + T("atualizado ", "updated ", "更新于 ") + ago(v.at) : ""}{ai.auto ? " · " + T("auto a cada ", "auto every ", "每 ") + ai.every + " min" : ""}</div></div></div>
         <div className="flex gap-2"><Btn sm v="ghost" onClick={() => setUI({ dlg: "ai" })}><KeyRound className="h-3.5 w-3.5" />{T("Configurar", "Settings", "设置")}</Btn><Btn sm v="primary" disabled={busy} onClick={run}><Sparkles className="h-3.5 w-3.5" />{busy ? T("Claude pensando…", "Claude thinking…", "Claude 思考中…") : v ? T("Atualizar", "Refresh", "刷新") : T("Perguntar ao Claude", "Ask Claude", "询问 Claude")}</Btn></div>
       </div>
       {err && <p className="mt-3 rounded-lg bg-hot-soft px-3 py-2 text-[13px] text-hot">{err}</p>}

@@ -2,5 +2,11 @@
   "name": "nexapay-wallet",
   "private": true,
   "type": "module",
-  "description": "NexaPay Trading Wallet: Brazil ⇄ China B2B payments demo app and operations console (static site + one Claude proxy function)."
+  "description": "NexaPay Trading Wallet: Brazil ⇄ China B2B payments demo app and operations console (static site + one Claude proxy function).",
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.20.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
 }

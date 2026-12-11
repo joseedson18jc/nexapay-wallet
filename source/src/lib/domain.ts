@@ -113,10 +113,18 @@ export function actions(): ActionItem[] {
   const pj = cnProjection(); if (pj.warn) a.push({ pri: 1, t: T("Pré-financiamento em CNY abaixo da linha de segurança ~", "CNY prefund below safety line at ~", "CNY 预存将于 ~") + clock(pj.at) + (getLang() === "zh" ? " 低于安全线" : ""), d: partnerTxt("cn") + " · " + money(S().partners.cn.cny, "CNY"), go: goMod("funds", undefined, "bal") });
   st.escrows.filter((e) => e.status === "dispute").forEach((e) => a.push({ pri: 2, t: T("Escrow em disputa: ", "Escrow in dispute: ", "托管争议中：") + e.id, d: custName(e.cust) + " · " + money(e.amt, e.ccy), go: { page: "phases", sec: "s-escws", sel: e.id } }));
   Object.keys(st.keys).forEach((k) => { const d = Math.floor((Date.now() - st.keys[k]) / D); if (d > KEY_MAX_DAYS) a.push({ pri: 3, t: T("Rotação de chave vencida: ", "Key rotation overdue: ", "密钥轮换逾期：") + k, d: d + T(" dias", " days", " 天"), go: goMod("sys", undefined, "keys") }); });
+  // Alerts and tasks the Claude autopilot raised (lib/aiops.ts) join the same list.
+  (st.ai?.alerts || []).filter((x) => x.st === "open").forEach((x) => a.push({ pri: x.sev === "high" ? 1 : x.sev === "medium" ? 2 : 3, t: "✦ " + x.title, d: "Claude · " + x.detail, go: areaGo(x.area, x.ref) }));
+  (st.ai?.tasks || []).filter((x) => x.st === "open").forEach((x) => a.push({ pri: x.pri, t: "✦ " + x.title, d: "Claude · " + dueTxt(x.due), go: areaGo(x.area) }));
   return a.sort((x, y) => x.pri - y.pri);
 }
+/** Where an area named by the AI leads in the app. */
+export const AREAS = ["overview", "kyb", "pay", "exc", "fx", "limits", "funds", "comp", "pool", "risk", "radar"] as const;
+export type Area = (typeof AREAS)[number];
+export const areaGo = (a: string, ref?: string): GoTo => a === "overview" ? { page: "overview", sec: "s-pilot" } : a === "risk" ? { page: "risk" } : a === "radar" ? { page: "radar", sel: ref } : a === "funds" ? goMod("funds", undefined, "bal") : (MODS_K as readonly string[]).includes(a) ? goMod(a, ref) : { page: "overview" };
+const MODS_K = ["kyb", "pay", "exc", "fx", "limits", "pool", "sup", "funds", "comp", "msg", "sys"] as const;
 export const apprGo = (x: Appr): GoTo => (x.kind === "lim" || x.kind === "tier" ? goMod("limits") : x.kind === "price" ? goMod("fx") : x.kind === "xfer" ? goMod("funds", undefined, "bal") : x.kind === "refund" ? goMod("exc") : x.kind === "key" ? goMod("sys", undefined, "keys") : x.kind === "freeze" || x.kind === "alert" ? goMod("comp") : { page: "phases", sec: "s-escws" });
-export const opName = (id: string | undefined) => { const o = opBy(id); return o ? (getLang() === "zh" && o.zh ? o.zh : o.n) : id === "C" ? T("Cliente", "Customer", "客户") : T("Sistema", "System", "系统"); };
+export const opName = (id: string | undefined) => { const o = opBy(id); return o ? (getLang() === "zh" && o.zh ? o.zh : o.n) : id === "C" ? T("Cliente", "Customer", "客户") : id === "AI" ? "Claude" : T("Sistema", "System", "系统"); };
 
 // ========== RISK MODEL ==========
 export function rng(seed: number) { return () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }

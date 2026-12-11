@@ -2,7 +2,7 @@ import React from "react";
 import { Eye, EyeOff, KeyRound, ShieldCheck, Trash2 } from "lucide-react";
 import { T } from "@/lib/i18n";
 import { setUI, useApp } from "@/lib/store";
-import { DEFAULT_EP, MODELS, aiSource, callClaude, clearKey, maskKey, setAi, useAi } from "@/lib/claude";
+import { MODELS, NOT_CONFIGURED, SITE_EP, aiErr, aiOff, aiSource, callClaude, clearKey, maskKey, modelName, setAi, useAi, type Pilot } from "@/lib/claude";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Btn, Chip, Field, Input, Msg, Toggle } from "./ui";
 
@@ -11,14 +11,13 @@ export function AiSettingsDialog() {
   const { UI } = useApp();
   const c = useAi(), open = UI.dlg === "ai";
   const [key, setKey] = React.useState(""), [show, setShow] = React.useState(false), [model, setModel] = React.useState(c.model), [ep, setEp] = React.useState(c.endpoint);
-  const [ver, setVer] = React.useState(c.version);
   const [st, setSt] = React.useState<{ ok: boolean; t: string } | null>(null), [busy, setBusy] = React.useState(false);
-  React.useEffect(() => { if (open) { setKey(""); setModel(c.model); setEp(c.endpoint); setVer(c.version); setSt(null); } }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
-  const save = () => { setAi({ ...(key.trim() ? { key: key.trim() } : {}), model: model.trim() || MODELS[0], endpoint: ep.trim() || DEFAULT_EP, version: ver.trim() || "2023-06-01" }); setKey(""); setSt({ ok: true, t: T("Salvo neste navegador.", "Saved in this browser.", "已保存在此浏览器。") }); };
+  React.useEffect(() => { if (open) { setKey(""); setModel(c.model); setEp(c.endpoint); setSt(null); } }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+  const save = () => { setAi({ ...(key.trim() ? { key: key.trim() } : {}), model: model.trim() || MODELS[0], endpoint: ep.trim() }); setKey(""); setSt({ ok: true, t: T("Salvo neste navegador.", "Saved in this browser.", "已保存在此浏览器。") }); };
   const test = async () => {
     save(); setBusy(true); setSt(null);
-    try { const r = await callClaude("Reply with exactly: OK", [{ role: "user", content: "ping" }], 10); setSt({ ok: true, t: T("Conectado: ", "Connected: ", "已连接：") + (model || MODELS[0]) + " · " + r.slice(0, 20) }); }
-    catch (e) { setSt({ ok: false, t: (e as Error).message }); }
+    try { const r = await callClaude("You are the NexaPay connection test. Reply with exactly: OK", [{ role: "user", content: "ping" }], 400); setSt({ ok: true, t: T("Conectado: ", "Connected: ", "已连接：") + modelName(model || MODELS[0]) + " · " + r.slice(0, 20) }); }
+    catch (e) { setSt({ ok: false, t: aiErr(e).message }); }
     setBusy(false);
   };
   return (
@@ -31,7 +30,7 @@ export function AiSettingsDialog() {
 
         <div className="flex items-center justify-between gap-3 rounded-xl bg-sunk px-3.5 py-2.5 text-[13px]">
           <span className="text-ink2">{T("Status", "Status", "状态")}</span>
-          {aiSource(c) === "key" ? <Chip tone="ok">{T("chave salva ", "key saved ", "密钥已保存 ") + maskKey(c.key)}</Chip> : aiSource(c) === "proxy" ? <Chip tone="ok">{T("usando proxy", "using a proxy", "使用代理")}</Chip> : aiSource(c) === "builtin" ? <Chip tone="ok">{T("Claude integrado do claude.ai · sem chave", "Built-in Claude from claude.ai · no key needed", "claude.ai 内置 Claude · 无需密钥")}</Chip> : <Chip tone="mute">{T("sem chave", "no key", "未设置密钥")}</Chip>}
+          {aiOff(c) ? <Chip tone="mute">{NOT_CONFIGURED()}</Chip> : aiSource(c) === "key" ? <Chip tone="ok">{T("chave salva ", "key saved ", "密钥已保存 ") + maskKey(c.key)}</Chip> : aiSource(c) === "proxy" ? <Chip tone="ok">{c.endpoint === SITE_EP ? T("chave do site (servidor)", "site key (on the server)", "站点密钥（服务器）") : T("usando proxy", "using a proxy", "使用代理")}</Chip> : aiSource(c) === "builtin" ? <Chip tone="ok">{T("Claude integrado do claude.ai · sem chave", "Built-in Claude from claude.ai · no key needed", "claude.ai 内置 Claude · 无需密钥")}</Chip> : <Chip tone="mute">{T("sem chave", "no key", "未设置密钥")}</Chip>}
         </div>
 
         <Field label={T("Chave da API da Anthropic", "Anthropic API key", "Anthropic API 密钥")}>
@@ -40,13 +39,18 @@ export function AiSettingsDialog() {
             <button type="button" onClick={() => setShow(!show)} className="grid h-10 w-10 flex-none place-items-center rounded-lg border border-line2 text-ink2 hover:text-ink" aria-label={show ? T("Ocultar", "Hide", "隐藏") : T("Mostrar", "Show", "显示")}>{show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button>
           </div>
         </Field>
-        <div className="grid gap-3 sm:grid-cols-3">
-          <Field label={T("Modelo", "Model", "模型")}>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field label={T("Modelo", "Model", "模型")} hint={T("Opus 5.5: o mais capaz (padrão). Sonnet 5.5: mais rápido e mais barato.", "Opus 5.5: most capable (default). Sonnet 5.5: faster and cheaper.", "Opus 5.5：能力最强（默认）。Sonnet 5.5：更快、更便宜。")}>
             <Input list="ai-models" value={model} onChange={(e) => setModel(e.target.value)} className="font-mono" />
-            <datalist id="ai-models">{MODELS.map((m) => <option key={m} value={m} />)}</datalist>
+            <datalist id="ai-models">{MODELS.map((m) => <option key={m} value={m}>{modelName(m)}</option>)}</datalist>
           </Field>
-          <Field label={T("Versão da API", "API version", "API 版本")}><Input value={ver} onChange={(e) => setVer(e.target.value)} className="font-mono" /></Field>
-          <Field label={T("Endereço (opcional, proxy)", "Endpoint (optional proxy)", "地址（可选代理）")}><Input value={ep} onChange={(e) => setEp(e.target.value)} className="font-mono text-[12.5px]" /></Field>
+          <Field label={T("Endereço (opcional, proxy)", "Endpoint (optional proxy)", "地址（可选代理）")}><Input value={ep} onChange={(e) => setEp(e.target.value)} placeholder="api.anthropic.com" className="font-mono text-[12.5px]" /></Field>
+        </div>
+
+        <div className="flex flex-col gap-3 rounded-xl border border-s7 p-3.5">
+          <div className="text-[13.5px]"><b>{T("Piloto automático do Claude", "Claude autopilot", "Claude 自动驾驶")}</b><span className="block text-[12.5px] text-ink3">{T("De tempos em tempos o Claude revisa a operação e ajusta metas, abre e fecha alertas, cria tarefas e calibra a previsão. Tudo vai para a trilha de auditoria e pode ser desfeito. Nunca move dinheiro nem aprova pedidos.", "From time to time Claude reviews the operation and adjusts goals, raises and closes alerts, adds tasks and tunes the forecast. Everything goes to the audit log and can be undone. It never moves money or approves requests.", "Claude 会定期审视运营，调整目标、发出和关闭预警、创建任务并校准预测。所有操作记入审计日志且可撤销。它不会动用资金，也不会审批申请。")}</span></div>
+          <div className="flex flex-wrap items-center justify-between gap-3 text-[13.5px]"><span>{T("Modo", "Mode", "模式")}</span><div role="group" className="inline-flex rounded-lg bg-sunk p-0.5">{(["off", "suggest", "act"] as Pilot[]).map((m) => <button key={m} type="button" aria-pressed={c.pilot === m} onClick={() => setAi({ pilot: m })} className={"rounded-md px-2.5 py-1 text-[12.5px] font-medium " + (c.pilot === m ? "bg-panel text-ink ring-1 ring-line" : "text-ink2")}>{({ off: T("Desligado", "Off", "关闭"), suggest: T("Sugerir", "Suggest", "建议"), act: T("Agir sozinho", "Act on its own", "自主执行") } as Record<Pilot, string>)[m]}</button>)}</div></div>
+          <label className="flex items-center justify-between gap-3 text-[13.5px]"><span>{T("A cada (minutos)", "Every (minutes)", "间隔（分钟）")}</span><select value={c.pilotEvery} onChange={(e) => setAi({ pilotEvery: +e.target.value })} className="h-9 rounded-lg border border-line2 bg-panel px-2 text-[13px]">{[15, 30, 60, 120, 240].map((m) => <option key={m} value={m}>{m}</option>)}</select></label>
         </div>
 
         <div className="flex flex-col gap-3 rounded-xl border border-line p-3.5">
@@ -66,7 +70,7 @@ export function AiSettingsDialog() {
           <ShieldCheck className="mt-0.5 h-4 w-4 flex-none text-ok" />
           <div>
             <p>{T("A chave fica salva só neste navegador (armazenamento local), até você removê-la ou limpar os dados do site. Ela nunca vai para o arquivo HTML, para a exportação de dados nem para a trilha de auditoria, então compartilhar o arquivo não expõe a chave.", "The key is saved in this browser only (local storage) until you remove it or clear the site data. It never goes into the HTML file, the data export or the audit log, so sharing the file does not expose it.", "密钥仅保存在此浏览器的本地存储中，直到您删除或清除网站数据。它不会写入 HTML 文件、数据导出或审计日志，因此分享文件不会泄露密钥。")}</p>
-            <p className="mt-1.5">{T("Cada pessoa usa a própria chave no próprio navegador. Para um time inteiro, aponte o endereço para um proxy seu que guarde a chave no servidor. Ao perguntar, um resumo dos dados do painel é enviado à Anthropic.", "Each person uses their own key in their own browser. For a whole team, point the endpoint to your own proxy that keeps the key on a server. When you ask, a summary of the panel's data is sent to Anthropic.", "每个人在自己的浏览器中使用自己的密钥。团队使用时，请将地址指向您自己的代理，由服务器保存密钥。提问时，面板数据摘要会发送给 Anthropic。")}</p>
+            <p className="mt-1.5">{T("Cada pessoa usa a própria chave no próprio navegador. Para um time inteiro, aponte o endereço para um proxy seu que guarde a chave no servidor (no Vercel: ANTHROPIC_API_KEY em Settings → Environment Variables). Ao perguntar, um resumo dos dados do painel é enviado à Anthropic. Com Opus 5.5 e Sonnet 5.5, se o modelo recusar um pedido, a API tenta um modelo reserva automaticamente.", "Each person uses their own key in their own browser. For a whole team, point the endpoint to your own proxy that keeps the key on a server (on Vercel: ANTHROPIC_API_KEY in Settings → Environment Variables). When you ask, a summary of the panel's data is sent to Anthropic. With Opus 5.5 and Sonnet 5.5, if the model declines a request, the API retries on a fallback model automatically.", "每个人在自己的浏览器中使用自己的密钥。团队使用时，请将地址指向您自己的代理，由服务器保存密钥（Vercel：在 Settings → Environment Variables 中设置 ANTHROPIC_API_KEY）。提问时，面板数据摘要会发送给 Anthropic。使用 Opus 5.5 和 Sonnet 5.5 时，若模型拒绝请求，API 会自动改用备用模型。")}</p>
           </div>
         </div>
       </DialogContent>

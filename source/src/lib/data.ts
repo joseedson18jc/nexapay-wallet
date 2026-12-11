@@ -5,7 +5,7 @@ export type Ccy = "BRL" | "USD" | "CNY" | "ARS";
 export type Bal = { BRL: number; USD: number; CNY: number };
 export type RoleId = "admin" | "comp" | "kyb" | "pay" | "cs";
 export type OpId = "ZW" | "LN" | "WQ" | "LY" | "CJ" | "SL" | "AS";
-export type Actor = OpId | "S" | "C";
+export type Actor = OpId | "S" | "C" | "AI";
 export type Risk = "high" | "medium" | "low";
 export type TierK = "std" | "adv" | "key";
 export type RouteK = "BRL-USD" | "BRL-CNY" | "USD-CNY" | "USD-USD" | "BRL-PIX" | "USD-ARS";
@@ -55,7 +55,7 @@ export interface Appr {
   id: string; kind: ApprKind; ref: string; what: L3; why?: string; by: OpId; at: number; st: "pending" | "approved" | "rejected"; ok?: OpId; okAt?: number;
   p: { tier?: TierK; perTx?: number; daily?: number; monthly?: number; cust?: string; to?: string; route?: RouteK; mid?: number; spread?: number; fee?: number; on?: boolean; k?: string; amt?: number; side?: "seller" | "buyer" };
 }
-export type AuditCat = "kyb" | "freeze" | "lim" | "refund" | "sid" | "staff" | "sys" | "pay" | "fx" | "funds" | "comp" | "esc";
+export type AuditCat = "kyb" | "freeze" | "lim" | "refund" | "sid" | "staff" | "sys" | "pay" | "fx" | "funds" | "comp" | "esc" | "ai" | "radar";
 export interface Audit { t: number; op: Actor; cat: AuditCat; a: L3; ref: string; why?: string | L3; eyes?: "none" | "pending" | OpId }
 export interface Escrow {
   id: string; cust: string; sid: string; ccy: Ccy; amt: number; cond: "insp" | "bl"; ms: "production" | "transit" | "inspect" | "dispute" | "done";
@@ -98,6 +98,10 @@ export interface State {
   versions: { app: L3; v: string; min: string }[];
   escrows: Escrow[]; base: Base; sess: Sess; share: number; anchor: number;
   riskp: { z: number; volCny: number; volBrl: number; conf: number; h: number; tol: number };
+  /** Claude autopilot: goals, its own alerts and tasks, forecast stress and an activity log (see lib/aiops.ts). Optional: older saves have none. */
+  ai?: import("./aiops").AiOps;
+  /** Prospect radar: pipeline stage, notes, AI account briefs and AI-found prospects (see lib/radar.ts). */
+  radar?: import("./radar").RadarState;
 }
 
 // ========== PEOPLE AND PERMISSIONS (demo) ==========

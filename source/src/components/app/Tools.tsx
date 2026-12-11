@@ -1,11 +1,13 @@
 import React from "react";
-import { ArrowRight, ArrowUp, Copy, Download, Printer, RotateCcw, Search, Sparkles, Upload } from "lucide-react";
+import { ArrowRight, ArrowUp, Copy, Download, Printer, RotateCcw, Search, Sparkles, Square, Undo2, Upload } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { T, TA, esc, fmtD, money } from "@/lib/i18n";
 import { ROUTE_L, TIER_L, quoteFund, quotePay } from "@/lib/data";
 import { app, go, setUI, useApp } from "@/lib/store";
 import { runForecast } from "@/lib/forecast";
-import { aiReady, aiSource, callClaude, chatSystem, mdLite, useAi } from "@/lib/claude";
+import { NOT_CONFIGURED, aiErr, aiFull, aiOff, aiReady, aiSource, callClaude, chatSystem, mdLite, modelName, useAi } from "@/lib/claude";
+import { chatTurn, newChat, type Chat, type Cite } from "@/lib/agent";
+import { TOOLS as AI_TOOLS, ops, undo } from "@/lib/aiops";
 import { POOL_PREV, actions, alertsOpen, excOpen, kybOpen, opName, overview, pendingAppr, search, cnProjection, riskReg } from "@/lib/domain";
 import { canSave, copyText, deliver, inFrame, saveFile } from "@/lib/files";
 import * as A from "@/lib/actions";
@@ -40,47 +42,82 @@ const KB: [RegExp, () => string][] = [
   [/o que [ée]|what is|produto|product|nexapay|wallet|carteira|是什么|产品|钱包/i, () => T("NexaPay Trading Wallet: uma carteira empresarial para o comércio China–Brasil. Uma conta, três moedas (BRL, USD, CNY), aporte por Pix e um console de operações; custódia, câmbio e pagamento por parceiros licenciados.", "NexaPay Trading Wallet: a business wallet for China–Brazil trade. One account, three currencies (BRL, USD, CNY), Pix funding and an operations console; custody, FX and payment by licensed partners.", "NexaPay Trading Wallet：面向中巴贸易的企业钱包。一个账户、三种货币（BRL、USD、CNY）、Pix 入金与运营控制台；托管、换汇与付款由持牌合作方执行。")],
 ];
 const SUGG: [string, string, string][] = [["Para onde vai o risco?", "Where is risk heading?", "风险走向如何？"], ["Onde estão os gráficos de risco?", "Where are the risk charts?", "风险图表在哪里？"], ["O que pede ação hoje?", "What needs action today?", "今天有哪些待处理事项？"], ["Como é calculado o aporte?", "How is funding calculated?", "入金如何计算？"], ["Quais são os limites?", "What are the limits?", "限额是多少？"], ["Como funciona a regra de 4 olhos?", "How does the four-eyes rule work?", "四眼原则如何运作？"], ["E se faltar um documento?", "What if a document is missing?", "缺少文件怎么办？"]];
-type Msg_ = { who: "user" | "bot"; html: string; chips?: boolean; ai?: boolean; wait?: boolean };
+
+type ToolChip = { label: string; ok: boolean; act?: string; msg: string };
+type Msg_ = { who: "user" | "bot"; html: string; chips?: boolean; ai?: boolean; wait?: boolean; tools?: ToolChip[]; cites?: Cite[]; q?: string[] };
 const hello = (): Msg_ => ({ who: "bot", html: T("Pergunte sobre o produto, as regras ou a operação de hoje. Respondo com o material da proposta e os números atuais.", "Ask about the product, the rules or today's operation. I answer from the proposal material and the current numbers.", "可以询问产品、规则或今日运营。我根据提案资料和当前数据作答。"), chips: true });
+const SUGG_AI: [string, string, string][] = [["Defina metas realistas para hoje", "Set realistic goals for today", "为今天设定合理目标"], ["Quem do radar devo procurar primeiro?", "Who on the radar should I approach first?", "雷达上应优先联系谁？"], ["Confira se o VaR está certo", "Check the VaR is right", "检查 VaR 是否正确"]];
 
 export function AssistantSheet() {
   const { UI } = useApp();
   const [log, setLog] = React.useState<Msg_[]>([]), [q, setQ] = React.useState(""), end = React.useRef<HTMLDivElement>(null), open = UI.dlg === "assistant";
   React.useEffect(() => { if (open && !log.length) setLog([hello()]); }, [open, log.length]);
   React.useEffect(() => { end.current?.scrollIntoView({ block: "end" }); }, [log]);
-  const ai = useAi(), [busy, setBusy] = React.useState(false), hist = React.useRef<{ role: "user" | "assistant"; content: string }[]>([]);
+  const ai = useAi(), [busy, setBusy] = React.useState(false), hist = React.useRef<{ role: "user" | "assistant"; content: string }[]>([]), chat = React.useRef<Chat>(newChat()), ctl = React.useRef<AbortController | null>(null);
+  const full = aiFull(ai);
   const local = (s: string): Msg_ => { const hit = KB.find((k) => k[0].test(s)); return hit ? { who: "bot", html: hit[1]() } : { who: "bot", html: T("Não encontrei isso no material. Tente:", "I couldn't find that in the material. Try:", "资料中未找到相关内容。试试："), chips: true }; };
+  const patch = (f: (m: Msg_) => Msg_) => setLog((l) => [...l.slice(0, -1), f(l[l.length - 1])]);
   const ask = async (s: string) => {
     s = s.trim(); if (!s || busy) return; setQ("");
-    if (!aiReady(ai)) { setLog((l) => [...l, { who: "user", html: esc(s) }, local(s)]); return; }
-    setLog((l) => [...l, { who: "user", html: esc(s) }, { who: "bot", html: "…", ai: true, wait: true }]); setBusy(true);
+    if (!aiReady(ai)) { setLog((l) => [...l, { who: "user", html: esc(s) }, aiOff(ai) ? { ...local(s), html: "<b>" + esc(NOT_CONFIGURED()) + "</b><br/>" + local(s).html } : local(s)]); return; }
+    setLog((l) => [...l, { who: "user", html: esc(s) }, { who: "bot", html: "", ai: true, wait: true, tools: [], q: [] }]); setBusy(true);
     try {
-      const f = runForecast({ h: 14, conf: 90, vol: 1, shift: 0, seed: 7 });
-      hist.current = [...hist.current, { role: "user" as const, content: s }].slice(-12);
-      const r = await callClaude(chatSystem(f), hist.current, 900);
-      hist.current = [...hist.current, { role: "assistant" as const, content: r }];
-      setLog((l) => [...l.slice(0, -1), { who: "bot", html: mdLite(r), ai: true }]);
+      if (full) {
+        // Claude with tools and web search, streamed (lib/agent.ts).
+        let txt = ""; ctl.current = new AbortController();
+        const r = await chatTurn(chat.current, s, (e) => {
+          if (e.type === "text") { txt += e.delta; patch((m) => ({ ...m, wait: false, html: mdLite(txt) })); }
+          else if (e.type === "search") patch((m) => ({ ...m, q: [...(m.q || []), e.query] }));
+          else patch((m) => ({ ...m, tools: [...(m.tools || []), { label: e.name === "open_page" ? "→ " + String(e.input.page) : AI_TOOLS[e.name]?.sum(e.input) || e.name, ok: e.out.ok, act: e.out.ok && e.name !== "open_page" ? e.out.id : undefined, msg: e.out.msg }] }));
+        }, ctl.current.signal);
+        patch((m) => ({ ...m, wait: false, html: mdLite(r.text || (m.tools?.length ? T("Feito.", "Done.", "已完成。") : "…")), cites: r.cites }));
+      } else {
+        const f = runForecast({ h: 14, conf: 90, vol: 1, shift: 0, seed: 7 });
+        hist.current = [...hist.current, { role: "user" as const, content: s }];
+        const r = await callClaude(chatSystem(f), hist.current, 900);
+        hist.current = [...hist.current, { role: "assistant" as const, content: r }];
+        patch((m) => ({ ...m, wait: false, html: mdLite(r) }));
+      }
     } catch (e) {
-      hist.current = hist.current.slice(0, -1);
-      setLog((l) => [...l.slice(0, -1), { who: "bot", html: "<b>" + esc((e as Error).message) + "</b><br/>" + T("Resposta local:", "Local answer:", "本地回答：") + "<br/>" + local(s).html }]);
+      if (!full) hist.current = hist.current.slice(0, -1);
+      const er = aiErr(e);
+      patch((m) => ({ ...m, ai: m.ai && !!m.html, wait: false, html: (m.html ? m.html + "<br/><br/>" : "") + "<b>" + esc(er.message) + "</b>" + (er.code === "aborted" ? "" : "<br/>" + T("Resposta local:", "Local answer:", "本地回答：") + "<br/>" + local(s).html) }));
     }
-    setBusy(false);
+    ctl.current = null; setBusy(false);
   };
+  const reset = () => { ctl.current?.abort(); hist.current = []; chat.current = newChat(); setLog([hello()]); };
+  const src = aiSource(ai) === "builtin" ? "claude.ai" : modelName(ai.model);
   return (
     <Sheet open={open} onOpenChange={(o) => setUI({ dlg: o ? "assistant" : null })}>
-      <SheetContent side="right" className="flex w-full flex-col gap-0 border-line bg-panel p-0 sm:max-w-[440px]">
-        <SheetHeader className="border-b border-line px-5 pb-3 pt-5 text-left"><SheetTitle className="font-display text-[18px]">{T("Assistente", "Assistant", "助手")}</SheetTitle><SheetDescription className="text-[13px] text-ink2">{aiReady(ai) ? <>{T("Claude conectado (" + (aiSource(ai) === "builtin" ? "claude.ai" : ai.model) + "): responde qualquer pergunta com os dados ao vivo.", "Claude connected (" + (aiSource(ai) === "builtin" ? "claude.ai" : ai.model) + "): answers any question with the live data.", "Claude 已连接（" + (aiSource(ai) === "builtin" ? "claude.ai" : ai.model) + "）：基于实时数据回答任何问题。")}</> : <>{T("Respostas locais com os números do painel. Para perguntas livres, ", "Local answers with the panel's numbers. For open questions, ", "使用面板数据的本地回答。如需自由提问，")}<button type="button" onClick={() => setUI({ dlg: "ai" })} className="font-semibold text-s7 underline underline-offset-2">{T("adicione sua chave da API", "add your API key", "请添加 API 密钥")}</button>.</>}</SheetDescription></SheetHeader>
+      <SheetContent side="right" className="flex w-full flex-col gap-0 border-line bg-panel p-0 sm:max-w-[460px]">
+        <SheetHeader className="border-b border-line px-5 pb-3 pt-5 text-left"><SheetTitle className="font-display text-[18px]">{T("Assistente", "Assistant", "助手")}</SheetTitle><SheetDescription className="text-[13px] text-ink2">{full ? T("Claude conectado (" + src + "): responde com os dados ao vivo, pesquisa na web e pode agir (metas, alertas, tarefas, radar). Tudo que ele mudar pode ser desfeito.", "Claude connected (" + src + "): answers with the live data, searches the web and can act (goals, alerts, tasks, radar). Anything it changes can be undone.", "Claude 已连接（" + src + "）：基于实时数据回答、可联网搜索并执行操作（目标、预警、任务、雷达），所有更改均可撤销。") : aiReady(ai) ? T("Claude conectado (" + src + "): responde qualquer pergunta com os dados ao vivo.", "Claude connected (" + src + "): answers any question with the live data.", "Claude 已连接（" + src + "）：基于实时数据回答任何问题。") : aiOff(ai) ? NOT_CONFIGURED() + " " + T("Respostas locais com os números do painel.", "Local answers with the panel's numbers.", "使用面板数据的本地回答。") : <>{T("Respostas locais com os números do painel. Para perguntas livres, ", "Local answers with the panel's numbers. For open questions, ", "使用面板数据的本地回答。如需自由提问，")}<button type="button" onClick={() => setUI({ dlg: "ai" })} className="font-semibold text-s7 underline underline-offset-2">{T("adicione sua chave da API", "add your API key", "请添加 API 密钥")}</button>.</>}</SheetDescription></SheetHeader>
         <div className="flex-1 overflow-y-auto px-5 py-4" aria-live="polite"><div className="flex flex-col gap-3">
-          {log.map((m, i) => <div key={i} className={cn("max-w-[92%] rounded-2xl px-3.5 py-2.5 text-[14px] leading-relaxed", m.who === "user" ? "self-end rounded-br-md bg-ink text-bg" : "self-start rounded-bl-md bg-sunk")}>{m.ai && <div className="mb-1 flex items-center gap-1 text-[11px] font-semibold text-s7"><Sparkles className="h-3 w-3" />Claude</div>}{m.wait ? <span className="inline-flex gap-1 py-1"><i className="h-1.5 w-1.5 animate-bounce rounded-full bg-ink3" /><i className="h-1.5 w-1.5 animate-bounce rounded-full bg-ink3 [animation-delay:.15s]" /><i className="h-1.5 w-1.5 animate-bounce rounded-full bg-ink3 [animation-delay:.3s]" /></span> : <div className="[&_b]:font-semibold" dangerouslySetInnerHTML={{ __html: m.html }} />}{m.chips && <div className="mt-2.5 flex flex-wrap gap-1.5">{SUGG.map((s, j) => <button key={j} type="button" onClick={() => ask(TA(s))} className="rounded-full border border-line2 bg-panel px-3 py-1.5 text-left text-[12.5px] font-medium hover:border-ink">{TA(s)}</button>)}</div>}</div>)}
+          {log.map((m, i) => <div key={i} className={cn("max-w-[94%] rounded-2xl px-3.5 py-2.5 text-[14px] leading-relaxed", m.who === "user" ? "self-end rounded-br-md bg-ink text-bg" : "self-start rounded-bl-md bg-sunk")}>
+            {m.ai && <div className="mb-1 flex items-center gap-1 text-[11px] font-semibold text-s7"><Sparkles className="h-3 w-3" />Claude</div>}
+            {m.q && m.q.length > 0 && <div className="mb-1.5 flex flex-wrap gap-1">{m.q.map((x, k) => <span key={k} className="rounded-full bg-info-soft px-2 py-0.5 text-[11.5px] text-info">🔎 {x}</span>)}</div>}
+            {m.wait && !m.html ? <span className="inline-flex gap-1 py-1"><i className="h-1.5 w-1.5 animate-bounce rounded-full bg-ink3" /><i className="h-1.5 w-1.5 animate-bounce rounded-full bg-ink3 [animation-delay:.15s]" /><i className="h-1.5 w-1.5 animate-bounce rounded-full bg-ink3 [animation-delay:.3s]" /></span> : <div className="[&_b]:font-semibold" dangerouslySetInnerHTML={{ __html: m.html }} />}
+            {m.tools && m.tools.length > 0 && <ul className="mt-2 flex flex-col gap-1">{m.tools.map((t, k) => <li key={k} className={cn("flex items-center gap-2 rounded-lg px-2 py-1 text-[12.5px]", t.ok ? "bg-panel ring-1 ring-line" : "bg-hot-soft text-hot")} title={t.msg}><span className="flex-1">{t.ok ? "✦ " : "✕ "}{t.label}</span>{t.act && <UndoBtn id={t.act} />}</li>)}</ul>}
+            {m.cites && m.cites.length > 0 && <ol className="mt-2 flex flex-col gap-0.5 border-t border-line pt-1.5 text-[11.5px]">{m.cites.map((c, k) => <li key={k}><a href={c.url} target="_blank" rel="noopener noreferrer" className="text-s7 hover:underline">{k + 1}. {c.title}</a></li>)}</ol>}
+            {m.chips && <div className="mt-2.5 flex flex-wrap gap-1.5">{(full ? [...SUGG_AI, ...SUGG.slice(0, 3)] : SUGG).map((s, j) => <button key={j} type="button" onClick={() => ask(TA(s))} className="rounded-full border border-line2 bg-panel px-3 py-1.5 text-left text-[12.5px] font-medium hover:border-ink">{TA(s)}</button>)}</div>}
+          </div>)}
           <div ref={end} /></div></div>
         <form className="flex items-end gap-2 border-t border-line px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3" onSubmit={(e) => { e.preventDefault(); ask(q); }}>
-          <button type="button" onClick={() => { hist.current = []; setLog([hello()]); }} className="grid h-10 w-10 flex-none place-items-center rounded-full text-ink3 hover:bg-sunk hover:text-ink" aria-label={T("Limpar conversa", "Clear conversation", "清空对话")}><RotateCcw className="h-4 w-4" /></button>
+          <button type="button" onClick={reset} className="grid h-10 w-10 flex-none place-items-center rounded-full text-ink3 hover:bg-sunk hover:text-ink" aria-label={T("Limpar conversa", "Clear conversation", "清空对话")}><RotateCcw className="h-4 w-4" /></button>
           <textarea rows={1} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask(q); } }} placeholder={T("Pergunte…", "Ask…", "请提问…")} className="max-h-28 min-h-10 flex-1 resize-none rounded-xl border border-line2 bg-panel px-3 py-2 text-[16px] outline-none focus:border-ink sm:text-sm" aria-label={T("Pergunta", "Question", "问题")} />
-          <button type="submit" disabled={!q.trim()} className="grid h-10 w-10 flex-none place-items-center rounded-full bg-ink text-bg disabled:opacity-40" aria-label={T("Enviar", "Send", "发送")}><ArrowUp className="h-4 w-4" /></button>
+          {busy && full ? <button type="button" onClick={() => ctl.current?.abort()} className="grid h-10 w-10 flex-none place-items-center rounded-full bg-ink text-bg" aria-label={T("Parar", "Stop", "停止")}><Square className="h-3.5 w-3.5" /></button>
+            : <button type="submit" disabled={!q.trim() || busy} className="grid h-10 w-10 flex-none place-items-center rounded-full bg-ink text-bg disabled:opacity-40" aria-label={T("Enviar", "Send", "发送")}><ArrowUp className="h-4 w-4" /></button>}
         </form>
       </SheetContent>
     </Sheet>
   );
+}
+/** Undo for one change Claude made from the chat; shows "undone" once reverted. */
+function UndoBtn({ id }: { id: string }) {
+  useApp();
+  const a = ops().log.find((x) => x.id === id);
+  if (!a) return null;
+  if (a.st !== "applied") return <span className="text-[11px] text-ink3">{a.st === "undone" ? T("desfeito", "undone", "已撤销") : a.st}</span>;
+  return <button type="button" onClick={() => undo(id)} className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11.5px] font-medium text-ink2 hover:bg-sunk hover:text-ink"><Undo2 className="h-3 w-3" />{T("Desfazer", "Undo", "撤销")}</button>;
 }
 
 // ========== GLOBAL SEARCH ==========

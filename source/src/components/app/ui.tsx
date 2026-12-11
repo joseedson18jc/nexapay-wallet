@@ -193,8 +193,8 @@ export function Formula({ label, code, note }: { label: string; code: string; no
 export const FigNote = ({ children }: { children: React.ReactNode }) => <p className="mt-1.5 text-[12px] leading-snug text-ink3">{children}</p>;
 
 export function Avatar({ op, className }: { op: string; className?: string }) {
-  const o = OPS.find((x) => x.id === op), t = o ? (o.zh ? o.zh[0] : o.n.split(" ").map((w) => w[0]).join("")) : op === "C" ? "C" : "S";
-  return <span title={o ? o.n : undefined} className={cn("grid h-6 w-6 flex-none place-items-center rounded-full bg-brand-soft text-[11px] font-bold text-ink ring-1 ring-line2", className)}>{t}</span>;
+  const o = OPS.find((x) => x.id === op), t = o ? (o.zh ? o.zh[0] : o.n.split(" ").map((w) => w[0]).join("")) : op === "C" ? "C" : op === "AI" ? "✦" : "S";
+  return <span title={o ? o.n : op === "AI" ? "Claude" : undefined} className={cn("grid h-6 w-6 flex-none place-items-center rounded-full text-[11px] font-bold ring-1", op === "AI" ? "bg-s7-soft text-s7 ring-s7" : "bg-brand-soft text-ink ring-line2", className)}>{t}</span>;
 }
 
 /** A note thread with an input; used by exceptions, cases and reconciliation differences. */
@@ -225,7 +225,13 @@ export function Stat({ l, v, sub, onClick, tone, foot }: { l: React.ReactNode; v
   );
 }
 /** Money with a small currency code, so long amounts fit in narrow cards. */
-export const Amt = ({ v, c, d = 2 }: { v: number; c: string; d?: number }) => { const t = new Intl.NumberFormat(loc(), { minimumFractionDigits: d, maximumFractionDigits: d }).format(v); return <span className="whitespace-nowrap"><span className="mr-1 text-[0.58em] font-semibold tracking-wide text-ink3">{c}</span>{t}</span>; };
+/** Six-figure amounts switch to compact notation (1,2 mi · 1.2M · 120万) so they stay inside the card; the full value is in the tooltip. */
+export const Amt = ({ v, c, d = 2 }: { v: number; c: string; d?: number }) => {
+  const big = Math.abs(v) >= 1e5;
+  const t = new Intl.NumberFormat(loc(), big ? { notation: "compact", minimumFractionDigits: 0, maximumFractionDigits: 2 } : { minimumFractionDigits: d, maximumFractionDigits: d }).format(v);
+  const full = big ? c + " " + new Intl.NumberFormat(loc(), { minimumFractionDigits: d, maximumFractionDigits: d }).format(v) : undefined;
+  return <span className="whitespace-nowrap" title={full}><span className="mr-1 text-[0.58em] font-semibold tracking-wide text-ink3">{c}</span>{t}</span>;
+};
 export const Delta = ({ v, l }: { v: number; l: string }) => <span className={cn("inline-flex items-center gap-1 text-[12.5px] font-semibold", v >= 0 ? "text-ok" : "text-hot")}>{v >= 0 ? "▲" : "▼"} {Math.abs(v).toFixed(1).replace(/\.0$/, "")}% <span className="font-normal text-ink3">{l}</span></span>;
 
 /** Phone frame shared by the buyer app, the seller app and the phase previews. */
