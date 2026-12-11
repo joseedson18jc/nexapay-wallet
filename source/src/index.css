@@ -113,3 +113,12 @@
 .tut-eq { transform-box: fill-box; transform-origin: center; animation: tuteq .9s ease-in-out infinite; }
 @keyframes tuteq { 50% { transform: scaleY(.4) } }
 @media (prefers-reduced-motion: reduce) { .tut-flow, .tut-eq { animation: none } }
+/* Radar page: rotating sweep, ping when the beam passes a company, scrolling signals strip */
+@keyframes rdspin { to { transform: rotate(360deg) } }
+.rd-sweep { transform-box: view-box; animation: rdspin 6s linear infinite; }
+@keyframes rdping { 0% { transform: scale(1); opacity: .85 } 25% { transform: scale(2.8); opacity: 0 } 100% { transform: scale(2.8); opacity: 0 } }
+.rd-ping { transform-box: fill-box; transform-origin: center; opacity: 0; animation: rdping 6s ease-out infinite; pointer-events: none; }
+@keyframes marquee { to { transform: translateX(calc(-50% - 4px)) } }
+.rd-marquee { animation: marquee 80s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .rd-sweep, .rd-ping, .rd-marquee { animation: none } .rd-sweep { opacity: 0 } }
+.rd-page .fig { font-variant-numeric: proportional-nums; }

@@ -37,7 +37,21 @@ Requests use adaptive thinking, prompt caching and server-side refusal fallbacks
 
 ## Client radar
 
-The 15 companies on the radar are real Brazilian importers, distributors and trading companies that match the ICP (registered company, imports from China and pays suppliers in USD/CNY, recurring orders, mid-to-large size without its own FX desk). Each has its fit score broken into six factors and links to its public sources. None is a client and nothing was confirmed with the companies: check before contacting anyone, and use business channels only. The list is visible to anyone who can open the site. Companies Claude finds are marked "found by Claude".
+**ICP:** a Brazilian company that imports US$2M–100M a year from China, pays dozens of Chinese suppliers every month in USD or CNY, and has no FX desk of its own. The page lists the four must-haves, what earns extra points, and who is out (individuals, companies in court-supervised restructuring, Chinese subsidiaries that pay their parent).
+
+The 32 companies on the radar are real Brazilian importers, distributors and trading companies in solar, auto parts, motorcycles, electronics, appliances, tools, lighting, home goods and trading. They are split into three tiers: core ICP, strategic accounts and channel partners. Each one has:
+- a fit score from six weighted factors (the weights can be changed on the page);
+- dated public signals with links;
+- an estimated yearly payment volume to China, with its basis and a confidence level;
+- the revenue it could bring NexaPay.
+
+Revenue per account = estimated volume × share of that volume we aim for × our take per payment × USD/BRL rate.
+- The share is 25% by default; strategic accounts count 40% of it and channel partners 60%.
+- The take rate defaults to the console's BRL→CNY spread.
+- Both can be changed on the page, and the totals, the radar and the "where the money is" map update at once.
+- The pipeline weights each account by the odds of its sales stage.
+
+The volumes are planning estimates from public figures, not company data: confirm them on the first call. None of these companies is a client and nothing was confirmed with them: check before contacting anyone, and use business channels only. The list is visible to anyone who can open the site. Companies Claude finds are marked "found by Claude". The CSV export includes volume, confidence, basis and revenue.
 
 ## Notes
 - The tutorial opens on every new visit; visitors can skip it.
