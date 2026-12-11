@@ -1,6 +1,6 @@
 # NexaPay Trading Wallet
 
-Brazil ⇄ China B2B payments demo: buyer app, 11-module operations console, risk analytics with an AI forecast, escrow and trade-finance preview. Opens in Chinese with a short tutorial; light theme by default; Portuguese, English and Chinese.
+Brazil ⇄ China B2B payments demo: buyer app, 11-module operations console, risk analytics with an AI forecast, escrow and trade-finance preview. Opens in the visitor's browser language (Portuguese, English or Chinese; Portuguese otherwise; `?lang=pt|en|zh` forces one) with a short tutorial; light theme by default; Portuguese, English and Chinese.
 
 **All companies, amounts, rates and events are demo data. No transaction is real.**
 

@@ -19,7 +19,16 @@ function initLang(): Lang {
   let u: string | null = null; try { u = new URLSearchParams(location.search).get("lang"); } catch { /* no location */ }
   if (ok(u)) return u;
   const q = sess.get("nxp-lang");
-  return ok(q) ? q : "zh";
+  if (ok(q)) return q;
+  return browserLang() || "pt";
+}
+/** First of the visitor's browser languages that the app supports, if any. */
+function browserLang(): Lang | null {
+  try {
+    const ls = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language];
+    for (const l of ls) { const b = (l || "").toLowerCase().slice(0, 2); if (ok(b)) return b; }
+  } catch { /* no navigator */ }
+  return null;
 }
 
 let LANG: Lang = initLang();
