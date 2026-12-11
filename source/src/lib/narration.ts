@@ -1,0 +1,134 @@
+/**
+ * Spoken explanations, one per section: what it is for, how to use it, which figures to check.
+ * Written in the three languages of the panel; a few lines carry live numbers.
+ */
+import type { L3 } from "./i18n";
+
+const L = (pt: string, en: string, zh: string): L3 => [pt, en, zh];
+
+export const NARR: Record<string, () => L3> = {
+  // ---------- pages ----------
+  "p-overview": () => L(
+    "Esta é a visão geral da operação de hoje. No topo, os destaques ao vivo mostram o que pede atenção; toque em qualquer um para ir direto ao módulo certo. Logo abaixo, confira os pagamentos do dia, os valores pagos em dólar e em yuan, e as empresas aguardando verificação. Use o seletor de operador no topo para testar permissões e a regra de duas pessoas.",
+    "This is the overview of today's operation. At the top, the live insights show what needs attention; tap any of them to jump to the right module. Below, check today's payments, the amounts paid in dollars and in yuan, and the businesses waiting for verification. Use the operator switch at the top to test permissions and the two-person rule.",
+    "这是今日运营总览。顶部的实时洞察显示需要关注的事项，点击任意一项即可进入对应模块。下方可查看今日付款、美元和人民币付款金额，以及等待验证的企业。可在顶部切换操作员，测试权限和双人复核规则。"),
+  "p-case": () => L(
+    "Esta página explica por que a NexaPay existe. Ela mostra o tamanho do comércio entre China e Brasil, por que a transferência bancária tradicional é lenta e cara, e como o Pix mudou a expectativa das empresas. Use o comparador para mudar as premissas e ver a diferença de custo e de tempo.",
+    "This page explains why NexaPay exists. It shows the size of China–Brazil trade, why the traditional bank wire is slow and expensive, and how Pix changed what businesses expect. Use the comparison to change the assumptions and see the difference in cost and time.",
+    "本页说明 NexaPay 存在的意义：中巴贸易规模、传统电汇为何慢且贵，以及 Pix 如何改变企业的预期。可使用比较工具调整假设，查看成本和时间的差异。"),
+  "p-buyer": () => L(
+    "Aqui você vê o aplicativo do comprador brasileiro, passo a passo. Primeiro a empresa é verificada, depois abre a conta em dólar, faz o aporte por Pix, escolhe o fornecedor, confere a cotação e confirma o pagamento. Cada ação aqui gera dados reais no console, então você pode acompanhar o mesmo pagamento do outro lado.",
+    "Here you see the Brazilian buyer's app, step by step. First the business is verified, then it opens the dollar account, funds it by Pix, picks the supplier, checks the quote and confirms the payment. Every action here creates real data in the console, so you can follow the same payment from the other side.",
+    "这里逐步展示巴西买方的应用：先验证企业，再开立美元账户、通过 Pix 充值、选择供应商、确认报价并完成付款。这里的每个操作都会在控制台生成真实数据，可以从另一侧跟踪同一笔付款。"),
+  "p-console": () => L(
+    "Este é o console de operações, onde o time trabalha todos os dias. Escolha um módulo na lista ao lado ou nas abas. Cada módulo tem a operação no alto e a análise de risco logo abaixo, com gráficos e fórmulas. Decisões importantes exigem uma segunda pessoa e tudo entra na trilha de auditoria.",
+    "This is the operations console, where the team works every day. Pick a module from the side list or the tabs. Each module has its operations at the top and its risk analytics right below, with charts and formulas. Important decisions need a second person, and everything goes into the audit log.",
+    "这是团队每天工作的运营控制台。从侧边列表或标签中选择模块。每个模块上方是操作区，下方是带图表和公式的风险分析。重要决定需要第二人复核，所有操作都会记入审计日志。"),
+  "p-risk": () => L(
+    "Esta é a página de análise de risco. Comece pela previsão com IA, que mostra para onde cada risco está indo, as chances de cada evento e os cenários. Depois veja o registro de riscos e os painéis por módulo. O maior risco aparece no topo do registro.",
+    "This is the risk analytics page. Start with the AI forecast, which shows where each risk is heading, the odds of each event and the scenarios. Then look at the risk register and the panels for each module. The top risk is listed first in the register.",
+    "这是风险分析页面。先看 AI 预测，了解各项风险的走向、各事件的概率和情景；再查看风险登记和各模块面板。最高风险列于登记表首位。"),
+  "p-phases": () => L(
+    "Esta página mostra as próximas fases. Na fase dois, o dinheiro fica protegido em escrow e só é liberado quando as condições combinadas são cumpridas. Na fase três, o histórico de pagamentos permite oferecer crédito aos importadores. O espaço de trabalho é uma prévia que já funciona.",
+    "This page shows the next phases. In phase two, money is protected in escrow and released only when the agreed conditions are met. In phase three, the payment history lets partners offer credit to importers. The workspace is a preview that already works.",
+    "本页展示后续阶段。阶段二中，资金托管保护，只有满足约定条件才放款。阶段三中，付款记录可帮助合作方向进口商提供信贷。工作区是已可操作的预览。"),
+  // ---------- overview ----------
+  "o-today": () => L(
+    "Números de hoje mostra cada moeda separada, sem misturar totais. Confira as entradas por Pix em reais, os pagamentos em dólar e em yuan, a exposição cambial e as diferenças de conciliação. Toque em um número para abrir o módulo responsável.",
+    "Today's numbers shows each currency on its own, with no blended totals. Check the Pix inflows in reais, the payments in dollars and in yuan, the FX exposure and the reconciliation differences. Tap a figure to open the module that handles it.",
+    "今日数据按币种分别显示，不合并汇总。查看雷亚尔 Pix 入金、美元与人民币付款、汇率敞口和对账差异。点击数字即可打开对应模块。"),
+  "o-todo": () => L(
+    "A lista de tarefas junta tudo o que precisa de alguém: verificações de empresas, documentos, exceções e aprovações. Os itens estão ordenados por urgência. Toque no botão de cada item para resolver no lugar certo.",
+    "The to-do list gathers everything that needs someone: business checks, documents, exceptions and approvals. Items are sorted by urgency. Tap each item's button to handle it in the right place.",
+    "待办列表汇总所有需要处理的事项：企业审核、文件、异常和审批，按紧急程度排序。点击每项的按钮即可在对应位置处理。"),
+  "o-riskglance": () => L(
+    "Risco em resumo mostra os três maiores riscos pela matriz de probabilidade e impacto, e ao lado a previsão com IA para as próximas duas semanas. Barras vermelhas indicam chance alta. Abra a previsão para ver os detalhes e os cenários.",
+    "Risk at a glance shows the three largest risks by the likelihood and impact matrix, and next to it the AI forecast for the next two weeks. Red bars mean high odds. Open the forecast to see the details and the scenarios.",
+    "风险概览按可能性与影响矩阵列出三项最大风险，旁边是未来两周的 AI 预测。红色条表示概率高。打开预测可查看详情与情景。"),
+  "o-priority": () => L(
+    "Aqui as pendências aparecem agrupadas por prioridade. Comece pelas de prioridade alta, que têm prazo mais curto ou risco maior.",
+    "Here the pending items are grouped by priority. Start with the high-priority ones, which have the shortest deadline or the highest risk.",
+    "这里按优先级分组列出待办事项。先处理高优先级事项，它们期限最短或风险最高。"),
+  "o-balances": () => L(
+    "Saldos nos parceiros mostra quanto dinheiro está em cada parceiro: reais no Brasil, dólares na conta americana e yuan na China. Fique de olho na linha de segurança do parceiro na China: abaixo dela, transfira fundos antes que os pagamentos parem.",
+    "Partner balances shows how much money sits with each partner: reais in Brazil, dollars in the US account and yuan in China. Watch the China partner's safety line: below it, move funds before payouts stop.",
+    "合作方头寸显示各合作方持有的资金：巴西的雷亚尔、美国账户的美元和中国的人民币。请关注中国合作方的安全线：低于安全线时，需在付款中断前调拨资金。"),
+  "o-perday": () => L(
+    "Este gráfico mostra quantos pagamentos foram feitos por dia nos últimos trinta dias. A barra laranja é o dia de hoje. Use para perceber o ritmo da semana e picos fora do normal.",
+    "This chart shows how many payments were made each day over the last thirty days. The orange bar is today. Use it to see the weekly rhythm and unusual peaks.",
+    "该图显示近三十天每天的付款笔数，橙色柱为今天。可用来观察每周节奏和异常峰值。"),
+  "o-minute": () => L(
+    "Em um minuto resume o vídeo da proposta: o mercado, o problema, a referência do Pix, o objetivo, o produto e o roteiro em três fases.",
+    "In one minute sums up the proposal video: the market, the problem, the Pix reference, the goal, the product and the three-phase roadmap.",
+    "一分钟了解汇总提案视频：市场、问题、Pix 参照、目标、产品以及三阶段路线图。"),
+  "o-who": () => L(
+    "Este diagrama mostra quem participa e como o dinheiro anda: do comprador no Brasil, pelo Pix e pela conta em dólar, até o parceiro na China e o fornecedor. As linhas tracejadas são a supervisão do console em cada etapa.",
+    "This diagram shows who is involved and how the money moves: from the buyer in Brazil, through Pix and the dollar account, to the China partner and the supplier. The dashed lines are the console's oversight at each step.",
+    "该图展示参与方及资金流向：从巴西买方，经 Pix 和美元账户，到中国合作方和供应商。虚线表示控制台对每一步的监督。"),
+  // ---------- case ----------
+  "c-corridor": () => L("O corredor mostra o tamanho do comércio entre China e Brasil e quanto o Brasil importa da China. São os números que justificam o produto.", "The corridor shows the size of China–Brazil trade and how much Brazil imports from China. These are the figures behind the product.", "贸易通道展示中巴贸易规模以及巴西自中国的进口额，这些数据是产品的依据。"),
+  "c-problem": () => L("Aqui você vê por que a transferência bancária é cara: cada banco no caminho cobra tarifa e adiciona atraso. Mude as premissas para comparar com a NexaPay.", "Here you see why the bank wire is expensive: every bank along the way charges a fee and adds delay. Change the assumptions to compare with NexaPay.", "这里说明电汇为何昂贵：沿途每家银行都会收费并增加延迟。调整假设即可与 NexaPay 比较。"),
+  "c-pix": () => L("O Pix mostra o que as empresas brasileiras já esperam: pagamento instantâneo, vinte e quatro horas por dia. É essa experiência que a NexaPay leva ao pagamento internacional.", "Pix shows what Brazilian businesses already expect: instant payment, twenty-four hours a day. That is the experience NexaPay brings to cross-border payments.", "Pix 体现了巴西企业已有的期望：全天候即时付款。NexaPay 将这种体验带到跨境付款。"),
+  "c-phases": () => L("As três fases: pagar, proteger e financiar. Hoje o foco é a primeira.", "The three phases: pay, protect and finance. Today's focus is the first.", "三个阶段：支付、保障和融资。目前重点是第一阶段。"),
+  "c-how": () => L("Este diagrama mostra como o dinheiro anda e onde o console supervisiona cada passo.", "This diagram shows how the money moves and where the console oversees each step.", "该图展示资金流向以及控制台监督每一步的位置。"),
+  // ---------- buyer ----------
+  "b-steps": () => L("Os oito passos do comprador: verificar a empresa, abrir a conta, fazer o aporte, adicionar o fornecedor, escolher a moeda, revisar, confirmar e acompanhar. Os passos três a oito se repetem em cada pagamento.", "The buyer's eight steps: verify the business, open the account, fund it, add the supplier, choose the currency, review, confirm and track. Steps three to eight repeat for each payment.", "买方的八个步骤：验证企业、开户、充值、添加供应商、选择币种、复核、确认和跟踪。第三至第八步每次付款都会重复。"),
+  // ---------- phases ----------
+  "ph-escrow": () => L("O escrow protege o comprador e o vendedor: o dinheiro fica travado até a condição combinada, como a entrega ou a inspeção, ser comprovada.", "Escrow protects buyer and seller: the money stays locked until the agreed condition, such as delivery or inspection, is proven.", "托管同时保护买卖双方：资金锁定，直到约定条件（如交货或检验）得到证明。"),
+  "ph-workspace": () => L("Na área de trabalho de escrow, cada coluna é um estado: travado, aguardando liberação, em disputa e concluído. Use os botões de cada cartão para avançar. Liberações e devoluções em disputa exigem uma segunda pessoa.", "In the escrow workspace each column is a state: locked, awaiting release, in dispute and completed. Use each card's buttons to move it on. Releases and refunds in a dispute need a second person.", "托管工作区每一列代表一个状态：锁定、待放款、争议中、已完成。使用卡片上的按钮推进。争议中的放款和退款需第二人批准。"),
+  "ph-app": () => L("Aqui você vê como o comprador acompanha o escrow pelo aplicativo.", "Here you see how the buyer follows the escrow in the app.", "这里展示买方如何在应用中跟踪托管。"),
+  "ph-finance": () => L("Na fase três, o histórico verificado de pagamentos vira base para crédito: financiamento de faturas e capital de giro com credores parceiros.", "In phase three, the verified payment history becomes the basis for credit: invoice financing and working capital with partner lenders.", "在阶段三，经核验的付款记录将成为信贷基础：与合作放款机构提供发票融资和营运资金。"),
+  "ph-roadmap": () => L("O roteiro resume as três fases e o status de cada uma no vídeo da proposta.", "The roadmap sums up the three phases and the status of each in the proposal video.", "路线图汇总三个阶段及其在提案视频中的状态。"),
+  // ---------- console modules ----------
+  "m-kyb": () => L(
+    "Revisão de empresas é o primeiro portão. Escolha um caso na fila, confira cadastro, documentos, sócios e sanções numa só página, e decida: aprovar, pedir informação ou rejeitar. Casos de risco alto precisam de um segundo revisor. Atenção ao prazo de cada caso.",
+    "Business review is the first gate. Pick a case from the queue, check registry data, documents, owners and sanctions on one page, then decide: approve, request information or reject. High-risk cases need a second reviewer. Watch each case's deadline.",
+    "企业审核是第一道关口。从队列选择案件，在一页内核对登记信息、文件、股东和制裁筛查，然后决定：批准、要求补充信息或拒绝。高风险案件需第二位审核人。请注意各案件期限。"),
+  "m-pay": () => L(
+    "O monitor de pagamentos mostra cada pagamento em cinco etapas, do pedido ao crédito ao fornecedor. Filtre por status, abra um pagamento para ver a linha do tempo, os documentos e o recibo. Os pagamentos que pedem documento têm prazo.",
+    "The payment monitor shows each payment in five stages, from request to supplier credit. Filter by status and open a payment to see its timeline, documents and receipt. Payments waiting for documents have a deadline.",
+    "付款监控将每笔付款分为五个阶段，从发起到供应商入账。可按状态筛选，打开付款查看时间线、文件和回单。待补件的付款有期限。"),
+  "m-exc": () => L(
+    "Exceções reúne pagamentos que falharam, travaram ou chegaram com valor diferente. Abra cada caso, registre uma nota, consulte o parceiro e decida entre tentar de novo ou devolver. Devoluções precisam de uma segunda pessoa.",
+    "Exceptions gathers payments that failed, got stuck or arrived with a different amount. Open each case, write a note, query the partner and decide whether to retry or refund. Refunds need a second person.",
+    "异常模块汇总失败、卡单或金额不符的付款。打开每个案件，记录备注，向合作方查询，再决定重试或退款。退款需第二人批准。"),
+  "m-fx": () => L(
+    "Câmbio e tarifas define a taxa de referência, o spread e a tarifa de cada rota. A taxa ao cliente é a de referência com o spread aplicado. Confira os exemplos para ver quanto o cliente recebe e paga. Mudanças de preço só valem depois que outra pessoa aprova.",
+    "FX and fees sets each route's mid rate, spread and fee. The customer rate is the mid rate with the spread applied. Check the worked examples to see what the customer receives and pays. Price changes take effect only after another person approves.",
+    "汇率与费用模块设定各路线的中间价、点差和费用。客户汇率为中间价加点差。查看示例了解客户实际收付金额。价格变更须经他人批准后生效。"),
+  "m-limits": () => L(
+    "Limites e regras define quanto cada nível de cliente pode pagar por pagamento, por dia e por mês, e as regras de monitoramento. Propostas de mudança ficam pendentes até outra pessoa revisar. Abaixo, a análise de risco mostra o uso dos limites por cliente e por nível.",
+    "Limits and rules sets how much each customer tier can pay per payment, per day and per month, plus the monitoring rules. Proposed changes wait until another person reviews them. Below, the risk analytics show limit usage by customer and by tier.",
+    "限额与规则设定各客户等级的单笔、每日和每月限额，以及监控规则。变更提案需他人复核后生效。下方风险分析显示按客户和等级的限额使用情况。"),
+  "m-pool": () => L(
+    "O pool de receita soma tarifas e margem de câmbio, desconta os custos diretos e divide o resultado entre a NexaPay e o parceiro. Veja a contribuição por rota e, no fim, o retorno de cada cliente: receita menos custo direto, dividido pelo custo direto.",
+    "The revenue pool adds fees and FX margin, takes away direct costs and splits the result between NexaPay and the partner. See the contribution by route and, at the end, each customer's return: revenue minus direct cost, divided by direct cost.",
+    "收入池汇总费用与汇率差价，扣除直接成本后在 NexaPay 与合作方之间分配。可按路线查看贡献，最后查看每个客户的回报：收入减直接成本，再除以直接成本。"),
+  "m-sup": () => L("Fornecedores lista os vendedores na China e na Argentina, com o estado da verificação, os canais de recebimento e as checagens pendentes.", "Suppliers lists the sellers in China and Argentina, with their verification status, payout channels and pending checks.", "供应商模块列出中国和阿根廷的卖方，包括验证状态、收款渠道和待处理检查。"),
+  "m-funds": () => L(
+    "Fundos e conciliação tem três partes: as entradas por Pix para identificar e casar com cada cliente, os saldos e transferências entre parceiros, e a conciliação diária que isola diferenças. Comece pelos Pix não identificados e pelas diferenças abertas.",
+    "Funds and reconciliation has three parts: the Pix inflows to identify and match to each customer, the balances and transfers between partners, and the daily reconciliation that isolates differences. Start with unidentified Pix and open differences.",
+    "资金与对账分三部分：识别并匹配客户的 Pix 入金、合作方间的头寸与调拨，以及隔离差异的每日对账。先处理未识别的 Pix 和未结差异。"),
+  "m-comp": () => L(
+    "Compliance e risco reúne os alertas de monitoramento, a triagem de sanções, os casos abertos e os pedidos de informação. Para cada alerta, decida: liberar, abrir caso ou pedir informação. A análise abaixo mostra a taxa de alertas contra a tolerância e a matriz de risco.",
+    "Compliance and risk gathers the monitoring alerts, sanctions screening, open cases and information requests. For each alert, decide: clear it, open a case or ask for information. The analytics below show the alert rate against tolerance and the risk matrix.",
+    "合规与风险模块汇总监控预警、制裁筛查、未结案件和信息请求。对每条预警可选择：解除、立案或要求补充信息。下方分析显示预警率与容忍度对比及风险矩阵。"),
+  "m-msg": () => L("Atendimento e mensagens mostra as conversas com clientes e fornecedores. Responda e marque cada conversa como resolvida.", "Service and messages shows conversations with customers and suppliers. Reply and mark each conversation as resolved.", "客服与消息显示与客户和供应商的对话。回复后可将对话标记为已解决。"),
+  "m-sys": () => L("Sistema mostra a equipe e os papéis, a matriz de permissões, a trilha de auditoria, os provedores conectados, as chaves e as versões dos aplicativos.", "System shows the team and roles, the permissions matrix, the audit log, the connected providers, the keys and the app versions.", "系统模块显示团队与角色、权限矩阵、审计日志、已连接的提供方、密钥和应用版本。"),
+  "m-risk": () => L("Esta é a análise de risco deste módulo. Cada gráfico tem a fórmula ao lado; passe o dedo ou o mouse sobre as barras para ver os valores.", "These are this module's risk analytics. Each chart has its formula next to it; hover or tap the bars to see the values.", "这是本模块的风险分析。每张图表旁都有公式；悬停或点击条形可查看数值。"),
+  // ---------- risk page ----------
+  "r-ai": () => L(
+    "A previsão com IA mostra para onde cada indicador vai. Escolha o horizonte, a confiança e o estresse no topo. Os cartões de tendência mostram a direção; os medidores mostram a chance de cada evento; o leque mostra a faixa provável. Na leitura do Claude, uma segunda opinião com ações sugeridas. Toque em Simular de novo para refazer o cálculo.",
+    "The AI forecast shows where each measure is heading. Choose the horizon, confidence and stress at the top. The trend cards show the direction; the gauges show the odds of each event; the fan chart shows the likely range. Claude's read gives a second opinion with suggested actions. Tap Run again to recompute.",
+    "AI 预测显示各指标的走向。在顶部选择预测期、置信度和压力。趋势卡显示方向，仪表显示各事件概率，扇形图显示可能区间。Claude 的解读提供第二意见和建议行动。点击“重新模拟”即可重新计算。"),
+  "r-reg": () => L("O registro de riscos dá uma nota de um a vinte e cinco para cada risco, multiplicando probabilidade por impacto. Comece pelos vermelhos e abra o módulo de cada um.", "The risk register scores each risk from one to twenty-five, multiplying likelihood by impact. Start with the red ones and open each one's module.", "风险登记将可能性与影响相乘，给每项风险打 1 至 25 分。先处理红色风险，并打开其对应模块。"),
+  "r-comp": () => L("Monitoramento e matriz: a taxa de alertas por dia contra a tolerância, o mapa de clientes por pontuação e a matriz de probabilidade e impacto.", "Monitoring and matrix: the daily alert rate against tolerance, the customer score map and the likelihood and impact matrix.", "监控与矩阵：每日预警率与容忍度对比、客户评分图以及可能性与影响矩阵。"),
+  "r-kyb": () => L("O modelo de risco do KYB soma pesos de setor, país, estrutura societária e notícias para dar uma nota a cada empresa. Acima de cinquenta e cinco, o caso é de risco alto.", "The KYB risk model adds weights for sector, country, ownership structure and news to score each business. Above fifty-five the case is high risk.", "KYB 风险模型对行业、国家、股权结构和新闻加权求和，为每家企业评分。超过 55 分即为高风险。"),
+  "r-fx": () => L("Risco de mercado mostra a exposição em yuan a taxas travadas, a perda máxima provável, chamada VaR, e quanto o câmbio precisa se mover para zerar a margem.", "Market risk shows the yuan exposure at locked rates, the likely maximum loss, called VaR, and how far the rate must move to wipe out the margin.", "市场风险显示按锁定汇率计算的人民币敞口、可能的最大损失（VaR），以及汇率需变动多少才会抹平利差。"),
+  "r-limits": () => L("Uso dos limites mostra quanto de cada limite diário e mensal já foi usado, por cliente e por nível. Acima de noventa por cento, o cliente está perto de ser bloqueado.", "Limit usage shows how much of each daily and monthly limit is already used, by customer and by tier. Above ninety percent the customer is close to being blocked.", "限额使用显示按客户和等级已使用的每日与每月限额比例。超过 90% 意味着客户即将被限制。"),
+  "r-exc": () => L("Risco operacional mostra as falhas, os pagamentos travados e os documentos pendentes por dia, e a taxa de processamento direto.", "Operational risk shows failures, stuck payments and pending documents per day, and the straight-through rate.", "操作风险显示每日失败、卡单和待补件数量，以及直通处理率。"),
+  "r-funds": () => L("Liquidez e conciliação mostra se cada parceiro tem saldo para cobrir os pagamentos em trânsito e quantas diferenças de conciliação estão abertas.", "Liquidity and settlement shows whether each partner has enough balance to cover payments in flight and how many reconciliation differences are open.", "流动性与结算显示各合作方余额是否足以覆盖在途付款，以及未结对账差异数量。"),
+};
+/** Tutorial steps: spoken from the step text when no recording exists. */
+export function addNarr(k: string, f: () => L3) { if (!NARR[k]) NARR[k] = f; }
+export const narr = (k: string) => (NARR[k] ? NARR[k]() : null);

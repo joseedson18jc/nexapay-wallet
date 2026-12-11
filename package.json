@@ -1,0 +1,6 @@
+{
+  "name": "nexapay-wallet",
+  "private": true,
+  "type": "module",
+  "description": "NexaPay Trading Wallet: Brazil ⇄ China B2B payments demo app and operations console (static site + one Claude proxy function)."
+}

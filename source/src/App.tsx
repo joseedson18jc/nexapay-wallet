@@ -1,0 +1,215 @@
+import React from "react";
+import { Bell, ChevronDown, Menu, Search, X } from "lucide-react";
+import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
+import { NAV, TOOLS, openTool, LangSwitch } from "@/components/app/nav";
+import { cn } from "@/lib/utils";
+import { T, TA, getLang, when } from "@/lib/i18n";
+import { MODS, OPS, ROLES, type OpId } from "@/lib/data";
+import { app, go, setOperator, setUI, useApp } from "@/lib/store";
+import { actions, alertsOpen, apprGo, canApprove, goMod, modCounts, opName, pendingAppr } from "@/lib/domain";
+import { TooltipLayer } from "@/components/app/charts";
+import { Avatar, Logo } from "@/components/app/ui";
+import Overview from "@/components/app/Overview";
+import Case from "@/components/app/Case";
+import Buyer from "@/components/app/Buyer";
+import Console from "@/components/app/Console";
+import Phases from "@/components/app/Phases";
+import RiskPage from "@/components/app/RiskPage";
+import { AssistantSheet, BriefDialog, DataDialog, SearchDialog } from "@/components/app/Tools";
+import { AiSettingsDialog } from "@/components/app/AiSettings";
+import Deck from "@/components/app/Deck";
+import Tour, { tutorialSeen } from "@/components/app/Tour";
+
+const Brand = ({ compact }: { compact?: boolean }) => (
+  <button type="button" onClick={() => go({ page: "overview" })} className="flex min-w-0 items-center gap-2.5 text-left">
+    <Logo />
+    <span className="min-w-0 leading-tight">
+      <strong className="block font-display text-[16px] font-bold">NexaPay</strong>
+      {!compact && <span className="block truncate text-[12px] text-ink3">Trading Wallet · {T("Brasil ⇄ China", "Brazil ⇄ China", "巴西 ⇄ 中国")}</span>}
+    </span>
+  </button>
+);
+
+/** The side menu: pages, console modules, tools and language. Used by the fixed sidebar and by the slide-in drawer on phones. */
+function NavBody({ drawer }: { drawer?: boolean }) {
+  const { UI } = useApp();
+  const nAct = actions().length, cnt = modCounts();
+  const close = () => { if (drawer) setUI({ dlg: null }); };
+  return (
+    <>
+      <div className="px-4 pb-3 pt-4"><Brand /></div>
+      <nav className="flex-1 overflow-y-auto px-2.5 pb-3 no-sb" aria-label="Menu">
+        <ul className="flex flex-col gap-0.5">
+          {NAV.map((n) => {
+            const on = UI.page === n.page;
+            return (
+              <li key={n.page}>
+                <button type="button" onClick={() => { go({ page: n.page }); close(); }} aria-current={on ? "page" : undefined}
+                  className={cn("flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[14px] font-medium transition", on ? "bg-sunk text-ink" : "text-ink2 hover:bg-sunk hover:text-ink")}>
+                  <n.icon className={cn("h-[18px] w-[18px] flex-none", on ? "text-ink" : "text-ink3")} />
+                  <span className="min-w-0 flex-1"><span className="block truncate">{TA(n.l)}</span>{drawer && n.sub && <span className="block truncate text-[12px] font-normal text-ink3">{TA(n.sub)}</span>}</span>
+                  {n.page === "overview" && nAct > 0 && <span className="rounded-full bg-brand px-1.5 text-[11.5px] font-bold leading-[18px] text-brand-ink">{nAct}</span>}
+                </button>
+                {n.page === "console" && on && (
+                  <ul className="mb-1 ml-[21px] mt-0.5 border-l border-line pl-2">
+                    {MODS.map(([k, l]) => (
+                      <li key={k}>
+                        <button type="button" onClick={() => { go({ page: "console", mod: k }); close(); }} aria-current={UI.mod === k ? "location" : undefined}
+                          className={cn("flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px]", UI.mod === k ? "bg-brand-soft font-medium text-ink" : "text-ink2 hover:text-ink")}>
+                          <span className="flex-1 truncate">{TA(l)}</span>
+                          {cnt[k] ? <span className="text-[11.5px] font-semibold tabular-nums text-hot">{cnt[k]}</span> : null}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+        <div className="mt-5 px-2.5 pb-1 text-[12px] font-medium text-ink3">{T("Ferramentas", "Tools", "工具")}</div>
+        <ul className="flex flex-col gap-0.5">
+          {TOOLS.map((t) => (
+            <li key={t.k}><button type="button" onClick={() => { close(); openTool(t.k); }} className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[14px] text-ink2 transition hover:bg-sunk hover:text-ink"><t.icon className="h-[18px] w-[18px] flex-none text-ink3" /><span className="flex-1 truncate">{TA(t.l)}</span>{"kbd" in t && <kbd className="rounded border border-line2 px-1.5 text-[11px] text-ink3">{t.kbd}</kbd>}</button></li>
+          ))}
+        </ul>
+      </nav>
+      <div className="border-t border-line px-4 py-3">
+        <LangSwitch />
+        <p className="mt-2.5 text-[11.5px] leading-snug text-ink3">{T("Protótipo ilustrativo com dados de demonstração. Nenhuma transação é real. Versão de J.E.M.Costa.", "Illustrative prototype with demo data. No transaction is real. Version by J.E.M.Costa.", "使用演示数据的示意原型，无真实交易。本版本归 J.E.M.Costa 所有。")}</p>
+      </div>
+    </>
+  );
+}
+function Sidebar() {
+  return <aside className="fixed inset-y-0 left-0 z-40 hidden w-[232px] flex-col border-r border-line bg-panel md:flex lg:w-[252px]"><NavBody /></aside>;
+}
+/** On phones the same menu slides in from the left. */
+function SideDrawer() {
+  const { UI } = useApp();
+  return (
+    <Sheet open={UI.dlg === "more"} onOpenChange={(o) => setUI({ dlg: o ? "more" : null })}>
+      <SheetContent side="left" className="flex w-[300px] max-w-[86vw] flex-col gap-0 border-line bg-panel p-0 pb-[env(safe-area-inset-bottom)] [&>button]:hidden">
+        <SheetTitle className="sr-only">Menu</SheetTitle><SheetDescription className="sr-only">{T("Páginas, módulos e ferramentas", "Pages, modules and tools", "页面、模块与工具")}</SheetDescription>
+        <NavBody drawer />
+      </SheetContent>
+    </Sheet>
+  );
+}
+
+function OperatorSelect() {
+  const { S } = useApp();
+  const o = OPS.find((x) => x.id === S.op)!;
+  return (
+    <span className="relative flex h-9 min-w-0 max-w-[48vw] items-center gap-2 rounded-lg border border-line2 bg-panel pl-1.5 pr-2.5 hover:border-ink sm:max-w-[290px] [&:has(select:focus-visible)]:ring-2 [&:has(select:focus-visible)]:ring-hot-fill">
+      <Avatar op={o.id} />
+      <span className="min-w-0 truncate text-[13px]"><b className="font-semibold">{getLang() === "zh" && o.zh ? o.zh : o.n}</b><span className="hidden text-ink3 sm:inline"> · {TA(ROLES[o.role])}</span></span>
+      <ChevronDown className="h-4 w-4 flex-none text-ink3" />
+      <select value={S.op} onChange={(e) => setOperator(e.target.value as OpId)} aria-label={T("Operando como", "Acting as", "当前身份")} className="absolute inset-0 h-full w-full cursor-pointer opacity-0">
+        {OPS.map((x) => <option key={x.id} value={x.id}>{x.n + (x.zh ? " " + x.zh : "") + " · " + TA(ROLES[x.role])}</option>)}
+      </select>
+    </span>
+  );
+}
+
+function Bellbox() {
+  const { S } = useApp();
+  const [open, setOpen] = React.useState(false), ref = React.useRef<HTMLDivElement>(null);
+  React.useEffect(() => { if (!open) return; const f = (e: PointerEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); }; document.addEventListener("pointerdown", f); return () => document.removeEventListener("pointerdown", f); }, [open]);
+  const ap = pendingAppr(), mine = ap.filter((a) => canApprove(a)), al = alertsOpen().filter((a) => a.risk === "high" || a.kind === "sanc"), un = S.threads.filter((t) => t.unread);
+  const n = mine.length + al.length + un.length;
+  const item = (k: string, t: string, d: string, g: Parameters<typeof go>[0]) => <li key={k}><button type="button" onClick={() => { setOpen(false); go(g); }} className="flex w-full flex-col items-start gap-0.5 rounded-lg px-3 py-2 text-left hover:bg-sunk"><b className="text-[13px] leading-snug">{t}</b><span className="text-[12px] text-ink3">{d}</span></button></li>;
+  return (
+    <div ref={ref} className="relative">
+      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={T("Notificações", "Notifications", "通知")} className="relative grid h-9 w-9 place-items-center rounded-lg text-ink2 hover:bg-sunk hover:text-ink"><Bell className="h-[18px] w-[18px]" />{n > 0 && <span className="absolute right-1 top-1 min-w-[16px] rounded-full bg-hot-fill px-1 text-center text-[10px] font-bold leading-4 text-white">{n}</span>}</button>
+      {open && <div className="absolute right-0 top-11 z-50 w-[min(360px,calc(100vw-24px))] rounded-xl border border-line2 bg-panel p-2 shadow-pop">
+        <div className="px-3 pb-1 pt-1 text-[12px] font-semibold text-ink3">{T("Para você aprovar", "For you to approve", "待您批准")} · {mine.length}</div>
+        <ul>{mine.slice(0, 4).map((a) => item(a.id, TA(a.what), opName(a.by) + " · " + when(a.at), apprGo(a)))}{!mine.length && <li className="px-3 py-1.5 text-[12.5px] text-ink3">{ap.length ? T("Há pedidos, mas não para o seu papel.", "There are requests, but not for your role.", "有申请，但不属于您的角色。") : "—"}</li>}</ul>
+        <div className="px-3 pb-1 pt-2 text-[12px] font-semibold text-ink3">{T("Alertas altos", "High alerts", "高风险预警")} · {al.length}</div>
+        <ul>{al.slice(0, 3).map((a) => item(a.id, a.who, TA(a.rule), goMod("comp", a.id, a.kind === "sanc" ? "sanc" : "tm")))}</ul>
+        <div className="px-3 pb-1 pt-2 text-[12px] font-semibold text-ink3">{T("Mensagens", "Messages", "消息")} · {un.length}</div>
+        <ul>{un.slice(0, 3).map((t) => item(t.id, t.who, TA(t.subj), goMod("msg", t.id)))}</ul>
+      </div>}
+    </div>
+  );
+}
+
+function Topbar() {
+  return (
+    <header className="sticky top-0 z-30 border-b border-line bg-[color-mix(in_srgb,var(--bg)_90%,transparent)] backdrop-blur">
+      <div className="mx-auto flex h-14 max-w-[1280px] items-center gap-2 px-4 sm:gap-3 sm:px-6">
+        <button type="button" onClick={() => setUI({ dlg: "more" })} aria-label={T("Abrir menu", "Open menu", "打开菜单")} className="-ml-1.5 grid h-10 w-10 place-items-center rounded-lg text-ink hover:bg-sunk md:hidden"><Menu className="h-[22px] w-[22px]" /></button>
+        <div className="md:hidden"><Brand compact /></div>
+        <button type="button" onClick={() => setUI({ dlg: "search" })} className="hidden h-9 min-w-0 max-w-[380px] flex-1 items-center gap-2 rounded-lg border border-line2 bg-sunk px-3 text-left text-[13px] text-ink3 hover:border-ink md:flex"><Search className="h-4 w-4 flex-none" /><span className="flex-1 truncate">{T("Buscar empresa, Seller ID, referência", "Search business, Seller ID, reference", "搜索企业、Seller ID、编号")}</span><kbd className="rounded border border-line2 px-1.5 text-[10.5px]">⌘K</kbd></button>
+        <div className="ml-auto flex min-w-0 items-center gap-1.5 sm:gap-2">
+          <button type="button" onClick={() => setUI({ dlg: "search" })} aria-label={T("Buscar", "Search", "搜索")} className="grid h-9 w-9 place-items-center rounded-lg text-ink2 hover:bg-sunk md:hidden"><Search className="h-[18px] w-[18px]" /></button>
+          <Bellbox />
+          <OperatorSelect />
+          <claude-people></claude-people>
+          <claude-comment></claude-comment>
+          <claude-share></claude-share>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+function Toast() {
+  const { UI } = useApp();
+  if (!UI.toast) return null;
+  return (
+    <div role="status" aria-live="polite" key={UI.toast.k}
+      className={cn("fixed bottom-6 left-1/2 z-[400] flex max-w-[min(540px,calc(100vw-24px))] -translate-x-1/2 animate-rise items-start gap-3 rounded-xl bg-[#111110] px-4 py-3 text-[13.5px] font-medium text-white shadow-pop", UI.toast.bad && "ring-2 ring-hot-fill")}>
+      <span className="flex-1">{UI.toast.msg}</span>
+      <button type="button" aria-label={T("Fechar", "Close", "关闭")} onClick={() => setUI({ toast: null })} className="-mr-1 opacity-70 hover:opacity-100"><X className="h-4 w-4" /></button>
+    </div>
+  );
+}
+
+export default function App() {
+  const { UI } = useApp();
+  React.useEffect(() => {
+    const onKey = (ev: KeyboardEvent) => {
+      if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === "k") { ev.preventDefault(); setUI({ dlg: "search" }); return; }
+      const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((ev.target as HTMLElement).tagName);
+      if (typing || ev.ctrlKey || ev.metaKey || ev.altKey || app.UI.dlg || app.UI.deck || app.UI.tour >= 0) return;
+      if (ev.key === "/") { ev.preventDefault(); setUI({ dlg: "assistant" }); }
+      else if (/^[1-6]$/.test(ev.key)) go({ page: NAV[+ev.key - 1].page });
+    };
+    addEventListener("keydown", onKey);
+    return () => removeEventListener("keydown", onKey);
+  }, []);
+  // First visit in this browser: open the tutorial straight away.
+  React.useEffect(() => { if (!tutorialSeen()) setUI({ tour: 0 }); }, []);
+  React.useEffect(() => { document.documentElement.lang = getLang() === "pt" ? "pt-BR" : getLang() === "zh" ? "zh-CN" : "en"; });
+  return (
+    <div className="min-h-screen bg-bg">
+      <Sidebar />
+      <div className="md:pl-[232px] lg:pl-[252px]">
+        <Topbar />
+        <main id="top" className="mx-auto max-w-[1280px] px-4 pb-16 pt-6 sm:px-6 lg:pt-8">
+          {UI.page === "overview" && <Overview />}
+          {UI.page === "case" && <Case />}
+          {UI.page === "buyer" && <Buyer />}
+          {UI.page === "console" && <Console />}
+          {UI.page === "risk" && <RiskPage />}
+          {UI.page === "phases" && <Phases />}
+          <footer className="mt-14 flex flex-wrap justify-between gap-x-6 gap-y-2 border-t border-line pt-5 text-[12.5px] leading-relaxed text-ink3">
+            <span className="max-w-[78ch]"><b className="font-semibold text-ink2">NexaPay Trading Wallet</b> · {T("Baseado no vídeo da proposta (7 min 47 s), apresentado por Pedro Magalhães, e no material de estudo NexaPay. As telas do vídeo estão em chinês; este painel as traz em português, inglês e chinês.", "Based on the proposal video (7 min 47 s), presented by Pedro Magalhães, and the NexaPay study material. The video's screens are in Chinese; this panel brings them in Portuguese, English and Chinese.", "基于提案视频（7 分 47 秒，由 Pedro Magalhães 讲解）及 NexaPay 学习资料。视频界面为中文；本面板提供葡、英、中三语。")}</span>
+            <span>{T("Empresas, valores, taxas e eventos são dados de demonstração.", "Companies, amounts, rates and events are demo data.", "公司、金额、汇率和事件均为演示数据。")}</span>
+          </footer>
+        </main>
+      </div>
+      <SideDrawer />
+      <AssistantSheet />
+      <SearchDialog />
+      <BriefDialog />
+      <DataDialog />
+      <AiSettingsDialog />
+      {UI.deck && <Deck />}
+      {UI.tour >= 0 && <Tour />}
+      <Toast />
+      <TooltipLayer />
+    </div>
+  );
+}

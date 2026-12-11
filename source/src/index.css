@@ -1,0 +1,115 @@
+/* VOICE   work: an operations console for a Brazil ⇄ China payments wallet, calm and dense
+   IDEA    a clearing house's back office: ruled figure rows, queues, and the money route drawn as stations
+   PICTURE the money route on the overview, the buyer app on a phone frame, queues with a detail pane in the console
+   COLOUR  white ground, near-black ink, brand yellow #FFC414 marks what is active, orange #FF6A13 marks risk; night #0B0B0A
+   TYPE    Schibsted Grotesk 700 for titles and figures, Geist for text, Geist Mono for ids
+   LAYOUT  laptop: side menu + content up to 1240px; phone: one column with a bottom tab bar */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --bg: #ffffff; --panel: #ffffff; --sunk: #f6f6f3; --line: #ebeae5; --line2: #d9d8d1;
+    --ink: #111110; --ink2: #57564f; --ink3: #85847d;
+    --brand: #ffc414; --brand-ink: #0b0b0b; --brand-soft: #fff4d1;
+    --hot: #e2530b; --hot-fill: #ff6a13; --hot-soft: #fff0e6;
+    --warn: #8a5a00; --warn-fill: #f2b200; --warn-soft: #fff6dc;
+    --ok: #157a3b; --ok-fill: #1f9d55; --ok-soft: #e9f6ee; --info: #2448b8; --info-fill: #3b6cf0; --info-soft: #edf2ff;
+    --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2; --s8: #ec4647; --s1-soft: #e8f1fc; --s2-soft: #fdeee6; --s3-soft: #e3f7f2; --s7-soft: #efebfc;
+    --q1: #fff6dc; --q2: #ffe49a; --q3: #ffc414; --q4: #ff8f3d; --q5: #e2530b;
+    --shadow: 0 1px 2px rgba(17, 17, 16, .04), 0 8px 24px rgba(17, 17, 16, .06);
+    /* shadcn tokens */
+    --background: 0 0% 100%; --foreground: 60 3% 7%; --card: 0 0% 100%; --card-foreground: 60 3% 7%;
+    --popover: 0 0% 100%; --popover-foreground: 60 3% 7%; --primary: 60 3% 7%; --primary-foreground: 0 0% 100%;
+    --secondary: 60 14% 96%; --secondary-foreground: 60 3% 7%; --muted: 60 14% 96%; --muted-foreground: 51 4% 33%;
+    --accent: 60 14% 96%; --accent-foreground: 60 3% 7%; --destructive: 20 91% 47%; --destructive-foreground: 0 0% 100%;
+    --border: 51 11% 90%; --input: 51 8% 84%; --ring: 45 100% 54%; --radius: 0.75rem;
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0b0b0a; --panel: #121211; --sunk: #191917; --line: #262623; --line2: #36352f;
+    --ink: #f2f1ec; --ink2: #b1b0a8; --ink3: #85847d;
+    --brand-soft: #2a2107; --hot: #ff8a4c; --hot-fill: #ff7a33; --hot-soft: #2b170b; --warn: #ffc933; --warn-fill: #ffc414; --warn-soft: #241c08; --ok: #5fd28b; --ok-fill: #34b46a; --ok-soft: #0f2318; --info: #9db7ff; --info-fill: #6b8dff; --info-soft: #131b33;
+    --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263; --s1-soft: #10213a; --s2-soft: #2b170b; --s3-soft: #0b2722; --s7-soft: #1d1937;
+    --q1: #1e1a0e; --q2: #3b2d0b; --q3: #7a5a06; --q4: #c26a12; --q5: #ff7a2b;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 10px 30px rgba(0, 0, 0, .45);
+    --background: 60 5% 4%; --foreground: 50 15% 94%; --card: 60 3% 7%; --card-foreground: 50 15% 94%;
+    --popover: 60 4% 8%; --popover-foreground: 50 15% 94%; --primary: 50 15% 94%; --primary-foreground: 60 5% 4%;
+    --secondary: 60 4% 11%; --secondary-foreground: 50 15% 94%; --muted: 60 4% 11%; --muted-foreground: 54 3% 66%;
+    --accent: 60 4% 13%; --accent-foreground: 50 15% 94%; --destructive: 20 100% 60%; --border: 50 4% 14%; --input: 48 5% 19%;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg: #0b0b0a; --panel: #121211; --sunk: #191917; --line: #262623; --line2: #36352f;
+      --ink: #f2f1ec; --ink2: #b1b0a8; --ink3: #85847d;
+      --brand-soft: #2a2107; --hot: #ff8a4c; --hot-fill: #ff7a33; --hot-soft: #2b170b; --warn: #ffc933; --warn-fill: #ffc414; --warn-soft: #241c08; --ok: #5fd28b; --ok-fill: #34b46a; --ok-soft: #0f2318; --info: #9db7ff; --info-fill: #6b8dff; --info-soft: #131b33;
+      --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263; --s1-soft: #10213a; --s2-soft: #2b170b; --s3-soft: #0b2722; --s7-soft: #1d1937;
+      --q1: #1e1a0e; --q2: #3b2d0b; --q3: #7a5a06; --q4: #c26a12; --q5: #ff7a2b;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 10px 30px rgba(0, 0, 0, .45);
+      --background: 60 5% 4%; --foreground: 50 15% 94%; --card: 60 3% 7%; --card-foreground: 50 15% 94%;
+      --popover: 60 4% 8%; --popover-foreground: 50 15% 94%; --primary: 50 15% 94%; --primary-foreground: 60 5% 4%;
+      --secondary: 60 4% 11%; --secondary-foreground: 50 15% 94%; --muted: 60 4% 11%; --muted-foreground: 54 3% 66%;
+      --accent: 60 4% 13%; --accent-foreground: 50 15% 94%; --destructive: 20 100% 60%; --border: 50 4% 14%; --input: 48 5% 19%;
+    }
+  }
+  * { @apply border-border; box-sizing: border-box; min-width: 0; }
+  html { scroll-padding-top: 76px; -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink); overflow-x: clip;
+    font: 15px/1.55 "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--brand); color: var(--brand-ink); }
+  :focus-visible { outline: 2px solid var(--hot-fill); outline-offset: 2px; }
+  input, select, textarea, button { font: inherit; color: inherit; }
+  h1, h2, h3, h4 { font-family: "Schibsted Grotesk", "Geist", ui-sans-serif, system-ui, sans-serif; letter-spacing: -0.015em; margin: 0; }
+}
+
+@layer components {
+  .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .fig { font-family: "Schibsted Grotesk", "Geist", ui-sans-serif, system-ui, sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+  .mono { font-family: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace; font-size: .92em; }
+  .scroll-x { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .no-sb { scrollbar-width: none; } .no-sb::-webkit-scrollbar { display: none; }
+  .tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .tbl th { text-align: left; font-weight: 500; color: var(--ink3); font-size: 12.5px; padding: 8px 10px; border-bottom: 1px solid var(--line2); white-space: nowrap; }
+  .tbl td { padding: 10px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  .tbl tbody tr:last-child td { border-bottom: 0; }
+  .tbl .r { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tbl tr.click { cursor: pointer; }
+  .tbl tr.click:hover td { background: var(--sunk); }
+  .tbl tr.sel td { background: var(--brand-soft); }
+  .tbl tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--brand); }
+  :where(.tbl) small { display: block; color: var(--ink3); font-size: 12px; }
+  .fml-code { display: inline-block; font-family: "Geist Mono", ui-monospace, Menlo, monospace; font-size: 12.5px; line-height: 1.55; background: var(--sunk); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; max-width: 100%; overflow-wrap: anywhere; color: var(--ink); }
+  .ch-ax { font: 500 11px "Geist", system-ui, sans-serif; fill: var(--ink3); }
+  .ch-lab { font: 600 11px "Geist", system-ui, sans-serif; fill: var(--ink); paint-order: stroke; stroke: var(--panel); stroke-width: 4px; }
+  .ch-grid { stroke: var(--line); stroke-width: 1; }
+  .ch-zero { stroke: var(--line2); stroke-width: 1.2; }
+  .ch-thr { stroke: var(--hot-fill); stroke-width: 1.5; stroke-dasharray: 5 4; }
+  .tl-dot { width: 11px; height: 11px; border-radius: 99px; border: 2px solid var(--line2); background: var(--panel); }
+}
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+/* References such as PAY-20261201-0219 stay on one line inside tables. */
+.tbl b.mono, .tbl small.mono { white-space: nowrap; }
+
+/* AI forecast: animated fans, pulsing "today" marker, live dot */
+.fan-anim { transition: d .7s cubic-bezier(.3,.7,.2,1); }
+.fan-pulse { transform-box: fill-box; transform-origin: center; animation: fanpulse 2.2s ease-out infinite; }
+@keyframes fanpulse { 0% { transform: scale(.5); opacity: .9 } 100% { transform: scale(1.8); opacity: 0 } }
+.hist-bar { transition: y .5s ease, height .5s ease; }
+.ai-stripe { background: linear-gradient(90deg, var(--s1) 0 12.5%, var(--s2) 12.5% 25%, var(--s3) 25% 37.5%, var(--s4) 37.5% 50%, var(--s5) 50% 62.5%, var(--s6) 62.5% 75%, var(--s7) 75% 87.5%, var(--s8) 87.5% 100%); }
+@media (prefers-reduced-motion: reduce) { .fan-anim, .hist-bar { transition: none } .fan-pulse { animation: none } }
+@keyframes eq { 0%,100% { height: 3px } 50% { height: 12px } }
+.animate-eq { animation: eq .9s ease-in-out infinite; height: 3px; }
+@media (prefers-reduced-motion: reduce) { .animate-eq { animation: none; height: 8px } }
+/* Tutorial illustrations */
+.tut-flow { animation: tutflow 1.2s linear infinite; }
+@keyframes tutflow { to { stroke-dashoffset: -24 } }
+.tut-eq { transform-box: fill-box; transform-origin: center; animation: tuteq .9s ease-in-out infinite; }
+@keyframes tuteq { 50% { transform: scaleY(.4) } }
+@media (prefers-reduced-motion: reduce) { .tut-flow, .tut-eq { animation: none } }

@@ -1,0 +1,7 @@
+node_modules/
+.vercel/
+.env*
+source/node_modules/
+source/out/
+source/dist/
+source/.parcel-cache/
