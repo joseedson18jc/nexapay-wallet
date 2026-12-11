@@ -23,4 +23,4 @@ Every push to `main` redeploys automatically.
 
 ## Notes
 - The tutorial opens on every new visit; visitors can skip it.
-- Audio buttons play the recordings in `audio/`; sections without a recording use the device's voice.
+- Every Listen button and tutorial step has its own recording in `audio/<key>.<lang>.mp3` (pt, en, zh), with the exact text of the on-screen explanation. If a file is ever missing, that button falls back to the device's voice.

@@ -24,14 +24,9 @@ function pickVoice(lang: string) {
 }
 export const canListen = () => true;
 
-/** Recorded voice-overs (xAI Text to Speech) served next to the page as audio/<name>.<lang>.mp3.
- *  Sections whose recording was published under another name point to it here. */
-const ALIAS: Record<string, string> = {
-  "p-console": "console", "p-buyer": "pay", "p-phases": "phases", "p-case": "title",
-  "c-problem": "problem", "c-how": "how-it-works", "o-who": "how-it-works",
-  "m-fx": "pricing", "m-pool": "revenue-pool", "ph-roadmap": "roadmap",
-  "t-welcome": "tour-welcome", "t-overview": "tour-start", "t-pay": "tour-buyer", "t-console": "tour-console", "t-risk": "tour-risk", "t-case": "tour-case", "t-phases": "tour-phases",
-};
+/** Recorded voice-overs (xAI Text to Speech, voice "lumen") served next to the page as
+ *  audio/<key>.<lang>.mp3, one per narration key and language, with the exact text of narr(key).
+ *  A key without a file falls back to the Claude voice on claude.ai, else the device voice. */
 let player: HTMLAudioElement | null = null;
 const missing = new Set<string>();
 function playFile(url: string, onEnd: () => void): Promise<boolean> {
@@ -39,7 +34,12 @@ function playFile(url: string, onEnd: () => void): Promise<boolean> {
   return new Promise((res) => {
     player?.pause(); const a = new Audio(url); player = a; let started = false;
     a.onended = onEnd; a.onerror = () => { if (!started) { missing.add(url); res(false); } };
-    a.play().then(() => { started = true; res(true); }).catch(() => { missing.add(url); res(false); });
+    a.play().then(() => { started = true; res(true); }).catch((e: unknown) => {
+      // Only a file the browser cannot play counts as missing. An interrupted or blocked play
+      // (AbortError, NotAllowedError) must not switch this section to the device voice for good.
+      if ((e as { name?: string })?.name === "NotSupportedError") missing.add(url);
+      res(false);
+    });
   });
 }
 
@@ -59,7 +59,7 @@ export function Listen({ k, className }: { k: string; className?: string }) {
     const text = TA(narr(k)!), lang = LANG();
     current = { id, stop }; setSt("playing"); ping();
     const end = () => { if (current?.id === id) stop(); };
-    if (await playFile("audio/" + (ALIAS[k] || k) + "." + getLang() + ".mp3", end)) return;
+    if (await playFile("audio/" + k + "." + getLang() + ".mp3", end)) return;
     if (current?.id !== id) return;
     if (tts) {
       try { await tts.speak(text, { language: lang === "en-US" ? "en" : lang === "pt-BR" ? "pt-BR" : "zh", rate: 1 }); if (current?.id === id) stop(); return; }
