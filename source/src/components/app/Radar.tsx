@@ -4,13 +4,14 @@ import { cn } from "@/lib/utils";
 import { T, TA, ago, loc, num } from "@/lib/i18n";
 import { setSel, setUI, useApp } from "@/lib/store";
 import { opName } from "@/lib/domain";
-import { NOT_CONFIGURED, aiAgent, aiErr, aiFull, aiOff, aiReady, mdLite, modelName, useAi } from "@/lib/claude";
-import { accountBrief } from "@/lib/agent";
+import { NOT_CONFIGURED, aiAgent, aiErr, aiFull, aiOff, aiReady, hasBuiltIn, mdLite, modelName, useAi } from "@/lib/claude";
+import { accountBrief, findPeople } from "@/lib/agent";
+import { LOGOS, LOGO_WIDE } from "@/lib/logos";
 import { runRadarScan, stopRun, usePilot } from "@/lib/autopilot";
 import {
-  CONF, FACTORS, ICP_EXP, ICP_LINE, MARKET, MUST, OUT, PITCH, PLUS, ROLES, SECTORS, STAGES, TIERS, TIER_INFO, W1,
+  CONF, FACTORS, ICP_EXP, ICP_LINE, MARKET, MUST, OUT, PEOPLE, PITCH, PLUS, ROLES, ROLE_Q, SECTORS, SEGMENTS, STAGES, TIERS, TIER_INFO, W1, inSeg, liSearch, monthly, roleKey, usdBrl,
   CHINA_IMPORTS_BN, CHINA_IMPORTS_SRC, SZ, SZ_SRC, addNote, all, consoleTake, feePerPay, feeRev, fit, isExp, model, paysOf, sizing, tailRev, takeOf, priOf, radar, ranked, recentSignals, removeAdded, resetWeights, revBrl, sectorBy, setModel, setPri, setStage, shareOf, sigTxt, stageOf, stageP, takeRate, txt, volMid, volOf, weighted,
-  type FactorK, type Pri, type Prospect, type SortK, type Stage, type TierK,
+  type FactorK, type Pri, type Prospect, type Segment, type SortK, type Stage, type TierK,
 } from "@/lib/radar";
 import { csv, deliver } from "@/lib/files";
 import { PageHead } from "./Overview";
@@ -27,6 +28,9 @@ const yr = () => T("/ano", "/yr", "/年");
 const usdM = (v: [number, number]) => T("US$ " + num(v[0]) + "–" + num(v[1]) + " mi", "US$" + num(v[0]) + "–" + num(v[1]) + "M", num(v[0] * 100) + "–" + num(v[1] * 100) + " 万美元");
 const monthTxt = (d: string) => (d.length === 4 ? d : d.slice(5, 7) + "/" + d.slice(0, 4));
 const SWEEP = 6000;
+/** The online copy, where the AI has web search (claude.ai gives pages no internet access). */
+const LIVE_URL = "https://joseedson18jc.github.io/nexapay-wallet/";
+
 const EPOCH = typeof performance !== "undefined" ? performance.now() : 0;
 const reduced = () => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -44,8 +48,10 @@ function useCount(v: number, ms = 700) {
 }
 const Count = ({ v, f = brl }: { v: number; f?: (n: number) => string }) => <>{f(useCount(v))}</>;
 
-/** Brand tile: the company's initials in its sector colour. */
+/** Brand tile: the company's logo on white when we have it (trademarks of their owners, for identification only), else its initials in its sector colour. */
 function Mono({ p, size = 34 }: { p: Prospect; size?: number }) {
+  const logo = LOGOS[p.id];
+  if (logo) return <span aria-hidden className="grid flex-none place-items-center overflow-hidden rounded-[10px] bg-white" style={{ width: size, height: size, boxShadow: "inset 0 0 0 1px var(--line)" }}><img src={logo} alt="" className="h-full w-full object-contain" style={{ padding: Math.round(size * 0.08) }} loading="lazy" decoding="async" /></span>;
   const w = p.name.replace(/\s\(.*\)$/, "").replace(/[^\p{L}\p{N} ]/gu, "").trim().split(/\s+/).filter((x) => x && !/^(do|da|de|grupo)$/i.test(x));
   const a = w[0] || p.name, c = sectorBy(p.sector).color;
   const ini = (/^[A-Z0-9]{2,4}$/.test(a) ? a.slice(0, 3) : w.length > 1 && !/^(solar|energy|pneus|tecnologia|ferramentas|trading|brasil)$/i.test(w[1]) ? a[0] + w[1][0] : a.slice(0, 2)).toUpperCase();
@@ -196,6 +202,124 @@ function BriefBox({ p }: { p: Prospect }) {
   );
 }
 
+/** Who decides: people named in public news (with source and date), LinkedIn searches by role in the user's own browser, and a live web lookup by Claude where the page has web access. */
+function People({ p }: { p: Prospect }) {
+  useApp();
+  const ai = useAi(), known = PEOPLE[p.id] || [], b = radar().ppl?.[p.id], co = short(p);
+  const [busy, setBusy] = React.useState(false), [live, setLive] = React.useState(""), [err, setErr] = React.useState(""), [q, setQ] = React.useState<string[]>([]);
+  const ctl = React.useRef<AbortController | null>(null);
+  React.useEffect(() => () => ctl.current?.abort(), []);
+  React.useEffect(() => { setLive(""); setErr(""); setQ([]); }, [p.id]);
+  const run = async () => {
+    setBusy(true); setErr(""); setLive(""); setQ([]); ctl.current = new AbortController();
+    try { await findPeople(p.id, (e) => { if (e.type === "text") setLive((s) => s + e.delta); else if (e.type === "search") setQ((x) => [...x, e.query]); }, ctl.current.signal); setLive(""); }
+    catch (e) { setErr(aiErr(e).message); }
+    setBusy(false);
+  };
+  const lnk = "inline-flex items-center gap-0.5 text-s7 hover:underline";
+  return (
+    <div data-testid="people">
+      <div className="mb-1.5 text-[12px] font-semibold text-ink3">{T("Decisores", "Decision makers", "决策人")}</div>
+      {known.length > 0 ? <ul className="flex flex-col gap-1.5">{known.map((x, i) => <li key={i} className="text-[13.5px] leading-snug">
+        {x.n.split(", ").map((n, j) => <React.Fragment key={j}>{j > 0 && ", "}<a href={liSearch(co, n)} target="_blank" rel="noopener noreferrer" className="font-semibold hover:text-s7 hover:underline" data-tt={T("Procurar no LinkedIn", "Search LinkedIn", "在领英搜索")}>{n}</a></React.Fragment>)}
+        <span className="text-ink2"> · {TA(x.r)}</span> <a href={x.url} target="_blank" rel="noopener noreferrer" className={cn(lnk, "whitespace-nowrap text-[12px]")}>{x.src}{x.d ? " · " + monthTxt(x.d) : ""}<ExternalLink className="h-3 w-3" /></a></li>)}</ul>
+        : <p className="text-[12.5px] text-ink3">{T("Nenhum nome nas notícias que encontramos: use a busca por cargo.", "No name in the news we found: use the search by role.", "我们找到的新闻中没有具名人选：请按职位搜索。")}</p>}
+      <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[12px]"><span className="text-ink3">{T("LinkedIn por cargo:", "LinkedIn by role:", "按职位搜领英：")}</span>
+        {ROLE_Q[roleKey(p)].map((r, i) => <a key={i} href={liSearch(co, TA(r))} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-full border border-line px-2.5 py-0.5 font-medium text-ink2 transition hover:border-ink hover:text-ink">{TA(r)}<ExternalLink className="h-3 w-3" /></a>)}</div>
+      <div className="mt-3">
+        {aiFull(ai) ? <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-[12px] text-ink3">{b ? "✦ " + modelName(b.model) + " · " + ago(b.at) + T(" atrás", " ago", "前") : T("Claude pesquisa na web quem ocupa esses cargos hoje, com fonte e data.", "Claude searches the web for who holds these roles today, with source and date.", "Claude 联网查找当前任职者，附来源与日期。")}</span>
+          {busy ? <Btn sm onClick={() => ctl.current?.abort()}><Square className="h-3.5 w-3.5" />{T("Parar", "Stop", "停止")}</Btn> : <Btn sm onClick={run}><Search className="h-3.5 w-3.5" />{b ? T("Atualizar decisores", "Update decision makers", "更新决策人") : T("Decisores atuais com Claude", "Current decision makers with Claude", "用 Claude 查找当前决策人")}</Btn>}
+        </div> : hasBuiltIn() ? <p className="text-[12px] leading-snug text-ink3">{T("Busca ao vivo de decisores: na versão online, com a IA configurada, o Claude pesquisa na web. Aqui no claude.ai a página não tem acesso à internet. ", "Live lookup of decision makers: in the online version, with AI set up, Claude searches the web. Here in claude.ai the page has no internet access. ", "实时查找决策人：在线版配置 AI 后，Claude 会联网搜索。在 claude.ai 中页面无法联网。")}<a href={LIVE_URL} target="_blank" rel="noopener noreferrer" className={lnk}>{T("Abrir a versão online", "Open the online version", "打开在线版")}<ExternalLink className="h-3 w-3" /></a></p>
+          : !aiOff(ai) && <div className="flex flex-wrap items-center gap-3 text-[12px] text-ink3">{T("Com a IA configurada, o Claude pesquisa na web quem ocupa esses cargos hoje.", "With AI set up, Claude searches the web for who holds these roles today.", "配置 AI 后，Claude 会联网查找当前任职者。")}<Btn sm onClick={() => setUI({ dlg: "ai" })}><KeyRound className="h-3.5 w-3.5" />{T("Configurar IA", "Set up AI", "设置 AI")}</Btn></div>}
+        {err && <Msg tone="bad" className="mt-2">{err}</Msg>}
+        {busy && <div className="mt-2">{q.map((x, i) => <Chip key={i} tone="info" className="mb-1 mr-1">🔎 {x}</Chip>)}<div className="mt-1 text-[13px] leading-relaxed text-ink2 [&_b]:font-semibold [&_b]:text-ink" dangerouslySetInnerHTML={{ __html: mdLite(live || "…") }} /></div>}
+        {!busy && b && <div className="mt-2 rounded-xl bg-sunk p-3">
+          <div className="text-[13px] leading-relaxed [&_b]:font-semibold" dangerouslySetInnerHTML={{ __html: mdLite(b.md) }} />
+          {b.src.length > 0 && <ol className="mt-2 flex flex-col gap-1 border-t border-line pt-2 text-[12px]">{b.src.map((s, i) => <li key={i}><a href={s.url} target="_blank" rel="noopener noreferrer" className={lnk}>{i + 1}. {s.title}<ExternalLink className="h-3 w-3" /></a></li>)}</ol>}
+        </div>}
+      </div>
+      <p className="mt-2 text-[11.5px] leading-snug text-ink3">{T("Só dados profissionais públicos (LGPD): nome, cargo e fonte. Cargos mudam: confirme no LinkedIn antes do contato. Os links abrem a busca no seu navegador; o painel não copia dados do LinkedIn.", "Public professional data only (LGPD): name, title and source. Titles change: confirm on LinkedIn before reaching out. The links open the search in your browser; the dashboard copies no LinkedIn data.", "仅限公开职业信息（LGPD）：姓名、职位与来源。职位会变动：联系前请在领英确认。链接在您的浏览器中打开搜索；本面板不复制领英数据。")}</p>
+    </div>
+  );
+}
+
+/** The revenue model in plain words: conversion rates by stage, the formula, a worked example and the totals per year and per month. */
+function HowWeCalc({ live, totRev, totW, platRev, tail, grand }: { live: Prospect[]; totRev: number; totW: number; platRev: number; tail: number; grand: number }) {
+  const m = model(), fx = usdBrl(), rate = takeRate(), fee = feePerPay();
+  const ex = live.slice().sort((a, b) => revBrl(b) - revBrl(a))[0];
+  const pct = (v: number, d = 0) => num(v, d) + "%";
+  const rows: [string, number, string?][] = [
+    [T("Contas nomeadas (potencial, se ganharmos todas)", "Named accounts (potential, if we win them all)", "具名客户（全部赢得时的潜力）"), totRev],
+    [T("Pipeline ponderado (× chance da etapa)", "Weighted pipeline (× stage odds)", "加权管道（× 阶段成功率）"), totW, "var(--ok)"],
+    [T("Plataformas", "Platforms", "平台"), platRev],
+    [T("Cauda longa", "Long tail", "长尾"), tail],
+    [T("Potencial total", "Total potential", "总潜力"), grand, "var(--ink)"],
+  ];
+  const Li = ({ k, children }: { k: string; children: React.ReactNode }) => <li className="flex gap-2"><b className="w-[92px] flex-none text-ink2">{k}</b><span>{children}</span></li>;
+  return (
+    <Panel className="mt-4" id="rd-how">
+      <div className="text-[13.5px] font-semibold">{T("Como calculamos a receita", "How we calculate revenue", "收入如何计算")}</div>
+      <p className="mt-0.5 text-[12px] text-ink3">{T("Mesmos números dos controles acima: mude uma premissa e tudo aqui muda junto.", "Same numbers as the controls above: change an assumption and everything here moves with it.", "与上方控件同一组数字：调整假设，此处同步变化。")}</p>
+      <div className="mt-3 grid gap-4 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)_minmax(0,0.9fr)]">
+        <div>
+          <div className="mb-1.5 text-[12.5px] font-semibold">{T("Taxa de conversão por etapa", "Conversion rate by stage", "各阶段转化率")}</div>
+          <table className="w-full text-[12.5px]"><thead><tr className="text-left text-ink3"><th className="py-1 font-medium">{T("Etapa", "Stage", "阶段")}</th><th className="py-1 text-right font-medium">{T("Chance", "Odds", "成功率")}</th><th className="py-1 text-right font-medium">{T("Contas", "Accounts", "客户")}</th></tr></thead>
+            <tbody>{STAGES.map((s) => <tr key={s.k} className="border-t border-line"><td className="py-1">{TA(s.l)}</td><td className="py-1 text-right font-semibold tabular-nums">{pct(s.p * 100)}</td><td className="py-1 text-right tabular-nums text-ink2">{all().filter((p) => stageOf(p.id) === s.k).length}</td></tr>)}</tbody></table>
+          <p className="mt-2 text-[11.5px] leading-snug text-ink3">{T("Uma conta nova entra no pipeline ponderado com 5% da receita dela; no piloto, 60%. Na cauda longa, a conversão é a captura de " + m.cap + "% (controle acima).", "A new account enters the weighted pipeline at 5% of its revenue; at pilot, 60%. In the long tail, conversion is the " + m.cap + "% capture (control above).", "新客户以其收入的 5% 计入加权管道；试点阶段为 60%。长尾的转化率即上方的 " + m.cap + "% 获取率。")}</p>
+        </div>
+        <div>
+          <div className="mb-1.5 text-[12.5px] font-semibold">{T("Fórmula por conta", "Formula per account", "单个客户公式")}</div>
+          <div className="rounded-xl bg-sunk p-3 text-[12.5px] font-semibold leading-snug">{T("Receita por ano = fluxo com a China × fatia × taxa × câmbio + pagamentos × tarifa fixa", "Revenue per year = flow with China × share × take × FX + payments × fixed fee", "年收入 = 对华资金流 × 份额 × 费率 × 汇率 + 付款笔数 × 固定费用")}</div>
+          <ul className="mt-2 flex flex-col gap-1 text-[12px] leading-snug text-ink2">
+            <Li k={T("Fluxo", "Flow", "资金流")}>{T("US$ por ano, no ponto da faixa escolhido (piso, meio, topo)", "US$ a year, at the chosen point of the range (low, middle, high)", "每年美元，按所选区间点（下限、中值、上限）")}</Li>
+            <Li k={T("Fatia", "Share", "份额")}>{pct(m.share)} × {T("tipo de conta", "account type", "客户类型")}: {(Object.keys(TIER_INFO) as TierK[]).map((k) => TA(TIERS[k]) + " " + num(TIER_INFO[k].mult, 1)).join(" · ")}</Li>
+            <Li k={T("Taxa", "Take", "费率")}>{pct(rate, 2)} {m.take == null ? T("(spreads do console: BRL→USD + USD→CNY)", "(console spreads: BRL→USD + USD→CNY)", "（控制台点差：BRL→USD + USD→CNY）") : T("(definida acima)", "(set above)", "（上方设定）")}; {T("plataformas × ", "platforms × ", "平台 × ")}{num(TIER_INFO.platform.take ?? 1, 2)}</Li>
+            <Li k={T("Câmbio", "FX", "汇率")}>R$ {num(fx, 2)} {T("por US$ (console)", "per US$ (console)", "每美元（控制台）")}</Li>
+            <Li k={T("Pagamentos", "Payments", "付款笔数")}>{T("fluxo × fatia ÷ pagamento médio de US$ " + num(m.ticket) + " mil; cada um rende ~R$ " + num(fee) + " de tarifa", "flow × share ÷ average payment of US$" + num(m.ticket) + "k; each earns ~R$" + num(fee) + " in fees", "资金流 × 份额 ÷ 平均单笔 " + num(m.ticket) + " 千美元；每笔约 R$" + num(fee) + " 费用")}</Li>
+            <Li k={T("Por mês", "Per month", "每月")}>{T("receita por ano ÷ 12", "yearly revenue ÷ 12", "年收入 ÷ 12")}</Li>
+            <Li k={T("Ponderada", "Weighted", "加权")}>{T("receita × chance da etapa (tabela ao lado)", "revenue × the stage's odds (table)", "收入 × 阶段成功率（见表）")}</Li>
+            <Li k={T("Cauda longa", "Long tail", "长尾")}>{"US$ " + num(CHINA_IMPORTS_BN, 1) + T(" bi × ", "bn × ", " 十亿 × ") + pct(m.tail) + " × " + pct(m.cap) + " × " + pct(rate, 2) + " × R$ " + num(fx, 2)}</Li>
+          </ul>
+          {ex && <p className="mt-2 rounded-xl border border-line p-2.5 text-[12px] leading-snug" data-testid="how-ex"><b>{T("Exemplo", "Example", "示例")}: {short(ex)}</b> · US$ {num(volMid(ex), volMid(ex) < 10 ? 1 : 0)}{T(" mi", "M", " 百万")} × {pct(shareOf(ex) * 100, 1)} × {pct(takeOf(ex), 2)} × R$ {num(fx, 2)}{paysOf(ex) > 0 ? " + " + num(paysOf(ex)) + " × R$ " + num(fee) : ""} = <b>{brl(revBrl(ex))}{yr()}</b> = {brl(monthly(revBrl(ex)))}{T("/mês", "/mo", "/月")}. {T("Na etapa ", "At stage ", "在阶段 ")}{TA(STAGES.find((s) => s.k === stageOf(ex.id))!.l)} ({pct(stageP(ex.id) * 100)}): {brl(weighted(ex))}{yr()}.</p>}
+        </div>
+        <div>
+          <div className="mb-1.5 text-[12.5px] font-semibold">{T("Totais", "Totals", "合计")}</div>
+          <table className="w-full text-[12.5px]" data-testid="how-tot"><thead><tr className="text-left text-ink3"><th className="py-1 font-medium" /><th className="py-1 text-right font-medium">{T("por ano", "per year", "每年")}</th><th className="py-1 text-right font-medium">{T("por mês", "per month", "每月")}</th></tr></thead>
+            <tbody>{rows.map(([k, v, c], i) => <tr key={i} className={cn("border-t border-line", i === rows.length - 1 && "border-t-2")}><td className="py-1 pr-2 leading-snug" style={c ? { color: c, fontWeight: 600 } : undefined}>{k}</td><td className="whitespace-nowrap py-1 text-right font-semibold tabular-nums">{brl(v)}</td><td className="whitespace-nowrap py-1 pl-2 text-right tabular-nums text-ink2">{brl(monthly(v))}</td></tr>)}</tbody></table>
+          <p className="mt-2 text-[11.5px] leading-snug text-ink3">{T("O potencial supõe ganhar cada conta na fatia indicada; o ponderado é o que o funil de hoje sustenta.", "The potential assumes we win each account at the stated share; the weighted figure is what today's funnel supports.", "潜力假设按设定份额赢得每个客户；加权值是当前漏斗可支撑的数字。")}</p>
+        </div>
+      </div>
+    </Panel>
+  );
+}
+
+/** Every Brazil⇄China segment that fits NexaPay, by direction of the money. A row filters the radar to its companies. */
+function SegMap({ open, seg, setSeg }: { open: Prospect[]; seg: string; setSeg: (k: string) => void }) {
+  const go = (k: string) => { setSeg(seg === k ? "all" : k); requestAnimationFrame(() => document.getElementById("rd-list")?.scrollIntoView({ block: "start", behavior: "smooth" })); };
+  const col = (flow: "imp" | "exp") => {
+    const gs = SEGMENTS.filter((g) => g.flow === flow), tot = open.filter((p) => gs.some((g) => inSeg(p, g))).reduce((a, p) => a + revBrl(p), 0);
+    return (
+      <Panel pad={false}>
+        <div className="flex items-baseline justify-between gap-2 border-b border-line px-4 py-2.5"><span className="text-[13px] font-bold" style={{ color: flow === "imp" ? "var(--s7)" : "var(--ok)" }}>{flow === "imp" ? T("Importa da China: o Brasil paga", "Imports from China: Brazil pays", "自华进口：巴西付款") : T("Exporta para a China: a China paga", "Exports to China: China pays", "对华出口：中国付款")}</span><b className="fig text-[13px]">{brl(tot)}{yr()}</b></div>
+        <ul>{gs.map((g: Segment) => { const ps = open.filter((p) => inSeg(p, g)), v = ps.reduce((a, p) => a + revBrl(p), 0), on = seg === g.k;
+          return <li key={g.k} className={cn("border-b border-line px-4 py-2.5 last:border-b-0", on && "bg-brand-soft")}>
+            <div className="flex items-start justify-between gap-3">
+              <button type="button" onClick={() => go(g.k)} aria-pressed={on} disabled={!ps.length} className="min-w-0 text-left disabled:cursor-default" data-seg={g.k}>
+                <span className={cn("block text-[13.5px] font-semibold", ps.length && "hover:text-s7")}>{TA(g.l)}</span>
+                <span className="block text-[12px] leading-snug text-ink2"><b className="fig text-ink">{g.v}</b> {TA(g.vl)}</span>
+              </button>
+              <span className="flex flex-none flex-col items-end text-right">{ps.length ? <><b className="fig whitespace-nowrap text-[13px]">{brl(v)}{yr()}</b><span className="text-[11.5px] text-ink3">{ps.length} {ps.length === 1 ? T("conta", "account", "客户") : T("contas", "accounts", "客户")}</span></> : <span className="text-[11.5px] text-ink3">{T("lead, sem conta", "lead, no account", "线索，暂无客户")}</span>}</span>
+            </div>
+            <p className="mt-1 text-[11.5px] leading-snug text-ink3">{TA(g.how)} <a href={g.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 whitespace-nowrap hover:text-s7">{g.src}<ExternalLink className="h-3 w-3" /></a></p>
+            {g.ex && <p className="mt-0.5 text-[11.5px] leading-snug text-ink3">{TA(g.ex.t)} <a href={g.ex.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 whitespace-nowrap hover:text-s7">{g.ex.src}<ExternalLink className="h-3 w-3" /></a></p>}
+          </li>; })}</ul>
+      </Panel>
+    );
+  };
+  return <div className="grid gap-3 lg:grid-cols-2" data-testid="segmap">{col("imp")}{col("exp")}</div>;
+}
+
 /** How big the prize is: public totals × our rate, with every assumption named. */
 function MarketSize({ live }: { live: Prospect[] }) {
   const z = sizing(), core = live.filter((p) => p.tier === "core"), avg = core.length ? core.reduce((a, p) => a + revBrl(p), 0) / core.length : 0;
@@ -255,7 +379,7 @@ function Detail({ p }: { p: Prospect }) {
     <Panel className="animate-rise">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
-          <Mono p={p} size={48} />
+          {LOGO_WIDE[p.id] ? <span className="grid h-12 flex-none place-items-center rounded-[10px] bg-white px-2" style={{ boxShadow: "inset 0 0 0 1px var(--line)" }}><img src={LOGO_WIDE[p.id]} alt={p.name} className="h-10 w-auto max-w-[170px] object-contain" /></span> : <Mono p={p} size={48} />}
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2"><h3 className="text-[21px] font-bold leading-tight">{p.name}</h3><Chip tone={TIER_TONE[p.tier]} icon={false}>{TA(TIERS[p.tier])}</Chip>{isExp(p) && <Chip tone="ok" icon={false}>{T("Exporta para a China", "Exports to China", "对华出口")}</Chip>}{p.ai && <Chip tone="info" icon={false}>✦ {T("achado pelo Claude · verificar", "found by Claude · verify", "Claude 发现 · 待核实")}</Chip>}</div>
             <div className="mt-1 text-[13px] text-ink2">{TA(sec.l)} · {place(p)} · {txt(p.buys)}</div>
@@ -281,6 +405,7 @@ function Detail({ p }: { p: Prospect }) {
           </div>
           <div><div className="mb-1 text-[12px] font-semibold text-ink3">{T("Argumento", "Pitch", "销售话术")}</div><p className="text-[13.5px] leading-relaxed">{TA(PITCH[p.sector])}</p></div>
           <div><div className="mb-1 text-[12px] font-semibold text-ink3">{T("Quem procurar", "Who to approach", "接触对象")}</div><p className="text-[13.5px]">{TA(ROLES[p.tier])}</p></div>
+          <People p={p} />
           <div><div className="mb-1 text-[12px] font-semibold text-ink3">{T("Papel na receita", "Role in revenue", "收入角色")}</div><p className="text-[13.5px]">{TA(TIER_INFO[p.tier].role)}</p></div>
         </div>
       </div>
@@ -324,9 +449,10 @@ function Pipeline({ stg, setStg }: { stg: "all" | Stage; setStg: (s: "all" | Sta
 export default function Radar() {
   const { UI, S } = useApp(); void S;
   const ai = useAi(), ps = usePilot(), full = aiAgent(ai), m = model();
-  const [tier, setTier] = React.useState<"all" | TierK>("all"), [sec, setSec] = React.useState("all"), [min, setMin] = React.useState("0"), [q, setQ] = React.useState(""), [stg, setStg] = React.useState<"all" | Stage>("all"), [by, setBy] = React.useState<SortK>("fit");
+  const [tier, setTier] = React.useState<"all" | TierK>("all"), [sec, setSec] = React.useState("all"), [min, setMin] = React.useState("0"), [q, setQ] = React.useState(""), [stg, setStg] = React.useState<"all" | Stage>("all"), [by, setBy] = React.useState<SortK>("fit"), [seg, setSeg] = React.useState("all");
   const open = all().filter((p) => stageOf(p.id) !== "lost"), live = open.filter((p) => p.sector !== "platform"), plats = open.filter((p) => p.sector === "platform");
-  const list = ranked(by).filter((p) => (tier === "all" || p.tier === tier) && (sec === "all" || p.sector === sec) && (stg === "all" || stageOf(p.id) === stg) && fit(p) >= +min && (!q || (p.name + " " + p.city + " " + p.uf + " " + txt(p.buys)).toLowerCase().includes(q.toLowerCase())));
+  const segK = SEGMENTS.find((g) => g.k === seg);
+  const list = ranked(by).filter((p) => (!segK || inSeg(p, segK)) && (tier === "all" || p.tier === tier) && (sec === "all" || p.sector === sec) && (stg === "all" || stageOf(p.id) === stg) && fit(p) >= +min && (!q || (p.name + " " + p.city + " " + p.uf + " " + txt(p.buys)).toLowerCase().includes(q.toLowerCase())));
   const sel = UI.sel.radar && all().some((p) => p.id === UI.sel.radar) ? UI.sel.radar : list[0]?.id || null, cur = all().find((p) => p.id === sel);
   const pick = (id: string) => { setSel("radar", id); requestAnimationFrame(() => document.getElementById("rd-detail")?.scrollIntoView({ block: "nearest", behavior: "smooth" })); };
   const lastScan = radar().lastScan, nAi = radar().added.length;
@@ -388,9 +514,11 @@ export default function Radar() {
         </div>
       </section>
 
+      <HowWeCalc live={live} totRev={totRev} totW={totW} platRev={platRev} tail={tail} grand={grand} />
+
       <Ticker onPick={pick} />
 
-      <Msg tone="info" className="mt-4">{T("Empresas reais, a partir de fontes públicas citadas. Nenhuma é cliente; os dados não foram verificados com as empresas. Confirme antes de qualquer contato e não use dados pessoais.", "Real companies, from the public sources cited. None is a customer; the facts were not verified with the companies. Check before any outreach and do not use personal data.", "以下为真实企业，信息来自所引公开来源。均非现有客户，信息未经企业核实。联系前请核实，且勿使用个人数据。")}</Msg>
+      <Msg tone="info" className="mt-4">{T("Empresas reais, a partir de fontes públicas citadas. Nenhuma é cliente; os dados não foram verificados com as empresas. Confirme antes de qualquer contato e use só dados profissionais públicos (LGPD).", "Real companies, from the public sources cited. None is a customer; the facts were not verified with the companies. Check before any outreach and use only public professional data (LGPD).", "以下为真实企业，信息来自所引公开来源。均非现有客户，信息未经企业核实。联系前请核实，且仅使用公开职业信息（LGPD）。")}</Msg>
 
       {(ps.kind === "radar" && (ps.busy || ps.live)) || (ps.err && !ps.busy) ? <Panel className="mt-4">
         <div className="flex items-center gap-2 text-[13px] font-semibold"><RadarIc className={cn("h-4 w-4 text-s7", ps.busy && "motion-safe:animate-spin")} />{ps.busy ? T("Claude está pesquisando na web…", "Claude is searching the web…", "Claude 正在联网搜索…") : "Claude"}</div>
@@ -410,6 +538,8 @@ export default function Radar() {
         <Panel><div className="mb-2 flex items-center gap-2 text-[13px] font-bold text-hot"><X className="h-4 w-4" />{T("Fora do ICP", "Out of the ICP", "不符合 ICP")}</div>
           <ul className="flex flex-col gap-2 text-[13.5px] leading-snug">{OUT.map((x, i) => <li key={i} className="flex gap-2"><span className="mt-[7px] h-1.5 w-1.5 flex-none rounded-full bg-hot-fill" /><span>{TA(x.t)}{x.ex && <a href={x.ex.url} target="_blank" rel="noopener noreferrer" className="mt-1 flex items-start gap-1 text-[12px] text-ink2 hover:text-s7"><span><b>{x.ex.name}</b>: {TA(x.ex.why)}</span><ExternalLink className="mt-0.5 h-3 w-3 flex-none" /></a>}</span></li>)}</ul></Panel>
       </div>
+      <SecHead title={T("Mapa do ICP global", "Global ICP map", "全球 ICP 地图")} note={T("Todos os segmentos Brasil⇄China que cabem na NexaPay, com o tamanho de cada um. Toque num segmento para ver as empresas no radar.", "Every Brazil⇄China segment that fits NexaPay, with its size. Tap a segment to see its companies on the radar.", "所有适合 NexaPay 的巴西⇄中国细分市场及规模。点击细分查看雷达中的企业。")} />
+      <SegMap open={open} seg={seg} setSeg={setSeg} />
       <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{TIER_KEYS.map((k) => { const ps2 = live.filter((p) => p.tier === k), v = ps2.reduce((a, p) => a + revBrl(p), 0);
         return <button key={k} type="button" onClick={() => setTier(tier === k ? "all" : k)} aria-pressed={tier === k} className={cn("flex flex-col gap-1 rounded-[14px] border bg-panel p-4 text-left transition hover:border-ink", tier === k ? "border-ink" : "border-line")}>
           <span className="flex items-center gap-2 text-[13px] font-semibold"><i className="h-3 w-3 rounded-full" style={{ background: DOT[k] }} />{TA(TIERS[k])} · {ps2.length}</span>
@@ -428,8 +558,10 @@ export default function Radar() {
       <MarketSize live={live} />
 
       {/* Radar */}
+      <div id="rd-list" className="scroll-mt-20" />
       <SecHead title={T("Radar", "Radar", "雷达")} note={T(list.length + " de " + all().length + " empresas" + (nAi ? " · " + nAi + " achadas pelo Claude" : "") + (lastScan ? " · última busca " + ago(lastScan) : ""), list.length + " of " + all().length + " companies" + (nAi ? " · " + nAi + " found by Claude" : "") + (lastScan ? " · last search " + ago(lastScan) + " ago" : ""), list.length + " / " + all().length + " 家企业" + (nAi ? " · Claude 发现 " + nAi + " 家" : "") + (lastScan ? " · 上次搜索 " + ago(lastScan) + "前" : ""))}
         right={<div className="flex flex-wrap items-center gap-2">
+          {segK && <button type="button" onClick={() => setSeg("all")} className="inline-flex h-8 items-center gap-1 rounded-full bg-brand-soft px-3 text-[12.5px] font-semibold" data-testid="seg-chip">{T("Segmento", "Segment", "细分")}: {TA(segK.l)} <X className="h-3.5 w-3.5" /></button>}
           <Pills value={tier} onChange={setTier} items={[["all", T("Todos", "All", "全部")], ...TIER_KEYS.map((k) => [k, TA(TIERS[k])] as [TierK, string])]} />
           <Select value={sec} onChange={(e) => setSec(e.target.value)} aria-label={T("Setor", "Sector", "行业")} className="h-8 w-auto text-[13px]"><option value="all">{T("Todos os setores", "All sectors", "全部行业")}</option>{SECTORS.filter((s) => all().some((p) => p.sector === s.k)).map((s) => <option key={s.k} value={s.k}>{TA(s.l)}</option>)}</Select>
           <Select value={min} onChange={(e) => setMin(e.target.value)} aria-label={T("Aderência mínima", "Minimum fit", "最低匹配度")} className="h-8 w-auto text-[13px]">{["0", "60", "75", "85"].map((v) => <option key={v} value={v}>{v === "0" ? T("Qualquer nota", "Any score", "任意分数") : "≥ " + v}</option>)}</Select>
@@ -440,6 +572,7 @@ export default function Radar() {
           <RadarChart list={list} sel={sel} onPick={pick} />
           <div className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1 text-[12px] text-ink2">{TIER_KEYS.map((k) => <span key={k} className="inline-flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-full" style={{ background: DOT[k] }} />{TA(TIERS[k])}</span>)}<span className="inline-flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-full border border-dashed border-ink2" />{T("achado pelo Claude", "found by Claude", "Claude 发现")}</span><span className="inline-flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-full ring-[1.5px] ring-hot-fill" />{T("prioridade alta", "high priority", "高优先级")}</span></div>
           <p className="mt-2 text-center text-[11.5px] text-ink3">{T("Centro = nota 100 (anéis 90, 80, 70, 60). Tamanho do ponto = receita possível.", "Centre = score 100 (rings 90, 80, 70, 60). Dot size = possible revenue.", "中心 = 100 分（圆环 90、80、70、60）。点的大小 = 可能收入。")}</p>
+          <p className="mt-1 text-center text-[11px] text-ink3" data-testid="tm-note">{T("Logos são marcas de seus donos, usadas só para identificar as empresas; não indicam parceria.", "Logos are trademarks of their owners, used only to identify the companies; they imply no partnership.", "标志归其所有者所有，仅用于识别企业，不代表合作关系。")}</p>
         </Panel>
         <Panel pad={false}>
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-2.5"><span className="text-[12.5px] font-semibold text-ink2">{stg !== "all" ? <>{TA(STAGES.find((s) => s.k === stg)!.l)} <button type="button" className="ml-1 text-s7 hover:underline" onClick={() => setStg("all")}>✕</button></> : T("Ordenar por", "Sort by", "排序")}</span><Seg size="sm" value={by} onChange={(v) => setBy(v as SortK)} options={[["fit", T("Aderência", "Fit", "匹配度")], ["rev", T("Receita", "Revenue", "收入")]]} /></div>

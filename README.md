@@ -39,34 +39,39 @@ Requests use adaptive thinking, prompt caching and server-side refusal fallbacks
 
 ## Client radar
 
-**ICP:** a Brazilian company that imports US$2M–100M a year from China, pays dozens of Chinese suppliers every month in USD or CNY, and has no FX desk of its own. The page lists the four must-haves, what earns extra points, and who is out (individuals, companies in court-supervised restructuring, Chinese subsidiaries that pay their parent).
+**ICP:** a Brazilian company that imports US$2M–100M a year from China, pays dozens of Chinese suppliers every month in USD or CNY, and has no FX desk of its own. Also: an exporter that sells US$5M–300M a year to China (ores, stone, meat, grains, coffee, fruit) and gets paid in USD or CNY. The page lists the must-haves, what earns extra points, and who is out (individuals, companies in court-supervised restructuring, giant commodity exporters, Chinese subsidiaries that pay their parent).
 
-The radar lists 49 real companies:
-- 32 Brazilian importers, distributors and trading companies in solar, auto parts, motorcycles, electronics, appliances, tools, lighting, home goods and trading;
-- 2 importers of farm inputs from China: Nortox (crop chemical ingredients) and AgriConnection (ammonium sulfate);
-- 9 exporters paid by Chinese buyers, in ores and stone (LHG Mining, Sigma Lithium, Verzu) and in food and perishables (Frisa, Bon-Mart, Frigol, C.Vale, Lar, Agrícola Famosa);
+**Global ICP map.** 23 Brazil⇄China segments, split by who pays: 11 where Brazil pays China (solar; electronics, appliances and lighting; machinery and tools; auto parts and motorcycles; home goods and textiles; fertilizer and crop chemicals; steel; pharma ingredients and chemicals; farm drones; cross-border e-commerce; trading companies) and 12 where China pays Brazil (iron ore; manganese, nickel and lithium; rare earths; ornamental stone; gemstones and jewellery; beef; chicken and pork; grains, DDG and sesame; coffee; fruit; leather; fish). Each row has a sourced size figure, how NexaPay plays it, and how many radar accounts and how much revenue it holds. Tapping a row filters the radar to its companies. Segments with no named account yet (steel, pharma, drones, rare earths, gems, leather, fish) are marked as leads.
+
+The radar lists 57 real companies:
+- 34 importers, distributors and trading companies in solar, auto parts, motorcycles, electronics, appliances, tools, lighting and home goods;
+- 2 importers of farm inputs from China: Nortox and AgriConnection;
+- 15 exporters paid by Chinese buyers: ores and stone (LHG Mining, Sigma Lithium, Verzu, Magban, Decolores), meat and fruit (Frisa, Bon-Mart, Frigol, C.Vale, Lar, Agrícola Famosa), grains and coffee (Inpasa, FS, Cooxupé, Expocacer);
 - 6 platforms and marketplaces that pay sellers in China for sales in Brazil: AliExpress, Shein, Temu, Shopee, Mercado Livre (cross-border) and TikTok Shop.
 
-Exporters are the same corridor in the other direction: their volume is what they receive from China, marked "Exports to China" on the page and `export` in the CSV's `flow` column. Exporters usually sell their dollars to a bank in advance (export advances), so the take we can charge them may be lower than on import payments. The largest iron ore exporters (Vale, Anglo American, CSN Mineração) are in the "out" list: they trade FX with banks at very low spreads.
+Each company has its logo (taken from its own website, or supplied by NexaPay for Fortlev Solar, AgriConnection, Lojasmel and Positivo; six have none and show their initials). Logos are trademarks of their owners, shown only to identify the companies; they imply no partnership.
 
-They are split into three tiers: core ICP, strategic accounts and channel partners (the platforms are channel partners). Each one has:
+Each company also has:
 - a fit score from six weighted factors (the weights can be changed on the page);
 - dated public signals with links;
-- an estimated yearly payment volume to China, with its basis and a confidence level;
-- the revenue it could bring NexaPay.
+- an estimated yearly flow with China, with its basis and a confidence level;
+- the revenue it could bring NexaPay;
+- **decision makers**: executives named in public news, with the source and its date, for 20 companies; LinkedIn people searches by name and by role (CFO, foreign trade, treasury, exports...), which open in the visitor's own browser and LinkedIn session; and, where the AI has web search (Vercel, or GitHub Pages with a key), a "Current decision makers with Claude" button that searches the web and keeps the answer with its sources. The dashboard never fetches or stores LinkedIn data, and shows professional information only (Brazil's LGPD). Titles change: confirm before reaching out.
 
-Revenue per account = estimated volume × share of that volume we aim for × our take per payment × USD/BRL rate.
-- The take is 0.90% by default (fee plus FX spread). A link next to it sets the console's BRL→CNY spread instead.
-- The share is 60% by default; strategic accounts count 40% of it and channel partners 60%.
-- "Volume of each account" picks the low end, the middle or the top of each estimated range. The default is the top.
-- The headline counts the 43 named importers and exporters. The strip under it adds the platforms and a long-tail estimate, and shows the total.
-- Long tail = Brazil's imports from China (US$70.9 billion in 2025, MDIC) × the share bought by mid-sized firms not on the radar (15% by default) × the share of that we capture (3% by default) × our take × USD/BRL.
-- All of these can be changed on the page, and the totals, the radar and the "where the money is" map update at once.
-- The pipeline weights each account by the odds of its sales stage.
+**How we calculate revenue** (also shown on the page, with live numbers):
+- Revenue per year = flow with China × share × take × USD/BRL + payments × fixed fee.
+- Flow: the low end, middle (default) or top of each estimated range.
+- Share: 25% by default; strategic accounts count 0.4 of it, channel partners 0.6, platforms 0.2.
+- Take: the console's BRL→USD + USD→CNY spreads (~0.70%) by default; platforms pay 0.45 of it.
+- Payments = flow × share ÷ average payment (US$50k by default); each earns the console's fixed fees (R$100 + US$25).
+- Per month = per year ÷ 12.
+- Conversion rate by stage (the odds used for the weighted pipeline): New 5%, Research 10%, Contacted 15%, Meeting 30%, Pilot 60%, Won 100%, Lost 0%.
+- Long tail = Brazil's imports from China (US$70.9 billion in 2025) × the share bought by mid-sized firms off the radar (15%) × the share we capture (3%) × take × USD/BRL.
+- The page shows the totals per year and per month (named accounts, weighted pipeline, platforms, long tail, total) and a worked example for the largest account. Every assumption can be changed on the page.
 
-There is no public figure for what each platform pays sellers in China: their volumes are order-of-magnitude guesses with low confidence, and at the top of the range they are more than half of the total. Confirm them with each company before using the number.
+There is no public figure for what each platform pays sellers in China: their volumes are order-of-magnitude guesses with low confidence. The volumes are planning estimates from public figures, not company data: confirm them on the first call. None of these companies is a client and nothing was confirmed with them: check before contacting anyone, and use business channels only. The list is visible to anyone who can open the site. Companies Claude finds are marked "found by Claude". The CSV export includes volume, confidence, basis and revenue.
 
-The volumes are planning estimates from public figures, not company data: confirm them on the first call. None of these companies is a client and nothing was confirmed with them: check before contacting anyone, and use business channels only. The list is visible to anyone who can open the site. Companies Claude finds are marked "found by Claude". The CSV export includes volume, confidence, basis and revenue.
+**Live information.** On Vercel, or on GitHub Pages with the visitor's key, Claude searches the web for new companies, account briefs and decision makers. Inside claude.ai the page has no internet access, so those answers come from the radar's own sources and Claude's knowledge, and the page says so; the decision-maker lookup there points to the online version instead.
 
 ## Notes
 - The tutorial opens on every new visit; visitors can skip it.
