@@ -59,7 +59,7 @@ export const MARKET: { v: string; l: L3; src: string; url: string }[] = [
 ];
 
 // ========== PROSPECTS ==========
-export type SectorK = "auto" | "solar" | "electronics" | "tools" | "appliances" | "moto" | "lighting" | "home" | "textiles" | "trading" | "other";
+export type SectorK = "auto" | "solar" | "electronics" | "tools" | "appliances" | "moto" | "lighting" | "home" | "textiles" | "trading" | "platform" | "other";
 export const SECTORS: { k: SectorK; l: L3; color: string }[] = [
   { k: "solar", l: ["Solar", "Solar", "光伏"], color: "var(--s3)" },
   { k: "auto", l: ["Autopeças", "Auto parts", "汽车零部件"], color: "var(--s1)" },
@@ -71,6 +71,7 @@ export const SECTORS: { k: SectorK; l: L3; color: string }[] = [
   { k: "home", l: ["Casa", "Home goods", "家居用品"], color: "var(--s8)" },
   { k: "textiles", l: ["Têxteis", "Textiles", "纺织"], color: "var(--s8)" },
   { k: "trading", l: ["Tradings (canal)", "Trading cos. (channel)", "贸易公司（渠道）"], color: "var(--ink2)" },
+  { k: "platform", l: ["Plataformas e marketplaces", "Platforms and marketplaces", "平台与电商市场"], color: "var(--s6)" },
   { k: "other", l: ["Outros", "Other", "其他"], color: "var(--ink3)" },
 ];
 export const sectorBy = (k: string) => SECTORS.find((x) => x.k === k) || SECTORS[SECTORS.length - 1];
@@ -220,7 +221,37 @@ export const BASE: Prospect[] = [
     { t: ["Trading listada entre as grandes de importação por conta e ordem", "Listed among the large providers of imports on behalf of clients", "代理进口大型贸易公司之一"], src: "To Exceed", url: "https://toexceed.com.br/blog/?p=29689" },
   ], ["Endereços públicos divergem (Itajaí/SC e Barueri/SP).", "Public addresses differ (Itajaí/SC and Barueri/SP).", "公开地址不一致（伊塔雅伊/SC 与巴鲁埃里/SP）。"]),
 ];
+
+// ---------- Platforms and marketplaces: they pay sellers in China for sales in Brazil (Brazil→China payouts). ----------
+const PLAT_BASIS: L3 = ["Ordem de grandeza: repasses a vendedores na China por vendas a consumidores no Brasil. Não há dado público por plataforma: confirmar com a empresa.", "Order of magnitude: payouts to sellers in China for sales to consumers in Brazil. No public figure per platform: confirm with the company.", "数量级估算：平台就巴西消费者订单向中国卖家的结算。各平台无公开数据，需向企业确认。"];
+const PLAT_CAV: L3 = ["Plataforma, não importadora: o fluxo é o repasse aos vendedores. Grandes plataformas já têm parceiros de pagamento; entrar por um país ou categoria.", "A platform, not an importer: the flow is payouts to its sellers. Large platforms already have payment partners; land with one country or category.", "这是平台而非进口商：资金流是对卖家的结算。大型平台已有支付伙伴，宜从单一国家或品类切入。"];
+const RC_OPOVO = "https://mais.opovo.com.br/jornal/economia/2023/08/02/shein-e-aliexpress-aderem-ao-remessa-conforme.html";
+const RC_MEC = "https://mercadoeconsumo.com.br/22/09/2023/noticias/mercado-livre-e-shopee-aderem-ao-remessa-conforme/";
+const rc = (d: string): L3 => ["Certificada no Remessa Conforme da Receita Federal: vende encomendas internacionais a consumidores no Brasil (" + d + ")", "Certified in the Federal Revenue's Remessa Conforme: sells international parcels to consumers in Brazil (" + d + ")", "已获巴西联邦税务局 Remessa Conforme 认证：向巴西消费者销售跨境包裹（" + d + "）"];
+const PLATFORMS: Prospect[] = [
+  P("aliexpress", "AliExpress", "platform", "São Paulo", "SP", "channel", ["Marketplace cross-border: vendedores chineses", "Cross-border marketplace: Chinese sellers", "跨境电商：中国卖家"], [25, 20, 14, 4, 9, 6], [300, 1200], "low", PLAT_BASIS, [
+    { t: rc("08/2023"), src: "O Povo", url: RC_OPOVO, d: "08/2023" },
+    { t: ["Certificação vale para vendas em pt.aliexpress.com", "The certification covers sales on pt.aliexpress.com", "认证适用于 pt.aliexpress.com 上的销售"], src: "TecMundo", url: "https://www.tecmundo.com.br/mercado/269247-aliexpress-segunda-empresa-aderir-remessa-conforme.htm" },
+  ], PLAT_CAV),
+  P("shein", "Shein", "platform", "São Paulo", "SP", "channel", ["Moda: fornecedores e vendedores na China", "Fashion: suppliers and sellers in China", "服装：中国供应商与卖家"], [25, 20, 14, 4, 9, 6], [300, 1200], "low", PLAT_BASIS, [
+    { t: rc("08/2023"), src: "O Povo", url: RC_OPOVO, d: "08/2023" },
+  ], PLAT_CAV),
+  P("temu", "Temu", "platform", "São Paulo", "SP", "channel", ["Marketplace cross-border: fabricantes chineses", "Cross-border marketplace: Chinese manufacturers", "跨境电商：中国制造商"], [25, 20, 14, 4, 9, 7], [200, 800], "low", PLAT_BASIS, [
+    { t: ["Listada entre as lojas certificadas no Remessa Conforme", "Listed among the stores certified in Remessa Conforme", "列入 Remessa Conforme 认证商家名单"], src: "Oficina da Net", url: "https://www.oficinadanet.com.br/importacoes/69611-remessa-conforme-lojas-certificadas-compras-ate-50-dolares-sem-imposto" },
+  ], ["Confirme a certificação da Temu no portal da Receita Federal. " + PLAT_CAV[0], "Check Temu's certification on the Federal Revenue portal. " + PLAT_CAV[1], "请在联邦税务局门户核实 Temu 的认证。" + PLAT_CAV[2]]),
+  P("shopee", "Shopee", "platform", "São Paulo", "SP", "channel", ["Marketplace: parte das vendas de vendedores internacionais", "Marketplace: part of its sales from international sellers", "电商平台：部分销售来自跨境卖家"], [18, 20, 14, 4, 9, 5], [100, 600], "low", PLAT_BASIS, [
+    { t: rc("09/2023"), src: "Mercado & Consumo", url: RC_MEC, d: "09/2023" },
+  ], ["A maior parte das vendas da Shopee no Brasil é de vendedores locais; o alvo é a parte cross-border. " + PLAT_CAV[0], "Most Shopee sales in Brazil come from local sellers; the target is the cross-border part. " + PLAT_CAV[1], "Shopee 在巴西的销售多来自本地卖家，目标是跨境部分。" + PLAT_CAV[2]]),
+  P("mercadolivre", "Mercado Livre (cross-border)", "platform", "Osasco", "SP", "channel", ["Vendas internacionais (CBT) de vendedores asiáticos", "International (CBT) sales by Asian sellers", "亚洲卖家的跨境（CBT）销售"], [15, 20, 14, 4, 9, 4], [50, 300], "low", PLAT_BASIS, [
+    { t: rc("09/2023"), src: "Mercado & Consumo", url: RC_MEC, d: "09/2023" },
+  ], PLAT_CAV),
+  P("tiktokshop", "TikTok Shop", "platform", "São Paulo", "SP", "channel", ["Social commerce com vendedores locais", "Social commerce with local sellers", "本地卖家社交电商"], [12, 20, 12, 4, 9, 10], [10, 100], "low", PLAT_BASIS, [
+    { t: ["TikTok Shop chega ao Brasil, com foco em vendedores locais", "TikTok Shop launches in Brazil, focused on local sellers", "TikTok Shop 登陆巴西，聚焦本地卖家"], src: "TikTok Newsroom", url: "https://newsroom.tiktok.com/tiktok-shop-chega-ao-brasil?lang=pt-BR", d: "05/2025" },
+    { t: ["Estimativa de até R$ 39 bi em vendas no Brasil até 2028 (5% a 9% do e-commerce)", "Estimated up to R$39bn in sales in Brazil by 2028 (5-9% of e-commerce)", "预计到 2028 年在巴西销售额最高达 390 亿雷亚尔（占电商 5%-9%）"], src: "Propmark", url: "https://propmark.com.br/digital/tiktok-shop-estreia-no-brasil-com-expectativa-de-conquistar-ate-9-do-e-commerce-do-pais/", d: "05/2025" },
+  ], ["Vendedores do TikTok Shop no Brasil têm CNPJ: o alvo são os que importam da China, via parceria com a plataforma.", "TikTok Shop sellers in Brazil have a CNPJ: the target is those who import from China, through a partnership with the platform.", "TikTok Shop 巴西卖家持有 CNPJ：目标是其中从中国进口的卖家，通过与平台合作触达。"]),
+];
 export const PITCH: Record<SectorK, L3> = {
+  platform: ["Plataformas pagam todo dia a milhares de vendedores na China pelo que vendem no Brasil: repasse em CNY com câmbio travado, conciliação por pedido e um parceiro licenciado no Brasil, para um país ou uma categoria por vez.", "Platforms pay thousands of sellers in China every day for what they sell in Brazil: CNY payouts at a locked rate, per-order reconciliation and a licensed partner in Brazil, one country or category at a time.", "平台每天为数千家中国卖家结算其在巴西的销售：以锁定汇率用 CNY 付款、按订单对账，并由巴西持牌伙伴承接，可按国家或品类逐步切入。"],
   auto: ["Dezenas de fornecedores chineses e reposição contínua: pagar em CNY direto ao fornecedor, com a taxa travada na cotação e o status de cada pedido, em vez de transferência SWIFT com bancos intermediários.", "Dozens of Chinese suppliers and constant restocking: pay suppliers directly in CNY, with the rate locked at quote time and a status for each order, instead of SWIFT wires through correspondent banks.", "供应商众多、持续补货：直接以 CNY 付款给供应商，报价时锁定汇率并按订单追踪状态，替代经代理行的 SWIFT 电汇。"],
   solar: ["Compras grandes e sazonais de módulos, inversores e baterias, com imposto de 25% apertando a margem: travar o câmbio na cotação e pagar o fabricante em CNY ou USD no mesmo dia, com os documentos do pedido anexados.", "Large, seasonal buys of modules, inverters and batteries, with a 25% import tax squeezing margins: lock FX at quote time and pay the manufacturer in CNY or USD the same day, with the order documents attached.", "组件、逆变器和电池采购量大且季节性强，25% 进口税压缩利润：报价时锁汇，当天以 CNY 或 USD 付款给厂商，并附订单文件。"],
   electronics: ["Muitos SKUs e fornecedores em Shenzhen: Seller IDs verificados, pagamentos em CNY e conciliação por pedido.", "Many SKUs and suppliers in Shenzhen: verified Seller IDs, CNY payouts and reconciliation per order.", "SKU 多、深圳供应商多：已验证的 Seller ID、CNY 付款、按订单对账。"],
@@ -248,30 +279,37 @@ export const STAGES: { k: Stage; l: L3; p: number }[] = [
 export type Pri = "high" | "normal" | "low";
 export interface Brief { at: number; md: string; src: { url: string; title: string }[]; model: string }
 /** Revenue assumptions and ICP weights the team can tune on the page. take = % per payment (null = the console's BRL→CNY spread). */
-export interface Model { take: number | null; share: number; w: Record<FactorK, number> }
+/** vpos: where in each volume range we count (0 low, 0.5 middle, 1 high). tail/cap: long-tail importers off the radar (% of Brazil's China imports) and the % of that we capture. */
+export interface Model { take: number | null; share: number; w: Record<FactorK, number>; vpos: number; tail: number; cap: number }
 export interface RadarState { st: Record<string, Stage>; pri: Record<string, { v: Pri; by: Actor; at: number; why?: string }>; notes: Record<string, Note[]>; added: Prospect[]; briefs: Record<string, Brief>; lastScan?: number; m?: Partial<Model> }
 export function radar(): RadarState {
   if (!app.S.radar) app.S.radar = { st: {}, pri: {}, notes: {}, added: [], briefs: {} };
   return app.S.radar;
 }
 export const W1: Record<FactorK, number> = { china: 1, freq: 1, size: 1, sector: 1, geo: 1, urgency: 1 };
-export const DEF_SHARE = 25;
-export function model(): Model { const m = radar().m || {}; return { take: m.take ?? null, share: m.share ?? DEF_SHARE, w: { ...W1, ...(m.w || {}) } }; }
+export const DEF_SHARE = 60, DEF_TAKE = 0.9, DEF_VPOS = 1, DEF_TAIL = 15, DEF_CAP = 3;
+export function model(): Model { const m = radar().m || {}; return { take: m.take ?? null, share: m.share ?? DEF_SHARE, w: { ...W1, ...(m.w || {}) }, vpos: m.vpos ?? DEF_VPOS, tail: m.tail ?? DEF_TAIL, cap: m.cap ?? DEF_CAP }; }
 let saveT: ReturnType<typeof setTimeout> | undefined;
 /** Live while dragging: re-render now, save shortly after. */
 export function setModel(p: Partial<Model>) { const r = radar(); r.m = { ...model(), ...p }; rerender(); clearTimeout(saveT); saveT = setTimeout(save, 400); }
 export const resetWeights = () => setModel({ w: { ...W1 } });
 export const consoleTake = () => app.S.routes["BRL-CNY"].spread;
-export const takeRate = () => model().take ?? consoleTake();
+export const takeRate = () => model().take ?? DEF_TAKE;
 export const usdBrl = () => app.S.routes["BRL-USD"].mid;
 
-export const all = (): Prospect[] => [...BASE, ...radar().added];
+export const all = (): Prospect[] => [...BASE, ...PLATFORMS, ...radar().added];
 export const byId = (id: string | null | undefined) => all().find((p) => p.id === id);
 /** Fit 0-100 = weighted share of the six factors' points. With all weights at 1 it is the plain sum. */
 export const fit = (p: Prospect) => { const w = model().w; let a = 0, b = 0; FACTORS.forEach((f) => { a += w[f.k] * Math.min(f.max, Math.max(0, p.f[f.k] || 0)); b += w[f.k] * f.max; }); return b ? Math.min(100, Math.round((100 * a) / b)) : 0; };
 const SIZE_VOL: Record<string, [number, number]> = { small: [1, 3], mid: [3, 20], large: [20, 80], enterprise: [50, 200] };
 export const volOf = (p: Prospect): [number, number] => p.vol || (p.tier === "channel" ? [20, 80] : p.tier === "strategic" ? [20, 80] : [3, 20]);
-export const volMid = (p: Prospect) => { const v = volOf(p); return (v[0] + v[1]) / 2; };
+/** The volume we count for an account: the point of its range the team picked (top of the range by default). */
+export const volMid = (p: Prospect) => { const v = volOf(p); return v[0] + (v[1] - v[0]) * model().vpos; };
+/** Brazil's imports from China in 2025, US$ bn (MDIC, record year). */
+export const CHINA_IMPORTS_BN = 70.9;
+export const CHINA_IMPORTS_SRC = { t: "MDIC via Band (01/2026)", url: "https://www.band.com.br/economia/com-tarifaco-de-trump-exportacoes-para-eua-caem-66-em-2025" };
+/** Long tail: mid-sized importers that are not on the radar. China imports × their share × the share we capture × take rate, in BRL. */
+export const tailRev = () => { const m = model(); return CHINA_IMPORTS_BN * 1e9 * (m.tail / 100) * (m.cap / 100) * (takeRate() / 100) * usdBrl(); };
 export const shareOf = (p: Prospect) => (model().share * TIER_INFO[p.tier].mult) / 100;
 /** Yearly revenue if we win the account: US$ volume × share of it we capture × our take rate, in BRL. */
 export const revBrl = (p: Prospect) => volMid(p) * 1e6 * shareOf(p) * (takeRate() / 100) * usdBrl();
@@ -356,4 +394,4 @@ export function radarBrief() {
     evidence: p.signals.map((s) => (typeof s.t === "string" ? s.t : s.t[1]) + " [" + s.src + "]") }));
 }
 export const icpText = () => ICP_LINE[1] + "\nMust have: " + MUST.map((x) => x[1]).join("; ") + ".\nEarns points: " + PLUS.map((x) => x[1]).join("; ") + ".\nOut: " + OUT.map((x) => x.t[1]).join("; ") + ".\nFit score factors (max points): " + FACTORS.map((f) => f.l[1] + " " + f.max).join(", ") + ".";
-export const revenueAssumptions = () => ({ takeRatePct: takeRate(), shareOfWalletPct: model().share, tierShareMultiplier: { core: 1, strategic: 0.4, channel: 0.6 }, usdBrl: usdBrl() });
+export const revenueAssumptions = () => ({ takeRatePct: takeRate(), shareOfWalletPct: model().share, volumePointInRange: model().vpos, longTail: { chinaImportsUSDbn2025: CHINA_IMPORTS_BN, longTailSharePct: model().tail, captureSharePct: model().cap, revenueBRLperYear: Math.round(tailRev()) }, tierShareMultiplier: { core: 1, strategic: 0.4, channel: 0.6 }, usdBrl: usdBrl() });

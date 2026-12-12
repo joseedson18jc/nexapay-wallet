@@ -9,7 +9,7 @@ import { accountBrief } from "@/lib/agent";
 import { runRadarScan, stopRun, usePilot } from "@/lib/autopilot";
 import {
   CONF, FACTORS, ICP_LINE, MARKET, MUST, OUT, PITCH, PLUS, ROLES, SECTORS, STAGES, TIERS, TIER_INFO, W1,
-  addNote, all, consoleTake, fit, model, priOf, radar, ranked, recentSignals, removeAdded, resetWeights, revBrl, sectorBy, setModel, setPri, setStage, shareOf, sigTxt, stageOf, stageP, takeRate, txt, volMid, volOf, weighted,
+  CHINA_IMPORTS_BN, CHINA_IMPORTS_SRC, addNote, all, consoleTake, fit, tailRev, model, priOf, radar, ranked, recentSignals, removeAdded, resetWeights, revBrl, sectorBy, setModel, setPri, setStage, shareOf, sigTxt, stageOf, stageP, takeRate, txt, volMid, volOf, weighted,
   type FactorK, type Pri, type Prospect, type SortK, type Stage, type TierK,
 } from "@/lib/radar";
 import { csv, deliver } from "@/lib/files";
@@ -291,13 +291,14 @@ export default function Radar() {
   const { UI, S } = useApp(); void S;
   const ai = useAi(), ps = usePilot(), full = aiAgent(ai), m = model();
   const [tier, setTier] = React.useState<"all" | TierK>("all"), [sec, setSec] = React.useState("all"), [min, setMin] = React.useState("0"), [q, setQ] = React.useState(""), [stg, setStg] = React.useState<"all" | Stage>("all"), [by, setBy] = React.useState<SortK>("fit");
-  const live = all().filter((p) => stageOf(p.id) !== "lost");
+  const open = all().filter((p) => stageOf(p.id) !== "lost"), live = open.filter((p) => p.sector !== "platform"), plats = open.filter((p) => p.sector === "platform");
   const list = ranked(by).filter((p) => (tier === "all" || p.tier === tier) && (sec === "all" || p.sector === sec) && (stg === "all" || stageOf(p.id) === stg) && fit(p) >= +min && (!q || (p.name + " " + p.city + " " + p.uf + " " + txt(p.buys)).toLowerCase().includes(q.toLowerCase())));
   const sel = UI.sel.radar && all().some((p) => p.id === UI.sel.radar) ? UI.sel.radar : list[0]?.id || null, cur = all().find((p) => p.id === sel);
   const pick = (id: string) => { setSel("radar", id); requestAnimationFrame(() => document.getElementById("rd-detail")?.scrollIntoView({ block: "nearest", behavior: "smooth" })); };
   const lastScan = radar().lastScan, nAi = radar().added.length;
   const sum = (f: (p: Prospect) => number) => live.reduce((a, p) => a + f(p), 0);
   const totRev = sum(revBrl), totW = sum(weighted), totVol = sum(volMid);
+  const platRev = plats.reduce((a, p) => a + revBrl(p), 0), tail = tailRev(), grand = totRev + platRev + tail;
   const top5 = live.map(revBrl).sort((a, b) => b - a).slice(0, 5).reduce((a, b) => a + b, 0);
   const bySec = SECTORS.map((s) => ({ s, v: live.filter((p) => p.sector === s.k).reduce((a, p) => a + revBrl(p), 0) })).filter((x) => x.v > 0).sort((a, b) => b.v - a.v);
   const wChanged = (Object.keys(W1) as FactorK[]).some((k) => m.w[k] !== 1);
@@ -322,6 +323,11 @@ export default function Radar() {
           <div className="min-w-0">
             <div className="flex items-center gap-2 text-[13px] font-semibold text-ink2"><span className="relative flex h-2.5 w-2.5 flex-none"><span className="absolute inline-flex h-full w-full rounded-full bg-ok-fill opacity-70 motion-safe:animate-ping" /><span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-ok-fill" /></span>{T("Receita potencial por ano, se ganharmos as " + live.length + " contas", "Yearly revenue if we win all " + live.length + " accounts", "若赢得全部 " + live.length + " 家客户的年收入")}</div>
             <div className="fig mt-1 text-[clamp(38px,6vw,60px)] font-bold leading-[1.02] tracking-tight"><Count v={totRev} /></div>
+            <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[13px] text-ink2" aria-label={T("Potencial total", "Total potential", "总潜力")}>
+              <span>+ {T("Plataformas", "Platforms", "平台")} <b className="fig text-ink"><Count v={platRev} /></b></span>
+              <span>+ {T("Cauda longa", "Long tail", "长尾")} <b className="fig text-ink"><Count v={tail} /></b></span>
+              <span>= {T("Potencial total", "Total potential", "总潜力")} <b className="fig text-[17px] text-ink"><Count v={grand} /></b>{yr()}</span>
+            </div>
             <div className="mt-3 flex h-3 w-full overflow-hidden rounded-full bg-sunk">{bySec.map(({ s, v }) => <span key={s.k} className="h-full transition-[width] duration-700" style={{ width: (v / Math.max(1, totRev)) * 100 + "%", background: s.color }} data-tt={TA(s.l) + "|" + brl(v) + yr()} />)}</div>
             <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-[11.5px] text-ink2">{bySec.slice(0, 6).map(({ s, v }) => <button type="button" key={s.k} onClick={() => setSec(sec === s.k ? "all" : s.k)} className={cn("inline-flex items-center gap-1 rounded hover:text-ink", sec === s.k && "font-semibold text-ink")}><i className="h-2 w-2 rounded-full" style={{ background: s.color }} />{TA(s.l)} {num((v / Math.max(1, totRev)) * 100)}%</button>)}</div>
             <div className="mt-4 grid grid-cols-3 gap-3 border-t border-line pt-3">
@@ -333,9 +339,14 @@ export default function Radar() {
           <div className="flex flex-col gap-4 rounded-[14px] border border-line bg-[color-mix(in_srgb,var(--panel)_85%,transparent)] p-4 backdrop-blur">
             <div className="text-[13px] font-semibold">{T("Premissas: mude e veja a receita mudar", "Assumptions: change them and watch revenue move", "假设：调整后收入实时变化")}</div>
             <Slider label={T("Nossa taxa por pagamento", "Our take per payment", "每笔费率")} value={takeRate()} min={0.2} max={1.2} step={0.05} onChange={(v) => setModel({ take: v })} fmt={(v) => num(v, 2) + "%"}
-              hint={<>{T("No console hoje: ", "Console today: ", "控制台当前：")}{num(consoleTake(), 2)}% (BRL→CNY){m.take != null && <button type="button" className="ml-2 font-semibold text-s7 hover:underline" onClick={() => setModel({ take: null })}>{T("usar esta", "use it", "使用")}</button>}</>} />
-            <Slider label={T("Fatia do volume que buscamos", "Share of their volume we aim for", "目标份额")} value={m.share} min={5} max={60} step={5} onChange={(v) => setModel({ share: v })} fmt={(v) => v + "%"} accent="var(--s7)"
-              hint={T("Contas estratégicas contam 40% disso; parceiros de canal, 60%.", "Strategic accounts count 40% of this; channel partners 60%.", "战略客户按此 40% 计，渠道伙伴按 60% 计。")} />
+              hint={<>{T("Tarifa + spread de câmbio. No console hoje: ", "Fee + FX spread. Console today: ", "费用 + 汇差。控制台当前：")}{num(consoleTake(), 2)}% (BRL→CNY){Math.abs(takeRate() - consoleTake()) > 1e-9 && <button type="button" className="ml-2 font-semibold text-s7 hover:underline" onClick={() => setModel({ take: consoleTake() })}>{T("usar esta", "use it", "使用")}</button>}</>} />
+            <Slider label={T("Fatia do volume que buscamos", "Share of their volume we aim for", "目标份额")} value={m.share} min={5} max={80} step={5} onChange={(v) => setModel({ share: v })} fmt={(v) => v + "%"} accent="var(--s7)"
+              hint={T("Contas estratégicas contam 40% disso; parceiros de canal e plataformas, 60%.", "Strategic accounts count 40% of this; channel partners and platforms 60%.", "战略客户按此 40% 计，渠道伙伴和平台按 60% 计。")} />
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[13px]"><span>{T("Volume de cada conta", "Each account's volume", "各客户采购量")}</span>
+              <Seg size="sm" value={String(m.vpos)} onChange={(v) => setModel({ vpos: +v })} options={[["0", T("Piso", "Low", "下限")], ["0.5", T("Meio", "Middle", "中值")], ["1", T("Topo", "High", "上限")]] as [string, string][]} /></div>
+            <Slider label={T("Cauda longa: importações da China por médios fora do radar", "Long tail: China imports by mid-sized firms off the radar", "长尾：雷达外中型企业的对华进口")} value={m.tail} min={5} max={40} step={5} onChange={(v) => setModel({ tail: v })} fmt={(v) => v + "%"} accent="var(--s3)"
+              hint={<>{T("Base: o Brasil importou US$ " + num(CHINA_IMPORTS_BN, 1) + " bi da China em 2025 ", "Basis: Brazil imported US$" + num(CHINA_IMPORTS_BN, 1) + "bn from China in 2025 ", "依据：2025 年巴西自华进口 " + num(CHINA_IMPORTS_BN * 10, 0) + " 亿美元 ")}(<a href={CHINA_IMPORTS_SRC.url} target="_blank" rel="noopener noreferrer" className="underline">{CHINA_IMPORTS_SRC.t}</a>)</>} />
+            <Slider label={T("Quanto dessa cauda capturamos", "How much of that tail we capture", "我们可获得的长尾份额")} value={m.cap} min={1} max={10} step={1} onChange={(v) => setModel({ cap: v })} fmt={(v) => v + "%"} accent="var(--s3)" />
             <p className="text-[11.5px] leading-snug text-ink3">{T("O volume de cada empresa é uma estimativa a partir de fontes públicas (faixa, base e confiança em cada conta). Confirme na primeira conversa.", "Each company's volume is an estimate from public sources (range, basis and confidence on each account). Confirm it on the first call.", "各企业的量为基于公开来源的估算（每个客户都列出区间、依据与可信度），请在首次沟通时确认。")}</p>
           </div>
         </div>
