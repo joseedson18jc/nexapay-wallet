@@ -8,8 +8,8 @@ import { NOT_CONFIGURED, aiAgent, aiErr, aiFull, aiOff, aiReady, mdLite, modelNa
 import { accountBrief } from "@/lib/agent";
 import { runRadarScan, stopRun, usePilot } from "@/lib/autopilot";
 import {
-  CONF, FACTORS, ICP_LINE, MARKET, MUST, OUT, PITCH, PLUS, ROLES, SECTORS, STAGES, TIERS, TIER_INFO, W1,
-  CHINA_IMPORTS_BN, CHINA_IMPORTS_SRC, addNote, all, consoleTake, fit, tailRev, model, priOf, radar, ranked, recentSignals, removeAdded, resetWeights, revBrl, sectorBy, setModel, setPri, setStage, shareOf, sigTxt, stageOf, stageP, takeRate, txt, volMid, volOf, weighted,
+  CONF, FACTORS, ICP_EXP, ICP_LINE, MARKET, MUST, OUT, PITCH, PLUS, ROLES, SECTORS, STAGES, TIERS, TIER_INFO, W1,
+  CHINA_IMPORTS_BN, CHINA_IMPORTS_SRC, addNote, all, consoleTake, fit, isExp, tailRev, model, priOf, radar, ranked, recentSignals, removeAdded, resetWeights, revBrl, sectorBy, setModel, setPri, setStage, shareOf, sigTxt, stageOf, stageP, takeRate, txt, volMid, volOf, weighted,
   type FactorK, type Pri, type Prospect, type SortK, type Stage, type TierK,
 } from "@/lib/radar";
 import { csv, deliver } from "@/lib/files";
@@ -204,7 +204,7 @@ function RevenueCard({ p }: { p: Prospect }) {
       <div className="text-[12px] font-semibold text-ink2">{T("Se ganharmos a conta", "If we win the account", "若赢得该客户")}</div>
       <div className="fig mt-0.5 text-[30px] font-bold leading-none"><Count v={rv} /><span className="ml-1 text-[14px] font-semibold text-ink2">{yr()}</span></div>
       <div className="mt-3 grid gap-1.5 text-[12.5px] leading-snug">
-        <Row k={T("Pagamentos à China (estimativa)", "Payments to China (estimate)", "对华付款（估算）")}>{usdM(v)}{yr()}</Row>
+        <Row k={isExp(p) ? T("Recebimentos da China (estimativa)", "Receipts from China (estimate)", "来自中国的收款（估算）") : T("Pagamentos à China (estimativa)", "Payments to China (estimate)", "对华付款（估算）")}>{usdM(v)}{yr()}</Row>
         <Row k={T("Fatia que buscamos", "Share we aim for", "目标份额")}>{num(sh, sh < 10 ? 1 : 0)}%</Row>
         <Row k={T("Nossa taxa por pagamento", "Our take per payment", "每笔费率")}>{num(takeRate(), 2)}%</Row>
         <Row k={T("Ponderado pela etapa", "Weighted by stage", "按阶段加权") + " (" + num(sp * 100) + "%)"} top>{brl(rv * sp)}</Row>
@@ -223,7 +223,7 @@ function Detail({ p }: { p: Prospect }) {
         <div className="flex min-w-0 items-center gap-3">
           <Mono p={p} size={48} />
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2"><h3 className="text-[21px] font-bold leading-tight">{p.name}</h3><Chip tone={TIER_TONE[p.tier]} icon={false}>{TA(TIERS[p.tier])}</Chip>{p.ai && <Chip tone="info" icon={false}>✦ {T("achado pelo Claude · verificar", "found by Claude · verify", "Claude 发现 · 待核实")}</Chip>}</div>
+            <div className="flex flex-wrap items-center gap-2"><h3 className="text-[21px] font-bold leading-tight">{p.name}</h3><Chip tone={TIER_TONE[p.tier]} icon={false}>{TA(TIERS[p.tier])}</Chip>{isExp(p) && <Chip tone="ok" icon={false}>{T("Exporta para a China", "Exports to China", "对华出口")}</Chip>}{p.ai && <Chip tone="info" icon={false}>✦ {T("achado pelo Claude · verificar", "found by Claude · verify", "Claude 发现 · 待核实")}</Chip>}</div>
             <div className="mt-1 text-[13px] text-ink2">{TA(sec.l)} · {place(p)} · {txt(p.buys)}</div>
           </div>
         </div>
@@ -297,17 +297,17 @@ export default function Radar() {
   const pick = (id: string) => { setSel("radar", id); requestAnimationFrame(() => document.getElementById("rd-detail")?.scrollIntoView({ block: "nearest", behavior: "smooth" })); };
   const lastScan = radar().lastScan, nAi = radar().added.length;
   const sum = (f: (p: Prospect) => number) => live.reduce((a, p) => a + f(p), 0);
-  const totRev = sum(revBrl), totW = sum(weighted), totVol = sum(volMid);
+  const totRev = sum(revBrl), totW = sum(weighted), totVol = sum(volMid), expVol = live.filter(isExp).reduce((a, p) => a + volMid(p), 0);
   const platRev = plats.reduce((a, p) => a + revBrl(p), 0), tail = tailRev(), grand = totRev + platRev + tail;
   const top5 = live.map(revBrl).sort((a, b) => b - a).slice(0, 5).reduce((a, b) => a + b, 0);
   const bySec = SECTORS.map((s) => ({ s, v: live.filter((p) => p.sector === s.k).reduce((a, p) => a + revBrl(p), 0) })).filter((x) => x.v > 0).sort((a, b) => b.v - a.v);
   const wChanged = (Object.keys(W1) as FactorK[]).some((k) => m.w[k] !== 1);
-  const exportCsv = () => deliver("nexapay-prospect-radar.csv", csv([["rank", "company", "fit", "tier", "sector", "city", "state", "stage", "priority", "est_china_payments_usd_m_low", "est_china_payments_usd_m_high", "confidence", "basis", "revenue_brl_per_year", "weighted_brl", "take_rate_pct", "share_pct", "buys", "sources"],
-    ...ranked(by).map((p, i) => [i + 1, p.name, fit(p), p.tier, p.sector, p.city, p.uf, stageOf(p.id), priOf(p.id), volOf(p)[0], volOf(p)[1], p.conf || "low", txt(p.basis), Math.round(revBrl(p)), Math.round(weighted(p)), takeRate(), Math.round(shareOf(p) * 1000) / 10, txt(p.buys), p.signals.map((s) => s.url).join(" ")])]), "text/csv");
+  const exportCsv = () => deliver("nexapay-prospect-radar.csv", csv([["rank", "company", "fit", "tier", "sector", "flow", "city", "state", "stage", "priority", "est_china_flow_usd_m_low", "est_china_flow_usd_m_high", "confidence", "basis", "revenue_brl_per_year", "weighted_brl", "take_rate_pct", "share_pct", "buys", "sources"],
+    ...ranked(by).map((p, i) => [i + 1, p.name, fit(p), p.tier, p.sector, isExp(p) ? "export" : "import", p.city, p.uf, stageOf(p.id), priOf(p.id), volOf(p)[0], volOf(p)[1], p.conf || "low", txt(p.basis), Math.round(revBrl(p)), Math.round(weighted(p)), takeRate(), Math.round(shareOf(p) * 1000) / 10, txt(p.buys), p.signals.map((s) => s.url).join(" ")])]), "text/csv");
   return (
     <div className="rd-page animate-rise">
       <PageHead listen="p-radar" title={T("Radar de clientes", "Client radar", "客户雷达")}
-        sub={T("Quem compra da China e mais se parece com o nosso cliente ideal, por que agora e quanto cada empresa pode render por ano. Fontes públicas em cada conta.", "Who buys from China and looks most like our ideal customer, why now, and how much each company could earn us a year. Public sources on every account.", "谁从中国采购、最像我们的理想客户、为何是现在，以及每家企业每年能带来多少收入。每个客户均附公开来源。")}
+        sub={T("Quem compra da China, ou vende para ela, e mais se parece com o nosso cliente ideal, por que agora e quanto cada empresa pode render por ano. Fontes públicas em cada conta.", "Who buys from China, or sells to it, and looks most like our ideal customer, why now, and how much each company could earn us a year. Public sources on every account.", "谁从中国采购或向中国销售、最像我们的理想客户、为何是现在，以及每家企业每年能带来多少收入。每个客户均附公开来源。")}
         right={<div className="flex flex-wrap items-center gap-2">
           <Btn sm onClick={exportCsv}><Download className="h-3.5 w-3.5" />CSV</Btn>
           {aiOff(ai) ? <Chip tone="mute" icon={false}>{NOT_CONFIGURED()}</Chip> : !full ? <Btn sm onClick={() => setUI({ dlg: "ai" })}><KeyRound className="h-3.5 w-3.5" />{T("Configurar IA", "Set up AI", "设置 AI")}</Btn>
@@ -332,7 +332,7 @@ export default function Radar() {
             <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-[11.5px] text-ink2">{bySec.slice(0, 6).map(({ s, v }) => <button type="button" key={s.k} onClick={() => setSec(sec === s.k ? "all" : s.k)} className={cn("inline-flex items-center gap-1 rounded hover:text-ink", sec === s.k && "font-semibold text-ink")}><i className="h-2 w-2 rounded-full" style={{ background: s.color }} />{TA(s.l)} {num((v / Math.max(1, totRev)) * 100)}%</button>)}</div>
             <div className="mt-4 grid grid-cols-3 gap-3 border-t border-line pt-3">
               <div data-tt={T("Pipeline ponderado|Receita de cada conta × chance da etapa em que ela está.", "Weighted pipeline|Each account's revenue × the odds of its current stage.", "加权管道|每个客户的收入 × 其当前阶段的成功率。")}><div className="text-[12px] text-ink3">{T("Pipeline ponderado", "Weighted pipeline", "加权管道")}</div><b className="fig text-[17px] sm:text-[19px]"><Count v={totW} /></b></div>
-              <div><div className="text-[12px] text-ink3">{T("Pagamentos à China", "Payments to China", "对华付款")}</div><b className="fig text-[17px] sm:text-[19px]"><Count v={totVol} f={(n) => T("US$ " + num(n) + " mi", "US$" + num(n) + "M", num(n * 100) + " 万美元")} /></b><span className="text-[11.5px] text-ink3">{yr()}</span></div>
+              <div data-tt={T("Fluxo com a China|Pagamentos dos importadores mais recebimentos dos exportadores, por ano.", "Flow with China|Importers' payments plus exporters' receipts, per year.", "对华资金流|进口商付款加出口商收款（每年）。")}><div className="text-[12px] text-ink3">{T("Fluxo com a China", "Flow with China", "对华资金流")}</div><b className="fig text-[17px] sm:text-[19px]"><Count v={totVol} f={(n) => T("US$ " + num(n) + " mi", "US$" + num(n) + "M", num(n * 100) + " 万美元")} /></b><span className="text-[11.5px] text-ink3">{yr()}</span>{expVol > 0 && <div className="text-[11.5px] text-ink3">{T("exportações: US$ " + num(expVol) + " mi", "exports: US$" + num(expVol) + "M", "出口：" + num(expVol * 100) + " 万美元")}</div>}</div>
               <div><div className="text-[12px] text-ink3">{T("5 maiores contas", "Top 5 accounts", "前 5 大客户")}</div><b className="fig text-[17px] sm:text-[19px]">{num((top5 / Math.max(1, totRev)) * 100)}%</b><span className="text-[11.5px] text-ink3"> {T("da receita", "of revenue", "收入占比")}</span></div>
             </div>
           </div>
@@ -365,7 +365,7 @@ export default function Radar() {
 
       {/* ICP */}
       <SecHead listen="rd-icp" title={T("Nosso cliente ideal (ICP)", "Our ideal customer (ICP)", "我们的理想客户（ICP）")} note={T("Quem paga as contas da NexaPay: uma frase e três listas.", "Who pays NexaPay's bills: one sentence and three lists.", "谁为 NexaPay 带来收入：一句话加三张清单。")} />
-      <Panel className="border-l-4 border-l-[color:var(--brand)]"><p className="text-[clamp(17px,2vw,21px)] font-semibold leading-snug [text-wrap:balance]">{TA(ICP_LINE)}</p></Panel>
+      <Panel className="border-l-4 border-l-[color:var(--brand)]"><p className="text-[clamp(17px,2vw,21px)] font-semibold leading-snug [text-wrap:balance]">{TA(ICP_LINE)}</p><p className="mt-2 text-[14px] leading-snug text-ink2">{TA(ICP_EXP)}</p></Panel>
       <div className="mt-3 grid gap-3 md:grid-cols-3">
         <Panel><div className="mb-2 flex items-center gap-2 text-[13px] font-bold text-ok"><Check className="h-4 w-4" />{T("Obrigatório (todos)", "Must have (all)", "必备（全部满足）")}</div>
           <ul className="flex flex-col gap-2 text-[13.5px] leading-snug">{MUST.map((x, i) => <li key={i} className="flex gap-2"><span className="mt-[7px] h-1.5 w-1.5 flex-none rounded-full bg-ok-fill" />{TA(x)}</li>)}</ul></Panel>
@@ -419,7 +419,7 @@ export default function Radar() {
       </div>
 
       {/* Money map and pipeline */}
-      <SecHead listen="rd-money" title={T("Onde está o dinheiro", "Where the money is", "钱在哪里")} note={T("Cada bolha é uma empresa: mais à direita, mais aderência; mais acima, mais receita. Tamanho = pagamentos à China.", "Each bubble is a company: further right, better fit; higher up, more revenue. Size = payments to China.", "每个气泡是一家企业：越靠右匹配度越高，越靠上收入越多。大小 = 对华付款额。")} />
+      <SecHead listen="rd-money" title={T("Onde está o dinheiro", "Where the money is", "钱在哪里")} note={T("Cada bolha é uma empresa: mais à direita, mais aderência; mais acima, mais receita. Tamanho = fluxo com a China (pagamentos ou recebimentos).", "Each bubble is a company: further right, better fit; higher up, more revenue. Size = flow with China (payments or receipts).", "每个气泡是一家企业：越靠右匹配度越高，越靠上收入越多。大小 = 对华资金流（付款或收款）。")} />
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <Panel><MoneyMap list={list} sel={sel} onPick={pick} /></Panel>
         <Panel><Pipeline stg={stg} setStg={setStg} /></Panel>

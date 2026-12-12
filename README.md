@@ -41,9 +41,13 @@ Requests use adaptive thinking, prompt caching and server-side refusal fallbacks
 
 **ICP:** a Brazilian company that imports US$2M–100M a year from China, pays dozens of Chinese suppliers every month in USD or CNY, and has no FX desk of its own. The page lists the four must-haves, what earns extra points, and who is out (individuals, companies in court-supervised restructuring, Chinese subsidiaries that pay their parent).
 
-The radar lists 38 real companies:
+The radar lists 49 real companies:
 - 32 Brazilian importers, distributors and trading companies in solar, auto parts, motorcycles, electronics, appliances, tools, lighting, home goods and trading;
+- 2 importers of farm inputs from China: Nortox (crop chemical ingredients) and AgriConnection (ammonium sulfate);
+- 9 exporters paid by Chinese buyers, in ores and stone (LHG Mining, Sigma Lithium, Verzu) and in food and perishables (Frisa, Bon-Mart, Frigol, C.Vale, Lar, Agrícola Famosa);
 - 6 platforms and marketplaces that pay sellers in China for sales in Brazil: AliExpress, Shein, Temu, Shopee, Mercado Livre (cross-border) and TikTok Shop.
+
+Exporters are the same corridor in the other direction: their volume is what they receive from China, marked "Exports to China" on the page and `export` in the CSV's `flow` column. Exporters usually sell their dollars to a bank in advance (export advances), so the take we can charge them may be lower than on import payments. The largest iron ore exporters (Vale, Anglo American, CSN Mineração) are in the "out" list: they trade FX with banks at very low spreads.
 
 They are split into three tiers: core ICP, strategic accounts and channel partners (the platforms are channel partners). Each one has:
 - a fit score from six weighted factors (the weights can be changed on the page);
@@ -55,7 +59,7 @@ Revenue per account = estimated volume × share of that volume we aim for × our
 - The take is 0.90% by default (fee plus FX spread). A link next to it sets the console's BRL→CNY spread instead.
 - The share is 60% by default; strategic accounts count 40% of it and channel partners 60%.
 - "Volume of each account" picks the low end, the middle or the top of each estimated range. The default is the top.
-- The headline counts the 32 named companies. The strip under it adds the platforms and a long-tail estimate, and shows the total.
+- The headline counts the 43 named importers and exporters. The strip under it adds the platforms and a long-tail estimate, and shows the total.
 - Long tail = Brazil's imports from China (US$70.9 billion in 2025, MDIC) × the share bought by mid-sized firms not on the radar (15% by default) × the share of that we capture (3% by default) × our take × USD/BRL.
 - All of these can be changed on the page, and the totals, the radar and the "where the money is" map update at once.
 - The pipeline weights each account by the odds of its sales stage.

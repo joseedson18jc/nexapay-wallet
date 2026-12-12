@@ -11,7 +11,7 @@ import { TOOLS, type ToolImpl } from "./aiops";
 
 // ========== ICP ==========
 export const FACTORS: { k: FactorK; l: L3; max: number; d: L3 }[] = [
-  { k: "china", l: ["Compras da China", "China share of purchases", "对华采购占比"], max: 25, d: ["Quanto do que compram vem da China", "How much of what they buy comes from China", "采购中来自中国的比例"] },
+  { k: "china", l: ["Peso da China", "China share", "中国占比"], max: 25, d: ["Quanto do que compram vem da China (ou, se exportam, quanto do que vendem vai para lá)", "How much of what they buy comes from China (or, for exporters, how much of what they sell goes there)", "采购中来自中国的比例（出口企业则为对华销售占比）"] },
   { k: "freq", l: ["Frequência de pagamento", "Payment frequency", "付款频率"], max: 20, d: ["Muitos fornecedores e pedidos por mês = muitos pagamentos", "Many suppliers and orders a month = many payments", "供应商多、订单多 = 付款笔数多"] },
   { k: "size", l: ["Porte certo", "Size fit", "规模匹配"], max: 20, d: ["Médias empresas sem mesa de câmbio própria pontuam mais; gigantes já têm banco", "Mid-sized firms without their own FX desk score highest; giants already have bank desks", "无自有外汇团队的中型企业得分最高；大型企业已有银行渠道"] },
   { k: "sector", l: ["Setor", "Sector fit", "行业匹配"], max: 15, d: ["Setores com reposição contínua da China", "Sectors that restock from China continuously", "持续从中国补货的行业"] },
@@ -25,6 +25,12 @@ export const ICP_LINE: L3 = [
   "Empresa brasileira que importa de US$ 2 mi a US$ 100 mi por ano da China, paga dezenas de fornecedores chineses todo mês em USD ou CNY e não tem mesa de câmbio própria.",
   "A Brazilian company that imports US$2M to US$100M a year from China, pays dozens of Chinese suppliers every month in USD or CNY, and has no FX desk of its own.",
   "每年从中国进口 200 万至 1 亿美元、每月以 USD 或 CNY 向数十家中国供应商付款、且没有自有外汇团队的巴西企业。",
+];
+/** Second profile: exporters that get paid by Chinese buyers (the same corridor, the other way). */
+export const ICP_EXP: L3 = [
+  "Também: exportadora brasileira que vende de US$ 5 mi a US$ 300 mi por ano para a China (minério, rochas, carnes, frutas) e recebe em USD ou CNY sem mesa de câmbio própria.",
+  "Also: a Brazilian exporter that sells US$5M to US$300M a year to China (ore, stone, meat, fruit) and gets paid in USD or CNY without an FX desk of its own.",
+  "另外：每年向中国出口 500 万至 3 亿美元（矿产、石材、肉类、水果）、以 USD 或 CNY 收款且没有自有外汇团队的巴西出口企业。",
 ];
 /** Must have: all four, or it is not a customer. */
 export const MUST: L3[] = [
@@ -46,6 +52,8 @@ export const OUT: { t: L3; ex?: { name: string; why: L3; src: string; url: strin
     ex: { name: "Grupo SHC (JAC Motors)", why: ["Pediu nova recuperação judicial em 10/2026", "Filed for court-supervised restructuring again in 10/2026", "2026 年 10 月再次申请司法重整"], src: "AutoData", url: "https://autodata.com.br/noticias/2026/10/07/grupo-shc-representante-da-jac-motors-pede-nova-recuperacao-judicial/137154/" } },
   { t: ["Em recuperação judicial", "In court-supervised restructuring", "处于司法重整"],
     ex: { name: "Voltz", why: ["Entrou em recuperação judicial; o mercado de motos elétricas passou para rivais", "Entered court-supervised restructuring; rivals took over its e-motorcycle market", "进入司法重整，电动摩托市场被对手接手"], src: "Click Petróleo e Gás", url: "https://clickpetroleoegas.com.br/adeus-gasolina-a-moto-eletrica-watts-w125-roda-ate-160-km-com-duas-baterias-chega-a-90-km-h-recarrega-na-tomada-comum-e-custa-a-partir-de-r-15-992-mhbb01/" } },
+  { t: ["Grandes exportadoras de commodities: vendem em dólar por mesa de câmbio e ACC no banco, a poucos centésimos de spread", "Large commodity exporters: they sell in dollars through bank FX desks and export advances, at a spread of a few hundredths of a percent", "大宗商品出口巨头：通过银行外汇柜台和出口预付款以美元结算，点差仅万分之几"],
+    ex: { name: "Vale, Anglo American, CSN Mineração", why: ["As três maiores pagadoras de royalty de minério de ferro (CFEM) em 2025", "The three largest payers of iron ore royalties (CFEM) in 2025", "2025 年铁矿石资源税（CFEM）缴纳最多的三家企业"], src: "ANM, Sumário Mineral 2026", url: "https://www.gov.br/anm/pt-br/assuntos/economia-mineral/publicacoes/sumario-mineral/sumario-mineral-brasileiro-2026/ferro-versao-final.pdf" } },
   { t: ["Filial de grupo chinês que paga a própria matriz pelo banco do grupo", "A Chinese group's subsidiary paying its own parent through the group's bank", "通过集团银行向母公司付款的中资子公司"] },
 ];
 /** Public market data behind the ICP. */
@@ -55,11 +63,16 @@ export const MARKET: { v: string; l: L3; src: string; url: string }[] = [
   { v: "25%", l: ["imposto de importação de módulos solares desde 11/2024 (era 9,6%); câmbio e custo de pagamento pesam mais", "import tax on solar modules since 11/2024 (was 9.6%); FX and payment costs weigh more", "2024 年 11 月起光伏组件进口税（原 9.6%）；汇率和付款成本更关键"], src: "pv magazine", url: "https://www.pv-magazine.com/2026/03/27/brazil-pv-module-imports-fall-24-to-17-9-gw-in-2025/" },
   { v: "17,9 GW", l: ["de módulos importados em 2025 (−24%): quase tudo da China", "of modules imported in 2025 (−24%): nearly all from China", "2025 年进口组件（−24%），几乎全部来自中国"], src: "pv magazine", url: "https://www.pv-magazine.com/2026/03/27/brazil-pv-module-imports-fall-24-to-17-9-gw-in-2025/" },
   { v: "4º", l: ["módulos fotovoltaicos: 4º produto mais importado da China em 2025", "PV modules: 4th most imported product from China in 2025", "光伏组件：2025 年自华进口第 4 大商品"], src: "Canal Solar", url: "https://canalsolar.com.br/modulos-fotovoltaicos-4o-produto-importado-china/" },
+  { v: "77,2%", l: ["do minério exportado por Minas Gerais em 2025 foi para a China", "of the ore Minas Gerais exported in 2025 went to China", "2025 年米纳斯吉拉斯州出口的矿石流向中国"], src: "Diário do Comércio", url: "https://diariodocomercio.com.br/economia/exportacao-industrial-mg-china-aumenta/" },
+  { v: "9,76 mi t", l: ["de fertilizantes vieram da China de jan. a out. de 2025: passou a Rússia como maior fornecedora", "of fertilizer came from China in Jan-Oct 2025: it overtook Russia as the top supplier", "2025 年 1-10 月自华进口化肥，中国超过俄罗斯成为最大供应国"], src: "CNA", url: "https://cnabrasil.org.br/noticias/boletim-insumos-cna-aponta-china-na-lideranca-de-vendas-de-fertilizantes-para-o-brasil" },
+  { v: "US$ 6 bi", l: ["em defensivos agrícolas importados da China em 2025, de US$ 14,3 bi no total", "in crop chemicals imported from China in 2025, out of US$14.3bn in total", "2025 年自华进口农药（总额 143 亿美元）"], src: "Economic News Brasil", url: "https://economicnewsbrasil.com.br/2026/01/21/importacao-defensivos-agricolas-2025/" },
+  { v: "66", l: ["frigoríficos de carne bovina habilitados para exportar à China em 05/2026", "beef plants cleared to export to China in 05/2026", "2026 年 5 月获准对华出口的牛肉加工厂"], src: "CNN Brasil", url: "https://www.cnnbrasil.com.br/agro/china-reabre-tres-frigorificos-brasileiros-de-carne-bovina/" },
+  { v: "US$ 260 mi", l: ["em rochas ornamentais exportadas para a China em 2025 (US$ 155 mi em 2021); 55% do Espírito Santo", "in ornamental stone exported to China in 2025 (US$155M in 2021); 55% from Espírito Santo", "2025 年对华出口装饰石材（2021 年为 1.55 亿美元），55% 来自圣埃斯皮里图州"], src: "Fórum Macau", url: "https://forumchinaplp.org.mo/en/economic_trade/view/9600" },
   { v: "~27%", l: ["das autopeças importadas vêm da China", "of imported auto parts come from China", "进口汽车零部件来自中国"], src: "Despachante DOK", url: "https://www.despachantedok.com.br/blog/?p=38133" },
 ];
 
 // ========== PROSPECTS ==========
-export type SectorK = "auto" | "solar" | "electronics" | "tools" | "appliances" | "moto" | "lighting" | "home" | "textiles" | "trading" | "platform" | "other";
+export type SectorK = "auto" | "solar" | "electronics" | "tools" | "appliances" | "moto" | "lighting" | "home" | "textiles" | "trading" | "platform" | "mining" | "agri" | "food" | "other";
 export const SECTORS: { k: SectorK; l: L3; color: string }[] = [
   { k: "solar", l: ["Solar", "Solar", "光伏"], color: "var(--s3)" },
   { k: "auto", l: ["Autopeças", "Auto parts", "汽车零部件"], color: "var(--s1)" },
@@ -72,6 +85,9 @@ export const SECTORS: { k: SectorK; l: L3; color: string }[] = [
   { k: "textiles", l: ["Têxteis", "Textiles", "纺织"], color: "var(--s8)" },
   { k: "trading", l: ["Tradings (canal)", "Trading cos. (channel)", "贸易公司（渠道）"], color: "var(--ink2)" },
   { k: "platform", l: ["Plataformas e marketplaces", "Platforms and marketplaces", "平台与电商市场"], color: "var(--s6)" },
+  { k: "mining", l: ["Minérios e rochas", "Ores and stone", "矿产与石材"], color: "var(--q4)" },
+  { k: "agri", l: ["Insumos agrícolas", "Farm inputs", "农业投入品"], color: "var(--info-fill)" },
+  { k: "food", l: ["Alimentos e perecíveis", "Food and perishables", "食品与生鲜"], color: "var(--ok-fill)" },
   { k: "other", l: ["Outros", "Other", "其他"], color: "var(--ink3)" },
 ];
 export const sectorBy = (k: string) => SECTORS.find((x) => x.k === k) || SECTORS[SECTORS.length - 1];
@@ -92,7 +108,10 @@ export interface Prospect {
   buys: L3 | string; signals: Signal[]; f: Record<FactorK, number>; caveat?: L3; ai?: { at: number; why: string };
   /** Estimated payments to China, US$ millions a year (low, high). An estimate, not a reported figure. */
   vol?: [number, number]; basis?: L3 | string; conf?: Conf;
+  /** "exp" = an exporter: the volume is what it receives from China, not what it pays. */
+  flow?: "exp";
 }
+export const isExp = (p: Prospect) => p.flow === "exp";
 type F6 = [number, number, number, number, number, number];
 const P = (id: string, name: string, sector: SectorK, city: string, uf: string, tier: TierK, buys: L3, f: F6, vol: [number, number], conf: Conf, basis: L3, signals: Signal[], caveat?: L3): Prospect =>
   ({ id, name, sector, city, uf, tier, buys, signals, caveat, vol, conf, basis, f: { china: f[0], freq: f[1], size: f[2], sector: f[3], geo: f[4], urgency: f[5] } });
@@ -230,27 +249,96 @@ const RC_MEC = "https://mercadoeconsumo.com.br/22/09/2023/noticias/mercado-livre
 const rc = (d: string): L3 => ["Certificada no Remessa Conforme da Receita Federal: vende encomendas internacionais a consumidores no Brasil (" + d + ")", "Certified in the Federal Revenue's Remessa Conforme: sells international parcels to consumers in Brazil (" + d + ")", "已获巴西联邦税务局 Remessa Conforme 认证：向巴西消费者销售跨境包裹（" + d + "）"];
 const PLATFORMS: Prospect[] = [
   P("aliexpress", "AliExpress", "platform", "São Paulo", "SP", "channel", ["Marketplace cross-border: vendedores chineses", "Cross-border marketplace: Chinese sellers", "跨境电商：中国卖家"], [25, 20, 14, 4, 9, 6], [300, 1200], "low", PLAT_BASIS, [
-    { t: rc("08/2023"), src: "O Povo", url: RC_OPOVO, d: "08/2023" },
+    { t: rc("08/2023"), src: "O Povo", url: RC_OPOVO, d: "2023-08" },
     { t: ["Certificação vale para vendas em pt.aliexpress.com", "The certification covers sales on pt.aliexpress.com", "认证适用于 pt.aliexpress.com 上的销售"], src: "TecMundo", url: "https://www.tecmundo.com.br/mercado/269247-aliexpress-segunda-empresa-aderir-remessa-conforme.htm" },
   ], PLAT_CAV),
   P("shein", "Shein", "platform", "São Paulo", "SP", "channel", ["Moda: fornecedores e vendedores na China", "Fashion: suppliers and sellers in China", "服装：中国供应商与卖家"], [25, 20, 14, 4, 9, 6], [300, 1200], "low", PLAT_BASIS, [
-    { t: rc("08/2023"), src: "O Povo", url: RC_OPOVO, d: "08/2023" },
+    { t: rc("08/2023"), src: "O Povo", url: RC_OPOVO, d: "2023-08" },
   ], PLAT_CAV),
   P("temu", "Temu", "platform", "São Paulo", "SP", "channel", ["Marketplace cross-border: fabricantes chineses", "Cross-border marketplace: Chinese manufacturers", "跨境电商：中国制造商"], [25, 20, 14, 4, 9, 7], [200, 800], "low", PLAT_BASIS, [
     { t: ["Listada entre as lojas certificadas no Remessa Conforme", "Listed among the stores certified in Remessa Conforme", "列入 Remessa Conforme 认证商家名单"], src: "Oficina da Net", url: "https://www.oficinadanet.com.br/importacoes/69611-remessa-conforme-lojas-certificadas-compras-ate-50-dolares-sem-imposto" },
   ], ["Confirme a certificação da Temu no portal da Receita Federal. " + PLAT_CAV[0], "Check Temu's certification on the Federal Revenue portal. " + PLAT_CAV[1], "请在联邦税务局门户核实 Temu 的认证。" + PLAT_CAV[2]]),
   P("shopee", "Shopee", "platform", "São Paulo", "SP", "channel", ["Marketplace: parte das vendas de vendedores internacionais", "Marketplace: part of its sales from international sellers", "电商平台：部分销售来自跨境卖家"], [18, 20, 14, 4, 9, 5], [100, 600], "low", PLAT_BASIS, [
-    { t: rc("09/2023"), src: "Mercado & Consumo", url: RC_MEC, d: "09/2023" },
+    { t: rc("09/2023"), src: "Mercado & Consumo", url: RC_MEC, d: "2023-09" },
   ], ["A maior parte das vendas da Shopee no Brasil é de vendedores locais; o alvo é a parte cross-border. " + PLAT_CAV[0], "Most Shopee sales in Brazil come from local sellers; the target is the cross-border part. " + PLAT_CAV[1], "Shopee 在巴西的销售多来自本地卖家，目标是跨境部分。" + PLAT_CAV[2]]),
   P("mercadolivre", "Mercado Livre (cross-border)", "platform", "Osasco", "SP", "channel", ["Vendas internacionais (CBT) de vendedores asiáticos", "International (CBT) sales by Asian sellers", "亚洲卖家的跨境（CBT）销售"], [15, 20, 14, 4, 9, 4], [50, 300], "low", PLAT_BASIS, [
-    { t: rc("09/2023"), src: "Mercado & Consumo", url: RC_MEC, d: "09/2023" },
+    { t: rc("09/2023"), src: "Mercado & Consumo", url: RC_MEC, d: "2023-09" },
   ], PLAT_CAV),
   P("tiktokshop", "TikTok Shop", "platform", "São Paulo", "SP", "channel", ["Social commerce com vendedores locais", "Social commerce with local sellers", "本地卖家社交电商"], [12, 20, 12, 4, 9, 10], [10, 100], "low", PLAT_BASIS, [
-    { t: ["TikTok Shop chega ao Brasil, com foco em vendedores locais", "TikTok Shop launches in Brazil, focused on local sellers", "TikTok Shop 登陆巴西，聚焦本地卖家"], src: "TikTok Newsroom", url: "https://newsroom.tiktok.com/tiktok-shop-chega-ao-brasil?lang=pt-BR", d: "05/2025" },
-    { t: ["Estimativa de até R$ 39 bi em vendas no Brasil até 2028 (5% a 9% do e-commerce)", "Estimated up to R$39bn in sales in Brazil by 2028 (5-9% of e-commerce)", "预计到 2028 年在巴西销售额最高达 390 亿雷亚尔（占电商 5%-9%）"], src: "Propmark", url: "https://propmark.com.br/digital/tiktok-shop-estreia-no-brasil-com-expectativa-de-conquistar-ate-9-do-e-commerce-do-pais/", d: "05/2025" },
+    { t: ["TikTok Shop chega ao Brasil, com foco em vendedores locais", "TikTok Shop launches in Brazil, focused on local sellers", "TikTok Shop 登陆巴西，聚焦本地卖家"], src: "TikTok Newsroom", url: "https://newsroom.tiktok.com/tiktok-shop-chega-ao-brasil?lang=pt-BR", d: "2025-05" },
+    { t: ["Estimativa de até R$ 39 bi em vendas no Brasil até 2028 (5% a 9% do e-commerce)", "Estimated up to R$39bn in sales in Brazil by 2028 (5-9% of e-commerce)", "预计到 2028 年在巴西销售额最高达 390 亿雷亚尔（占电商 5%-9%）"], src: "Propmark", url: "https://propmark.com.br/digital/tiktok-shop-estreia-no-brasil-com-expectativa-de-conquistar-ate-9-do-e-commerce-do-pais/", d: "2025-05" },
   ], ["Vendedores do TikTok Shop no Brasil têm CNPJ: o alvo são os que importam da China, via parceria com a plataforma.", "TikTok Shop sellers in Brazil have a CNPJ: the target is those who import from China, through a partnership with the platform.", "TikTok Shop 巴西卖家持有 CNPJ：目标是其中从中国进口的卖家，通过与平台合作触达。"]),
 ];
+
+// ---------- Exporters to China and farm-input importers ----------
+const EXP_CAV: L3 = ["Exportadora: recebe da China. Exportadores costumam antecipar o câmbio no banco (ACC/ACE); entrar pelo recebimento em CNY ou por embarques menores.", "An exporter: it gets paid by China. Exporters usually pre-sell their FX to a bank (export advances); land with CNY receipts or smaller shipments.", "出口企业：从中国收款。出口商通常通过银行出口预付款（ACC/ACE）提前结汇；可从 CNY 收款或小批量出货切入。"];
+const ecav = (a?: L3): L3 => (a ? [a[0] + " " + EXP_CAV[0], (a[1] ?? "") + " " + (EXP_CAV[1] ?? ""), (a[2] ?? "") + (EXP_CAV[2] ?? "")] : EXP_CAV);
+const X = (...a: Parameters<typeof P>): Prospect => ({ ...P(...a), flow: "exp" });
+const MEC_REHAB = "https://mercadoeconsumo.com.br/20/05/2026/economia/china-reabilita-3-frigorificos-brasileiros-para-exportacao-de-carne-bovina/";
+const AVES_REHAB = "https://viva.com.br/noticias/china-reabilita-47-frigorificos-de-aves-do-brasil-para-exportacao.html";
+const BIG_EXP: L3 = ["Empresa grande: provavelmente já usa ACC e mesa de câmbio de bancos.", "Large company: probably already uses bank export advances and FX desks.", "大型企业，可能已使用银行出口预付款和外汇柜台。"];
+const MORE: Prospect[] = [
+  // Ores and stone
+  X("lhg", "LHG Mining", "mining", "Corumbá", "MS", "strategic", ["Exporta minério de ferro e manganês; parte vai para a China", "Exports iron ore and manganese; part goes to China", "出口铁矿石和锰矿，部分销往中国"], [20, 8, 8, 8, 4, 8], [150, 450], "low",
+    ["Produção de ferro e manganês passou de 4,5 para 8 mi t por ano, embarcada pelo Uruguai para a China e a Europa; a fatia da China não é divulgada", "Iron and manganese output went from 4.5 to 8 Mt a year, shipped via Uruguay to China and Europe; China's share is not disclosed", "铁锰矿产量由每年 450 万吨增至 800 万吨，经乌拉圭运往中国和欧洲；对华比例未披露"], [
+    { t: ["Primeiro transbordo de minério para a China num só navio de 175 mil t, em Nueva Palmira (Uruguai)", "First iron ore transshipment to China on a single 175,000 t ship, at Nueva Palmira (Uruguay)", "首次在乌拉圭新帕尔米拉港将 17.5 万吨铁矿石整船转运至中国"], src: "Semadesc MS", url: "https://www.semadesc.ms.gov.br/hidrovia-viabiliza-exportacao-de-minerio-conecta-ms-ao-uruguai-e-garante-desenvolvimento-regional", d: "2023-03" },
+    { t: ["Plano de R$ 1,9 bi para modernizar o terminal Gregório Curvo, em Porto Esperança", "R$1.9bn plan to modernize the Gregório Curvo terminal at Porto Esperança", "计划投资 19 亿雷亚尔改造 Porto Esperança 的 Gregório Curvo 码头"], src: "Correio do Estado", url: "https://correiodoestado.com.br/cidades/mineradora-planeja-expansao-de-r-19-bilhao-no-pantanal-em-meio-a/472779/" },
+  ], ecav(["Grupo J&F: provavelmente já tem banco e mesa de câmbio; entrar por fretes ou pelo recebimento em CNY.", "J&F group: probably already has a bank and an FX desk; land with freight payments or CNY receipts.", "J&F 集团：可能已有银行和外汇团队；可从运费付款或 CNY 收款切入。"])),
+  X("sigma", "Sigma Lithium", "mining", "Itinga", "MG", "strategic", ["Exporta concentrado de lítio", "Exports lithium concentrate", "出口锂精矿"], [18, 8, 12, 8, 5, 9], [60, 200], "low",
+    ["Contratos de US$ 146 mi com entregas a partir de 2026, mais vendas de finos de lítio; a fatia da China é estimada", "US$146M of contracts delivering from 2026, plus sales of lithium fines; China's share is an estimate", "1.46 亿美元合同自 2026 年起交货，另有锂粉销售；对华比例为估算"], [
+    { t: ["Fecha US$ 146 mi em contratos de venda antecipada, com entregas a partir de 2026, e reduz a dívida em 35%", "Signs US$146M of prepaid sales contracts, delivering from 2026, and cuts debt by 35%", "签订 1.46 亿美元预付款销售合同，自 2026 年起交货，债务削减 35%"], src: "CNN Brasil", url: "https://www.cnnbrasil.com.br/infra/sigma-lithium-fecha-us-146-milhoes-em-acordos-e-reduz-divida/", d: "2026-03" },
+    { t: ["Primeiro embarque de rejeito de lítio para a chinesa Yahua, num contrato de três anos", "First shipment of lithium tailings to China's Yahua under a three-year offtake", "根据三年期包销协议向中国雅化首次发运锂尾矿"], src: "Mining.com", url: "https://www.mining.com/sigma-lithium-sells-first-green-tailings-to-chinas-yahua" },
+  ], ecav(["Os compradores dos contratos de 2026 não foram divulgados: confirmar quanto vai para a China.", "The 2026 contracts' buyers were not disclosed: confirm how much goes to China.", "2026 年合同买方未披露：需确认对华比例。"])),
+  X("verzu", "Verzu (Zucchi e Vermont)", "mining", "", "ES", "core", ["Exporta blocos de granito e quartzito para a China", "Exports granite and quartzite blocks to China", "向中国出口花岗岩和石英岩荒料"], [22, 12, 17, 10, 9, 9], [5, 30], "low",
+    ["O Espírito Santo exportou US$ 141,7 mi em rochas para a China em 2025; a parte da empresa é estimada", "Espírito Santo exported US$141.7M of stone to China in 2025; the company's part is an estimate", "2025 年圣埃斯皮里图州对华出口石材 1.417 亿美元；企业份额为估算"], [
+    { t: ["Zucchi e Vermont (dona do Taj Mahal) criam empresa para exportar blocos de granito para a China", "Zucchi and Vermont (owner of Taj Mahal) set up a company to export granite blocks to China", "Zucchi 与 Vermont（Taj Mahal 石材所有者）成立公司向中国出口花岗岩荒料"], src: "Folha Vitória", url: "https://www.folhavitoria.com.br/folha-business/zucchi-e-vermont-dona-do-taj-mahal-criam-empresa-para-exportar-blocos-de-granito-para-china/" },
+    { t: ["Espírito Santo lidera as exportações de rochas para a China: US$ 141,7 mi em 2025, 54,6% do total", "Espírito Santo leads stone exports to China: US$141.7M in 2025, 54.6% of the total", "圣埃斯皮里图州领跑对华石材出口：2025 年 1.417 亿美元，占 54.6%"], src: "Fórum Macau", url: "https://forumchinaplp.org.mo/en/economic_trade/view/9600" },
+  ], ecav(["Empresa nova: confirmar CNPJ e volumes na primeira conversa.", "A new company: confirm its CNPJ and volumes on the first call.", "新成立公司：首次沟通时确认 CNPJ 和出货量。"])),
+  // Food and perishables
+  X("frisa", "Frisa", "food", "Colatina", "ES", "core", ["Exporta carne bovina; a China era o principal destino", "Exports beef; China was its main market", "出口牛肉，中国曾是主要市场"], [20, 12, 14, 10, 7, 10], [60, 200], "low",
+    ["A China era o principal destino da carne bovina; volume estimado pelo porte, sem dado público", "China was the main market for its beef; volume estimated from size, no public figure", "中国曾是其牛肉主要市场；按规模估算，无公开数据"], [
+    { t: ["China reabilita a planta de Nanuque (MG), suspensa desde 03/2025", "China clears the Nanuque (MG) plant again, suspended since 03/2025", "中国恢复其米纳斯州纳努克工厂资质（自 2025 年 3 月暂停）"], src: "Mercado & Consumo", url: MEC_REHAB, d: "2026-05" },
+    { t: ["Prejuízo de R$ 264,6 mi em 2025, atribuído em boa parte à suspensão das vendas para a China", "R$264.6M loss in 2025, largely blamed on the suspension of sales to China", "2025 年亏损 2.646 亿雷亚尔，主要归因于对华销售暂停"], src: "CNN Brasil", url: "https://www.cnnbrasil.com.br/agro/frisa-registra-prejuizo-de-r-2646-milhoes-em-2025/" },
+  ], ecav(["Teve prejuízo em 2025: checar o crédito antes de qualquer antecipação.", "Lost money in 2025: check credit before any advance.", "2025 年亏损：任何预付前须核查信用。"])),
+  X("bonmart", "Bon-Mart Frigorífico", "food", "Presidente Prudente", "SP", "core", ["Exporta carne bovina para a China", "Exports beef to China", "向中国出口牛肉"], [18, 12, 17, 10, 4, 10], [15, 60], "low",
+    ["Estimativa por porte: frigorífico médio habilitado para a China, sem volume público", "Estimate by size: a mid-sized plant cleared for China, no public volume", "按规模估算：获准对华出口的中型工厂，无公开数据"], [
+    { t: ["China reabilita a planta de Presidente Prudente, suspensa desde 03/2025", "China clears the Presidente Prudente plant again, suspended since 03/2025", "中国恢复其普雷西登特普鲁登特工厂资质（自 2025 年 3 月暂停）"], src: "Mercado & Consumo", url: MEC_REHAB, d: "2026-05" },
+  ], EXP_CAV),
+  X("frigol", "Frigol", "food", "Lençóis Paulista", "SP", "strategic", ["Exporta carne bovina; quer ser a 4ª maior exportadora para a China", "Exports beef; aims to be the 4th largest exporter to China", "出口牛肉，目标成为对华第四大出口商"], [20, 14, 9, 10, 5, 9], [250, 550], "low",
+    ["Abate de 650 mil para mais de 1 mi de cabeças em 2026, com duas plantas habilitadas para a China; a fatia da China é estimada", "Slaughter from 650,000 to over 1M head in 2026, with two plants cleared for China; China's share is an estimate", "2026 年屠宰量由 65 万头增至逾 100 万头，两家工厂获准对华出口；对华比例为估算"], [
+    { t: ["Prevê elevar a produção em 60% em 2026 com dois frigoríficos de Rondônia habilitados para exportar", "Plans a 60% output jump in 2026 with two export-cleared plants in Rondônia", "计划借助朗多尼亚州两家获准出口的工厂，2026 年产量提升 60%"], src: "Forbes Brasil", url: "https://forbes.com.br/forbes-agro/2026/03/frigol-preve-elevar-producao-de-carne-bovina-em-60-em-2026/", d: "2026-03" },
+    { t: ["Mira receita acima de R$ 7,5 bi a partir de 2027, com exportações além da China", "Targets revenue above R$7.5bn from 2027, with exports beyond China", "目标自 2027 年起营收超 75 亿雷亚尔，出口拓展至中国以外"], src: "Bloomberg Línea", url: "https://www.bloomberglinea.com.br/agro/frigol-mira-receita-acima-de-r-75-bi-em-2027-com-exportacoes-alem-da-china-diz-ceo/" },
+  ], ecav(["Cota chinesa com tarifa extra de 55% acima do limite: empurra a diversificação. " + BIG_EXP[0], "China's quota adds a 55% tariff above the limit, pushing diversification. " + BIG_EXP[1], "中方配额外加征 55% 关税，推动市场多元化。" + BIG_EXP[2]])),
+  X("cvale", "C.Vale", "food", "Palotina", "PR", "strategic", ["Exporta carne de frango; planta de Palotina habilitada para a China", "Exports chicken; its Palotina plant is cleared for China", "出口鸡肉，帕洛蒂纳工厂获准对华出口"], [10, 14, 6, 10, 7, 6], [50, 200], "low",
+    ["Estimativa: parte das exportações de frango da cooperativa vai para a China; sem dado público", "Estimate: part of the co-op's chicken exports goes to China; no public figure", "估算：合作社部分鸡肉出口销往中国；无公开数据"], [
+    { t: ["China reabilita 47 frigoríficos de aves; a planta da C.Vale em Palotina está na lista", "China clears 47 poultry plants again; C.Vale's Palotina plant is on the list", "中国恢复 47 家禽类工厂资质，C.Vale 帕洛蒂纳工厂在列"], src: "Viva", url: AVES_REHAB, d: "2025-11" },
+  ], ecav(BIG_EXP)),
+  X("lar", "Lar Cooperativa Agroindustrial", "food", "Medianeira", "PR", "strategic", ["Exporta carne de frango", "Exports chicken", "出口鸡肉"], [10, 14, 6, 10, 7, 7], [30, 150], "low",
+    ["Estimativa: parte das exportações de frango vai para a China; sem dado público", "Estimate: part of its chicken exports goes to China; no public figure", "估算：部分鸡肉出口销往中国；无公开数据"], [
+    { t: ["China reabilita unidades da Lar; a de Rolândia (PR) ficou para depois", "China clears Lar plants again; the Rolândia (PR) plant is still pending", "中国恢复 Lar 多家工厂资质，罗兰迪亚工厂仍待恢复"], src: "Viva", url: AVES_REHAB, d: "2025-11" },
+    { t: ["China suspende 51 frigoríficos de frango após caso de gripe aviária, entre eles unidades da Lar", "China suspends 51 chicken plants after a bird flu case, including Lar units", "禽流感病例后中国暂停 51 家鸡肉工厂，含 Lar 旗下工厂"], src: "Folha de Pernambuco", url: "https://www.folhape.com.br/noticias/china-suspende-habilitacao-de-51-frigorificos-de-frango-brasileiros/412029/", d: "2025-05" },
+  ], ecav(BIG_EXP)),
+  X("famosa", "Agrícola Famosa", "food", "Icapuí", "CE", "core", ["Exporta melão e melancia; começando na China", "Exports melon and watermelon; starting in China", "出口甜瓜和西瓜，正开拓中国市场"], [4, 10, 12, 8, 6, 6], [1, 8], "low",
+    ["Cerca de 10 mil contêineres por ano, quase todos para a Europa; a China ainda é pequena (estimativa)", "About 10,000 containers a year, nearly all to Europe; China is still small (estimate)", "每年约 1 万个集装箱，几乎全部销往欧洲；对华量仍小（估算）"], [
+    { t: ["Maior produtora de melão do Brasil, cerca de 10 mil contêineres por ano; diz já estar com 'o pé dentro da China'", "Brazil's largest melon grower, about 10,000 containers a year; says it already has 'a foot in China'", "巴西最大甜瓜生产商，每年约 1 万个集装箱；称已'踏入中国市场'"], src: "Gazeta do Povo", url: "https://www.gazetadopovo.com.br/brasil/fazenda-brasileira-meloes-abastece-europa/" },
+    { t: ["Protocolo fitossanitário de 2019 abriu a China ao melão brasileiro", "A 2019 plant-health protocol opened China to Brazilian melons", "2019 年植物检疫议定书向巴西甜瓜开放中国市场"], src: "Mapa", url: "https://www.gov.br/agricultura/pt-br/assuntos/relacoes-internacionais/adidos-agricolas/china/copy_of_CHINAABERTURADOMERCADOCHINSPARAASEXPORTAESBRASILEIRASDEMELESOPORTUNIDADESPARAAINDSTRIA.pdf", d: "2019" },
+  ], ecav(["Recebe quase tudo em euros e libras hoje: o ganho com a China é a abertura do mercado.", "Gets paid mostly in euros and pounds today: the China upside is the market opening.", "目前主要以欧元和英镑收款：对华收益在于新市场开拓。"])),
+  // Farm inputs (imports)
+  P("nortox", "Nortox", "agri", "Arapongas", "PR", "strategic", ["Importa ingredientes ativos para formular defensivos", "Imports active ingredients to formulate crop chemicals", "进口原药用于农药制剂"], [20, 16, 10, 12, 7, 9], [120, 260], "low",
+    ["Receita de R$ 2,9 bi em 2025; boa parte do custo são ingredientes ativos importados, sobretudo da China (estimativa)", "R$2.9bn revenue in 2025; much of its cost is imported active ingredients, mostly from China (estimate)", "2025 年营收 29 亿雷亚尔；成本中大部分为进口原药，主要来自中国（估算）"], [
+    { t: ["Receita de R$ 2,9 bi em 2025 (+11,5%); meta de R$ 6 bi até 2030, com uma aquisição no radar", "R$2.9bn revenue in 2025 (+11.5%); targets R$6bn by 2030, with an acquisition in view", "2025 年营收 29 亿雷亚尔（+11.5%）；目标 2030 年达 60 亿，正考虑收购"], src: "AgFeed", url: "https://agfeed.com.br/negocios/com-aquisicao-no-radar-nortox-avanca-em-busca-dos-r-6-bi-de-receita", d: "2026-09" },
+    { t: ["Tem parcerias com fornecedores chineses que desenvolvem moléculas, com registro previsto para 2028-2029", "Partners with Chinese suppliers developing molecules, with registration expected in 2028-2029", "与研发新分子的中国供应商合作，预计 2028-2029 年登记"], src: "AgFeed", url: "https://agfeed.com.br/negocios/com-aquisicao-no-radar-nortox-avanca-em-busca-dos-r-6-bi-de-receita", d: "2026-09" },
+  ], ["Proposta de tarifa de até 35% sobre defensivos importados está em discussão na Camex: pode mudar o volume vindo da China.", "A proposed tariff of up to 35% on imported crop chemicals is under discussion: it could change the volume from China.", "进口农药最高 35% 关税提案仍在讨论，可能改变自华进口量。"]),
+  P("agriconnection", "AgriConnection Fertilizers", "agri", "", "BR", "core", ["Fertilizantes: sulfato de amônio da China, MAP do Marrocos, potássio do Canadá", "Fertilizer: ammonium sulfate from China, MAP from Morocco, potash from Canada", "化肥：中国硫酸铵、摩洛哥磷酸一铵、加拿大钾肥"], [14, 12, 18, 12, 5, 9], [10, 30], "low",
+    ["Negociou 130 mil t (cerca de R$ 250 mi) em 2025 e espera crescer ~30% em 2026; a parte vinda da China é estimada", "Traded 130,000 t (about R$250M) in 2025 and expects ~30% growth in 2026; the part from China is an estimate", "2025 年交易 13 万吨（约 2.5 亿雷亚尔），预计 2026 年增长约 30%；来自中国部分为估算"], [
+    { t: ["Passou a trabalhar com sulfato de amônio de origem chinesa; negociou 130 mil t em 2025, o primeiro ano completo", "Started sourcing ammonium sulfate from China; traded 130,000 t in 2025, its first full year", "开始采购中国硫酸铵；2025 年（首个完整年度）交易 13 万吨"], src: "Revista Cultivar", url: "https://revistacultivar.com.br/noticias/crise-dos-fertilizantes-amplia-risco-de-abastecimento-no-brasil" },
+    { t: ["Amplia a operação de fertilizantes no Brasil e espera crescer cerca de 30% em 2026", "Expands its fertilizer business in Brazil and expects about 30% growth in 2026", "扩大在巴西的化肥业务，预计 2026 年增长约 30%"], src: "Revista Cultivar", url: "https://revistacultivar.com.br/index.php/noticias/agriconnection-amplia-operacao-de-fertilizantes-no-brasil" },
+  ], ["Mais de 80% do volume em back to back: o pagamento ao fornecedor acompanha cada venda. Confirmar sede, CNPJ e a parte vinda da China.", "Over 80% of volume is back to back: each supplier payment follows a sale. Confirm head office, CNPJ and the part from China.", "逾 80% 业务为背对背交易：每笔供应商付款对应一笔销售。需确认总部、CNPJ 及来自中国的比例。"]),
+];
 export const PITCH: Record<SectorK, L3> = {
+  mining: ["Poucos embarques grandes por ano: receber da China em USD ou CNY com câmbio travado no embarque, sem depender só do ACC do banco; quem também compra peças e serviços na China paga pela mesma conta.", "A few large shipments a year: get paid by China in USD or CNY with FX locked at shipment, without relying only on the bank's export advance; those who also buy parts and services in China pay from the same account.", "每年出货少而大：以 USD 或 CNY 收取中国货款并在装船时锁汇，不再只依赖银行出口预付款；若也从中国采购零件和服务，可用同一账户付款。"],
+  food: ["Embarques refrigerados toda semana e cota chinesa: receber em CNY ou USD por contêiner, conciliado por embarque, com câmbio travado na venda.", "Weekly reefer shipments and a Chinese quota: get paid in CNY or USD per container, reconciled per shipment, with FX locked at sale.", "每周冷链出货、受中方配额约束：按集装箱以 CNY 或 USD 收款，按批次对账并在成交时锁汇。"],
+  agri: ["Ingredientes ativos e fertilizantes da China comprados antes da safra: travar o câmbio na compra e pagar o fornecedor em CNY, com os documentos de cada embarque.", "Active ingredients and fertilizer from China bought ahead of the season: lock FX at purchase and pay the supplier in CNY, with each shipment's documents.", "在农季前从中国采购原药和化肥：采购时锁汇，以 CNY 向供应商付款，并附每批货的单据。"],
   platform: ["Plataformas pagam todo dia a milhares de vendedores na China pelo que vendem no Brasil: repasse em CNY com câmbio travado, conciliação por pedido e um parceiro licenciado no Brasil, para um país ou uma categoria por vez.", "Platforms pay thousands of sellers in China every day for what they sell in Brazil: CNY payouts at a locked rate, per-order reconciliation and a licensed partner in Brazil, one country or category at a time.", "平台每天为数千家中国卖家结算其在巴西的销售：以锁定汇率用 CNY 付款、按订单对账，并由巴西持牌伙伴承接，可按国家或品类逐步切入。"],
   auto: ["Dezenas de fornecedores chineses e reposição contínua: pagar em CNY direto ao fornecedor, com a taxa travada na cotação e o status de cada pedido, em vez de transferência SWIFT com bancos intermediários.", "Dozens of Chinese suppliers and constant restocking: pay suppliers directly in CNY, with the rate locked at quote time and a status for each order, instead of SWIFT wires through correspondent banks.", "供应商众多、持续补货：直接以 CNY 付款给供应商，报价时锁定汇率并按订单追踪状态，替代经代理行的 SWIFT 电汇。"],
   solar: ["Compras grandes e sazonais de módulos, inversores e baterias, com imposto de 25% apertando a margem: travar o câmbio na cotação e pagar o fabricante em CNY ou USD no mesmo dia, com os documentos do pedido anexados.", "Large, seasonal buys of modules, inverters and batteries, with a 25% import tax squeezing margins: lock FX at quote time and pay the manufacturer in CNY or USD the same day, with the order documents attached.", "组件、逆变器和电池采购量大且季节性强，25% 进口税压缩利润：报价时锁汇，当天以 CNY 或 USD 付款给厂商，并附订单文件。"],
@@ -297,7 +385,7 @@ export const consoleTake = () => app.S.routes["BRL-CNY"].spread;
 export const takeRate = () => model().take ?? DEF_TAKE;
 export const usdBrl = () => app.S.routes["BRL-USD"].mid;
 
-export const all = (): Prospect[] => [...BASE, ...PLATFORMS, ...radar().added];
+export const all = (): Prospect[] => [...BASE, ...MORE, ...PLATFORMS, ...radar().added];
 export const byId = (id: string | null | undefined) => all().find((p) => p.id === id);
 /** Fit 0-100 = weighted share of the six factors' points. With all weights at 1 it is the plain sum. */
 export const fit = (p: Prospect) => { const w = model().w; let a = 0, b = 0; FACTORS.forEach((f) => { a += w[f.k] * Math.min(f.max, Math.max(0, p.f[f.k] || 0)); b += w[f.k] * f.max; }); return b ? Math.min(100, Math.round((100 * a) / b)) : 0; };
@@ -369,9 +457,9 @@ const addProspect: ToolImpl = {
     const st = String(i.state), sec = String(i.sector) as SectorK, size = String(i.size);
     const p: Prospect = {
       id: "ai-" + norm(str(i.name, 80)).slice(0, 24) + "-" + Date.now().toString(36).slice(-4), name: str(i.name, 80), sector: sec, city: str(i.city, 60), uf: st,
-      tier: sec === "trading" ? "channel" : size === "enterprise" ? "strategic" : "core", buys: str(i.buys, 120),
+      tier: sec === "trading" ? "channel" : size === "enterprise" ? "strategic" : "core", buys: str(i.buys, 120), ...(i.direction === "export" ? { flow: "exp" as const } : {}),
       signals: [{ t: str(i.evidence, 400), src: str(i.source_title, 80) || new URL(String(i.source_url)).hostname, url: String(i.source_url) }],
-      f: { china: CHINA[String(i.china_signal)] ?? 8, freq: FREQ[String(i.payment_frequency)] ?? 7, size: SIZE[size] ?? 8, sector: sec === "trading" ? 10 : sec === "other" ? 8 : 14, geo: GEO1.includes(st) ? 9 : GEO2.includes(st) ? 6 : 4, urgency: i.timing_trigger ? 7 : 3 },
+      f: { china: CHINA[String(i.china_signal)] ?? 8, freq: FREQ[String(i.payment_frequency)] ?? 7, size: SIZE[size] ?? 8, sector: sec === "trading" ? 10 : sec === "other" ? 8 : sec === "mining" || sec === "food" ? 9 : 14, geo: GEO1.includes(st) ? 9 : GEO2.includes(st) ? 6 : 4, urgency: i.timing_trigger ? 7 : 3 },
       vol: SIZE_VOL[size] || [3, 20], conf: "low", basis: SIZE_EST,
       caveat: i.via === "claude.ai" ? ["Sugerido pelo Claude no claude.ai, sem pesquisa na web: confirme a empresa e a fonte antes de contatar.", "Suggested by Claude on claude.ai without web search: check the company and the source before reaching out.", "由 Claude 在 claude.ai 上建议（未联网检索）：联系前请核实公司及来源。"]
         : ["Encontrado pelo Claude na web: confirme a fonte antes de contatar.", "Found by Claude on the web: check the source before reaching out.", "由 Claude 在网上找到：联系前请核实来源。"],
@@ -389,9 +477,9 @@ TOOLS.add_prospect = addProspect;
 
 /** The radar as the model sees it. Revenue figures are estimates from the page's assumptions. */
 export function radarBrief() {
-  return ranked().map((p) => ({ id: p.id, name: p.name, sector: p.sector, city: p.city, state: p.uf, tier: p.tier, fit: fit(p), stage: stageOf(p.id), priority: priOf(p.id), aiFound: !!p.ai, buys: txt(p.buys),
-    estChinaPaymentsUSDm: volOf(p), estBasis: txt(p.basis) || undefined, confidence: p.conf || "low", estRevenueBRLperYear: Math.round(revBrl(p)),
+  return ranked().map((p) => ({ id: p.id, name: p.name, sector: p.sector, city: p.city, state: p.uf, tier: p.tier, fit: fit(p), stage: stageOf(p.id), priority: priOf(p.id), aiFound: !!p.ai, direction: isExp(p) ? "export" : "import", buys: txt(p.buys),
+    estChinaFlowUSDm: volOf(p), estBasis: txt(p.basis) || undefined, confidence: p.conf || "low", estRevenueBRLperYear: Math.round(revBrl(p)),
     evidence: p.signals.map((s) => (typeof s.t === "string" ? s.t : s.t[1]) + " [" + s.src + "]") }));
 }
-export const icpText = () => ICP_LINE[1] + "\nMust have: " + MUST.map((x) => x[1]).join("; ") + ".\nEarns points: " + PLUS.map((x) => x[1]).join("; ") + ".\nOut: " + OUT.map((x) => x.t[1]).join("; ") + ".\nFit score factors (max points): " + FACTORS.map((f) => f.l[1] + " " + f.max).join(", ") + ".";
+export const icpText = () => ICP_LINE[1] + "\n" + ICP_EXP[1] + "\nMust have (importers): " + MUST.map((x) => x[1]).join("; ") + ".\nEarns points: " + PLUS.map((x) => x[1]).join("; ") + ".\nOut: " + OUT.map((x) => x.t[1]).join("; ") + ".\nFit score factors (max points): " + FACTORS.map((f) => f.l[1] + " " + f.max).join(", ") + ".";
 export const revenueAssumptions = () => ({ takeRatePct: takeRate(), shareOfWalletPct: model().share, volumePointInRange: model().vpos, longTail: { chinaImportsUSDbn2025: CHINA_IMPORTS_BN, longTailSharePct: model().tail, captureSharePct: model().cap, revenueBRLperYear: Math.round(tailRev()) }, tierShareMultiplier: { core: 1, strategic: 0.4, channel: 0.6 }, usdBrl: usdBrl() });
