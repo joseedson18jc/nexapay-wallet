@@ -70,7 +70,7 @@
 
 @layer components {
   .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .fig { font-family: "Schibsted Grotesk", "Geist", ui-sans-serif, system-ui, sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+  .fig { font-family: "Schibsted Grotesk", "Geist", ui-sans-serif, system-ui, sans-serif; font-variant-numeric: lining-nums proportional-nums; letter-spacing: -0.02em; }
   .mono { font-family: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace; font-size: .92em; }
   .scroll-x { overflow-x: auto; -webkit-overflow-scrolling: touch; }
   .no-sb { scrollbar-width: none; } .no-sb::-webkit-scrollbar { display: none; }
@@ -121,4 +121,3 @@
 @keyframes marquee { to { transform: translateX(calc(-50% - 4px)) } }
 .rd-marquee { animation: marquee 80s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .rd-sweep, .rd-ping, .rd-marquee { animation: none } .rd-sweep { opacity: 0 } }
-.rd-page .fig { font-variant-numeric: proportional-nums; }

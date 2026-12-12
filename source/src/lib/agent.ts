@@ -3,12 +3,14 @@
  * The loop is ours because every action is checked, logged, can be undone, and in "suggest" mode becomes a proposal.
  * Used by: the assistant (chat), the autopilot (scheduled runs), the radar scan and account briefs (web search).
  * History is append-only: assistant turns, thinking blocks included, go back exactly as they came.
+ * Inside the claude.ai viewer the page has no network, so the same run goes through claude.ai's built-in Claude
+ * (runBuiltIn): same instructions and page tools, no web search, on the viewer's own claude.ai account.
  */
 import type { BetaContentBlockParam, BetaMessage, BetaMessageParam, BetaToolUnion } from "@anthropic-ai/sdk/resources/beta/messages/messages";
 import { T, getLang } from "./i18n";
 import { app, commit, go, type Page } from "./store";
 import { AREAS } from "./domain";
-import { AiError, aiErr, fallbackOpts, getAi, refusalErr, sdk, snapshot } from "./claude";
+import { AiError, NOT_CONFIGURED, aiErr, aiFull, fallbackOpts, getAi, hasBuiltIn, isConnErr, markBlocked, refusalErr, sampleErr, sampleFn, sampleTools, sdk, snapshot } from "./claude";
 import { KPIS, apply, opsBrief, type ApplyOut } from "./aiops";
 import { SECTORS, byId, fit, icpText, radar, radarBrief, revBrl, stageOf, txt, volOf } from "./radar";
 import { runForecast } from "./forecast";
@@ -69,10 +71,16 @@ export interface RunOpts {
   model?: string; effort: Effort; maxTokens: number; maxSteps: number;
   run: { id: string; mode: "act" | "suggest" }; signal?: AbortSignal;
   onEvent?: (e: AgentEvent) => void; container?: { id?: string }; cache?: boolean;
+  /** Extra instructions used only when the run goes through claude.ai (no web search there). */
+  offline?: string;
+  /** false for scheduled runs: claude.ai's Claude is only asked on a person's click. */
+  interactive?: boolean;
 }
-export interface RunOut { text: string; cites: Cite[]; stop: string; steps: number }
+/** via: the model that answered ("claude.ai" when the platform chose it). */
+export interface RunOut { text: string; cites: Cite[]; stop: string; steps: number; via: string; web: boolean }
 
 export async function runAgent(o: RunOpts): Promise<RunOut> {
+  if (!aiFull() && hasBuiltIn() && o.interactive !== false) return runBuiltIn(o);
   const model = o.model || getAi().model;
   let steps = 0, pauses = 0, text = "", stop = "";
   const cites = new Map<string, string>();
@@ -91,7 +99,11 @@ export async function runAgent(o: RunOpts): Promise<RunOut> {
       stream.on("text", (d) => o.onEvent?.({ type: "text", delta: d }));
       stream.on("contentBlock", (b) => { if (b.type === "server_tool_use" && b.name === "web_search") o.onEvent?.({ type: "search", query: String((b.input as { query?: string })?.query || "") }); });
       msg = await stream.finalMessage();
-    } catch (e) { throw aiErr(e); }
+    } catch (e) {
+      // The claude.ai viewer blocks the page's network: nothing was sent, so run the same request there instead.
+      if (steps === 1 && !text && isConnErr(e) && hasBuiltIn()) { markBlocked(); if (o.interactive !== false) return runBuiltIn(o); }
+      throw aiErr(e);
+    }
     if (msg.container?.id && o.container) o.container.id = msg.container.id;
     // Append exactly what came back (thinking and server-tool blocks included): never edited, never stripped.
     o.messages.push({ role: "assistant", content: msg.content as unknown as BetaContentBlockParam[] });
@@ -123,7 +135,55 @@ export async function runAgent(o: RunOpts): Promise<RunOut> {
     }
     stop = msg.stop_reason || "end_turn"; break;
   }
-  return { text: text.trim(), cites: [...cites].map(([url, title]) => ({ url, title })), stop, steps };
+  return { text: text.trim(), cites: [...cites].map(([url, title]) => ({ url, title })), stop, steps, via: model, web: o.tools.some((t) => String((t as { type?: string }).type || "").startsWith("web_search")) };
+}
+
+// ========== THE SAME RUN ON CLAUDE.AI ==========
+const NO_WEB = "Web search is not available in this view: the page runs inside claude.ai, which gives it no internet access. Do not say you searched. Work from the data in this conversation and what you reliably know; mark anything from your own knowledge as to verify, and never invent figures, sources or URLs.";
+type Turn = { role: "user" | "assistant"; content: string };
+/** The API history as plain text turns (tool calls and thinking are dropped; their effects are in the live data). */
+function turnsOf(ms: BetaMessageParam[]): Turn[] {
+  const out: Turn[] = [];
+  for (const m of ms) {
+    const c = m.content, t = typeof c === "string" ? c : (c || []).map((b) => (b.type === "text" ? b.text : "")).filter(Boolean).join("\n\n");
+    if (t.trim()) out.push({ role: m.role === "assistant" ? "assistant" : "user", content: t });
+  }
+  return out;
+}
+async function runBuiltIn(o: RunOpts): Promise<RunOut> {
+  const sample = sampleFn(); if (!sample) throw new AiError("not_configured", NOT_CONFIGURED());
+  const web = o.tools.some((t) => String((t as { type?: string }).type || "").startsWith("web_search"));
+  const custom = o.tools.filter((t) => "input_schema" in t) as unknown as { name: string; description?: string; input_schema: Record<string, unknown> }[];
+  const tools = custom.slice(0, sampleTools()).map((t) => ({
+    name: t.name, description: String(t.description || t.name).slice(0, 1000), inputSchema: t.input_schema,
+    execute: (raw: Record<string, unknown>) => {
+      const input = { ...(raw && typeof raw === "object" ? raw : {}), ...(t.name === "add_prospect" ? { via: "claude.ai" } : {}) };
+      let out: ApplyOut;
+      try { out = t.name === "open_page" ? openPage(input) : apply(t.name, input, { run: o.run.id, mode: o.run.mode }); }
+      catch (e) { out = { ok: false, msg: "Error: " + (e as Error).message }; }
+      o.onEvent?.({ type: "tool", name: t.name, input, out });
+      if (!out.ok) throw new Error(out.msg);
+      return out.msg;
+    },
+  }));
+  const rules = [o.system, web ? NO_WEB : "", web && o.offline ? o.offline : "", custom.length && !tools.length ? "No tools are available in this view: do not say you changed anything; say what you would change." : ""].filter(Boolean).join("\n\n");
+  const head: Turn = { role: "user", content: "<instructions>\n" + rules + "\n</instructions>" };
+  let turns = turnsOf(o.messages);
+  // claude.ai takes at most 256 KiB of text: drop the oldest turns of a long chat, never the instructions or the new message.
+  const size = (ts: Turn[]) => ts.reduce((a, t) => a + new Blob([t.content]).size, new Blob([head.content]).size);
+  while (turns.length > 1 && size(turns) > 200_000) { turns = turns.slice(1); while (turns.length > 1 && turns[0].role !== "user") turns = turns.slice(1); }
+  let r: { text: string; truncated?: boolean; modelApplied?: string };
+  try {
+    r = await sample([head, ...turns], {
+      ...(tools.length ? { tools } : { cache: false }),
+      ...(o.signal ? { signal: o.signal } : {}),
+      model: o.model || getAi().model, modelTier: "default",
+      onText: ({ delta }: { delta: string }) => { if (delta) o.onEvent?.({ type: "text", delta }); },
+    });
+  } catch (e) { throw sampleErr(e); }
+  const text = (r.text || "").trim();
+  o.messages.push({ role: "assistant", content: text || "…" });
+  return { text, cites: [], stop: r.truncated ? "max_tokens" : "end_turn", steps: 1, via: r.modelApplied ? r.modelApplied : "claude.ai", web: false };
 }
 
 // ========== LIVE DATA ==========
@@ -171,7 +231,7 @@ const PILOT_SYSTEM = [
 ].join("\n\n");
 export async function pilotRun(run: { id: string; mode: "act" | "suggest" }, trigger: string, onEvent?: (e: AgentEvent) => void, signal?: AbortSignal) {
   const messages: BetaMessageParam[] = [{ role: "user", content: [{ type: "text", text: wrap(liveData()) }, { type: "text", text: "Scheduled run " + run.id + " (" + trigger + ", mode " + run.mode + (run.mode === "suggest" ? ": your tool calls become proposals a person reviews" : ": your tool calls apply now") + ")." }] }];
-  return runAgent({ system: PILOT_SYSTEM, messages, tools: CORE.map((k) => SCHEMAS[k]), effort: "medium", maxTokens: 16000, maxSteps: 4, run, onEvent, signal, cache: true });
+  return runAgent({ system: PILOT_SYSTEM, messages, tools: CORE.map((k) => SCHEMAS[k]), effort: "medium", maxTokens: 16000, maxSteps: 4, run, onEvent, signal, cache: true, interactive: trigger !== "auto" });
 }
 
 // ========== RADAR: SCAN AND ACCOUNT BRIEFS (web search) ==========
@@ -183,7 +243,8 @@ const RADAR_SYSTEM = [
 export async function radarScan(run: { id: string; mode: "act" | "suggest" }, onEvent?: (e: AgentEvent) => void, signal?: AbortSignal, focus = "") {
   const known = radarBrief().map((p) => p.name).join("; ");
   const messages: BetaMessageParam[] = [{ role: "user", content: "ICP:\n" + icpText() + "\n\nAlready on the radar (do not add again): " + known + "\n\n" + (focus ? "Focus: " + focus + "\n\n" : "") + "Find up to 5 more Brazilian companies that fit best, with a public source for each, and add them with add_prospect. Language for text fields: " + LANG() + "." }];
-  const r = await runAgent({ system: RADAR_SYSTEM, messages, tools: [SCHEMAS.add_prospect, webSearch(6)], effort: "medium", maxTokens: 16000, maxSteps: 6, run, onEvent, signal });
+  const r = await runAgent({ system: RADAR_SYSTEM, messages, tools: [SCHEMAS.add_prospect, webSearch(6)], effort: "medium", maxTokens: 16000, maxSteps: 6, run, onEvent, signal,
+    offline: "Without web search, add at most 3 companies you are confident exist and import from China. For source_url use the company's official website home page (https) only when you are sure of it, and start evidence with \"Claude's knowledge, not web-checked:\". If you are not sure of a company, do not add it." });
   radar().lastScan = Date.now(); commit();
   return r;
 }
@@ -197,8 +258,11 @@ export async function accountBrief(id: string, onEvent?: (e: AgentEvent) => void
   const rec = { name: p.name, sector: p.sector, city: p.city, state: p.uf, tier: p.tier, fit: fit(p), buys: txt(p.buys), signals: p.signals.map((s) => ({ fact: typeof s.t === "string" ? s.t : s.t[1], source: s.src, url: s.url, date: s.d })), caveat: p.caveat ? p.caveat[1] : undefined,
     estChinaPaymentsUSDmPerYear: volOf(p), estBasis: txt(p.basis) || undefined, confidence: p.conf || "low", estRevenueBRLperYear: Math.round(revBrl(p)), stage: stageOf(p.id) };
   const messages: BetaMessageParam[] = [{ role: "user", content: "Radar record:\n" + JSON.stringify(rec) + "\n\nWrite the account brief in " + LANG() + "." }];
-  const r = await runAgent({ system: BRIEF_SYSTEM, messages, tools: [webSearch(3)], effort: "medium", maxTokens: 12000, maxSteps: 4, run: { id: "brief", mode: "act" }, onEvent, signal });
+  const r = await runAgent({ system: BRIEF_SYSTEM, messages, tools: [webSearch(3)], effort: "medium", maxTokens: 12000, maxSteps: 4, run: { id: "brief", mode: "act" }, onEvent, signal,
+    offline: "Base the brief on the radar record: its signals are dated public sources. Say which points come from them and which need checking." });
   if (!r.text) throw new AiError("other", T("Resposta vazia.", "Empty reply.", "回复为空。"));
-  radar().briefs[id] = { at: Date.now(), md: r.text, src: r.cites, model: getAi().model }; commit();
+  // Without web search (claude.ai) the brief rests on the record's own sources: list those.
+  const src = r.cites.length || r.web ? r.cites : p.signals.map((s) => ({ url: s.url, title: s.src }));
+  radar().briefs[id] = { at: Date.now(), md: r.text, src, model: r.via }; commit();
   return r;
 }

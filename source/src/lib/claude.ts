@@ -3,7 +3,9 @@
  * Three ways in, in this order:
  *  1. a personal API key kept in this browser's localStorage only (never in the HTML, the data export or the audit log);
  *  2. the site's own proxy, named in <meta name="nexapay-ai-endpoint"> (on Vercel: api/claude.js, which holds ANTHROPIC_API_KEY);
- *  3. the claude.ai platform's built-in Claude, when the page is published there (text only).
+ *  3. the claude.ai platform's built-in Claude, when the page is published there. Inside the claude.ai viewer the page has
+ *     no network of its own, so 1 and 2 cannot connect there: every call then goes through the built-in Claude instead
+ *     (the viewer's own claude.ai account; the page's tools work, web search does not).
  * Without any of them the site works normally and the AI parts say so.
  */
 import { useSyncExternalStore } from "react";
@@ -47,13 +49,27 @@ export function clearKey() { setAi({ key: "" }); }
 export function useAi() { useSyncExternalStore(sub, () => ver); return cfg; }
 
 /** Published on claude.ai, the page can ask Claude through the platform with no key at all ("sample" capability). */
-type Sample = ((input: string | { role: "user" | "assistant"; content: string }[], opts?: Record<string, unknown>) => Promise<{ text: string; truncated?: boolean }>);
-let builtIn: Sample | null = null;
+export type Sample = ((input: string | { role: "user" | "assistant"; content: string }[], opts?: Record<string, unknown>) => Promise<{ text: string; truncated?: boolean; modelApplied?: string }>) & { limits?: () => Promise<{ tools?: { maxCount: number } }> };
+let builtIn: Sample | null = null, builtInTools = 0;
+/** True inside the claude.ai viewer: the page's own network is blocked there, so a key or proxy cannot connect. */
+let blocked = false;
 try {
   const w = window as unknown as { claude?: { use: (n: string) => Promise<unknown> } };
-  if (w.claude && typeof w.claude.use === "function") w.claude.use("sample").then((x) => { if (typeof x === "function") { builtIn = x as Sample; emit(); } }).catch(() => {});
+  if (w.claude && typeof w.claude.use === "function") w.claude.use("sample").then((x) => {
+    if (typeof x !== "function") return;
+    builtIn = x as Sample; blocked = true; emit();
+    builtIn.limits?.().then((l) => { builtInTools = l?.tools?.maxCount || 0; emit(); }).catch(() => {});
+  }).catch(() => {});
 } catch { /* not on claude.ai */ }
 export const hasBuiltIn = () => !!builtIn;
+export const sampleFn = () => builtIn;
+export const sampleTools = () => builtInTools;
+/** Direct API calls cannot leave this page (the claude.ai viewer). */
+export const directBlocked = () => blocked;
+/** A connection that never left the page (not a timeout): inside claude.ai this means "no network here". */
+export const isConnErr = (e: unknown) => e instanceof Anthropic.APIConnectionError && !(e instanceof Anthropic.APIConnectionTimeoutError);
+/** Called when a direct call could not connect while the built-in Claude is there: use it from now on. */
+export function markBlocked() { if (!blocked) { blocked = true; emit(); } }
 
 // ========== CONNECTION ==========
 /** Absolute base URL for the SDK: "/api/claude" → "https://site/api/claude"; a pasted ".../v1/messages" is trimmed. */
@@ -86,9 +102,11 @@ if (typeof window !== "undefined") setTimeout(checkSite, 0);
 export const aiReady = (c = cfg) => { const m = conn(c).mode; return m === "key" || (m === "proxy" && site !== "off") || !!builtIn; };
 /** True when this site has a proxy but its owner has not set ANTHROPIC_API_KEY yet. */
 export const aiOff = (c = cfg) => conn(c).mode === "proxy" && site === "off" && !builtIn;
-/** Tools, web search and the autopilot need the real API (key or proxy), not the platform's text-only sample. */
-export const aiFull = (c = cfg) => { const m = conn(c).mode; return m === "key" || (m === "proxy" && site !== "off"); };
-export const aiSource = (c = cfg): "key" | "proxy" | "builtin" | "none" => { const m = conn(c).mode; return m === "key" ? "key" : m === "proxy" && site !== "off" ? "proxy" : builtIn ? "builtin" : "none"; };
+/** The real API (key or proxy) and a network to reach it: web search and the scheduled autopilot need this. */
+export const aiFull = (c = cfg) => { const m = conn(c).mode; return !blocked && (m === "key" || (m === "proxy" && site !== "off")); };
+/** Claude with the page's tools (assistant actions, radar scan, a manual autopilot run): the real API, or the built-in Claude where it can run tools. */
+export const aiAgent = (c = cfg) => aiFull(c) || (!!builtIn && builtInTools > 0);
+export const aiSource = (c = cfg): "key" | "proxy" | "builtin" | "none" => { const m = conn(c).mode; return aiFull(c) ? (m === "key" ? "key" : "proxy") : builtIn ? "builtin" : m === "key" ? "key" : "none"; };
 export const maskKey = (k: string) => (k ? k.slice(0, 7) + "…" + k.slice(-4) : "");
 export const NOT_CONFIGURED = () => T("A IA ainda não está configurada neste site.", "AI is not configured on this site yet.", "本站尚未配置 AI。");
 
@@ -127,6 +145,20 @@ export function aiErr(e: unknown): AiError {
   }
   return new AiError("other", (e as Error)?.message || String(e));
 }
+/** Errors of the claude.ai built-in Claude ({code, message}) in the visitor's language. */
+export function sampleErr(e: unknown): AiError {
+  const er = (e || {}) as { code?: string; message?: string };
+  switch (er.code) {
+    case "cancelled": return new AiError("aborted", T("Cancelado.", "Cancelled.", "已取消。"));
+    case "rate_limited": return new AiError("rate", T("Muitas perguntas seguidas ou limite de uso do claude.ai atingido; tente em instantes.", "Too many questions in a row, or your claude.ai usage limit was reached; try again shortly.", "提问过于频繁或已达 claude.ai 用量上限，请稍后再试。"));
+    case "not_granted": case "sampling_disabled": case "not_declared": case "capability_disabled": case "capability_removed":
+      return new AiError("forbidden", T("O claude.ai não permitiu que esta página use o Claude. Recarregue e toque em Permitir quando o claude.ai perguntar.", "claude.ai did not allow this page to use Claude. Reload and tap Allow when claude.ai asks.", "claude.ai 未允许此页面使用 Claude。请刷新页面，并在 claude.ai 询问时点击“允许”。"));
+    case "session_expired": return new AiError("auth", T("Sua sessão do claude.ai expirou. Entre de novo e recarregue.", "Your claude.ai session expired. Sign in again and reload.", "claude.ai 会话已过期，请重新登录并刷新。"));
+    case "refused": return refusalErr();
+    case "prompt_too_large": return new AiError("bad_request", T("Pedido grande demais; comece uma conversa nova.", "Request too large; start a new conversation.", "请求过大，请开始新的对话。"));
+    default: return new AiError("other", "claude.ai: " + (er.message || er.code || "error"));
+  }
+}
 export const refusalErr = () => new AiError("refusal", T("O Claude recusou este pedido.", "Claude declined this request.", "Claude 拒绝了此请求。"));
 
 /** Text of a finished message, checking the stop reason first. */
@@ -138,11 +170,12 @@ export function textOf(m: BetaMessage) {
 /** A plain text question. Used by the settings test and as the chat fallback on claude.ai. */
 export async function callClaude(system: string, messages: { role: "user" | "assistant"; content: string }[], maxTokens = 1200, effort: "low" | "medium" | "high" = "low"): Promise<string> {
   const c = cfg;
-  if (!aiFull(c) && builtIn) {
-    const msgs = messages.map((m, i) => (i === 0 ? { ...m, content: system + "\n\n---\n\n" + m.content } : m));
-    try { const r = await builtIn(msgs, { cache: false, modelTier: "default" }); return (r.text || "").trim(); }
-    catch (e) { const er = e as { code?: string; message?: string }; throw new AiError("other", er.code === "rate_limited" ? T("Muitas perguntas seguidas; tente em instantes.", "Too many questions in a row; try again shortly.", "提问过于频繁，请稍后再试。") : er.code === "not_granted" ? T("Permissão para usar o Claude não concedida.", "Permission to use Claude was not granted.", "未授予使用 Claude 的权限。") : (er.message || "Claude")); }
-  }
+  const viaBuiltIn = async () => {
+    const msgs = [{ role: "user" as const, content: "<instructions>\n" + system + "\n</instructions>" }, ...messages];
+    try { const r = await builtIn!(msgs, { cache: false, modelTier: "default" }); return (r.text || "").trim(); }
+    catch (e) { throw sampleErr(e); }
+  };
+  if (!aiFull(c) && builtIn) return viaBuiltIn();
   if (aiOff(c)) throw new AiError("not_configured", NOT_CONFIGURED());
   try {
     const msg = await sdk().beta.messages.stream({
@@ -150,7 +183,10 @@ export async function callClaude(system: string, messages: { role: "user" | "ass
       thinking: { type: "adaptive" }, output_config: { effort }, ...fallbackOpts(c.model),
     }).finalMessage();
     return textOf(msg);
-  } catch (e) { throw aiErr(e); }
+  } catch (e) {
+    if (builtIn && isConnErr(e)) { markBlocked(); return viaBuiltIn(); }
+    throw aiErr(e);
+  }
 }
 
 export const LANG_NAME = () => ({ pt: "Brazilian Portuguese", en: "English", zh: "Simplified Chinese" } as Record<string, string>)[getLang()] || "English";
@@ -235,7 +271,10 @@ export async function claudeForecast(f: Forecast, o: Opts): Promise<ClaudeView> 
         output_config: { effort: "medium", format: { type: "json_schema", schema: forecastSchema(f.events.map((e) => e.k), f.series.map((s) => s.k)) } },
         ...fallbackOpts(cfg.model),
       }).finalMessage();
-    } catch (e) { throw aiErr(e); }
+    } catch (e) {
+      if (builtIn && isConnErr(e)) { markBlocked(); return claudeForecast(f, o); }
+      throw aiErr(e);
+    }
     if (msg.stop_reason === "max_tokens") throw new AiError("truncated", T("Resposta cortada no limite de tokens; tente de novo.", "The reply hit the token limit; try again.", "回复达到长度上限，请重试。"));
     const txt = textOf(msg);
     try { j = JSON.parse(txt); } catch { throw new AiError("other", T("Resposta sem JSON válido.", "The reply was not valid JSON.", "回复不是有效的 JSON。")); }

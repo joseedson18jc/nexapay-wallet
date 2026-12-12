@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 import { T, TA, ago, loc, num } from "@/lib/i18n";
 import { setSel, setUI, useApp } from "@/lib/store";
 import { opName } from "@/lib/domain";
-import { NOT_CONFIGURED, aiErr, aiFull, aiOff, mdLite, modelName, useAi } from "@/lib/claude";
+import { NOT_CONFIGURED, aiAgent, aiErr, aiFull, aiOff, aiReady, mdLite, modelName, useAi } from "@/lib/claude";
 import { accountBrief } from "@/lib/agent";
 import { runRadarScan, stopRun, usePilot } from "@/lib/autopilot";
 import {
@@ -179,11 +179,11 @@ function BriefBox({ p }: { p: Prospect }) {
     setBusy(false);
   };
   if (aiOff(ai)) return <Msg>{NOT_CONFIGURED()}</Msg>;
-  if (!aiFull(ai)) return <div className="flex flex-wrap items-center gap-3 text-[13px] text-ink2">{T("O briefing com pesquisa na web precisa da API do Claude.", "The web-researched brief needs the Claude API.", "联网调研简报需要 Claude API。")}<Btn sm onClick={() => setUI({ dlg: "ai" })}><KeyRound className="h-3.5 w-3.5" />{T("Configurar IA", "Set up AI", "设置 AI")}</Btn></div>;
+  if (!aiReady(ai)) return <div className="flex flex-wrap items-center gap-3 text-[13px] text-ink2">{T("O briefing com pesquisa na web precisa da API do Claude.", "The web-researched brief needs the Claude API.", "联网调研简报需要 Claude API。")}<Btn sm onClick={() => setUI({ dlg: "ai" })}><KeyRound className="h-3.5 w-3.5" />{T("Configurar IA", "Set up AI", "设置 AI")}</Btn></div>;
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-[12px] text-ink3">{b ? "✦ " + modelName(b.model) + " · " + ago(b.at) + T(" atrás", " ago", "前") : T("Claude pesquisa notícias recentes e monta o briefing de conta.", "Claude searches recent news and writes the account brief.", "Claude 检索最新动态并撰写客户简报。")}</span>
+        <span className="text-[12px] text-ink3">{b ? "✦ " + modelName(b.model) + " · " + ago(b.at) + T(" atrás", " ago", "前") : (aiFull(ai) ? T("Claude pesquisa notícias recentes e monta o briefing de conta.", "Claude searches recent news and writes the account brief.", "Claude 检索最新动态并撰写客户简报。") : T("Claude monta o briefing com as fontes do radar (sem pesquisa na web dentro do claude.ai).", "Claude writes the brief from the radar's sources (no web search inside claude.ai).", "Claude 根据雷达来源撰写简报（在 claude.ai 内无法联网检索）。"))}</span>
         {busy ? <Btn sm onClick={() => ctl.current?.abort()}><Square className="h-3.5 w-3.5" />{T("Parar", "Stop", "停止")}</Btn> : <Btn sm v="primary" onClick={run}><Sparkles className="h-3.5 w-3.5" />{b ? T("Refazer briefing", "Redo brief", "重新生成") : T("Briefing com Claude", "Brief with Claude", "Claude 简报")}</Btn>}
       </div>
       {err && <Msg tone="bad" className="mt-2">{err}</Msg>}
@@ -289,7 +289,7 @@ function Pipeline({ stg, setStg }: { stg: "all" | Stage; setStg: (s: "all" | Sta
 
 export default function Radar() {
   const { UI, S } = useApp(); void S;
-  const ai = useAi(), ps = usePilot(), full = aiFull(ai), m = model();
+  const ai = useAi(), ps = usePilot(), full = aiAgent(ai), m = model();
   const [tier, setTier] = React.useState<"all" | TierK>("all"), [sec, setSec] = React.useState("all"), [min, setMin] = React.useState("0"), [q, setQ] = React.useState(""), [stg, setStg] = React.useState<"all" | Stage>("all"), [by, setBy] = React.useState<SortK>("fit");
   const live = all().filter((p) => stageOf(p.id) !== "lost");
   const list = ranked(by).filter((p) => (tier === "all" || p.tier === tier) && (sec === "all" || p.sector === sec) && (stg === "all" || stageOf(p.id) === stg) && fit(p) >= +min && (!q || (p.name + " " + p.city + " " + p.uf + " " + txt(p.buys)).toLowerCase().includes(q.toLowerCase())));

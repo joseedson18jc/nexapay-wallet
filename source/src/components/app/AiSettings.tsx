@@ -2,7 +2,7 @@ import React from "react";
 import { Eye, EyeOff, KeyRound, ShieldCheck, Trash2 } from "lucide-react";
 import { T } from "@/lib/i18n";
 import { setUI, useApp } from "@/lib/store";
-import { MODELS, NOT_CONFIGURED, SITE_EP, aiErr, aiOff, aiSource, callClaude, clearKey, maskKey, modelName, setAi, useAi, type Pilot } from "@/lib/claude";
+import { MODELS, NOT_CONFIGURED, SITE_EP, aiErr, aiOff, aiSource, callClaude, clearKey, directBlocked, maskKey, modelName, setAi, useAi, type Pilot } from "@/lib/claude";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Btn, Chip, Field, Input, Msg, Toggle } from "./ui";
 
@@ -16,7 +16,7 @@ export function AiSettingsDialog() {
   const save = () => { setAi({ ...(key.trim() ? { key: key.trim() } : {}), model: model.trim() || MODELS[0], endpoint: ep.trim() }); setKey(""); setSt({ ok: true, t: T("Salvo neste navegador.", "Saved in this browser.", "已保存在此浏览器。") }); };
   const test = async () => {
     save(); setBusy(true); setSt(null);
-    try { const r = await callClaude("You are the NexaPay connection test. Reply with exactly: OK", [{ role: "user", content: "ping" }], 400); setSt({ ok: true, t: T("Conectado: ", "Connected: ", "已连接：") + modelName(model || MODELS[0]) + " · " + r.slice(0, 20) }); }
+    try { const r = await callClaude("You are the NexaPay connection test. Reply with exactly: OK", [{ role: "user", content: "ping" }], 400); setSt({ ok: true, t: T("Conectado: ", "Connected: ", "已连接：") + (aiSource() === "builtin" ? "claude.ai" : modelName(model || MODELS[0])) + " · " + r.slice(0, 20) }); }
     catch (e) { setSt({ ok: false, t: aiErr(e).message }); }
     setBusy(false);
   };
@@ -33,6 +33,7 @@ export function AiSettingsDialog() {
           {aiOff(c) ? <Chip tone="mute">{NOT_CONFIGURED()}</Chip> : aiSource(c) === "key" ? <Chip tone="ok">{T("chave salva ", "key saved ", "密钥已保存 ") + maskKey(c.key)}</Chip> : aiSource(c) === "proxy" ? <Chip tone="ok">{c.endpoint === SITE_EP ? T("chave do site (servidor)", "site key (on the server)", "站点密钥（服务器）") : T("usando proxy", "using a proxy", "使用代理")}</Chip> : aiSource(c) === "builtin" ? <Chip tone="ok">{T("Claude integrado do claude.ai · sem chave", "Built-in Claude from claude.ai · no key needed", "claude.ai 内置 Claude · 无需密钥")}</Chip> : <Chip tone="mute">{T("sem chave", "no key", "未设置密钥")}</Chip>}
         </div>
 
+        {directBlocked() && <Msg tone="info">{T("Você está dentro do claude.ai: aqui a página não tem acesso à internet, então nenhuma chave da API é usada. O Claude roda pela sua conta do claude.ai (assistente, briefings, Achar mais e Revisar agora funcionam; pesquisa na web não). Para pesquisa na web, abra o site no GitHub Pages ou na Vercel.", "You are inside claude.ai: here the page has no internet access, so no API key is used. Claude runs through your claude.ai account (assistant, briefs, Find more and Review now work; web search does not). For web search, open the site on GitHub Pages or Vercel.", "您正在 claude.ai 内：此处页面无法访问互联网，因此不会使用任何 API 密钥。Claude 通过您的 claude.ai 账户运行（助手、简报、“寻找更多”和“立即审视”可用；联网检索不可用）。如需联网检索，请在 GitHub Pages 或 Vercel 上打开网站。")}</Msg>}
         <Field label={T("Chave da API da Anthropic", "Anthropic API key", "Anthropic API 密钥")}>
           <div className="flex gap-2">
             <Input type={show ? "text" : "password"} autoComplete="off" spellCheck={false} value={key} onChange={(e) => setKey(e.target.value)} placeholder={c.key ? T("Já salva · cole outra para trocar", "Already saved · paste another to replace", "已保存 · 粘贴新密钥以替换") : "sk-ant-…"} className="font-mono" />

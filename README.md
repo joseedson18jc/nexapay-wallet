@@ -35,6 +35,8 @@ Optional variables: `AI_RATE_LIMIT` (requests per visitor per 10 min, default 60
 
 Requests use adaptive thinking, prompt caching and server-side refusal fallbacks. The function only forwards requests whose model, tools and size are on its allowlist.
 
+**Inside claude.ai** (the published artifact) the page has no internet access of its own, so neither an API key nor `/api/claude` can be reached there. The page then uses claude.ai's built-in Claude instead: the visitor taps **Allow use of Claude** once and it runs on their own claude.ai account. The assistant, account briefs, "Find more with Claude" and "Review now" work there with the app's tools; web search and the scheduled autopilot need the GitHub Pages or Vercel site. Companies Claude suggests on claude.ai are marked "without web search: check before reaching out".
+
 ## Client radar
 
 **ICP:** a Brazilian company that imports US$2M–100M a year from China, pays dozens of Chinese suppliers every month in USD or CNY, and has no FX desk of its own. The page lists the four must-haves, what earns extra points, and who is out (individuals, companies in court-supervised restructuring, Chinese subsidiaries that pay their parent).

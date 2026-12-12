@@ -232,7 +232,7 @@ export const Amt = ({ v, c, d = 2 }: { v: number; c: string; d?: number }) => {
   const full = big ? c + " " + new Intl.NumberFormat(loc(), { minimumFractionDigits: d, maximumFractionDigits: d }).format(v) : undefined;
   return <span className="whitespace-nowrap" title={full}><span className="mr-1 text-[0.58em] font-semibold tracking-wide text-ink3">{c}</span>{t}</span>;
 };
-export const Delta = ({ v, l }: { v: number; l: string }) => <span className={cn("inline-flex items-center gap-1 text-[12.5px] font-semibold", v >= 0 ? "text-ok" : "text-hot")}>{v >= 0 ? "▲" : "▼"} {Math.abs(v).toFixed(1).replace(/\.0$/, "")}% <span className="font-normal text-ink3">{l}</span></span>;
+export const Delta = ({ v, l }: { v: number; l: string }) => <span className={cn("inline-flex items-center gap-1 text-[12.5px] font-semibold", v >= 0 ? "text-ok" : "text-hot")}>{v >= 0 ? "▲" : "▼"} {new Intl.NumberFormat(loc(), { maximumFractionDigits: 1 }).format(Math.abs(v))}% <span className="font-normal text-ink3">{l}</span></span>;
 
 /** Phone frame shared by the buyer app, the seller app and the phase previews. */
 export function Phone({ children, className, top, bar }: { children: React.ReactNode; className?: string; top?: React.ReactNode; bar?: React.ReactNode }) {

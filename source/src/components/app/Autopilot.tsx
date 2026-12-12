@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 import { T, ago, dueTxt, when } from "@/lib/i18n";
 import { go, setUI, useApp } from "@/lib/store";
 import { areaGo } from "@/lib/domain";
-import { NOT_CONFIGURED, aiFull, aiOff, modelName, setAi, useAi, type Pilot } from "@/lib/claude";
+import { NOT_CONFIGURED, aiAgent, aiFull, aiOff, modelName, setAi, useAi, type Pilot } from "@/lib/claude";
 import { KPIS, approve, areaTxt, closeAlert, doneTask, ops, progress, reject, setGoal, sevTxt, undo, type AiAct } from "@/lib/aiops";
 import { runPilot, stopRun, usePilot } from "@/lib/autopilot";
 import { Btn, Chip, NumIn, Panel, SecHead, Seg, Tabs } from "./ui";
@@ -17,15 +17,16 @@ const modeTxt = (m: Pilot) => ({ off: T("Desligado", "Off", "关闭"), suggest: 
 /** Claude's autonomous operations co-pilot on the Overview: goals, its alerts and tasks, and everything it changed. */
 export function AutopilotPanel() {
   useApp();
-  const ai = useAi(), ps = usePilot(), o = ops(), full = aiFull(ai), off = aiOff(ai);
+  const ai = useAi(), ps = usePilot(), o = ops(), sched = aiFull(ai), full = aiAgent(ai), off = aiOff(ai);
   const [tab, setTab] = React.useState<"goals" | "alerts" | "tasks" | "log">("goals");
   const openA = o.alerts.filter((a) => a.st === "open"), openT = o.tasks.filter((t) => t.st === "open"), props = o.log.filter((a) => a.st === "proposed");
   const lastRun = o.runs.find((r) => r.trigger === "auto" || r.trigger === "manual");
-  const next = ai.pilot !== "off" && full && !ps.stopped ? Math.max(0, (o.last || 0) + ai.pilotEvery * 60e3 - Date.now()) : null;
+  const next = ai.pilot !== "off" && sched && !ps.stopped ? Math.max(0, (o.last || 0) + ai.pilotEvery * 60e3 - Date.now()) : null;
   React.useEffect(() => { if (props.length && tab === "goals") setTab("log"); }, [props.length]); // eslint-disable-line react-hooks/exhaustive-deps
   const status = off ? NOT_CONFIGURED()
     : !full ? T("Conecte uma chave da API para o Claude agir sozinho.", "Connect an API key so Claude can act on its own.", "连接 API 密钥后，Claude 即可自主行动。")
     : ps.busy && ps.kind === "pilot" ? T("Claude está revisando a operação agora…", "Claude is reviewing the operation now…", "Claude 正在审视运营…")
+    : !sched ? T("No claude.ai, toque em Revisar agora: as revisões automáticas rodam no site do GitHub ou da Vercel.", "On claude.ai, tap Review now: scheduled reviews run on the GitHub or Vercel site.", "在 claude.ai 中请点击“立即审视”：定时审视在 GitHub 或 Vercel 站点上运行。")
     : (lastRun ? T("Última revisão ", "Last review ", "上次审视 ") + ago(lastRun.at) + T(" atrás", " ago", "前") : T("Ainda sem revisão", "No review yet", "尚未审视")) + (next != null ? " · " + T("próxima em ~", "next in ~", "下次约 ") + Math.ceil(next / 60e3) + " min" : "") + " · " + modelName(ai.model);
   return (
     <section id="s-pilot" className="scroll-mt-20">
