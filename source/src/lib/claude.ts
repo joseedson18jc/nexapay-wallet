@@ -23,17 +23,41 @@ export const DEFAULT_EP = "";
 export const MODELS = ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"];
 export const MODEL_L: Record<string, string> = { "claude-opus-5-5": "Claude Opus 5.5", "claude-sonnet-5-5": "Claude Sonnet 5.5", "claude-haiku-5-5": "Claude Haiku 5.5" };
 export const modelName = (m: string) => MODEL_L[m] || m;
-const K = "nxp-ai", KL = "nxp-ai-last";
+const K = "nxp-ai", KL = "nxp-ai-last", KA = "nxp-ai-auth";
 /** A published copy can name its own proxy in <meta name="nexapay-ai-endpoint">: visitors then need no key at all. */
 export const SITE_EP = (() => { try { return document.querySelector('meta[name="nexapay-ai-endpoint"]')?.getAttribute("content")?.trim() || ""; } catch { return ""; } })();
 const DEF: AiCfg = { key: "", model: MODELS[0], endpoint: SITE_EP, auto: false, every: 15, autoApply: false, pilot: "act", pilotEvery: 30 };
+
+/** A pasted key often carries a line break, spaces, quotes, an invisible character or a "Bearer"/"x-api-key:" label.
+ *  Any of these breaks the request (a browser refuses a header with a non-Latin-1 character), so keep only the key. */
+export function cleanKey(s: string) {
+  let k = (s || "").replace(/[\s\u00A0\u200B-\u200D\u2060\uFEFF]+/g, "");
+  k = k.replace(/^["'`\u201C\u201D\u2018\u2019]+|["'`\u201C\u201D\u2018\u2019]+$/g, "");
+  k = k.replace(/^(?:[A-Z_]*API_KEY=|x-api-key:|authorization:)/i, "").replace(/^bearer/i, "");
+  k = k.replace(/^["'`]+|["'`]+$/g, "");
+  return k.replace(/[^\x21-\x7E]/g, "");
+}
+/** Anthropic API keys look like sk-ant-api03-…; anything else is most likely a wrong paste (an id, a URL, a claude.ai link). */
+export const keyLooksRight = (k: string) => /^sk-ant-[A-Za-z0-9_-]{20,}$/.test(k);
+/** Endpoint as the SDK needs it. Empty means api.anthropic.com. Fixes the common slips: "api.anthropic.com" typed without
+ *  https:// (the browser would read it as a page of this site), a pasted ".../v1/messages", and an address on this same site
+ *  when the site has no proxy (GitHub Pages: an address saved from the Vercel copy or typed by hand can never answer). */
+export function normEp(ep: string) {
+  let e = (ep || "").trim().replace(/\/+$/, "").replace(/\/v1(\/messages)?$/i, "").replace(/\/+$/, "");
+  if (!e) return "";
+  if (/^(https?:\/\/)?api\.anthropic\.com$/i.test(e)) return "";
+  if (!/^[a-z]+:\/\//i.test(e) && !e.startsWith("/") && !e.startsWith(".") && /^[\w-]+(\.[\w-]+)+(:\d+)?(\/|$)/.test(e)) e = "https://" + e;
+  if (!SITE_EP) { try { if (new URL(e, location.href).origin === location.origin) return ""; } catch { /* keep as typed */ } }
+  return e;
+}
 
 function loadCfg(): AiCfg {
   try {
     const o = { ...DEF, ...JSON.parse(localStorage.getItem(K) || "{}") } as AiCfg & { version?: string };
     delete o.version;
-    // Older copies saved the raw Messages URL; the SDK wants the base, and the site's proxy wins over a saved default.
-    if (o.endpoint === "https://api.anthropic.com/v1/messages" || o.endpoint === "https://api.anthropic.com") o.endpoint = SITE_EP;
+    o.key = cleanKey(o.key || "");
+    // Older copies saved the raw Messages URL or an address that cannot answer here; the site's proxy wins over a saved default.
+    o.endpoint = normEp(o.endpoint || "") || SITE_EP;
     if (!MODELS.includes(o.model) && !/^claude-/.test(o.model)) o.model = MODELS[0];
     if (!["off", "suggest", "act"].includes(o.pilot)) o.pilot = DEF.pilot;
     return o;
@@ -44,7 +68,11 @@ let ver = 0; const subs = new Set<() => void>();
 const emit = () => { ver++; subs.forEach((f) => f()); };
 const sub = (f: () => void) => { subs.add(f); return () => subs.delete(f); };
 export const getAi = () => cfg;
-export function setAi(p: Partial<AiCfg>) { cfg = { ...cfg, ...p }; try { localStorage.setItem(K, JSON.stringify(cfg)); } catch { /* storage unavailable */ } client = null; emit(); if (p.endpoint !== undefined || p.key !== undefined) checkSite(); }
+export function setAi(p: Partial<AiCfg>) {
+  if (p.key !== undefined) p = { ...p, key: cleanKey(p.key) };
+  if (p.endpoint !== undefined) p = { ...p, endpoint: normEp(p.endpoint) || SITE_EP };
+  if (p.key !== undefined && p.key !== cfg.key) { authStyle = "bearer"; try { localStorage.removeItem(KA); } catch { /* storage unavailable */ } }
+  cfg = { ...cfg, ...p }; try { localStorage.setItem(K, JSON.stringify(cfg)); } catch { /* storage unavailable */ } client = null; emit(); if (p.endpoint !== undefined || p.key !== undefined) checkSite(); }
 export function clearKey() { setAi({ key: "" }); }
 export function useAi() { useSyncExternalStore(sub, () => ver); return cfg; }
 
@@ -113,14 +141,49 @@ export const NOT_CONFIGURED = () => T("A IA ainda não está configurada neste s
 let client: Anthropic | null = null;
 /** The SDK module, loaded the first time the AI is used, so the page opens without it. */
 let SDK: typeof Anthropic | null = null;
+/** How a personal key goes to Anthropic. The SDK sends it as "Authorization: Bearer" (API version 2026-10-21); Anthropic
+ *  also takes it as "x-api-key", the header browsers have always been allowed to send there. If one way is refused by the
+ *  browser (a cross-origin block shows up as "Failed to fetch") or answered 401, the other is tried once and remembered. */
+type AuthStyle = "bearer" | "xkey";
+let authStyle: AuthStyle = (() => { try { return localStorage.getItem(KA) === "xkey" ? "xkey" : "bearer"; } catch { return "bearer"; } })();
+export const keyHeader = () => (authStyle === "xkey" ? "x-api-key" : "Authorization: Bearer");
+function keyFetch(key: string): typeof fetch {
+  const send = (style: AuthStyle, url: RequestInfo | URL, init?: RequestInit) => {
+    const h = new Headers(init?.headers);
+    h.delete("authorization"); h.delete("x-api-key");
+    if (style === "xkey") h.set("x-api-key", key); else h.set("authorization", "Bearer " + key);
+    return fetch(url, { ...init, headers: h });
+  };
+  const keep = (st: AuthStyle) => { if (authStyle !== st) { authStyle = st; try { localStorage.setItem(KA, st); } catch { /* storage unavailable */ } } };
+  return async (url, init) => {
+    const first = authStyle, other: AuthStyle = first === "xkey" ? "bearer" : "xkey";
+    let r: Response;
+    try { r = await send(first, url, init); }
+    catch (e) {
+      if (init?.signal?.aborted) throw e;
+      const r2 = await send(other, url, init); // throws the network error again if this way is blocked too
+      keep(other); return r2;
+    }
+    if (r.status !== 401) return r;
+    const r2 = await send(other, url, init).catch(() => null);
+    if (r2 && r2.status !== 401) { keep(other); return r2; }
+    return r;
+  };
+}
+
 /** One SDK client per connection; the proxy ignores the placeholder key and uses its own. */
 export async function sdk(): Promise<Anthropic> {
   if (client) return client;
   if (!SDK) SDK = (await import("@anthropic-ai/sdk")).default;
-  const k = conn();
-  client = new SDK({ apiKey: k.mode === "key" ? cfg.key : "site-proxy", baseURL: k.baseURL, dangerouslyAllowBrowser: true, maxRetries: 1, timeout: 5 * 60e3 });
+  const k = conn(), direct = k.mode === "key" && !k.baseURL;
+  client = new SDK({
+    apiKey: k.mode === "key" ? cfg.key : "site-proxy", baseURL: k.baseURL, dangerouslyAllowBrowser: true, maxRetries: 1, timeout: 5 * 60e3,
+    ...(direct ? { fetch: keyFetch(cfg.key) } : {}),
+  });
   return client;
 }
+/** Where calls go now, for messages: "api.anthropic.com", a proxy's host, or this site's proxy. */
+export const target = () => { const k = conn(); try { return k.baseURL ? new URL(k.baseURL).host : "api.anthropic.com"; } catch { return k.baseURL || "api.anthropic.com"; } };
 
 /** Server-side fallbacks on refusal: Opus 5.5 and Sonnet 5.5 route to a fallback model by refusal category. Haiku has none. */
 export function fallbackOpts(model: string): { betas?: string[]; fallbacks?: "default" } {
@@ -136,17 +199,21 @@ export function aiErr(e: unknown): AiError {
   const A = SDK;
   if (!A) return new AiError("other", (e as Error)?.message || String(e));
   if (e instanceof A.APIUserAbortError) return new AiError("aborted", T("Cancelado.", "Cancelled.", "已取消。"));
-  if (e instanceof A.APIConnectionError) return new AiError("network", T("Sem conexão com a API. Abra a página direto no navegador (algumas pré-visualizações bloqueiam a rede) ou confira o endereço.", "Could not reach the API. Open the page directly in a browser (some previews block the network) or check the endpoint.", "无法连接 API。请直接在浏览器中打开页面（部分预览会阻止网络），或检查地址。"));
+  if (e instanceof A.APIConnectionTimeoutError) return new AiError("network", T("A API demorou demais para responder (", "The API took too long to answer (", "API 响应超时（") + target() + T("). Tente de novo.", "). Try again.", "）。请重试。"));
+  if (e instanceof A.APIConnectionError) {
+    const cause = ((e as { cause?: { message?: string } }).cause?.message || e.message || "").slice(0, 120);
+    return new AiError("network", T("Sem conexão com a API em ", "Could not reach the API at ", "无法连接 API：") + target() + (cause ? " (" + cause + ")" : "") + ". " + T("Abra a página direto no navegador (algumas pré-visualizações, VPNs ou bloqueadores cortam a rede)" + (conn().baseURL ? " ou deixe o campo Endereço vazio." : "."), "Open the page directly in a browser (some previews, VPNs or blockers cut the network)" + (conn().baseURL ? " or leave the Endpoint field empty." : "."), "请直接在浏览器中打开页面（部分预览、VPN 或拦截插件会阻断网络）" + (conn().baseURL ? "，或将“地址”留空。" : "。")));
+  }
   if (e instanceof A.APIError) {
     const body = e.error as { error?: { type?: string; message?: string } } | undefined, ty = body?.error?.type, m = body?.error?.message || e.message;
     if (ty === "not_configured") { site = "off"; emit(); return new AiError("not_configured", NOT_CONFIGURED()); }
-    if (e.status === 401) return new AiError("auth", T("Chave recusada (401). Confira a chave da API.", "Key rejected (401). Check the API key.", "密钥被拒绝（401）。请检查 API 密钥。"));
+    if (e.status === 401) return new AiError("auth", T("Chave recusada (401): ", "Key rejected (401): ", "密钥被拒绝（401）：") + m + (cfg.key && !keyLooksRight(cfg.key) ? T(" · A chave salva não parece uma chave da API da Anthropic (começa com sk-ant-).", " · The saved key does not look like an Anthropic API key (it starts with sk-ant-).", " · 已保存的密钥不像 Anthropic API 密钥（应以 sk-ant- 开头）。") : T(" · Confira se a chave não foi apagada ou desativada em console.anthropic.com → API keys.", " · Check that the key was not deleted or disabled at console.anthropic.com → API keys.", " · 请在 console.anthropic.com → API keys 确认密钥未被删除或停用。")));
     if (e.status === 403) return new AiError("forbidden", T("Acesso recusado (403): ", "Access refused (403): ", "访问被拒绝（403）：") + m);
-    if (e.status === 404) return new AiError("model", T("Modelo não encontrado: ", "Model not found: ", "未找到模型：") + cfg.model);
+    if (e.status === 404) return ty === "not_found_error" && /model/i.test(m) ? new AiError("model", T("Modelo não encontrado: ", "Model not found: ", "未找到模型：") + cfg.model + " · " + m) : new AiError("other", "API 404 (" + target() + "): " + m + (conn().baseURL ? T(" · Deixe o campo Endereço vazio para usar api.anthropic.com.", " · Leave the Endpoint field empty to use api.anthropic.com.", " · 将“地址”留空即可使用 api.anthropic.com。") : ""));
     if (e.status === 429) return new AiError("rate", T("Limite de uso atingido (429). Tente em instantes.", "Rate limit reached (429). Try again shortly.", "已达速率上限（429），请稍后再试。"));
     if (e.status === 529 || ty === "overloaded_error") return new AiError("busy", T("O Claude está sobrecarregado agora. Tente em instantes.", "Claude is overloaded right now. Try again shortly.", "Claude 当前负载过高，请稍后再试。"));
     if (e.status === 400) return new AiError("bad_request", "API 400: " + m);
-    return new AiError("other", "API " + (e.status || "") + ": " + m);
+    return new AiError("other", "API " + (e.status || "") + " (" + target() + "): " + m.slice(0, 300));
   }
   return new AiError("other", (e as Error)?.message || String(e));
 }

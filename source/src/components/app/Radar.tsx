@@ -9,7 +9,7 @@ import { accountBrief, findPeople } from "@/lib/agent";
 import { LOGOS, LOGO_WIDE } from "@/lib/logos";
 import { runRadarScan, stopRun, usePilot } from "@/lib/autopilot";
 import {
-  CONF, FACTORS, ICP_EXP, ICP_LINE, MARKET, MUST, OUT, PEOPLE, PITCH, PLUS, ROLES, ROLE_Q, SECTORS, SEGMENTS, STAGES, TIERS, TIER_INFO, W1, inSeg, liSearch, monthly, roleKey, usdBrl,
+  CONF, FACTORS, ICP_EXP, ICP_LINE, MARKET, MUST, OUT, PEOPLE, PITCH, PLUS, ROLES, ROLE_Q, SECTORS, SEGMENTS, SEG_OUT, STAGES, TIERS, TIER_INFO, W1, inSeg, liSearch, monthly, roleKey, usdBrl,
   CHINA_IMPORTS_BN, CHINA_IMPORTS_SRC, SZ, SZ_SRC, addNote, all, consoleTake, feePerPay, feeRev, fit, isExp, model, paysOf, sizing, tailRev, takeOf, priOf, radar, ranked, recentSignals, removeAdded, resetWeights, revBrl, sectorBy, setModel, setPri, setStage, shareOf, sigTxt, stageOf, stageP, takeRate, txt, volMid, volOf, weighted,
   type FactorK, type Pri, type Prospect, type Segment, type SortK, type Stage, type TierK,
 } from "@/lib/radar";
@@ -309,15 +309,21 @@ function SegMap({ open, seg, setSeg }: { open: Prospect[]; seg: string; setSeg: 
                 <span className={cn("block text-[13.5px] font-semibold", ps.length && "hover:text-s7")}>{TA(g.l)}</span>
                 <span className="block text-[12px] leading-snug text-ink2"><b className="fig text-ink">{g.v}</b> {TA(g.vl)}</span>
               </button>
-              <span className="flex flex-none flex-col items-end text-right">{ps.length ? <><b className="fig whitespace-nowrap text-[13px]">{brl(v)}{yr()}</b><span className="text-[11.5px] text-ink3">{ps.length} {ps.length === 1 ? T("conta", "account", "客户") : T("contas", "accounts", "客户")}</span></> : <span className="text-[11.5px] text-ink3">{T("lead, sem conta", "lead, no account", "线索，暂无客户")}</span>}</span>
+              <span className="flex flex-none flex-col items-end text-right">{ps.length ? <><b className="fig whitespace-nowrap text-[13px]">{brl(v)}{yr()}</b><span className="text-[11.5px] text-ink3">{ps.length} {ps.length === 1 ? T("conta", "account", "客户") : T("contas", "accounts", "客户")}</span></> : g.cos?.length ? <span className="text-[11.5px] text-ink3">{g.cos.length} {g.cos.length === 1 ? T("empresa citada", "company cited", "家企业") : T("empresas citadas", "companies cited", "家企业")}</span> : <span className="text-[11.5px] text-ink3">{T("lead, sem conta", "lead, no account", "线索，暂无客户")}</span>}</span>
             </div>
             <p className="mt-1 text-[11.5px] leading-snug text-ink3">{TA(g.how)} <a href={g.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 whitespace-nowrap hover:text-s7">{g.src}<ExternalLink className="h-3 w-3" /></a></p>
             {g.ex && <p className="mt-0.5 text-[11.5px] leading-snug text-ink3">{TA(g.ex.t)} <a href={g.ex.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 whitespace-nowrap hover:text-s7">{g.ex.src}<ExternalLink className="h-3 w-3" /></a></p>}
+            {g.cos && <ul className="mt-1 flex flex-col gap-0.5" data-testid="seg-cos">{g.cos.map((c) => <li key={c.n} className="text-[11.5px] leading-snug text-ink2"><b className="text-ink">{c.n}</b>: {TA(c.d)}{c.big && <span className="ml-1 whitespace-nowrap rounded bg-sunk px-1 text-[10.5px] text-ink3">{T("grande, só referência", "giant, reference only", "大型，仅作参照")}</span>} <a href={c.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 whitespace-nowrap text-ink3 hover:text-s7">{c.src}<ExternalLink className="h-3 w-3" /></a></li>)}</ul>}
+            {g.lead && <p className="mt-1 text-[11.5px] leading-snug text-ink3" data-testid="seg-lead"><b className="font-semibold text-ink2">{T("Onde achar contas", "Where to find accounts", "如何寻找客户")}:</b> {TA(g.lead)}</p>}
           </li>; })}</ul>
       </Panel>
     );
   };
-  return <div className="grid gap-3 lg:grid-cols-2" data-testid="segmap">{col("imp")}{col("exp")}</div>;
+  return <div data-testid="segmap">
+    <div className="grid gap-3 lg:grid-cols-2">{col("imp")}{col("exp")}</div>
+    <div className="mt-3 rounded-[14px] border border-line px-4 py-3" data-testid="seg-out"><div className="text-[12.5px] font-semibold">{T("Fora do ICP, de propósito", "Out of the ICP, on purpose", "刻意排除在 ICP 之外")}</div>
+      <ul className="mt-1 flex flex-col gap-1">{SEG_OUT.map((x, i) => <li key={i} className="text-[11.5px] leading-snug text-ink3">{TA(x.t)}{x.url && <> <a href={x.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 whitespace-nowrap hover:text-s7">{x.src}<ExternalLink className="h-3 w-3" /></a></>}</li>)}</ul></div>
+  </div>;
 }
 
 /** How big the prize is: public totals × our rate, with every assumption named. */
@@ -538,7 +544,7 @@ export default function Radar() {
         <Panel><div className="mb-2 flex items-center gap-2 text-[13px] font-bold text-hot"><X className="h-4 w-4" />{T("Fora do ICP", "Out of the ICP", "不符合 ICP")}</div>
           <ul className="flex flex-col gap-2 text-[13.5px] leading-snug">{OUT.map((x, i) => <li key={i} className="flex gap-2"><span className="mt-[7px] h-1.5 w-1.5 flex-none rounded-full bg-hot-fill" /><span>{TA(x.t)}{x.ex && <a href={x.ex.url} target="_blank" rel="noopener noreferrer" className="mt-1 flex items-start gap-1 text-[12px] text-ink2 hover:text-s7"><span><b>{x.ex.name}</b>: {TA(x.ex.why)}</span><ExternalLink className="mt-0.5 h-3 w-3 flex-none" /></a>}</span></li>)}</ul></Panel>
       </div>
-      <SecHead title={T("Mapa do ICP global", "Global ICP map", "全球 ICP 地图")} note={T("Todos os segmentos Brasil⇄China que cabem na NexaPay, com o tamanho de cada um. Toque num segmento para ver as empresas no radar.", "Every Brazil⇄China segment that fits NexaPay, with its size. Tap a segment to see its companies on the radar.", "所有适合 NexaPay 的巴西⇄中国细分市场及规模。点击细分查看雷达中的企业。")} />
+      <SecHead title={T("Mapa do ICP global", "Global ICP map", "全球 ICP 地图")} note={T(SEGMENTS.length + " segmentos de comércio Brasil⇄China, nos dois sentidos, cada um com um número público e empresas reais com fonte. Toque num segmento para ver as contas no radar.", SEGMENTS.length + " Brazil⇄China trade segments, both directions, each with a public figure and real companies with sources. Tap a segment to see its accounts on the radar.", SEGMENTS.length + " 个巴西⇄中国双向贸易细分，每个均附公开数据与有来源的真实企业。点击细分查看雷达中的客户。")} />
       <SegMap open={open} seg={seg} setSeg={setSeg} />
       <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{TIER_KEYS.map((k) => { const ps2 = live.filter((p) => p.tier === k), v = ps2.reduce((a, p) => a + revBrl(p), 0);
         return <button key={k} type="button" onClick={() => setTier(tier === k ? "all" : k)} aria-pressed={tier === k} className={cn("flex flex-col gap-1 rounded-[14px] border bg-panel p-4 text-left transition hover:border-ink", tier === k ? "border-ink" : "border-line")}>

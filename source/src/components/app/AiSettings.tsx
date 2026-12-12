@@ -2,7 +2,7 @@ import React from "react";
 import { Eye, EyeOff, KeyRound, ShieldCheck, Trash2 } from "lucide-react";
 import { T } from "@/lib/i18n";
 import { setUI, useApp } from "@/lib/store";
-import { MODELS, NOT_CONFIGURED, SITE_EP, aiErr, aiOff, aiSource, callClaude, clearKey, directBlocked, maskKey, modelName, setAi, useAi, type Pilot } from "@/lib/claude";
+import { MODELS, NOT_CONFIGURED, SITE_EP, aiErr, aiOff, aiSource, callClaude, cleanKey, clearKey, directBlocked, getAi, keyHeader, keyLooksRight, maskKey, modelName, setAi, target, useAi, type Pilot } from "@/lib/claude";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Btn, Chip, Field, Input, Msg, Toggle } from "./ui";
 
@@ -13,10 +13,20 @@ export function AiSettingsDialog() {
   const [key, setKey] = React.useState(""), [show, setShow] = React.useState(false), [model, setModel] = React.useState(c.model), [ep, setEp] = React.useState(c.endpoint);
   const [st, setSt] = React.useState<{ ok: boolean; t: string } | null>(null), [busy, setBusy] = React.useState(false);
   React.useEffect(() => { if (open) { setKey(""); setModel(c.model); setEp(c.endpoint); setSt(null); } }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
-  const save = () => { setAi({ ...(key.trim() ? { key: key.trim() } : {}), model: model.trim() || MODELS[0], endpoint: ep.trim() }); setKey(""); setSt({ ok: true, t: T("Salvo neste navegador.", "Saved in this browser.", "已保存在此浏览器。") }); };
+  /** Saves what was typed (the key cleaned of spaces, line breaks and labels) and says what was kept. */
+  const save = () => {
+    const k = cleanKey(key), typed = key.trim() !== "";
+    setAi({ ...(typed ? { key: k } : {}), model: model.trim() || MODELS[0], endpoint: ep });
+    const now = getAi(); setKey(""); setEp(now.endpoint);
+    const fixed = typed && k !== key.trim(), epFixed = ep.trim() !== now.endpoint && ep.trim() !== "";
+    const warn = typed && !keyLooksRight(k);
+    const t = warn ? T("Salvo, mas isto não parece uma chave da API da Anthropic: ela começa com sk-ant- e é criada em console.anthropic.com → API keys (a assinatura do claude.ai não gera chave).", "Saved, but this does not look like an Anthropic API key: it starts with sk-ant- and is created at console.anthropic.com → API keys (a claude.ai subscription does not give one).", "已保存，但这不像 Anthropic API 密钥：它以 sk-ant- 开头，需在 console.anthropic.com → API keys 创建（claude.ai 订阅不提供密钥）。")
+      : T("Salvo neste navegador.", "Saved in this browser.", "已保存在此浏览器。") + (fixed ? T(" Tirei espaços, quebras de linha ou rótulos colados junto com a chave.", " I removed spaces, line breaks or labels pasted with the key.", " 已去除随密钥粘贴的空格、换行或标签。") : "") + (epFixed ? T(" Endereço ajustado para ", " Endpoint set to ", " 地址已调整为 ") + (now.endpoint || "api.anthropic.com") + "." : "");
+    setSt({ ok: !warn, t });
+  };
   const test = async () => {
     save(); setBusy(true); setSt(null);
-    try { const r = await callClaude("You are the NexaPay connection test. Reply with exactly: OK", [{ role: "user", content: "ping" }], 400); setSt({ ok: true, t: T("Conectado: ", "Connected: ", "已连接：") + (aiSource() === "builtin" ? "claude.ai" : modelName(model || MODELS[0])) + " · " + r.slice(0, 20) }); }
+    try { const r = await callClaude("You are the NexaPay connection test. Reply with exactly: OK", [{ role: "user", content: "ping" }], 400); setSt({ ok: true, t: T("Conectado: ", "Connected: ", "已连接：") + (aiSource() === "builtin" ? "claude.ai" : modelName(model || MODELS[0]) + " · " + target() + (aiSource() === "key" && !getAi().endpoint ? " · " + keyHeader() : "")) + (r ? " · " + r.slice(0, 20) : "") }); }
     catch (e) { setSt({ ok: false, t: aiErr(e).message }); }
     setBusy(false);
   };
@@ -45,7 +55,7 @@ export function AiSettingsDialog() {
             <Input list="ai-models" value={model} onChange={(e) => setModel(e.target.value)} className="font-mono" />
             <datalist id="ai-models">{MODELS.map((m) => <option key={m} value={m}>{modelName(m)}</option>)}</datalist>
           </Field>
-          <Field label={T("Endereço (opcional, proxy)", "Endpoint (optional proxy)", "地址（可选代理）")}><Input value={ep} onChange={(e) => setEp(e.target.value)} placeholder="api.anthropic.com" className="font-mono text-[12.5px]" /></Field>
+          <Field label={T("Endereço (opcional, proxy)", "Endpoint (optional proxy)", "地址（可选代理）")}><Input value={ep} onChange={(e) => setEp(e.target.value)} placeholder={T("vazio = api.anthropic.com", "empty = api.anthropic.com", "留空 = api.anthropic.com")} className="font-mono text-[12.5px]" /></Field>
         </div>
 
         <div className="flex flex-col gap-3 rounded-xl border border-s7 p-3.5">
