@@ -10,18 +10,20 @@ import { actions, alertsOpen, apprGo, canApprove, goMod, modCounts, opName, pend
 import { TooltipLayer } from "@/components/app/charts";
 import { Avatar, Logo } from "@/components/app/ui";
 import Overview from "@/components/app/Overview";
-import Case from "@/components/app/Case";
-import Buyer from "@/components/app/Buyer";
-import Console from "@/components/app/Console";
-import Phases from "@/components/app/Phases";
-import RiskPage from "@/components/app/RiskPage";
-import Radar from "@/components/app/Radar";
+// Pages other than the overview load on first visit, so phones download and parse less up front.
+const Case = React.lazy(() => import("@/components/app/Case"));
+const Buyer = React.lazy(() => import("@/components/app/Buyer"));
+const Console = React.lazy(() => import("@/components/app/Console"));
+const Phases = React.lazy(() => import("@/components/app/Phases"));
+const RiskPage = React.lazy(() => import("@/components/app/RiskPage"));
+const Radar = React.lazy(() => import("@/components/app/Radar"));
 import { initAutopilot } from "@/lib/autopilot";
 import { areaGo } from "@/lib/domain";
 import { AssistantSheet, BriefDialog, DataDialog, SearchDialog } from "@/components/app/Tools";
 import { AiSettingsDialog } from "@/components/app/AiSettings";
-import Deck from "@/components/app/Deck";
-import Tour, { tutorialSeen } from "@/components/app/Tour";
+const Deck = React.lazy(() => import("@/components/app/Deck"));
+const Tour = React.lazy(() => import("@/components/app/Tour"));
+const tutorialSeen = () => { try { return sessionStorage.getItem("nxp-tutorial-done") === "1"; } catch { return true; } };
 
 const Brand = ({ compact }: { compact?: boolean }) => (
   <button type="button" onClick={() => go({ page: "overview" })} className="flex min-w-0 items-center gap-2.5 text-left">
@@ -160,6 +162,16 @@ function Topbar() {
   );
 }
 
+function PageLoading() {
+  return (
+    <div className="space-y-4" aria-busy="true">
+      <div className="h-7 w-1/3 animate-pulse rounded-md bg-line" />
+      <div className="h-32 animate-pulse rounded-xl bg-sunk" />
+      <div className="h-32 animate-pulse rounded-xl bg-sunk" />
+    </div>
+  );
+}
+
 function Toast() {
   const { UI } = useApp();
   if (!UI.toast) return null;
@@ -197,12 +209,14 @@ export default function App() {
         <Topbar />
         <main id="top" className="mx-auto max-w-[1280px] px-4 pb-16 pt-6 sm:px-6 lg:pt-8">
           {UI.page === "overview" && <Overview />}
-          {UI.page === "case" && <Case />}
-          {UI.page === "buyer" && <Buyer />}
-          {UI.page === "console" && <Console />}
-          {UI.page === "risk" && <RiskPage />}
-          {UI.page === "radar" && <Radar />}
-          {UI.page === "phases" && <Phases />}
+          <React.Suspense fallback={<PageLoading />}>
+            {UI.page === "case" && <Case />}
+            {UI.page === "buyer" && <Buyer />}
+            {UI.page === "console" && <Console />}
+            {UI.page === "risk" && <RiskPage />}
+            {UI.page === "radar" && <Radar />}
+            {UI.page === "phases" && <Phases />}
+          </React.Suspense>
           <footer className="mt-14 flex flex-wrap justify-between gap-x-6 gap-y-2 border-t border-line pt-5 text-[12.5px] leading-relaxed text-ink3">
             <span className="max-w-[78ch]"><b className="font-semibold text-ink2">NexaPay Trading Wallet</b> · {T("Baseado no vídeo da proposta (7 min 47 s), apresentado por Pedro Magalhães, e no material de estudo NexaPay. As telas do vídeo estão em chinês; este painel as traz em português, inglês e chinês.", "Based on the proposal video (7 min 47 s), presented by Pedro Magalhães, and the NexaPay study material. The video's screens are in Chinese; this panel brings them in Portuguese, English and Chinese.", "基于提案视频（7 分 47 秒，由 Pedro Magalhães 讲解）及 NexaPay 学习资料。视频界面为中文；本面板提供葡、英、中三语。")}</span>
             <span>{T("Empresas, valores, taxas e eventos são dados de demonstração.", "Companies, amounts, rates and events are demo data.", "公司、金额、汇率和事件均为演示数据。")}</span>
@@ -215,8 +229,10 @@ export default function App() {
       <BriefDialog />
       <DataDialog />
       <AiSettingsDialog />
-      {UI.deck && <Deck />}
-      {UI.tour >= 0 && <Tour />}
+      <React.Suspense fallback={null}>
+        {UI.deck && <Deck />}
+        {UI.tour >= 0 && <Tour />}
+      </React.Suspense>
       <Toast />
       <TooltipLayer />
     </div>

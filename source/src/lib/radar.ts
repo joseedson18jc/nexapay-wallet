@@ -68,9 +68,18 @@ export const MARKET: { v: string; l: L3; src: string; url: string }[] = [
   { v: "US$ 6 bi", l: ["em defensivos agrícolas importados da China em 2025, de US$ 14,3 bi no total", "in crop chemicals imported from China in 2025, out of US$14.3bn in total", "2025 年自华进口农药（总额 143 亿美元）"], src: "Economic News Brasil", url: "https://economicnewsbrasil.com.br/2026/01/21/importacao-defensivos-agricolas-2025/" },
   { v: "66", l: ["frigoríficos de carne bovina habilitados para exportar à China em 05/2026", "beef plants cleared to export to China in 05/2026", "2026 年 5 月获准对华出口的牛肉加工厂"], src: "CNN Brasil", url: "https://www.cnnbrasil.com.br/agro/china-reabre-tres-frigorificos-brasileiros-de-carne-bovina/" },
   { v: "US$ 260 mi", l: ["em rochas ornamentais exportadas para a China em 2025 (US$ 155 mi em 2021); 55% do Espírito Santo", "in ornamental stone exported to China in 2025 (US$155M in 2021); 55% from Espírito Santo", "2025 年对华出口装饰石材（2021 年为 1.55 亿美元），55% 来自圣埃斯皮里图州"], src: "Fórum Macau", url: "https://forumchinaplp.org.mo/en/economic_trade/view/9600" },
+  { v: "19.393", l: ["delas são médias ou grandes; 10.974 micro e 9.692 pequenas (MDIC, 2024)", "of them are mid-sized or large; 10,974 micro and 9,692 small (MDIC, 2024)", "家为中大型企业；微型 10,974 家、小型 9,692 家（MDIC，2024）"], src: "MDIC", url: "https://www.gov.br/mdic/pt-br/centrais-de-conteudo/publicacoes/estudo-brasil-china" },
+  { v: "US$ 8 bi", l: ["em e-commerce cross-border no Brasil em 2025, puxado por vendedores chineses", "in cross-border e-commerce in Brazil in 2025, driven by Chinese sellers", "2025 年巴西跨境电商规模，主要由中国卖家带动"], src: "NeoFeed / Mordor", url: "https://neofeed.com.br/negocios/exclusivo-no-e-commerce-uma-nova-invasao-chinesa-esta-a-caminho-do-brasil/" },
+  { v: "9 em 10", l: ["PMEs ouvidas na América Latina considerariam trocar de provedor de pagamento internacional (painel qualitativo)", "LatAm SMEs interviewed would consider switching international payment provider (qualitative panel)", "受访拉美中小企业会考虑更换跨境支付服务商（定性调研）"], src: "Mastercard / FXC", url: "https://www.mastercard.com/br/pt/news-and-trends/press/2026/july/cross-border-payments-loyalty-latin-america-caribbean.html" },
   { v: "~27%", l: ["das autopeças importadas vêm da China", "of imported auto parts come from China", "进口汽车零部件来自中国"], src: "Despachante DOK", url: "https://www.despachantedok.com.br/blog/?p=38133" },
 ];
 
+// ---------- Platforms and marketplaces: they pay sellers in China for sales in Brazil (Brazil→China payouts). ----------
+const PLAT_BASIS: L3 = ["Ordem de grandeza: repasses a vendedores na China por vendas a consumidores no Brasil. Não há dado público por plataforma: confirmar com a empresa.", "Order of magnitude: payouts to sellers in China for sales to consumers in Brazil. No public figure per platform: confirm with the company.", "数量级估算：平台就巴西消费者订单向中国卖家的结算。各平台无公开数据，需向企业确认。"];
+const PLAT_CAV: L3 = ["Plataforma, não importadora: o fluxo é o repasse aos vendedores. Grandes plataformas já têm parceiros de pagamento; entrar por um país ou categoria.", "A platform, not an importer: the flow is payouts to its sellers. Large platforms already have payment partners; land with one country or category.", "这是平台而非进口商：资金流是对卖家的结算。大型平台已有支付伙伴，宜从单一国家或品类切入。"];
+const RC_OPOVO = "https://mais.opovo.com.br/jornal/economia/2023/08/02/shein-e-aliexpress-aderem-ao-remessa-conforme.html";
+const RC_MEC = "https://mercadoeconsumo.com.br/22/09/2023/noticias/mercado-livre-e-shopee-aderem-ao-remessa-conforme/";
+const rc = (d: string): L3 => ["Certificada no Remessa Conforme da Receita Federal: vende encomendas internacionais a consumidores no Brasil (" + d + ")", "Certified in the Federal Revenue's Remessa Conforme: sells international parcels to consumers in Brazil (" + d + ")", "已获巴西联邦税务局 Remessa Conforme 认证：向巴西消费者销售跨境包裹（" + d + "）"];
 // ========== PROSPECTS ==========
 export type SectorK = "auto" | "solar" | "electronics" | "tools" | "appliances" | "moto" | "lighting" | "home" | "textiles" | "trading" | "platform" | "mining" | "agri" | "food" | "other";
 export const SECTORS: { k: SectorK; l: L3; color: string }[] = [
@@ -91,13 +100,14 @@ export const SECTORS: { k: SectorK; l: L3; color: string }[] = [
   { k: "other", l: ["Outros", "Other", "其他"], color: "var(--ink3)" },
 ];
 export const sectorBy = (k: string) => SECTORS.find((x) => x.k === k) || SECTORS[SECTORS.length - 1];
-export type TierK = "core" | "strategic" | "channel";
-export const TIERS: Record<TierK, L3> = { core: ["ICP central", "Core ICP", "核心 ICP"], strategic: ["Conta estratégica", "Strategic account", "战略客户"], channel: ["Parceiro de canal", "Channel partner", "渠道伙伴"] };
-/** How each tier makes money. `mult` scales the share of the payment volume we expect to win. */
-export const TIER_INFO: Record<TierK, { mult: number; role: L3 }> = {
+export type TierK = "core" | "strategic" | "channel" | "platform";
+export const TIERS: Record<TierK, L3> = { core: ["ICP central", "Core ICP", "核心 ICP"], strategic: ["Conta estratégica", "Strategic account", "战略客户"], channel: ["Parceiro de canal", "Channel partner", "渠道伙伴"], platform: ["Plataforma de marketplace", "Marketplace platform", "电商平台"] };
+/** How each tier makes money. `mult` scales the share of the payment volume we expect to win; `take` scales our rate (platforms buy at wholesale prices). */
+export const TIER_INFO: Record<TierK, { mult: number; take?: number; role: L3 }> = {
   core: { mult: 1, role: ["Receita principal: ciclo curto, decide o diretor financeiro, paga todo mês", "Main revenue: short cycle, the CFO decides, pays every month", "主要收入：周期短，财务总监决策，每月付款"] },
   strategic: { mult: 0.4, role: ["Ticket alto e ciclo longo: entrar por um corredor (CNY) e crescer", "Big ticket, long cycle: land with one corridor (CNY) and expand", "大单、周期长：先从一个通道（CNY）切入再扩展"] },
   channel: { mult: 0.6, role: ["Traz muitos importadores de uma vez; receita dividida com o parceiro", "Brings many importers at once; revenue shared with the partner", "一次带来众多进口商；与伙伴分成"] },
+  platform: { mult: 0.2, take: 0.45, role: ["Repasse a vendedores chineses em grande volume, a preço de atacado (o mercado cobra até ~0,3%) e com ciclo longo", "Payouts to Chinese sellers at large volume, at wholesale prices (the market charges up to ~0.3%) and a long sales cycle", "向中国卖家大额回款，批发价（市场收费最高约 0.3%），周期长"] },
 };
 export type Conf = "high" | "med" | "low";
 export const CONF: Record<Conf, L3> = { high: ["alta", "high", "高"], med: ["média", "medium", "中"], low: ["baixa", "low", "低"] };
@@ -127,49 +137,55 @@ export const BASE: Prospect[] = [
   ], BIG),
   P("vertys", "Vertys Energy Group", "solar", "", "BR", "core", ["Módulos TOPCon Seraphim; microinversores Tsuness", "Seraphim TOPCon modules; Tsuness microinverters", "Seraphim TOPCon 组件；Tsuness 微型逆变器"], [24, 14, 18, 15, 5, 7], [12, 30], "med", W("300 MW em 1 a 2 anos"), [
     { t: ["Vai importar e distribuir 300 MW de módulos da Seraphim no Brasil", "Will import and distribute 300 MW of Seraphim modules in Brazil", "将在巴西进口并分销 300 MW Seraphim 组件"], src: "PV Tech (08/2024)", url: "https://www.pv-tech.org/industry-updates/seraphim-secures-module-distribution-agreement-with-brazils-vertys-energy-group/", d: "2024-08" },
-    { t: ["Renovou a parceria com a chinesa Tsuness (microinversores)", "Renewed its partnership with China's Tsuness (microinverters)", "与中国 Tsuness（微型逆变器）续约合作"], src: CS, url: "https://canalsolar.com.br/en/Tsuness-renews-partnership-with-Vertys-to-strengthen-presence-in-the-Brazilian-PV-market/" },
+    { t: ["Renovou a parceria com a chinesa Tsuness (microinversores)", "Renewed its partnership with China's Tsuness (microinverters)", "与中国 Tsuness（微型逆变器）续约合作"], src: CS, url: "https://canalsolar.com.br/en/Tsuness-renews-partnership-with-Vertys-to-strengthen-presence-in-the-Brazilian-PV-market/", d: "2024-02" },
   ]),
-  P("belenergy", "BelEnergy (Grupo Belenus)", "solar", "Vinhedo", "SP", "core", ["Módulos JA Solar, ZNShine e LONGi", "JA Solar, ZNShine and LONGi modules", "晶澳、中能和隆基组件"], [24, 15, 18, 15, 8, 6], [5, 25], "low", SIZE_EST, [
-    { t: ["Importadora e distribuidora de equipamentos fotovoltaicos desde 2019, com CD em Itupeva (SP)", "Importer and distributor of PV equipment since 2019, with a DC in Itupeva (SP)", "2019 年起从事光伏设备进口与分销，配送中心位于伊图佩瓦（SP）"], src: CS, url: "https://canalsolar.com.br/distribuidora/belenergy/" },
-  ]),
+  P("belenergy", "BelEnergy (Grupo Belenus)", "solar", "Vinhedo", "SP", "strategic", ["Módulos e inversores chineses; em 2026, parcerias com Sungrow, Sofar, Hyxi e Fox ESS", "Chinese modules and inverters; 2026 partnerships with Sungrow, Sofar, Hyxi and Fox ESS", "中国组件与逆变器；2026 年与阳光电源、首航、Hyxi、Fox ESS 合作"], [24, 15, 14, 15, 8, 8], [40, 90], "low", W("~800 MW vendidos em 2022"), [
+    { t: ["Fechou parceria com a Sungrow para solar e baterias (BESS); já trabalha com Sofar, Hyxi e Fox ESS; CDs em Vinhedo, Itupeva e Goiânia", "Partnered with Sungrow for solar and battery storage (BESS); already works with Sofar, Hyxi and Fox ESS; DCs in Vinhedo, Itupeva and Goiânia", "与阳光电源签署光伏与储能（BESS）合作；已与首航、Hyxi、Fox ESS 合作；配送中心位于维涅杜、伊图佩瓦和戈亚尼亚"], src: "Cenário Energia (03/2026)", url: "https://cenarioenergia.com.br/2026/03/17/sungrow-belenergy-parceria-solar-armazenamento-bess-brasil/", d: "2026-03" },
+    { t: ["Importadora e distribuidora de equipamentos fotovoltaicos desde 2019", "Importer and distributor of PV equipment since 2019", "2019 年起从事光伏设备进口与分销"], src: CS, url: "https://canalsolar.com.br/distribuidora/belenergy/" },
+  ], ["Porte grande (cerca de 800 MW em 2022): ciclo de venda mais longo; marcas de módulos não confirmadas na fonte.", "Large (about 800 MW in 2022): longer sales cycle; module brands not confirmed by the source.", "规模较大（2022 年约 800 MW）：销售周期较长；组件品牌未经来源证实。"]),
   P("phb", "PHB Solar", "solar", "Barueri", "SP", "core", ["Módulos DMEGC; soluções Huawei", "DMEGC modules; Huawei solutions", "横店东磁组件；华为方案"], [23, 15, 17, 15, 8, 7], [10, 40], "low", SIZE_EST, [
     { t: ["Renovou com a DMEGC o fornecimento de módulos para 2026, 3º ano seguido; CD em Alphaville (Barueri)", "Renewed its module supply deal with DMEGC for 2026, the 3rd year running; DC in Alphaville (Barueri)", "与横店东磁续签 2026 年组件供应，连续第三年；配送中心位于巴鲁埃里 Alphaville"], src: CS + " (12/2025)", url: "https://canalsolar.com.br/dmegc-fornecera-modulos-phb/", d: "2025-12" },
   ]),
-  P("aldo", "Aldo Solar", "solar", "Maringá", "PR", "core", ["Módulos Trina e Phono Solar; inversores Deye", "Trina and Phono Solar modules; Deye inverters", "天合、Phono Solar 组件；德业逆变器"], [23, 16, 14, 15, 7, 6], [15, 50], "low", SIZE_EST, [
+  P("aldo", "Aldo Solar", "solar", "Maringá", "PR", "strategic", ["Módulos Trina e Phono Solar; inversores Deye", "Trina and Phono Solar modules; Deye inverters", "天合、Phono Solar 组件；德业逆变器"], [23, 16, 14, 15, 7, 6], [15, 50], "low", SIZE_EST, [
+    { t: ["Controlada 100% pela Brookfield desde 2021; faturou R$ 1,6 bi em 2020", "Wholly owned by Brookfield since 2021; R$1.6bn revenue in 2020", "2021 年起由 Brookfield 全资控股；2020 年营收 16 亿雷亚尔"], src: "Brazil Journal", url: "https://braziljournal.com/brookfield-compra-aldo-solar-gigante-dos-geradores-solares" },
     { t: ["Distribuidora fundada em 1982, com acordos com Trina Solar e Phono Solar (Sumec)", "Distributor founded in 1982, with deals with Trina Solar and Phono Solar (Sumec)", "成立于 1982 年的分销商，与天合光能、Phono Solar（苏美达）合作"], src: CS, url: "https://canalsolar.com.br/distribuidora/aldo-solar/" },
     { t: ["Parceria com a Deye para microinversores (MLPE) no Brasil", "Partnership with Deye on microinverters (MLPE) in Brazil", "与德业合作推广微型逆变器（MLPE）"], src: CS, url: "https://canalsolar.com.br/en/aldo-and-deye-form-partnership-to-promote-mlpe-market-in-brazil/" },
-  ]),
+  ], ["Dono é fundo global (Brookfield): tesouraria profissional e ciclo de compra longo.", "Owned by a global fund (Brookfield): professional treasury and a long buying cycle.", "由全球基金 Brookfield 持有：专业资金团队，采购周期长。"]),
   P("solmais", "Solmais", "solar", "", "BR", "core", ["Módulos ZNShine com grafeno", "ZNShine graphene modules", "中能石墨烯组件"], [22, 13, 15, 15, 6, 9], [3, 15], "low", SIZE_EST, [
     { t: ["Parceria com a ZNShine para ampliar a distribuição de módulos; CDs no Sul e no Nordeste", "Partnership with ZNShine to widen module distribution; DCs in the South and Northeast", "与中能合作扩大组件分销；在南部和东北部设有配送中心"], src: CS + " (07/2026)", url: "https://canalsolar.com.br/znshine-parceria-solmais-ampliar-distribuicao-modulos/", d: "2026-07" },
   ]),
-  P("renovigi", "Renovigi (Intelbras)", "solar", "Chapecó", "SC", "strategic", ["Kits solares com componentes chineses", "Solar kits built from Chinese components", "以中国部件组装的光伏套件"], [22, 16, 10, 15, 10, 5], [15, 50], "low", SIZE_EST, [
-    { t: ["Unidade em Shenzhen para compras e controle de qualidade", "Unit in Shenzhen for sourcing and quality control", "在深圳设有采购与质控部门"], src: CS, url: "https://canalsolar.com.br/en/unidade-asia-renovigi-investe-em-qualidade-controle-de-producao" },
-    { t: ["Comprada pela Intelbras (R$ 334 mi); montagem de kits também em Itajaí (SC) e Louveira (SP)", "Bought by Intelbras (R$334M); kit assembly also in Itajaí (SC) and Louveira (SP)", "被 Intelbras 以 3.34 亿雷亚尔收购；在伊塔雅伊（SC）和洛韦拉（SP）也有组装"], src: "NSC Total", url: "https://www.nsctotal.com.br/?p=5479113" },
-  ], ["Decisões de tesouraria podem estar na Intelbras.", "Treasury decisions may sit with Intelbras.", "资金决策可能在 Intelbras 集团层面。"]),
-  P("reenergisa", "(re)energisa", "solar", "", "MT", "strategic", ["Módulos JA Solar para usinas de geração distribuída", "JA Solar modules for distributed-generation plants", "用于分布式电站的晶澳组件"], [22, 10, 8, 15, 3, 5], [15, 40], "low", W("Acordo de mais de 400 MW, em vários anos"), [
-    { t: ["Acordo de mais de 400 MW com a JA Solar; parceria desde 2018", "Deal for more than 400 MW with JA Solar; partners since 2018", "与晶澳签署逾 400 MW 协议；2018 年起合作"], src: CS + " (2023)", url: "https://canalsolar.com.br/ja-solar-e-reenergisa-firmam-acordo-de-mais-de-400-mw/", d: "2023" },
-    { t: ["140 MW entregues pela JA Solar para usinas em MT e MS", "140 MW delivered by JA Solar for plants in MT and MS", "晶澳为 MT 和 MS 州电站交付 140 MW"], src: CS, url: "https://canalsolar.com.br/ja-solar-entrega-140-mw-para-projetos-da-reenergisa/" },
-  ], ["Braço do Grupo Energisa (listado): tesouraria corporativa e bancos próprios.", "Arm of the listed Energisa group: corporate treasury with its own banks.", "上市集团 Energisa 旗下：集团资金部及合作银行。"]),
   P("fortlev", "Fortlev Solar", "solar", "", "ES", "core", ["Inversores Fox ESS", "Fox ESS inverters", "Fox ESS 逆变器"], [20, 12, 12, 15, 10, 7], [3, 15], "low", SIZE_EST, [
     { t: ["Parceria de 2024 com a Fox ESS para fornecer inversores importados", "2024 partnership with Fox ESS to supply imported inverters", "2024 年与 Fox ESS 合作供应进口逆变器"], src: CS, url: "https://canalsolar.com.br/en/fox-ess-e-fortlev-anunciam-parceria-para-fornecimento-de-inversores", d: "2024" },
   ]),
-  P("dufrio", "Dufrio", "appliances", "", "BR", "strategic", ["Climatização, refrigeração e módulos ZNShine", "Air conditioning, refrigeration and ZNShine modules", "空调、制冷设备与中能组件"], [15, 16, 12, 12, 5, 6], [20, 60], "low", SIZE_EST, [
-    { t: ["Fechou parceria com a ZNShine para vender módulos fotovoltaicos; mais de 2.200 funcionários", "Partnered with ZNShine to sell PV modules; more than 2,200 employees", "与中能合作销售光伏组件；员工逾 2200 人"], src: CS, url: "https://canalsolar.com.br/en/znshine-and-dufrio-form-partnership-to-promote-sales-of-PV-modules/" },
-  ], ["Fatia da China nas compras e sede não confirmadas.", "China share of purchases and head office not confirmed.", "对华采购占比和总部未经证实。"]),
+  P("fotus", "Fotus Distribuidora Solar", "solar", "Vila Velha", "ES", "strategic", ["Kits fotovoltaicos com módulos e inversores importados", "PV kits with imported modules and inverters", "以进口组件和逆变器组成的光伏套件"], [25, 16, 10, 15, 10, 8], [70, 120], "low", ["Espera faturar mais de R$ 1 bi; fatia paga à China estimada", "Expects more than R$1bn revenue; share paid to China estimated", "预计营收逾 10 亿雷亚尔；对华付款比例为估算"], [
+    { t: ["Distribuidora capixaba espera faturar mais de R$ 1 bi", "Espírito Santo distributor expects more than R$1bn revenue", "圣埃斯皮里图分销商预计营收逾 10 亿雷亚尔"], src: "A Gazeta (05/2024)", url: "https://www.agazeta.com.br/colunas/abdo-filho/fotus-distribuidora-capixaba-de-placas-solares-espera-faturar-mais-de-r-1-bi-0524", d: "2024-05" },
+    { t: ["Abriu novos centros de distribuição em São Paulo e na Bahia", "Opened new distribution centres in São Paulo and Bahia", "在圣保罗和巴伊亚新开配送中心"], src: "Cenário Energia (11/2025)", url: "https://cenarioenergia.com.br/2025/11/19/fotus-amplia-presenca-nacional-com-novos-centros-de-distribuicao-em-sao-paulo-e-bahia/", d: "2025-11" },
+  ], BIG),
+  P("adias", "Adias Sol.Ar", "solar", "São Paulo", "SP", "core", ["Módulos Ronma e equipamentos solares importados", "Ronma modules and imported solar equipment", "Ronma 组件与进口光伏设备"], [22, 14, 14, 15, 8, 9], [40, 110], "low", W("Contrato de 600 MW com a Ronma"), [
+    { t: ["Mira faturar R$ 1 bi; contrato de 600 MW com a chinesa Ronma e serviços financeiros para instaladores", "Aims for R$1bn revenue; 600 MW contract with China's Ronma and financial services for installers", "目标营收 10 亿雷亚尔；与中国 Ronma 签署 600 MW 合同，并为安装商提供金融服务"], src: "Brazil Economy (05/2025)", url: "https://brazileconomy.com.br/empresas/2025/05/adias-sol-ar-mira-faturamento-de-r-1-bilhao-servicos-financeiros-e-parceria-global/", d: "2025-05" },
+  ]),
+  P("odex", "Odex (Grupo Oderço)", "solar", "Maringá", "PR", "core", ["Inversores Chint Power e módulos ZNShine", "Chint Power inverters and ZNShine modules", "正泰电源逆变器与中能组件"], [23, 15, 15, 15, 5, 6], [10, 40], "low", SIZE_EST, [
+    { t: ["Uma das duas parcerias de distribuição fechadas pela Chint Power no Brasil", "One of two distribution partnerships Chint Power signed in Brazil", "正泰电源在巴西签署的两项分销合作之一"], src: CS + " (05/2024)", url: "https://canalsolar.com.br/chint-power-fecha-duas-parcerias", d: "2024-05" },
+    { t: ["Amplia a distribuição de painéis com grafeno da ZNShine", "Widens distribution of ZNShine graphene panels", "扩大中能石墨烯组件分销"], src: CS + " (05/2023)", url: "https://canalsolar.com.br/odex-amplia-distribuicao-de-paineis-com-grafeno-da-znshine/", d: "2023-05" },
+  ]),
   // ---------- Motorcycles ----------
-  P("avelloz", "Avelloz", "moto", "Paulista", "PE", "core", ["Motos e peças da Loncin para montagem local", "Loncin motorcycles and parts for local assembly", "隆鑫摩托车及零件（本地组装）"], [25, 17, 18, 13, 9, 10], [23, 36], "med", ["52 mil motos em 2025 × peças da China de US$ 450-700 por moto", "52,000 motorcycles in 2025 × US$450-700 of Chinese parts per bike", "2025 年 5.2 万辆 × 每辆 450-700 美元中国零件"], [
-    { t: ["Mais de 52 mil motos vendidas em 2025 (+63%), 5ª marca do país; começa a produzir em Manaus", "Over 52,000 motorcycles sold in 2025 (+63%), the country's 5th brand; starts production in Manaus", "2025 年销量逾 5.2 万辆（+63%），全国第五；开始在马瑙斯生产"], src: AD + " (09/2026)", url: "https://www.autodata.com.br/mobility/2026/09/09/avelloz-inicia-producao-de-motos-em-manaus-e-busca-crescer-20/134954/", d: "2026-09" },
+  P("avelloz", "Avelloz", "moto", "Paulista", "PE", "core", ["Motos e peças da Loncin para montagem local", "Loncin motorcycles and parts for local assembly", "隆鑫摩托车及零件（本地组装）"], [25, 17, 17, 13, 9, 10], [15, 23], "med", ["33 mil motos emplacadas em 2025 × peças da China de US$ 450-700 por moto", "33,000 motorcycles registered in 2025 × US$450-700 of Chinese parts per bike", "2025 年上牌 3.3 万辆 × 每辆 450-700 美元中国零件"], [
+    { t: ["33.095 motos emplacadas em 2025, 5ª marca mais emplacada do país", "33,095 motorcycles registered in 2025, the country's 5th most-registered brand", "2025 年上牌 33,095 辆，全国上牌量第五"], src: "Motoo (01/2026)", url: "https://www.motoo.com.br/avelloz-fecha-2025-como-5-marca-mais-emplacada-no-brasil-e-anuncia-novos-modelos/", d: "2026-01" },
+    { t: ["Fábrica em Manaus começa a operar por volta de dezembro de 2026; peças seguem vindo da China", "Manaus plant starts around December 2026; parts still come from China", "马瑙斯工厂约于 2026 年 12 月投产；零件仍来自中国"], src: AD + " (09/2026)", url: "https://www.autodata.com.br/mobility/2026/09/09/avelloz-inicia-producao-de-motos-em-manaus-e-busca-crescer-20/134954/", d: "2026-09" },
     { t: ["Modelos da chinesa Loncin, montados em Paulista (PE); peças levam 2 a 3 meses da China; fábrica própria em Manaus aprovada", "Models from China's Loncin, assembled in Paulista (PE); parts take 2-3 months from China; own Manaus plant approved", "车型来自中国隆鑫，在保利斯塔（PE）组装；零件从中国运抵需 2-3 个月；马瑙斯自有工厂获批"], src: "Movimento Econômico (07/2026)", url: "https://movimentoeconomico.com.br/montadoras/2026/07/24/avelloz-motos-anuncia-fabrica-em-manaus-mas-mantem-montadora-em-pernambuco/", d: "2026-07" },
   ]),
   P("shineray", "Shineray do Brasil", "moto", "Suape", "PE", "strategic", ["Kits e peças de motos da China para montagem local", "Motorcycle kits and parts from China for local assembly", "来自中国的摩托车套件和零件（本地组装）"], [23, 18, 10, 13, 9, 8], [60, 150], "low", ["Faturamento projetado de R$ 1,9 bi; fatia de kits e peças da China estimada", "Projected R$1.9bn revenue; share of Chinese kits and parts estimated", "预计营收 19 亿雷亚尔；中国套件与零件占比为估算"], [
     { t: ["3ª maior marca de motos do Brasil, projeta faturar R$ 1,9 bi", "Brazil's 3rd-largest motorcycle brand, projecting R$1.9bn revenue", "巴西第三大摩托车品牌，预计营收 19 亿雷亚尔"], src: "Forbes Brasil (11/2026)", url: "https://forbes.com.br/forbes-life/forbes-motors/2026/11/terceira-maior-marca-de-motos-do-brasil-projeta-faturar-r-19-bilhao-e-abre-nova-frente-em-quatro-rodas/", d: "2026-11" },
-    { t: ["R$ 300 mi de investimento até 2030; fábrica de Suape vai a 250 mil motos/ano", "R$300M of investment through 2030; the Suape plant grows to 250,000 motorcycles a year", "2030 年前投资 3 亿雷亚尔；苏阿普工厂产能增至每年 25 万辆"], src: "Click Petróleo e Gás", url: "https://clickpetroleoegas.com.br/shineray-acelera-no-brasil-com-r-300-milhoes-ate-2030-fabrica-de-suape-recebe-r-77-milhoes-cresce-para-76-mil-m²-e-eleva-producao-a-250-mil-motos-ano-enquanto-laboratorio-de-emiss-ctl01/" },
+    { t: ["R$ 300 mi de investimento até 2030; capacidade de Suape vai a 250 mil motos/ano depois da ampliação", "R$300M of investment through 2030; Suape capacity reaches 250,000 motorcycles a year after the expansion", "2030 年前投资 3 亿雷亚尔；扩建后苏阿普工厂产能达每年 25 万辆"], src: "Click Petróleo e Gás", url: "https://clickpetroleoegas.com.br/shineray-acelera-no-brasil-com-r-300-milhoes-ate-2030-fabrica-de-suape-recebe-r-77-milhoes-cresce-para-76-mil-m²-e-eleva-producao-a-250-mil-motos-ano-enquanto-laboratorio-de-emiss-ctl01/" },
   ]),
+  P("lev", "Lev", "moto", "Rio de Janeiro", "RJ", "core", ["Motos e bicicletas elétricas importadas", "Imported electric motorcycles and bikes", "进口电动摩托车与自行车"], [22, 14, 16, 13, 4, 9], [6, 15], "low", SIZE_EST, [
+    { t: ["Quer dobrar a receita neste ano, com a venda pelo Magalu", "Wants to double revenue this year, helped by sales through Magalu", "计划今年收入翻倍，借助 Magalu 渠道销售"], src: "Brazil Journal (01/2026)", url: "https://braziljournal.com/a-lev-quer-dobrar-a-receita-este-ano-e-isso-passa-pelo-magalu", d: "2026-01" },
+  ], ["Fatia da China nas compras não confirmada na fonte.", "China share of purchases not confirmed by the source.", "对华采购占比未经来源证实。"]),
   // ---------- Auto parts and tyres ----------
-  P("takao", "Takao (Goop)", "auto", "São Paulo", "SP", "core", ["Peças de motor para reposição", "Aftermarket engine parts", "售后发动机零部件"], [25, 20, 16, 15, 10, 6], [10, 30], "low", ["~23 mil itens de 43 fornecedores chineses; estimativa por porte", "~23,000 parts from 43 Chinese suppliers; estimate by size", "约 2.3 万种零件、43 家中国供应商；按规模估算"], [
+  P("takao", "Takao", "auto", "São Paulo", "SP", "core", ["Peças de motor para reposição", "Aftermarket engine parts", "售后发动机零部件"], [25, 20, 16, 15, 10, 6], [10, 30], "low", ["~23 mil itens de 43 fornecedores chineses; estimativa por porte", "~23,000 parts from 43 Chinese suppliers; estimate by size", "约 2.3 万种零件、43 家中国供应商；按规模估算"], [
     { t: ["Cerca de 23 mil itens, todos importados de 43 fornecedores na China; projeção de crescer 18% em 2025", "About 23,000 parts, all imported from 43 suppliers in China; projected 18% growth for 2025", "约 2.3 万种零件，全部从中国 43 家供应商进口；预计 2025 年增长 18%"], src: AD + " (05/2025)", url: "https://www.autodata.com.br/revistas/flipbook/421-2025-05/31/", d: "2025-05" },
-    { t: ["CD nacional de 18 mil m² no Espírito Santo, por onde entram os importados", "18,000 m² national DC in Espírito Santo, where the imports come in", "圣埃斯皮里图州 1.8 万平方米全国配送中心（进口货物入口）"], src: "Oficina Brasil", url: "https://oficinabrasil.com.br/noticia/entrevistas/takao-conta-como-encara-os-desafios-do-mercado-aftermarket-e-um-pouco-de-sua-trajetoria" },
-  ]),
+    { t: ["15 anos de marca; a Goop é a distribuidora exclusiva no Brasil", "15 years as a brand; Goop is its exclusive distributor in Brazil", "品牌创立 15 年；Goop 为其巴西独家分销商"], src: "Mecânica Online (04/2025)", url: "https://mecanicaonline.com.br/2025/04/takao-celebra-15-anos-com-maior-participacao-na-automec-2025-e-aposta-em-interatividade-e-lancamentos/", d: "2025-04" },
+  ], ["Confirmar se quem importa e paga é a Takao ou a distribuidora Goop.", "Confirm whether Takao or its distributor Goop imports and pays.", "需确认由 Takao 还是分销商 Goop 进口和付款。"]),
   P("volda", "Volda", "auto", "Serra", "ES", "core", ["Suspensão e transmissão", "Suspension and transmission parts", "悬架与传动零件"], [23, 17, 18, 15, 10, 8], [6, 12], "med", ["~15 contêineres/mês, 85% da China × US$ 40-80 mil por contêiner", "~15 containers a month, 85% from China × US$40-80k per container", "每月约 15 个柜，85% 来自中国 × 每柜 4-8 万美元"], [
     { t: ["~15 contêineres por mês; 85% da China (o resto de Turquia e Tailândia)", "~15 containers a month; 85% from China (the rest from Turkey and Thailand)", "每月约 15 个集装箱；85% 来自中国（其余来自土耳其和泰国）"], src: AD + " (04/2025)", url: "https://www.autodata.com.br/noticias/2025/04/23/volda-ve-oportunidades-no-brasil-com-tarifaco-de-trump/87130/", d: "2025-04" },
     { t: ["Quer dobrar a participação no aftermarket, de 2,5% para 5%", "Aims to double its aftermarket share from 2.5% to 5%", "目标将售后市场份额从 2.5% 翻倍至 5%"], src: AD + " (04/2025)", url: "https://www.autodata.com.br/noticias/2025/04/23/volda-ve-oportunidades-no-brasil-com-tarifaco-de-trump/87130/", d: "2025-04" },
@@ -179,95 +195,102 @@ export const BASE: Prospect[] = [
   ]),
   P("xbri", "XBRI Pneus (Sunset)", "auto", "", "BR", "strategic", ["Pneus fabricados na China e na Ásia", "Tyres made in China and elsewhere in Asia", "在中国及亚洲生产的轮胎"], [20, 14, 12, 13, 6, 9], [30, 90], "low", SIZE_EST, [
     { t: ["Marca brasileira com pneus feitos na China, Camboja, Vietnã e Tailândia; contra a alta do imposto de importação de 16% para 35%", "Brazilian brand with tyres made in China, Cambodia, Vietnam and Thailand; opposes raising the import tax from 16% to 35%", "巴西品牌，轮胎产自中国、柬埔寨、越南和泰国；反对进口税从 16% 提至 35%"], src: "Motorshow", url: "https://motorshow.com.br/xbri-quer-produzir-pneus-no-brasil-e-investimento-pode-chegar-a-r-85-bilhoes" },
-    { t: ["Promete começar a produzir pneus no Brasil", "Promises to start producing tyres in Brazil", "承诺在巴西开始生产轮胎"], src: AD + " (12/2024)", url: "https://www.autodata.com.br/noticias/2024/12/09/xbri-promete-iniciar-producao-de-pneus-no-brasil-em-2026/81664/", d: "2024-12" },
-  ], ["Holding no exterior: confirmar qual CNPJ importa e paga.", "Holding company abroad: confirm which CNPJ imports and pays.", "控股公司在境外：需确认由哪个 CNPJ 进口和付款。"]),
+    { t: ["Fábrica em Ponta Grossa (PR) atrasou e a Linglong saiu da parceria: segue importando da Ásia", "Ponta Grossa (PR) plant delayed and Linglong left the partnership: still importing from Asia", "蓬塔格罗萨（PR）工厂延期，玲珑退出合作：继续从亚洲进口"], src: AD + " (06/2026)", url: "https://www.autodata.com.br/noticias/2026/06/18/fabrica-da-xbri-em-ponta-grossa-atrasa-e-linglong-deixa-a-parceria/106550/", d: "2026-06" },
+  ], ["Controladora (Sunset) em Hong Kong: confirmar qual CNPJ importa e paga.", "Parent company (Sunset) in Hong Kong: confirm which CNPJ imports and pays.", "母公司 Sunset 在香港：需确认由哪个 CNPJ 进口和付款。"]),
+  P("perfect", "Perfect Automotive", "auto", "Itaquaquecetuba", "SP", "core", ["Peças de reposição importadas", "Imported aftermarket parts", "进口售后零部件"], [20, 17, 17, 15, 8, 9], [5, 20], "low", SIZE_EST, [
+    { t: ["Pretende unir fábrica e centro de distribuição em Arujá (SP)", "Plans to bring its plant and distribution centre together in Arujá (SP)", "计划将工厂与配送中心合并至阿鲁雅（SP）"], src: AD + " (04/2025)", url: "https://www.autodata.com.br/noticias/2025/04/25/perfect-automotive-pretende-unificar-fabrica-e-centro-de-distribuicao-em-aruja/87331/", d: "2025-04" },
+  ], ["A fonte não separa o que vem da China e da Índia.", "The source does not split China from India.", "来源未区分中国与印度的占比。"]),
   // ---------- Electronics ----------
   P("multi", "Multi (Multilaser)", "electronics", "Extrema", "MG", "strategic", ["Eletrônicos, acessórios e motos elétricas Watts", "Electronics, accessories and Watts e-motorcycles", "电子产品、配件与 Watts 电动摩托"], [22, 18, 8, 13, 6, 5], [50, 150], "low", SIZE_EST, [
-    { t: ["Fornecedores internacionais certificados pelo próprio laboratório em Shenzhen", "International suppliers certified by its own lab in Shenzhen", "国际供应商由其深圳自有实验室认证"], src: "Multi RI", url: "https://ri.multilaser.com.br/en/the-company/corporate-profile/" },
+    { t: ["Fechou 2025 com lucro e receita de R$ 3,92 bi, após reestruturação; laboratório próprio em Shenzhen certifica fornecedores", "Ended 2025 profitable with R$3.92bn revenue after a restructuring; its own Shenzhen lab certifies suppliers", "2025 年在重组后实现盈利，营收 39.2 亿雷亚尔；深圳自有实验室认证供应商"], src: "Times Brasil (03/2026)", url: "https://timesbrasil.com.br/empresas-e-negocios/grupo-multilaser-encerra-2025-com-lucro-e-crescimento-de-receita-apos-processo-de-reestruturacao/", d: "2026-03" },
     { t: ["Comprou a Watts, de motos elétricas, com fábrica em Manaus", "Bought Watts, an e-motorcycle maker with a plant in Manaus", "收购电动摩托品牌 Watts（马瑙斯设厂）"], src: "Garagem 360", url: "https://garagem360.com.br/?p=158681" },
   ], BIG),
-  P("intelbras", "Intelbras", "electronics", "São José", "SC", "strategic", ["Eletrônicos e casa inteligente", "Electronics and smart home", "电子与智能家居"], [20, 16, 6, 13, 10, 4], [80, 200], "low", SIZE_EST, [
+  P("intelbras", "Intelbras", "electronics", "São José", "SC", "strategic", ["Eletrônicos e casa inteligente", "Electronics and smart home", "电子与智能家居"], [20, 16, 6, 13, 10, 2], [80, 200], "low", SIZE_EST, [
     { t: ["Escritório em Shenzhen; produtos de casa inteligente white-label da Tuya", "Office in Shenzhen; white-label smart-home products from Tuya", "设有深圳办公室；智能家居产品由涂鸦贴牌供应"], src: TB, url: "https://tecnoblog.net/noticias/intelbras-abre-filial-na-capital-dos-eletronicos-da-china/" },
-  ], BIG),
-  P("positivo", "Positivo Tecnologia", "electronics", "Curitiba", "PR", "strategic", ["Eletrônicos e casa inteligente", "Electronics and smart home", "电子与智能家居"], [18, 14, 6, 13, 8, 4], [60, 150], "low", SIZE_EST, [
+  ], ["Faz o próprio hedge de câmbio e é grande: encaixe fraco, entrar só por um corredor específico.", "Hedges its own FX and is large: weak fit, land only with a specific corridor.", "自行对冲汇率且规模大：匹配度弱，仅可从特定通道切入。"]),
+  P("positivo", "Positivo Tecnologia", "electronics", "Curitiba", "PR", "strategic", ["Eletrônicos e casa inteligente", "Electronics and smart home", "电子与智能家居"], [14, 12, 6, 13, 8, 3], [60, 150], "low", SIZE_EST, [
     { t: ["Também vende produtos de casa inteligente feitos pela Tuya", "Also sells smart-home products made by Tuya", "同样销售涂鸦生产的智能家居产品"], src: TB, url: "https://tecnoblog.net/noticias/intelbras-abre-filial-na-capital-dos-eletronicos-da-china/" },
+    { t: ["Fabrica no Brasil e diversifica negócios; compra componentes, não produto pronto", "Manufactures in Brazil and is diversifying; buys components rather than finished goods", "在巴西生产并多元化经营；采购零部件而非成品"], src: "Times Brasil (03/2025)", url: "https://timesbrasil.com.br/brasil/positivo-tecnologia-amplia-diversificacao-e-cresce-em-um-ano-desafiador/", d: "2025-03" },
   ], BIG),
-  P("i2go", "i2GO (Vivo)", "electronics", "", "SP", "strategic", ["Cabos, carregadores e fones", "Cables, chargers and earphones", "数据线、充电器与耳机"], [22, 16, 8, 13, 7, 4], [4, 8], "med", ["Faturamento de ~R$ 65 mi, boa parte importada da China", "~R$65M revenue, much of it imported from China", "营收约 6500 万雷亚尔，大部分从中国进口"], [
-    { t: ["Comprada pela Vivo; importa boa parte dos produtos da China, onde os fundadores têm relacionamento", "Bought by Vivo; imports much of its range from China, where its founders have long relationships", "被 Vivo 收购；大部分产品从中国进口，创始人在当地关系深厚"], src: "Brazil Journal", url: "https://braziljournal.com/vivo-compra-i2go-para-crescer-em-acessorios-e-eletronicos/" },
-  ], ["Agora parte da Vivo: a tesouraria pode ser a do grupo.", "Now part of Vivo: treasury may be the group's.", "现属 Vivo：资金管理可能在集团层面。"]),
+  P("wdc", "WDC Networks", "electronics", "Ilhéus", "BA", "strategic", ["Equipamentos de rede, telecom e energia solar", "Networking, telecom and solar equipment", "网络、电信与光伏设备"], [24, 18, 8, 13, 9, 8], [80, 200], "low", SIZE_EST, [
+    { t: ["Anunciou expansão com início de operações na China", "Announced an expansion that starts operations in China", "宣布扩张，开始在中国运营"], src: "Teletime (08/2025)", url: "https://teletime.com.br/29/08/2025/wdc-anuncia-expansao-com-inicio-de-operacoes-na-china/", d: "2025-08" },
+    { t: ["Inaugurou centro de distribuição em Santa Catarina", "Opened a distribution centre in Santa Catarina", "在圣卡塔琳娜开设配送中心"], src: "Teletime (03/2025)", url: "https://teletime.com.br/17/03/2025/wdc-networks-inaugura-centro-de-distribuicao-em-santa-catarina/", d: "2025-03" },
+  ], BIG),
   // ---------- Appliances and home ----------
-  P("britania", "Britânia (Philco)", "appliances", "Joinville", "SC", "strategic", ["Eletroportáteis, TVs e ar-condicionado", "Small appliances, TVs and air conditioners", "小家电、电视与空调"], [16, 16, 8, 13, 10, 7], [50, 150], "low", SIZE_EST, [
+  P("britania", "Britânia (Philco)", "appliances", "Joinville", "SC", "strategic", ["Eletroportáteis, TVs e ar-condicionado", "Small appliances, TVs and air conditioners", "小家电、电视与空调"], [12, 14, 8, 13, 10, 5], [50, 150], "low", SIZE_EST, [
     { t: ["Nova fábrica de 110 mil m² em Joinville até 2028; mais de 4 mil dos 10 mil funcionários estão na cidade", "New 110,000 m² plant in Joinville by 2028; over 4,000 of its 10,000 staff are in the city", "2028 年前在若茵维莱建 11 万平方米新厂；1 万名员工中逾 4000 人在当地"], src: "Tribuna PR", url: "https://www.tribunapr.com.br/noticias/parana/nova-fabrica-britania-joinville-empregos-2028/" },
-  ], ["No setor eletroeletrônico a China é 45% das importações (ABINEE); a fatia da Britânia não é pública.", "China is 45% of the electronics sector's imports (ABINEE); Britânia's own share is not public.", "电子电气行业进口中中国占 45%（ABINEE）；Britânia 自身比例未公开。"]),
-  P("mondial", "Mondial", "appliances", "Conceição do Jacuípe", "BA", "core", ["Eletroportáteis", "Small appliances", "小家电"], [14, 12, 10, 13, 5, 3], [20, 60], "low", SIZE_EST, [
+  ], ["No setor eletroeletrônico a China é 45% das importações (ABINEE); a fatia da Britânia não é pública. A Philco cortou 800 vagas em 07/2025.", "China is 45% of the electronics sector's imports (ABINEE); Britânia's own share is not public. Philco cut 800 jobs in 07/2025.", "电子电气行业进口中中国占 45%（ABINEE）；Britânia 自身比例未公开。Philco 于 2025 年 7 月裁员 800 人。"]),
+  P("mondial", "Mondial", "appliances", "Conceição do Jacuípe", "BA", "core", ["Eletroportáteis", "Small appliances", "小家电"], [10, 10, 10, 13, 5, 3], [20, 60], "low", SIZE_EST, [
     { t: ["Parte dos itens é feita na China; a empresa vem nacionalizando parte da produção", "Some items are made in China; the company has been moving part of production to Brazil", "部分产品在中国生产；公司正将部分生产转回巴西"], src: "DGABC (2020)", url: "https://www.dgabc.com.br/Noticia/3406548/mondial-investe-na-fabricacao-no-pais", d: "2020" },
-  ], ["Fonte antiga (2020): confirmar o volume atual de importação.", "Old source (2020): confirm current import volume.", "来源较旧（2020 年），需确认当前进口量。"]),
-  P("cadence", "Cadence", "appliances", "", "BR", "core", ["Eletroportáteis", "Small appliances", "小家电"], [23, 14, 16, 13, 5, 3], [10, 25], "low", ["Faturamento de R$ 215 mi com 80% importado da China (dado antigo)", "R$215M revenue with 80% imported from China (old figure)", "营收 2.15 亿雷亚尔，80% 从中国进口（旧数据）"], [
-    { t: ["Fabricante e importadora: 80% do que vendia vinha da China; faturamento de R$ 215 mi", "Maker and importer: 80% of what it sold came from China; revenue of R$215M", "制造兼进口商：销售的 80% 来自中国；营收 2.15 亿雷亚尔"], src: "IstoÉ Dinheiro", url: "https://istoedinheiro.com.br/o-ganha-pao-da-cadence-2" },
-  ], ["Reportagem antiga: confirmar números atuais.", "Old article: confirm current figures.", "报道较旧，需确认当前数据。"]),
-  P("lojasmel", "Lojasmel", "home", "São Paulo", "SP", "core", ["Utilidades e casa, marcas próprias", "Housewares and home, own brands", "家居用品（自有品牌）"], [23, 17, 15, 12, 7, 8], [5, 20], "low", SIZE_EST, [
+    { t: ["Grupo dono da Mondial e da Aiwa vai investir R$ 707 mi em fábrica de fornos em Cruz das Almas (BA), trocando importação por produção local", "The group behind Mondial and Aiwa will invest R$707M in an oven plant in Cruz das Almas (BA), replacing imports with local production", "Mondial 与 Aiwa 所属集团将投资 7.07 亿雷亚尔在克鲁斯达斯阿尔马斯（BA）建烤箱厂，以本地生产替代进口"], src: "Mercado & Consumo (08/2025)", url: "https://mercadoeconsumo.com.br/10/08/2025/economia/grupo-dono-da-mondial-e-aiwa-pretende-investir-r-707-milhoes-em-nova-fabrica-na-bahia/", d: "2025-08" },
+  ], ["Está trocando importação por fábrica própria: compras da China tendem a cair.", "Replacing imports with its own plants: China purchases likely to fall.", "正以自建工厂替代进口：对华采购可能下降。"]),
+  P("lojasmel", "Lojasmel", "home", "São Paulo", "SP", "core", ["Utilidades e casa, marcas próprias", "Housewares and home, own brands", "家居用品（自有品牌）"], [12, 15, 13, 12, 7, 8], [5, 20], "low", SIZE_EST, [
     { t: ["Cerca de 90% dos produtos de marca própria vêm da China", "About 90% of its own-brand products come from China", "约 90% 的自有品牌产品来自中国"], src: "Central do Varejo (2023)", url: "https://centraldovarejo.com.br/lojasmel-cresce-com-aposta-em-marca-propria-de-produtos-da-china", d: "2023" },
     { t: ["Mais de 2 mil itens de marca própria; projeta crescer forte", "More than 2,000 own-brand items; projects strong growth", "自有品牌逾 2000 种；预计强劲增长"], src: "Mercado & Consumo (02/2025)", url: "https://mercadoeconsumo.com.br/14/02/2025/noticias-varejo/lojasmel-investe-em-marcas-proprias-projetando-crescimento-para-2025/", d: "2025-02" },
+    { t: ["Abriu a primeira megaloja de rua, em São Paulo", "Opened its first street megastore, in São Paulo", "在圣保罗开设首家街边大型门店"], src: "Mercado & Consumo (10/2026)", url: "https://mercadoeconsumo.com.br/02/10/2026/noticias-varejo/lojasmel-inaugura-primeira-megaloja-de-rua-em-bairro-de-sao-paulo/", d: "2026-10" },
     { t: ["Plano de chegar a 100 lojas até 2030", "Plans to reach 100 stores by 2030", "计划 2030 年前达到 100 家门店"], src: "Times Brasil", url: "https://timesbrasil.com.br/brasil/lojas-mel-acelera-plano-de-expansao-em-shopping-center-e-projeta-chegar-a-100-unidades-ate-2030/" },
-  ]),
-  P("plasvale", "Plasvale", "home", "Gaspar", "SC", "core", ["Utilidades domésticas importadas", "Imported housewares", "进口家居用品"], [14, 12, 16, 12, 10, 8], [2, 10], "low", SIZE_EST, [
-    { t: ["Linha de importados cresceu 52% ao ano entre 2019 e 2023", "Its imported line grew 52% a year between 2019 and 2023", "进口产品线 2019-2023 年每年增长 52%"], src: "GiroNews", url: "https://gironews.com/tag/lince/" },
-    { t: ["Fica em Gaspar (SC), perto de Itajaí; projeta crescer 15%", "Based in Gaspar (SC), near Itajaí; projects 15% growth", "位于加斯帕尔（SC），靠近伊塔雅伊；预计增长 15%"], src: "NSC Total", url: "https://www.nsctotal.com.br/?p=7098716" },
-  ], ["Fatia da China nas compras não confirmada.", "China share of purchases not confirmed.", "对华采购占比未经证实。"]),
+  ], ["Marca própria é cerca de 10% das vendas: a fatia que vem da China é menor do que parece.", "Own brands are about 10% of sales: the China share is smaller than it looks.", "自有品牌约占销售额 10%：来自中国的比例低于表面。"]),
   // ---------- Tools and lighting ----------
   P("worker", "Worker Ferramentas", "tools", "Curitiba", "PR", "core", ["Ferramentas elétricas e manuais", "Power and hand tools", "电动与手动工具"], [25, 15, 17, 14, 8, 4], [5, 20], "low", SIZE_EST, [
-    { t: ["Manuais dos produtos: \"Fabricado na China, importado e distribuído por\" a empresa, em Curitiba (PR)", "Product manuals: \"Made in China, imported and distributed by\" the company, in Curitiba (PR)", "产品手册：\"中国制造，由\"位于库里蒂巴（PR）的该公司\"进口并分销\""], src: "Manual Worker", url: "https://loja.ferramentaskennedy.com.br/manual-furadeira-parafusadeira-280w-worker-127v.pdf/manual" },
+    { t: ["Manuais dos produtos: \"Fabricado na China, importado e distribuído por\" a empresa, em Curitiba (PR)", "Product manuals: \"Made in China, imported and distributed by\" the company, in Curitiba (PR)", "产品手册：\"中国制造，由\"位于库里蒂巴（PR）的该公司\"进口并分销\""], src: "Manual Worker (importadora: FNCL)", url: "https://loja.ferramentaskennedy.com.br/manual-furadeira-parafusadeira-280w-worker-127v.pdf/manual" },
   ]),
-  P("toyama", "Toyama do Brasil", "tools", "Curitiba", "PR", "core", ["Motores, geradores e motobombas", "Engines, generators and water pumps", "发动机、发电机与水泵"], [23, 15, 17, 13, 8, 5], [10, 30], "low", SIZE_EST, [
+  P("toyama", "Toyama do Brasil", "tools", "Curitiba", "PR", "core", ["Motores, geradores e motobombas", "Engines, generators and water pumps", "发动机、发电机与水泵"], [25, 15, 17, 13, 8, 5], [10, 30], "low", SIZE_EST, [
     { t: ["Pioneira na importação de motores e geradores a combustão desde 1999", "A pioneer in importing combustion engines and generators since 1999", "自 1999 年起率先进口内燃发动机和发电机"], src: "Toyama", url: "https://toyama.com.br//boletins/Apresentacao-Institucional_2024.pdf" },
-    { t: ["Base comercial aponta mais de 87% das compras na Ásia, sobretudo China (não verificado)", "A trade database puts over 87% of its purchasing in Asia, mostly China (unverified)", "贸易数据库称其逾 87% 采购来自亚洲，主要是中国（未核实）"], src: "52wmb", url: "https://en.52wmb.com/company/c674729" },
+    { t: ["Base comercial: 87,75% das operações de importação são com a China (não verificado)", "Trade database: 87.75% of its import transactions are with China (unverified)", "贸易数据库：87.75% 的进口交易来自中国（未核实）"], src: "52wmb", url: "https://en.52wmb.com/company/c674729" },
   ]),
-  P("ovd", "Grupo OVD (Vonder)", "tools", "Curitiba", "PR", "core", ["Ferramentas e ferragens", "Tools and hardware", "工具与五金"], [14, 14, 16, 14, 8, 4], [10, 40], "low", SIZE_EST, [
+  P("ovd", "Grupo OVD (Vonder)", "tools", "Curitiba", "PR", "core", ["Ferramentas e ferragens (VONDER, DWT, NOVE54)", "Tools and hardware (VONDER, DWT, NOVE54)", "工具与五金（VONDER、DWT、NOVE54）"], [14, 14, 16, 14, 8, 4], [10, 40], "low", SIZE_EST, [
     { t: ["Grupo com mais de 55 anos (VONDER, Osten Ferragens, Dismatal) e equipe própria de importação", "Group over 55 years old (VONDER, Osten Ferragens, Dismatal) with its own import team", "成立逾 55 年的集团（VONDER、Osten Ferragens、Dismatal），设有进口团队"], src: "Vaga pública (2023)", url: "https://unisantacruz.edu.br/wp-content/uploads/2023/11/Vagas-Grupo-OVD-II.pdf" },
   ], ["Participação da China nas compras não confirmada.", "China share of purchases not confirmed.", "对华采购占比未经证实。"]),
   P("taschibra", "Taschibra", "lighting", "Indaial", "SC", "core", ["Lâmpadas e luminárias LED", "LED lamps and fittings", "LED 灯具"], [18, 14, 17, 13, 10, 4], [10, 25], "low", SIZE_EST, [
     { t: ["Cerca de 400 funcionários em Indaial (SC); revende produtos chineses e fabrica LED", "About 400 staff in Indaial (SC); resells Chinese products and makes LED lighting", "在因达亚尔（SC）约 400 名员工；转售中国产品并生产 LED"], src: "Wikipedia", url: "https://en.wikipedia.org/wiki/Taschibra" },
   ]),
+  P("blumenau", "Blumenau Iluminação", "lighting", "Blumenau", "SC", "core", ["Luminárias e lâmpadas, parte importada", "Light fittings and lamps, partly imported", "灯具与灯泡（部分进口）"], [22, 18, 18, 15, 10, 7], [15, 35], "low", ["Faturamento de R$ 400 mi; fatia importada estimada", "R$400M revenue; imported share estimated", "营收 4 亿雷亚尔；进口比例为估算"], [
+    { t: ["Alcança R$ 400 mi de faturamento; a terceira geração busca marca própria", "Reaches R$400M revenue; the third generation seeks its own brand", "营收达 4 亿雷亚尔；第三代推动自有品牌"], src: "Exame (03/2026)", url: "https://exame.com/negocios/blumenau-iluminacao-alcanca-r-400-mi-e-terceira-geracao-busca-luz-propria/", d: "2026-03" },
+    { t: ["Bate R$ 400 mi de receita e já investe mais em 2026", "Hits R$400M revenue and is investing more in 2026", "收入达 4 亿雷亚尔，2026 年加大投资"], src: "NSC Total (03/2026)", url: "https://www.nsctotal.com.br/colunistas/pedro-machado/empresa-de-luminarias-de-sc-bate-r-400-milhoes-de-receita-e-ja-investe-mais-em-2026", d: "2026-03" },
+  ], ["A fonte dá a fatia importada, não a fatia só da China.", "The source gives the imported share, not the China-only share.", "来源给出的是进口比例，而非仅来自中国的比例。"]),
+  P("ourolux", "Ourolux Solar", "lighting", "", "BR", "core", ["Microinversores Tsuness; linha solar", "Tsuness microinverters; solar line", "Tsuness 微型逆变器；光伏产品线"], [20, 15, 15, 15, 6, 6], [5, 20], "low", SIZE_EST, [
+    { t: ["Parceria com a chinesa Tsuness para distribuir microinversores", "Partnership with China's Tsuness to distribute microinverters", "与中国 Tsuness 合作分销微型逆变器"], src: CS + " (07/2025)", url: "https://canalsolar.com.br/tsuness-e-ourolux-solar-firmam-parceria-para-distribuicao-de-microinversores/", d: "2025-07" },
+  ], ["A entrada mais fraca da lista: só uma fonte, sem volume.", "The weakest entry on the list: one source, no volume.", "名单中最弱的一项：仅一个来源，无数据。"]),
   // ---------- Channel partners ----------
-  P("sertrading", "Sertrading", "trading", "São Paulo", "SP", "channel", ["Importação por conta e ordem para clientes", "Imports on behalf of clients", "为客户代理进口"], [20, 20, 12, 10, 10, 6], [50, 200], "low", ["Volume de importação dos clientes que opera (estimativa)", "Import volume of the clients it serves (estimate)", "其服务客户的进口量（估算）"], [
+  P("sertrading", "Sertrading", "trading", "São Paulo", "SP", "channel", ["Importação por conta e ordem para clientes", "Imports on behalf of clients", "为客户代理进口"], [14, 18, 12, 10, 10, 6], [50, 200], "low", ["Volume de importação dos clientes que opera (estimativa)", "Import volume of the clients it serves (estimate)", "其服务客户的进口量（估算）"], [
     { t: ["Opera importações por conta e ordem e por encomenda", "Runs imports on behalf of and to order for clients", "提供代理进口与订单进口服务"], src: "Sertrading", url: "https://www.sertrading.com/en/services-and-solutions/operation-models" },
     { t: ["Matriz em São Paulo e escritório em Itajaí (SC)", "Head office in São Paulo and an office in Itajaí (SC)", "总部在圣保罗，在伊塔雅伊（SC）设有办公室"], src: "Monitor CNPJ", url: "https://monitorcnpj.com.br/cnpj/04780793000160/" },
-  ]),
+  ], ["Fluxo com a China não comprovado; é forte em importação de aeronaves executivas.", "China flows not proven; strong in executive-aircraft imports.", "对华业务未经证实；以公务机进口见长。"]),
   P("comexport", "Comexport", "trading", "", "BR", "channel", ["Importação por conta e ordem", "Imports on behalf of clients", "代理进口"], [18, 20, 12, 10, 8, 5], [100, 300], "low", ["Volume de importação dos clientes que opera (estimativa)", "Import volume of the clients it serves (estimate)", "其服务客户的进口量（估算）"], [
     { t: ["Trading fundada em 1973, entre as maiores do país em importação por conta e ordem", "Trading company founded in 1973, among the largest in imports on behalf of clients", "成立于 1973 年的贸易公司，代理进口规模居前"], src: "To Exceed", url: "https://toexceed.com.br/blog/?p=29689" },
+    { t: ["Mais de US$ 1 bi em operações por ano, sobretudo com a China; comprou contêineres próprios", "Over US$1bn of flows a year, mainly with China; bought its own containers", "年业务量逾 10 亿美元，主要与中国往来；购置自有集装箱"], src: "Mundo Logística (10/2022)", url: "https://mundologistica.com.br/noticias/comexport-adquire-conteineres-para-facilitar-operacoes-de-comercio-exterior", d: "2022-10" },
   ]),
-  P("columbia", "Columbia Trading", "trading", "Itajaí", "SC", "channel", ["Importação por conta e ordem", "Imports on behalf of clients", "代理进口"], [16, 18, 12, 10, 9, 4], [30, 120], "low", ["Volume de importação dos clientes que opera (estimativa)", "Import volume of the clients it serves (estimate)", "其服务客户的进口量（估算）"], [
+  P("columbia", "Columbia Trading", "trading", "Itajaí", "SC", "channel", ["Importação por conta e ordem", "Imports on behalf of clients", "代理进口"], [10, 16, 12, 10, 9, 4], [30, 120], "low", ["Volume de importação dos clientes que opera (estimativa)", "Import volume of the clients it serves (estimate)", "其服务客户的进口量（估算）"], [
     { t: ["Trading listada entre as grandes de importação por conta e ordem", "Listed among the large providers of imports on behalf of clients", "代理进口大型贸易公司之一"], src: "To Exceed", url: "https://toexceed.com.br/blog/?p=29689" },
-  ], ["Endereços públicos divergem (Itajaí/SC e Barueri/SP).", "Public addresses differ (Itajaí/SC and Barueri/SP).", "公开地址不一致（伊塔雅伊/SC 与巴鲁埃里/SP）。"]),
+  ], ["Sem evidência pública de fluxo com a China: encaixe fraco. Endereços públicos divergem (Itajaí/SC e Barueri/SP).", "No public evidence of China flows: weak fit. Public addresses differ (Itajaí/SC and Barueri/SP).", "无公开对华业务证据：匹配度弱。公开地址不一致（伊塔雅伊/SC 与巴鲁埃里/SP）。"]),
+  P("shopee", "Shopee (vendedores internacionais)", "platform", "São Paulo", "SP", "platform", ["Repasse a vendedores cross-border, sobretudo da China", "Payouts to cross-border sellers, mostly from China", "向跨境卖家回款，主要来自中国"], [18, 20, 6, 10, 6, 8], [700, 1500], "low", ["~13% de mais de R$ 70 bi em vendas vêm de vendedores de fora (estimativa a partir de BTG/Neotrust e da própria Shopee)", "~13% of over R$70bn in sales come from overseas sellers (estimate from BTG/Neotrust and Shopee itself)", "逾 700 亿雷亚尔销售额中约 13% 来自境外卖家（据 BTG/Neotrust 与 Shopee 估算）"], [
+    { t: ["Vendas de mais de R$ 70 bi no Brasil em 2025 (BTG/Neotrust)", "Over R$70bn in sales in Brazil in 2025 (BTG/Neotrust)", "2025 年在巴西销售额逾 700 亿雷亚尔（BTG/Neotrust）"], src: "Capital Financeiro (01/2026)", url: "https://capitalfinanceiro.com.br/shopee-fatura-70-bilhoes-shein-15-bilhoes-brasil-2025/", d: "2026-01" },
+    { t: ["87% das vendas vinham de vendedores brasileiros; o resto é cross-border", "87% of sales came from Brazilian sellers; the rest is cross-border", "87% 的销售来自巴西卖家，其余为跨境"], src: "O Hoje (04/2022)", url: "https://ohoje.com/2022/04/12/com-87-dos-produtos-vendidos-vindos-do-brasil-e-2-milhoes-de-vendedores-no-pais-shopee-se-define-como-brasileira/", d: "2022-04" },
+    { t: rc("09/2023"), src: "Mercado & Consumo", url: RC_MEC, d: "2023-09" },
+  ], ["Plataforma: hoje os vendedores chineses recebem por provedores como PingPong, Payoneer ou XTransfer, a até ~0,3–0,4% por repasse. Precisamos de preço de atacado e das licenças. O volume é estimativa.", "Platform: Chinese sellers are paid today by providers such as PingPong, Payoneer or XTransfer, at up to ~0.3–0.4% per payout. We need wholesale pricing and the licences. Volume is an estimate.", "平台：中国卖家目前通过 PingPong、Payoneer 或 XTransfer 等收款，每笔最高约 0.3–0.4%。我们需要批发价与牌照。交易量为估算。"]),
+  P("tiktokshop", "TikTok Shop", "platform", "São Paulo", "SP", "platform", ["Repasse a vendedores, muitos com origem ou fornecedores na China", "Payouts to sellers, many Chinese-owned or sourcing from China", "向卖家回款，许多卖家为中资或从中国采购"], [16, 18, 8, 10, 6, 9], [50, 300], "low", ["Pelo menos US$ 1 mi por dia em vendas em 2025; a parte que vai à China é estimativa nossa", "At least US$1M a day in sales in 2025; the part that goes to China is our estimate", "2025 年日销售额至少 100 万美元；流向中国的部分为我们的估算"], [
+    { t: ["Vende pelo menos US$ 1 mi por dia no Brasil (BTG/Neotrust)", "Sells at least US$1M a day in Brazil (BTG/Neotrust)", "在巴西日销售额至少 100 万美元（BTG/Neotrust）"], src: "Capital Financeiro (01/2026)", url: "https://capitalfinanceiro.com.br/shopee-fatura-70-bilhoes-shein-15-bilhoes-brasil-2025/", d: "2026-01" },
+    { t: ["Lançado no Brasil em 05/2025; pode movimentar R$ 39 bi até 2028 (Santander)", "Launched in Brazil in 05/2025; could reach R$39bn by 2028 (Santander)", "2025 年 5 月在巴西上线；到 2028 年或达 390 亿雷亚尔（桑坦德）"], src: "Mundo Logística (05/2025)", url: "https://mundologistica.com.br/noticias/tiktok-shop-pode-movimentar-39-bilhoes-no-brasil-ate-2028", d: "2025-05" },
+    { t: ["Vendedores precisam de CNPJ; repasse em 7 dias", "Sellers need a Brazilian CNPJ; payouts in 7 days", "卖家需巴西 CNPJ；7 天结算"], src: "XTransfer (09/2026)", url: "https://www.xtransfer.com/blog/latam-marketplace-payouts?lng=pt_BR", d: "2026-09" },
+  ], ["Plataforma: hoje os vendedores chineses recebem por provedores como PingPong, Payoneer ou XTransfer, a até ~0,3–0,4% por repasse. Precisamos de preço de atacado e das licenças. O volume é estimativa.", "Platform: Chinese sellers are paid today by providers such as PingPong, Payoneer or XTransfer, at up to ~0.3–0.4% per payout. We need wholesale pricing and the licences. Volume is an estimate.", "平台：中国卖家目前通过 PingPong、Payoneer 或 XTransfer 等收款，每笔最高约 0.3–0.4%。我们需要批发价与牌照。交易量为估算。"]),
+  P("meli-cbt", "Mercado Livre (vendedores internacionais)", "platform", "Osasco", "SP", "platform", ["Repasse a vendedores cross-border; China e Hong Kong lideram", "Payouts to cross-border sellers; China and Hong Kong lead", "向跨境卖家回款；中国内地与香港领先"], [20, 20, 4, 10, 6, 6], [200, 800], "low", ["China e Hong Kong somam 71,9% do GMV cross-border; o total não é público (estimativa)", "China and Hong Kong are 71.9% of cross-border GMV; the total is not public (estimate)", "中国内地与香港占跨境 GMV 的 71.9%；总额未公开（估算）"], [
+    { t: ["China e Hong Kong somam 71,9% do GMV cross-border do Mercado Livre no Brasil; EUA subiram de 8,7% para 25,9% (JoomPulse)", "China and Hong Kong are 71.9% of Mercado Livre's cross-border GMV in Brazil; the US rose from 8.7% to 25.9% (JoomPulse)", "中国内地与香港占美客多巴西跨境 GMV 的 71.9%；美国由 8.7% 升至 25.9%（JoomPulse）"], src: "E-Commerce Brasil (09/2026)", url: "https://www.ecommercebrasil.com.br/noticias/eua-ampliam-participacao-no-cross-border-do-mercado-livre", d: "2026-09" },
+    { t: rc("09/2023"), src: "Mercado & Consumo", url: RC_MEC, d: "2023-09" },
+  ], ["Plataforma: hoje os vendedores chineses recebem por provedores como PingPong, Payoneer ou XTransfer, a até ~0,3–0,4% por repasse. Precisamos de preço de atacado e das licenças. O volume é estimativa.", "Platform: Chinese sellers are paid today by providers such as PingPong, Payoneer or XTransfer, at up to ~0.3–0.4% per payout. We need wholesale pricing and the licences. Volume is an estimate.", "平台：中国卖家目前通过 PingPong、Payoneer 或 XTransfer 等收款，每笔最高约 0.3–0.4%。我们需要批发价与牌照。交易量为估算。"]),
 ];
 
-// ---------- Platforms and marketplaces: they pay sellers in China for sales in Brazil (Brazil→China payouts). ----------
-const PLAT_BASIS: L3 = ["Ordem de grandeza: repasses a vendedores na China por vendas a consumidores no Brasil. Não há dado público por plataforma: confirmar com a empresa.", "Order of magnitude: payouts to sellers in China for sales to consumers in Brazil. No public figure per platform: confirm with the company.", "数量级估算：平台就巴西消费者订单向中国卖家的结算。各平台无公开数据，需向企业确认。"];
-const PLAT_CAV: L3 = ["Plataforma, não importadora: o fluxo é o repasse aos vendedores. Grandes plataformas já têm parceiros de pagamento; entrar por um país ou categoria.", "A platform, not an importer: the flow is payouts to its sellers. Large platforms already have payment partners; land with one country or category.", "这是平台而非进口商：资金流是对卖家的结算。大型平台已有支付伙伴，宜从单一国家或品类切入。"];
-const RC_OPOVO = "https://mais.opovo.com.br/jornal/economia/2023/08/02/shein-e-aliexpress-aderem-ao-remessa-conforme.html";
-const RC_MEC = "https://mercadoeconsumo.com.br/22/09/2023/noticias/mercado-livre-e-shopee-aderem-ao-remessa-conforme/";
-const rc = (d: string): L3 => ["Certificada no Remessa Conforme da Receita Federal: vende encomendas internacionais a consumidores no Brasil (" + d + ")", "Certified in the Federal Revenue's Remessa Conforme: sells international parcels to consumers in Brazil (" + d + ")", "已获巴西联邦税务局 Remessa Conforme 认证：向巴西消费者销售跨境包裹（" + d + "）"];
+const GROUP_CAV: L3 = [PLAT_CAV[0] + " Nossa leitura: Shein e Temu pagam fornecedores pela tesouraria do grupo, então o espaço para nós pode ser pequeno.", PLAT_CAV[1] + " Our reading: Shein and Temu pay suppliers through the group treasury, so the room for us may be small.", PLAT_CAV[2] + "我们的判断：Shein 与 Temu 通过集团资金部向供应商付款，我们的空间可能有限。"];
 const PLATFORMS: Prospect[] = [
-  P("aliexpress", "AliExpress", "platform", "São Paulo", "SP", "channel", ["Marketplace cross-border: vendedores chineses", "Cross-border marketplace: Chinese sellers", "跨境电商：中国卖家"], [25, 20, 14, 4, 9, 6], [300, 1200], "low", PLAT_BASIS, [
+  P("aliexpress", "AliExpress", "platform", "São Paulo", "SP", "platform", ["Marketplace cross-border: vendedores chineses", "Cross-border marketplace: Chinese sellers", "跨境电商：中国卖家"], [25, 20, 14, 4, 9, 6], [300, 1200], "low", PLAT_BASIS, [
     { t: rc("08/2023"), src: "O Povo", url: RC_OPOVO, d: "2023-08" },
     { t: ["Certificação vale para vendas em pt.aliexpress.com", "The certification covers sales on pt.aliexpress.com", "认证适用于 pt.aliexpress.com 上的销售"], src: "TecMundo", url: "https://www.tecmundo.com.br/mercado/269247-aliexpress-segunda-empresa-aderir-remessa-conforme.htm" },
   ], PLAT_CAV),
-  P("shein", "Shein", "platform", "São Paulo", "SP", "channel", ["Moda: fornecedores e vendedores na China", "Fashion: suppliers and sellers in China", "服装：中国供应商与卖家"], [25, 20, 14, 4, 9, 6], [300, 1200], "low", PLAT_BASIS, [
+  P("shein", "Shein", "platform", "São Paulo", "SP", "platform", ["Moda: fornecedores e vendedores na China", "Fashion: suppliers and sellers in China", "服装：中国供应商与卖家"], [25, 20, 14, 4, 9, 6], [300, 1200], "low", PLAT_BASIS, [
     { t: rc("08/2023"), src: "O Povo", url: RC_OPOVO, d: "2023-08" },
-  ], PLAT_CAV),
-  P("temu", "Temu", "platform", "São Paulo", "SP", "channel", ["Marketplace cross-border: fabricantes chineses", "Cross-border marketplace: Chinese manufacturers", "跨境电商：中国制造商"], [25, 20, 14, 4, 9, 7], [200, 800], "low", PLAT_BASIS, [
+  ], GROUP_CAV),
+  P("temu", "Temu", "platform", "São Paulo", "SP", "platform", ["Marketplace cross-border: fabricantes chineses", "Cross-border marketplace: Chinese manufacturers", "跨境电商：中国制造商"], [25, 20, 14, 4, 9, 7], [200, 800], "low", PLAT_BASIS, [
     { t: ["Listada entre as lojas certificadas no Remessa Conforme", "Listed among the stores certified in Remessa Conforme", "列入 Remessa Conforme 认证商家名单"], src: "Oficina da Net", url: "https://www.oficinadanet.com.br/importacoes/69611-remessa-conforme-lojas-certificadas-compras-ate-50-dolares-sem-imposto" },
-  ], ["Confirme a certificação da Temu no portal da Receita Federal. " + PLAT_CAV[0], "Check Temu's certification on the Federal Revenue portal. " + PLAT_CAV[1], "请在联邦税务局门户核实 Temu 的认证。" + PLAT_CAV[2]]),
-  P("shopee", "Shopee", "platform", "São Paulo", "SP", "channel", ["Marketplace: parte das vendas de vendedores internacionais", "Marketplace: part of its sales from international sellers", "电商平台：部分销售来自跨境卖家"], [18, 20, 14, 4, 9, 5], [100, 600], "low", PLAT_BASIS, [
-    { t: rc("09/2023"), src: "Mercado & Consumo", url: RC_MEC, d: "2023-09" },
-  ], ["A maior parte das vendas da Shopee no Brasil é de vendedores locais; o alvo é a parte cross-border. " + PLAT_CAV[0], "Most Shopee sales in Brazil come from local sellers; the target is the cross-border part. " + PLAT_CAV[1], "Shopee 在巴西的销售多来自本地卖家，目标是跨境部分。" + PLAT_CAV[2]]),
-  P("mercadolivre", "Mercado Livre (cross-border)", "platform", "Osasco", "SP", "channel", ["Vendas internacionais (CBT) de vendedores asiáticos", "International (CBT) sales by Asian sellers", "亚洲卖家的跨境（CBT）销售"], [15, 20, 14, 4, 9, 4], [50, 300], "low", PLAT_BASIS, [
-    { t: rc("09/2023"), src: "Mercado & Consumo", url: RC_MEC, d: "2023-09" },
-  ], PLAT_CAV),
-  P("tiktokshop", "TikTok Shop", "platform", "São Paulo", "SP", "channel", ["Social commerce com vendedores locais", "Social commerce with local sellers", "本地卖家社交电商"], [12, 20, 12, 4, 9, 10], [10, 100], "low", PLAT_BASIS, [
-    { t: ["TikTok Shop chega ao Brasil, com foco em vendedores locais", "TikTok Shop launches in Brazil, focused on local sellers", "TikTok Shop 登陆巴西，聚焦本地卖家"], src: "TikTok Newsroom", url: "https://newsroom.tiktok.com/tiktok-shop-chega-ao-brasil?lang=pt-BR", d: "2025-05" },
-    { t: ["Estimativa de até R$ 39 bi em vendas no Brasil até 2028 (5% a 9% do e-commerce)", "Estimated up to R$39bn in sales in Brazil by 2028 (5-9% of e-commerce)", "预计到 2028 年在巴西销售额最高达 390 亿雷亚尔（占电商 5%-9%）"], src: "Propmark", url: "https://propmark.com.br/digital/tiktok-shop-estreia-no-brasil-com-expectativa-de-conquistar-ate-9-do-e-commerce-do-pais/", d: "2025-05" },
-  ], ["Vendedores do TikTok Shop no Brasil têm CNPJ: o alvo são os que importam da China, via parceria com a plataforma.", "TikTok Shop sellers in Brazil have a CNPJ: the target is those who import from China, through a partnership with the platform.", "TikTok Shop 巴西卖家持有 CNPJ：目标是其中从中国进口的卖家，通过与平台合作触达。"]),
+  ], ["Confirme a certificação da Temu no portal da Receita Federal. " + GROUP_CAV[0], "Check Temu's certification on the Federal Revenue portal. " + GROUP_CAV[1], "请在联邦税务局门户核实 Temu 的认证。" + GROUP_CAV[2]]),
 ];
 
 // ---------- Exporters to China and farm-input importers ----------
@@ -356,6 +379,7 @@ export const ROLES: Record<TierK, L3> = {
   core: ["Diretor financeiro (CFO), gerente de comércio exterior, tesouraria", "CFO, foreign-trade manager, treasury", "财务总监、外贸经理、资金部"],
   strategic: ["Tesouraria corporativa, diretoria de compras internacionais", "Corporate treasury, head of international purchasing", "集团资金部、国际采购负责人"],
   channel: ["Diretoria comercial e de parcerias", "Head of sales and partnerships", "商务与合作负责人"],
+  platform: ["Diretoria de cross-border e de pagamentos a vendedores", "Head of cross-border and seller payouts", "跨境与卖家回款负责人"],
 };
 
 // ========== STATE ==========
@@ -366,32 +390,36 @@ export const STAGES: { k: Stage; l: L3; p: number }[] = [
 ];
 export type Pri = "high" | "normal" | "low";
 export interface Brief { at: number; md: string; src: { url: string; title: string }[]; model: string }
-/** Revenue assumptions and ICP weights the team can tune on the page. take = % per payment (null = the console's BRL→CNY spread). */
+/** Revenue assumptions and ICP weights the team can tune on the page. take = % per payment (null = the console's BRL→USD + USD→CNY spreads); ticket = average payment, US$ thousands. */
 /** vpos: where in each volume range we count (0 low, 0.5 middle, 1 high). tail/cap: long-tail importers off the radar (% of Brazil's China imports) and the % of that we capture. */
-export interface Model { take: number | null; share: number; w: Record<FactorK, number>; vpos: number; tail: number; cap: number }
+export interface Model { take: number | null; share: number; ticket: number; w: Record<FactorK, number>; vpos: number; tail: number; cap: number }
 export interface RadarState { st: Record<string, Stage>; pri: Record<string, { v: Pri; by: Actor; at: number; why?: string }>; notes: Record<string, Note[]>; added: Prospect[]; briefs: Record<string, Brief>; lastScan?: number; m?: Partial<Model> }
 export function radar(): RadarState {
   if (!app.S.radar) app.S.radar = { st: {}, pri: {}, notes: {}, added: [], briefs: {} };
   return app.S.radar;
 }
 export const W1: Record<FactorK, number> = { china: 1, freq: 1, size: 1, sector: 1, geo: 1, urgency: 1 };
-export const DEF_SHARE = 60, DEF_TAKE = 0.9, DEF_VPOS = 1, DEF_TAIL = 15, DEF_CAP = 3;
-export function model(): Model { const m = radar().m || {}; return { take: m.take ?? null, share: m.share ?? DEF_SHARE, w: { ...W1, ...(m.w || {}) }, vpos: m.vpos ?? DEF_VPOS, tail: m.tail ?? DEF_TAIL, cap: m.cap ?? DEF_CAP }; }
+export const DEF_SHARE = 25, DEF_TICKET = 50, DEF_VPOS = 0.5, DEF_TAIL = 15, DEF_CAP = 3;
+export function model(): Model { const m = radar().m || {}; return { take: m.take ?? null, share: m.share ?? DEF_SHARE, ticket: m.ticket ?? DEF_TICKET, w: { ...W1, ...(m.w || {}) }, vpos: m.vpos ?? DEF_VPOS, tail: m.tail ?? DEF_TAIL, cap: m.cap ?? DEF_CAP }; }
 let saveT: ReturnType<typeof setTimeout> | undefined;
 /** Live while dragging: re-render now, save shortly after. */
 export function setModel(p: Partial<Model>) { const r = radar(); r.m = { ...model(), ...p }; rerender(); clearTimeout(saveT); saveT = setTimeout(save, 400); }
 export const resetWeights = () => setModel({ w: { ...W1 } });
-export const consoleTake = () => app.S.routes["BRL-CNY"].spread;
-export const takeRate = () => model().take ?? DEF_TAKE;
+/** A payment to China runs BRL → USD, then USD → CNY, so both spreads apply (as in the console's quote). */
+export const consoleTake = () => app.S.routes["BRL-USD"].spread + app.S.routes["USD-CNY"].spread;
+export const takeRate = () => model().take ?? consoleTake();
 export const usdBrl = () => app.S.routes["BRL-USD"].mid;
+const feeIn = (k: "BRL-USD" | "USD-CNY") => { const r = app.S.routes[k]; return r.feeCcy === "BRL" ? r.fee : r.feeCcy === "USD" ? r.fee * usdBrl() : (r.fee / app.S.routes["USD-CNY"].mid) * usdBrl(); };
+/** Fixed fees per payment to China in BRL: the console's BRL→USD fee plus its USD→CNY fee. */
+export const feePerPay = () => feeIn("BRL-USD") + feeIn("USD-CNY");
 
 export const all = (): Prospect[] => [...BASE, ...MORE, ...PLATFORMS, ...radar().added];
 export const byId = (id: string | null | undefined) => all().find((p) => p.id === id);
 /** Fit 0-100 = weighted share of the six factors' points. With all weights at 1 it is the plain sum. */
 export const fit = (p: Prospect) => { const w = model().w; let a = 0, b = 0; FACTORS.forEach((f) => { a += w[f.k] * Math.min(f.max, Math.max(0, p.f[f.k] || 0)); b += w[f.k] * f.max; }); return b ? Math.min(100, Math.round((100 * a) / b)) : 0; };
 const SIZE_VOL: Record<string, [number, number]> = { small: [1, 3], mid: [3, 20], large: [20, 80], enterprise: [50, 200] };
-export const volOf = (p: Prospect): [number, number] => p.vol || (p.tier === "channel" ? [20, 80] : p.tier === "strategic" ? [20, 80] : [3, 20]);
-/** The volume we count for an account: the point of its range the team picked (top of the range by default). */
+export const volOf = (p: Prospect): [number, number] => p.vol || (p.tier === "platform" ? [100, 500] : p.tier === "channel" || p.tier === "strategic" ? [20, 80] : [3, 20]);
+/** The volume we count for an account: the point of its range the team picked (middle of the range by default). */
 export const volMid = (p: Prospect) => { const v = volOf(p); return v[0] + (v[1] - v[0]) * model().vpos; };
 /** Brazil's imports from China in 2025, US$ bn (MDIC, record year). */
 export const CHINA_IMPORTS_BN = 70.9;
@@ -399,8 +427,12 @@ export const CHINA_IMPORTS_SRC = { t: "MDIC via Band (01/2026)", url: "https://w
 /** Long tail: mid-sized importers that are not on the radar. China imports × their share × the share we capture × take rate, in BRL. */
 export const tailRev = () => { const m = model(); return CHINA_IMPORTS_BN * 1e9 * (m.tail / 100) * (m.cap / 100) * (takeRate() / 100) * usdBrl(); };
 export const shareOf = (p: Prospect) => (model().share * TIER_INFO[p.tier].mult) / 100;
-/** Yearly revenue if we win the account: US$ volume × share of it we capture × our take rate, in BRL. */
-export const revBrl = (p: Prospect) => volMid(p) * 1e6 * shareOf(p) * (takeRate() / 100) * usdBrl();
+export const takeOf = (p: Prospect) => takeRate() * (TIER_INFO[p.tier].take ?? 1);
+/** Payments a year in the share we win (platforms are priced on the rate alone, so no fixed fees). */
+export const paysOf = (p: Prospect) => (p.tier === "platform" ? 0 : (volMid(p) * 1e6 * shareOf(p)) / (model().ticket * 1e3));
+export const feeRev = (p: Prospect) => paysOf(p) * feePerPay();
+/** Yearly revenue if we win the account: US$ volume × share we capture × our rate, in BRL, plus fixed fees per payment. */
+export const revBrl = (p: Prospect) => volMid(p) * 1e6 * shareOf(p) * (takeOf(p) / 100) * usdBrl() + feeRev(p);
 export const stageOf = (id: string): Stage => radar().st[id] || "new";
 export const stageP = (id: string) => STAGES.find((s) => s.k === stageOf(id))!.p;
 /** Revenue weighted by how far the deal is (stage probability). */
@@ -457,9 +489,9 @@ const addProspect: ToolImpl = {
     const st = String(i.state), sec = String(i.sector) as SectorK, size = String(i.size);
     const p: Prospect = {
       id: "ai-" + norm(str(i.name, 80)).slice(0, 24) + "-" + Date.now().toString(36).slice(-4), name: str(i.name, 80), sector: sec, city: str(i.city, 60), uf: st,
-      tier: sec === "trading" ? "channel" : size === "enterprise" ? "strategic" : "core", buys: str(i.buys, 120), ...(i.direction === "export" ? { flow: "exp" as const } : {}),
+      tier: sec === "trading" ? "channel" : sec === "platform" ? "platform" : size === "enterprise" ? "strategic" : "core", buys: str(i.buys, 120), ...(i.direction === "export" ? { flow: "exp" as const } : {}),
       signals: [{ t: str(i.evidence, 400), src: str(i.source_title, 80) || new URL(String(i.source_url)).hostname, url: String(i.source_url) }],
-      f: { china: CHINA[String(i.china_signal)] ?? 8, freq: FREQ[String(i.payment_frequency)] ?? 7, size: SIZE[size] ?? 8, sector: sec === "trading" ? 10 : sec === "other" ? 8 : sec === "mining" || sec === "food" ? 9 : 14, geo: GEO1.includes(st) ? 9 : GEO2.includes(st) ? 6 : 4, urgency: i.timing_trigger ? 7 : 3 },
+      f: { china: CHINA[String(i.china_signal)] ?? 8, freq: FREQ[String(i.payment_frequency)] ?? 7, size: SIZE[size] ?? 8, sector: sec === "trading" || sec === "platform" ? 10 : sec === "other" ? 8 : sec === "mining" || sec === "food" ? 9 : 14, geo: GEO1.includes(st) ? 9 : GEO2.includes(st) ? 6 : 4, urgency: i.timing_trigger ? 7 : 3 },
       vol: SIZE_VOL[size] || [3, 20], conf: "low", basis: SIZE_EST,
       caveat: i.via === "claude.ai" ? ["Sugerido pelo Claude no claude.ai, sem pesquisa na web: confirme a empresa e a fonte antes de contatar.", "Suggested by Claude on claude.ai without web search: check the company and the source before reaching out.", "由 Claude 在 claude.ai 上建议（未联网检索）：联系前请核实公司及来源。"]
         : ["Encontrado pelo Claude na web: confirme a fonte antes de contatar.", "Found by Claude on the web: check the source before reaching out.", "由 Claude 在网上找到：联系前请核实来源。"],
@@ -482,4 +514,31 @@ export function radarBrief() {
     evidence: p.signals.map((s) => (typeof s.t === "string" ? s.t : s.t[1]) + " [" + s.src + "]") }));
 }
 export const icpText = () => ICP_LINE[1] + "\n" + ICP_EXP[1] + "\nMust have (importers): " + MUST.map((x) => x[1]).join("; ") + ".\nEarns points: " + PLUS.map((x) => x[1]).join("; ") + ".\nOut: " + OUT.map((x) => x.t[1]).join("; ") + ".\nFit score factors (max points): " + FACTORS.map((f) => f.l[1] + " " + f.max).join(", ") + ".";
-export const revenueAssumptions = () => ({ takeRatePct: takeRate(), shareOfWalletPct: model().share, volumePointInRange: model().vpos, longTail: { chinaImportsUSDbn2025: CHINA_IMPORTS_BN, longTailSharePct: model().tail, captureSharePct: model().cap, revenueBRLperYear: Math.round(tailRev()) }, tierShareMultiplier: { core: 1, strategic: 0.4, channel: 0.6 }, usdBrl: usdBrl() });
+export const revenueAssumptions = () => ({ takeRatePct: takeRate(), shareOfWalletPct: model().share, tierShareMultiplier: Object.fromEntries(Object.entries(TIER_INFO).map(([k, v]) => [k, v.mult])), platformTakeMultiplier: TIER_INFO.platform.take, volumePointInRange: model().vpos, longTail: { chinaImportsUSDbn2025: CHINA_IMPORTS_BN, longTailSharePct: model().tail, captureSharePct: model().cap, revenueBRLperYear: Math.round(tailRev()) }, avgPaymentUSD: model().ticket * 1e3, fixedFeesBRLperPayment: Math.round(feePerPay()), usdBrl: usdBrl(), market: sizing() });
+
+// ========== MARKET SIZE ==========
+/** Public inputs (sourced) and our own assumptions (labelled as such). */
+export const SZ = {
+  importsUSDbn: 63, importers: 40059, midLarge: 19393,
+  /** Our assumption: share of China import value held by mid-market firms with no FX desk or group treasury. */
+  samShare: 0.35,
+  ecomUSDbn: 8,
+  /** Our assumption: share of mid/large importers buying US$2M+ a year from China. */
+  icpBand: [0.1, 0.2] as [number, number],
+  poolUSDbn: 23, poolBr: 0.19, chinaShare: 0.253,
+  som: [0.01, 0.03, 0.05],
+};
+export const SZ_SRC = {
+  mdic: "https://www.gov.br/mdic/pt-br/centrais-de-conteudo/publicacoes/estudo-brasil-china",
+  ecom: "https://neofeed.com.br/negocios/exclusivo-no-e-commerce-uma-nova-invasao-chinesa-esta-a-caminho-do-brasil/",
+  pool: "https://www.bloomberglinea.com.br/negocios/ma-experiencia-com-pagamentos-internacionais-pode-afastar-pmes-de-bancos-diz-pesquisa/",
+  bcb: "https://www.bcb.gov.br/conteudo/relatorioinflacao/EstudosEspeciais/EE048_Spread_no_mercado_de_cambio.pdf",
+};
+/** Yearly revenue pools in BRL at today's rate (take × FX), from the public inputs above. */
+export function sizing() {
+  const fx = usdBrl(), t = takeRate() / 100, tp = t * (TIER_INFO.platform.take ?? 1);
+  const tam = SZ.importsUSDbn * 1e9 * t * fx, sam = tam * SZ.samShare, ecom = SZ.ecomUSDbn * 1e9 * tp * fx;
+  const pool = SZ.poolUSDbn * 1e9 * SZ.poolBr * SZ.chinaShare * fx;
+  const icp: [number, number] = [Math.round((SZ.midLarge * SZ.icpBand[0]) / 100) * 100, Math.round((SZ.midLarge * SZ.icpBand[1]) / 100) * 100];
+  return { tam, sam, ecom, pool, icp, som: SZ.som.map((k) => sam * k) };
+}

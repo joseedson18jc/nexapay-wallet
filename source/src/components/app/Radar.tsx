@@ -9,15 +9,15 @@ import { accountBrief } from "@/lib/agent";
 import { runRadarScan, stopRun, usePilot } from "@/lib/autopilot";
 import {
   CONF, FACTORS, ICP_EXP, ICP_LINE, MARKET, MUST, OUT, PITCH, PLUS, ROLES, SECTORS, STAGES, TIERS, TIER_INFO, W1,
-  CHINA_IMPORTS_BN, CHINA_IMPORTS_SRC, addNote, all, consoleTake, fit, isExp, tailRev, model, priOf, radar, ranked, recentSignals, removeAdded, resetWeights, revBrl, sectorBy, setModel, setPri, setStage, shareOf, sigTxt, stageOf, stageP, takeRate, txt, volMid, volOf, weighted,
+  CHINA_IMPORTS_BN, CHINA_IMPORTS_SRC, SZ, SZ_SRC, addNote, all, consoleTake, feePerPay, feeRev, fit, isExp, model, paysOf, sizing, tailRev, takeOf, priOf, radar, ranked, recentSignals, removeAdded, resetWeights, revBrl, sectorBy, setModel, setPri, setStage, shareOf, sigTxt, stageOf, stageP, takeRate, txt, volMid, volOf, weighted,
   type FactorK, type Pri, type Prospect, type SortK, type Stage, type TierK,
 } from "@/lib/radar";
 import { csv, deliver } from "@/lib/files";
 import { PageHead } from "./Overview";
 import { Btn, Chip, Input, Msg, Notes, Panel, Pills, SecHead, Seg, Select } from "./ui";
 
-const TIER_TONE: Record<TierK, "ok" | "info" | ""> = { core: "ok", strategic: "info", channel: "" };
-const DOT: Record<TierK, string> = { core: "var(--brand)", strategic: "var(--s7)", channel: "var(--ink2)" };
+const TIER_TONE: Record<TierK, "ok" | "info" | ""> = { core: "ok", strategic: "info", channel: "", platform: "info" };
+const DOT: Record<TierK, string> = { core: "var(--brand)", strategic: "var(--s7)", channel: "var(--ink2)", platform: "var(--info-fill)" };
 const TIER_KEYS = Object.keys(TIERS) as TierK[];
 const place = (p: Prospect) => [p.city, p.uf].filter((x) => x && x !== "BR").join(" · ") || "Brasil";
 const short = (p: Prospect) => p.name.split(" (")[0];
@@ -196,6 +196,39 @@ function BriefBox({ p }: { p: Prospect }) {
   );
 }
 
+/** How big the prize is: public totals × our rate, with every assumption named. */
+function MarketSize({ live }: { live: Prospect[] }) {
+  const z = sizing(), core = live.filter((p) => p.tier === "core"), avg = core.length ? core.reduce((a, p) => a + revBrl(p), 0) / core.length : 0;
+  const pct = (k: number) => num(k * 100) + "%", rate = num(takeRate(), 2) + "%";
+  const Src = ({ href, children }: { href: string; children: React.ReactNode }) => <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 text-ink3 hover:text-s7">{children}<ExternalLink className="h-3 w-3" /></a>;
+  const cards: { k: string; v: number; d: React.ReactNode; tone?: string }[] = [
+    { k: T("Mercado total (TAM)", "Total market (TAM)", "总市场（TAM）"), v: z.tam, d: <>{T("US$ " + SZ.importsUSDbn + " bi importados da China em 2024 × nossa taxa de " + rate + ". ", "US$" + SZ.importsUSDbn + "bn imported from China in 2024 × our " + rate + " rate. ", "2024 年自华进口 " + SZ.importsUSDbn + "0 亿美元 × 我们的费率 " + rate + "。")}<Src href={SZ_SRC.mdic}>MDIC</Src></> },
+    { k: T("Nosso alvo (SAM)", "Our target (SAM)", "目标市场（SAM）"), v: z.sam, tone: "var(--brand)", d: T(pct(SZ.samShare) + " desse valor, nas empresas médias sem mesa de câmbio nem tesouraria de grupo (premissa nossa).", pct(SZ.samShare) + " of that value, in mid-sized firms with no FX desk or group treasury (our assumption).", "其中 " + pct(SZ.samShare) + " 在无外汇团队、无集团资金部的中型企业（我们的假设）。") },
+    { k: T("Marketplaces", "Marketplaces", "电商平台"), v: z.ecom, tone: "var(--info-fill)", d: <>{T("US$ " + SZ.ecomUSDbn + " bi de e-commerce cross-border em 2025, a preço de plataforma. ", "US$" + SZ.ecomUSDbn + "bn of cross-border e-commerce in 2025, at platform pricing. ", "2025 年跨境电商 " + SZ.ecomUSDbn + "0 亿美元，按平台价。")}<Src href={SZ_SRC.ecom}>NeoFeed</Src></> },
+    { k: T("O que os bancos ganham hoje", "What banks earn today", "银行当前收入"), v: z.pool, tone: "var(--hot-fill)", d: <>{T("US$ 23 bi/ano com pagamentos internacionais de PMEs na América Latina, 19% no Brasil; a parte da China (~25%) é proporção nossa. ", "US$23bn a year from SME international payments in Latin America, 19% in Brazil; the China part (~25%) is our proportion. ", "拉美中小企业跨境支付年收入 230 亿美元，巴西占 19%；中国部分（约 25%）为我们按比例估算。")}<Src href={SZ_SRC.pool}>Mastercard / Bloomberg Línea</Src></> },
+  ];
+  return (
+    <Panel className="mt-3">
+      <div className="text-[13.5px] font-semibold">{T("Tamanho do mercado, por ano, na nossa taxa de hoje", "Market size, per year, at today's rate", "市场规模（按年，按当前费率）")}</div>
+      <p className="mt-0.5 text-[12px] leading-snug text-ink3">{T("O total do radar soma só as " + live.length + " contas nomeadas, a " + model().share + "% do volume de cada uma. O mercado é de " + num(SZ.importers) + " importadores.", "The radar total only adds up the " + live.length + " named accounts, at " + model().share + "% of each one's volume. The market is " + num(SZ.importers) + " importers.", "雷达合计仅包括 " + live.length + " 家具名客户、每家 " + model().share + "% 的量。市场共有 " + num(SZ.importers) + " 家进口商。")}</p>
+      <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{cards.map((c) => <div key={c.k} className="flex flex-col gap-1 rounded-[14px] border border-line p-3.5" style={c.tone ? { borderTopColor: c.tone, borderTopWidth: 3 } : undefined}>
+        <span className="text-[12px] font-semibold text-ink2">{c.k}</span><b className="fig text-[22px] leading-tight">{brl(c.v)}<span className="ml-1 text-[12px] font-medium text-ink3">{yr()}</span></b><span className="text-[11.5px] leading-snug text-ink3">{c.d}</span></div>)}</div>
+      <div className="mt-3 grid gap-3 lg:grid-cols-2">
+        <div className="rounded-[14px] bg-sunk p-3.5">
+          <div className="text-[12.5px] font-semibold">{T("Cenários em 3 a 5 anos (fatia do nosso alvo)", "Scenarios in 3 to 5 years (share of our target)", "3 至 5 年情景（目标市场份额）")}</div>
+          <div className="mt-2 grid grid-cols-3 gap-2">{z.som.map((v, i) => <div key={i}><div className="text-[11.5px] text-ink3">{pct(SZ.som[i])}</div><b className="fig text-[18px]">{brl(v)}</b>{avg > 0 && <div className="text-[11.5px] leading-snug text-ink3">{T("≈ " + num(v / avg) + " contas centrais", "≈ " + num(v / avg) + " core accounts", "≈ " + num(v / avg) + " 家核心客户")}</div>}</div>)}</div>
+          <p className="mt-2 text-[11.5px] leading-snug text-ink3">{T("Conta central média do radar: ", "Average core account on the radar: ", "雷达核心客户平均：")}{brl(avg)}{yr()}.</p>
+        </div>
+        <div className="rounded-[14px] bg-sunk p-3.5">
+          <div className="text-[12.5px] font-semibold">{T("Quantas empresas cabem no ICP", "How many companies fit the ICP", "多少企业符合 ICP")}</div>
+          <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[13px]"><b className="fig">{num(SZ.importers)}</b><span className="text-ink3">{T("importam da China", "import from China", "自华进口")}</span><span className="text-ink3">→</span><b className="fig">{num(SZ.midLarge)}</b><span className="text-ink3">{T("médias ou grandes", "mid-sized or large", "中大型")}</span><span className="text-ink3">→</span><b className="fig">{num(z.icp[0])}–{num(z.icp[1])}</b><span className="text-ink3">{T("no ICP", "in the ICP", "符合 ICP")}</span></div>
+          <p className="mt-2 text-[11.5px] leading-snug text-ink3">{T("Os dois primeiros números são do MDIC (2024). O último é estimativa nossa: " + pct(SZ.icpBand[0]) + " a " + pct(SZ.icpBand[1]) + " das médias e grandes comprando US$ 2 mi ou mais por ano da China; não há dado público por faixa de valor. Contratos de câmbio pequenos pagam cerca de 4× o spread dos grandes, e é aí que o nosso preço ganha. ", "The first two numbers are from MDIC (2024). The last is our estimate: " + pct(SZ.icpBand[0]) + " to " + pct(SZ.icpBand[1]) + " of mid-sized and large firms buying US$2M or more a year from China; there is no public data by value band. Small FX contracts pay about 4× the spread of large ones, and that is where our price wins. ", "前两个数字来自 MDIC（2024）。最后一个为我们的估算：中大型企业中 " + pct(SZ.icpBand[0]) + " 至 " + pct(SZ.icpBand[1]) + " 每年自华采购 200 万美元以上；无按金额分档的公开数据。小额外汇合同的价差约为大额的 4 倍，这正是我们价格的优势所在。")}<Src href={SZ_SRC.bcb}>BCB</Src></p>
+        </div>
+      </div>
+    </Panel>
+  );
+}
+
 function RevenueCard({ p }: { p: Prospect }) {
   const v = volOf(p), sh = shareOf(p) * 100, rv = revBrl(p), sp = stageP(p.id);
   const Row = ({ k, children, top }: { k: string; children: React.ReactNode; top?: boolean }) => <div className={cn("flex justify-between gap-3", top && "border-t border-[color:var(--brand)] pt-1.5")}><span className="text-ink2">{k}</span><b className="whitespace-nowrap">{children}</b></div>;
@@ -206,7 +239,8 @@ function RevenueCard({ p }: { p: Prospect }) {
       <div className="mt-3 grid gap-1.5 text-[12.5px] leading-snug">
         <Row k={isExp(p) ? T("Recebimentos da China (estimativa)", "Receipts from China (estimate)", "来自中国的收款（估算）") : T("Pagamentos à China (estimativa)", "Payments to China (estimate)", "对华付款（估算）")}>{usdM(v)}{yr()}</Row>
         <Row k={T("Fatia que buscamos", "Share we aim for", "目标份额")}>{num(sh, sh < 10 ? 1 : 0)}%</Row>
-        <Row k={T("Nossa taxa por pagamento", "Our take per payment", "每笔费率")}>{num(takeRate(), 2)}%</Row>
+        <Row k={T("Nossa taxa por pagamento", "Our take per payment", "每笔费率")}>{num(takeOf(p), 2)}%</Row>
+        {paysOf(p) > 0 && <Row k={T("Tarifas fixas (~" + num(paysOf(p)) + " pagamentos)", "Fixed fees (~" + num(paysOf(p)) + " payments)", "固定费用（约 " + num(paysOf(p)) + " 笔）")}>{brl(feeRev(p))}</Row>}
         <Row k={T("Ponderado pela etapa", "Weighted by stage", "按阶段加权") + " (" + num(sp * 100) + "%)"} top>{brl(rv * sp)}</Row>
       </div>
       <p className="mt-2.5 text-[11.5px] leading-snug text-ink3">{T("Base", "Basis", "依据")}: {txt(p.basis) || "—"} · {T("confiança ", "confidence ", "可信度 ")}{TA(CONF[p.conf || "low"])}</p>
@@ -339,9 +373,11 @@ export default function Radar() {
           <div className="flex flex-col gap-4 rounded-[14px] border border-line bg-[color-mix(in_srgb,var(--panel)_85%,transparent)] p-4 backdrop-blur">
             <div className="text-[13px] font-semibold">{T("Premissas: mude e veja a receita mudar", "Assumptions: change them and watch revenue move", "假设：调整后收入实时变化")}</div>
             <Slider label={T("Nossa taxa por pagamento", "Our take per payment", "每笔费率")} value={takeRate()} min={0.2} max={1.2} step={0.05} onChange={(v) => setModel({ take: v })} fmt={(v) => num(v, 2) + "%"}
-              hint={<>{T("Tarifa + spread de câmbio. No console hoje: ", "Fee + FX spread. Console today: ", "费用 + 汇差。控制台当前：")}{num(consoleTake(), 2)}% (BRL→CNY){Math.abs(takeRate() - consoleTake()) > 1e-9 && <button type="button" className="ml-2 font-semibold text-s7 hover:underline" onClick={() => setModel({ take: consoleTake() })}>{T("usar esta", "use it", "使用")}</button>}</>} />
+              hint={<>{T("No console hoje: ", "Console today: ", "控制台当前：")}{num(consoleTake(), 2)}% (BRL→USD + USD→CNY){m.take != null && <button type="button" className="ml-2 font-semibold text-s7 hover:underline" onClick={() => setModel({ take: null })}>{T("usar esta", "use it", "使用")}</button>}</>} />
             <Slider label={T("Fatia do volume que buscamos", "Share of their volume we aim for", "目标份额")} value={m.share} min={5} max={80} step={5} onChange={(v) => setModel({ share: v })} fmt={(v) => v + "%"} accent="var(--s7)"
-              hint={T("Contas estratégicas contam 40% disso; parceiros de canal e plataformas, 60%.", "Strategic accounts count 40% of this; channel partners and platforms 60%.", "战略客户按此 40% 计，渠道伙伴和平台按 60% 计。")} />
+              hint={T("Contas estratégicas contam 40% disso; parceiros de canal, 60%; marketplaces, 20%, a 45% da nossa taxa.", "Strategic accounts count 40% of this; channel partners 60%; marketplaces 20%, at 45% of our rate.", "战略客户按此 40% 计，渠道伙伴 60%，电商平台 20%（费率按 45%）。")} />
+            <Slider label={T("Pagamento médio a um fornecedor", "Average payment to a supplier", "单笔平均付款")} value={m.ticket} min={10} max={200} step={5} onChange={(v) => setModel({ ticket: v })} fmt={(v) => "US$ " + num(v) + "k"} accent="var(--s3)"
+              hint={T("Cada pagamento rende a tarifa fixa do console: ~", "Each payment earns the console's fixed fee: ~", "每笔付款收取控制台固定费用：约 ") + "R$ " + num(feePerPay()) + T(" (R$ 100 + US$ 25).", " (R$100 + US$25).", "（R$100 + US$25）。")} />
             <div className="flex flex-wrap items-center justify-between gap-2 text-[13px]"><span>{T("Volume de cada conta", "Each account's volume", "各客户采购量")}</span>
               <Seg size="sm" value={String(m.vpos)} onChange={(v) => setModel({ vpos: +v })} options={[["0", T("Piso", "Low", "下限")], ["0.5", T("Meio", "Middle", "中值")], ["1", T("Topo", "High", "上限")]] as [string, string][]} /></div>
             <Slider label={T("Cauda longa: importações da China por médios fora do radar", "Long tail: China imports by mid-sized firms off the radar", "长尾：雷达外中型企业的对华进口")} value={m.tail} min={5} max={40} step={5} onChange={(v) => setModel({ tail: v })} fmt={(v) => v + "%"} accent="var(--s3)"
@@ -374,7 +410,7 @@ export default function Radar() {
         <Panel><div className="mb-2 flex items-center gap-2 text-[13px] font-bold text-hot"><X className="h-4 w-4" />{T("Fora do ICP", "Out of the ICP", "不符合 ICP")}</div>
           <ul className="flex flex-col gap-2 text-[13.5px] leading-snug">{OUT.map((x, i) => <li key={i} className="flex gap-2"><span className="mt-[7px] h-1.5 w-1.5 flex-none rounded-full bg-hot-fill" /><span>{TA(x.t)}{x.ex && <a href={x.ex.url} target="_blank" rel="noopener noreferrer" className="mt-1 flex items-start gap-1 text-[12px] text-ink2 hover:text-s7"><span><b>{x.ex.name}</b>: {TA(x.ex.why)}</span><ExternalLink className="mt-0.5 h-3 w-3 flex-none" /></a>}</span></li>)}</ul></Panel>
       </div>
-      <div className="mt-3 grid gap-3 md:grid-cols-3">{TIER_KEYS.map((k) => { const ps2 = live.filter((p) => p.tier === k), v = ps2.reduce((a, p) => a + revBrl(p), 0);
+      <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{TIER_KEYS.map((k) => { const ps2 = live.filter((p) => p.tier === k), v = ps2.reduce((a, p) => a + revBrl(p), 0);
         return <button key={k} type="button" onClick={() => setTier(tier === k ? "all" : k)} aria-pressed={tier === k} className={cn("flex flex-col gap-1 rounded-[14px] border bg-panel p-4 text-left transition hover:border-ink", tier === k ? "border-ink" : "border-line")}>
           <span className="flex items-center gap-2 text-[13px] font-semibold"><i className="h-3 w-3 rounded-full" style={{ background: DOT[k] }} />{TA(TIERS[k])} · {ps2.length}</span>
           <b className="fig text-[24px] leading-tight"><Count v={v} /><span className="ml-1 text-[12px] font-medium text-ink3">{yr()}</span></b>
@@ -389,6 +425,7 @@ export default function Radar() {
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">{MARKET.map((x, i) => <a key={i} href={x.url} target="_blank" rel="noopener noreferrer" className="group flex flex-col gap-1 rounded-[14px] border border-line bg-panel p-3.5 transition hover:border-ink">
           <b className="fig text-[22px] leading-tight">{x.v}</b><span className="text-[12px] leading-snug text-ink2">{TA(x.l)}</span><span className="mt-auto inline-flex items-center gap-1 pt-1 text-[11.5px] text-ink3 group-hover:text-s7">{x.src}<ExternalLink className="h-3 w-3" /></span></a>)}</div>
       </div>
+      <MarketSize live={live} />
 
       {/* Radar */}
       <SecHead title={T("Radar", "Radar", "雷达")} note={T(list.length + " de " + all().length + " empresas" + (nAi ? " · " + nAi + " achadas pelo Claude" : "") + (lastScan ? " · última busca " + ago(lastScan) : ""), list.length + " of " + all().length + " companies" + (nAi ? " · " + nAi + " found by Claude" : "") + (lastScan ? " · last search " + ago(lastScan) + " ago" : ""), list.length + " / " + all().length + " 家企业" + (nAi ? " · Claude 发现 " + nAi + " 家" : "") + (lastScan ? " · 上次搜索 " + ago(lastScan) + "前" : ""))}

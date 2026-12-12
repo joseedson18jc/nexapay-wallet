@@ -8,10 +8,10 @@ Brazil ⇄ China B2B payments demo: buyer app, 11-module operations console, ris
 
 | Path | What it is |
 |---|---|
-| `index.html` | The whole app, built into one file |
+| `index.html` and `*.js` | The app: the overview is in `index.html`; the other pages and the AI library are the `*.js` files next to it, loaded on first visit. Publish them together |
 | `audio/` | Recorded voice-overs (xAI voice) for the Listen buttons and the tutorial, in pt / en / zh |
 | `api/claude.js` | Server function that lets visitors use Claude without exposing your API key |
-| `source/` | React + TypeScript source (Tailwind, shadcn/ui). `pnpm install && NEXAPAY_AI_ENDPOINT=/api/claude ./build.sh` rebuilds `out/` |
+| `source/` | React + TypeScript source (Tailwind, shadcn/ui). `pnpm install && NEXAPAY_AI_ENDPOINT=/api/claude ./build.sh` rebuilds `out/` (copy `out/NexaPay_Wallet_BR.html` as `index.html`, plus every `out/*.js`) |
 
 ## Deploy on Vercel
 

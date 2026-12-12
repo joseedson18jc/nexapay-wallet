@@ -89,7 +89,7 @@ export async function runAgent(o: RunOpts): Promise<RunOut> {
     steps++;
     let msg: BetaMessage;
     try {
-      const stream = sdk().beta.messages.stream({
+      const stream = (await sdk()).beta.messages.stream({
         model, max_tokens: o.maxTokens, system: o.system, messages: o.messages, tools: o.tools,
         thinking: { type: "adaptive" }, output_config: { effort: o.effort },
         ...(o.cache ? { cache_control: { type: "ephemeral" as const } } : {}),

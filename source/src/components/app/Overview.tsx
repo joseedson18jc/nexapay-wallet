@@ -8,10 +8,14 @@ import { go, useApp } from "@/lib/store";
 import { POOL_PREV, actions, alertsOpen, cnProjection, excOpen, fxBook, goMod, hist, overview } from "@/lib/domain";
 import { Amt, Btn, Delta, Panel, SecHead, Stat, useTick } from "./ui";
 import { Cols, Donut } from "./charts";
-import { RiskGlance, AiGlance } from "./RiskPage";
 import { OverviewInsights } from "./Insights";
-import { MoneyRoute } from "./Case";
 import { AutopilotPanel } from "./Autopilot";
+
+// These three widgets live with heavier pages, so they load just after the overview appears.
+const RiskGlance = React.lazy(() => import("./RiskPage").then((m) => ({ default: m.RiskGlance })));
+const AiGlance = React.lazy(() => import("./RiskPage").then((m) => ({ default: m.AiGlance })));
+const MoneyRoute = React.lazy(() => import("./Case").then((m) => ({ default: m.MoneyRoute })));
+const Wait = () => <div className="h-40 animate-pulse rounded-xl bg-sunk" />;
 
 export function PageHead({ title, sub, right, listen }: { title: React.ReactNode; sub?: React.ReactNode; right?: React.ReactNode; listen?: string }) {
   return (
@@ -96,8 +100,8 @@ export default function Overview() {
 
       <SecHead listen="o-riskglance" title={T("Risco em resumo", "Risk at a glance", "风险概览")} note={T("Os três maiores riscos agora, pela matriz probabilidade × impacto.", "The three largest risks right now, by the likelihood × impact matrix.", "按可能性 × 影响矩阵，当前最大的三项风险。")} right={<Btn sm onClick={() => go({ page: "risk" })}>{T("Todos os gráficos e fórmulas", "All charts and formulas", "全部图表与公式")}<ArrowRight className="h-3.5 w-3.5" /></Btn>} />
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
-        <Panel pad={false}><RiskGlance /></Panel>
-        <AiGlance />
+        <Panel pad={false}><React.Suspense fallback={<Wait />}><RiskGlance /></React.Suspense></Panel>
+        <React.Suspense fallback={<Wait />}><AiGlance /></React.Suspense>
       </div>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
@@ -139,7 +143,7 @@ export default function Overview() {
         </section>
         <InOneMinute />
       </div>
-      <MoneyRoute id="s-who" title={T("Quem participa", "Who is involved", "参与方")} note={T("Quatro partes movem o dinheiro e a NexaPay acompanha cada passo pelo console.", "Four parties move the money and NexaPay watches every step from the console.", "四方经手资金，NexaPay 通过控制台监督每一步。")} />
+      <React.Suspense fallback={<Wait />}><MoneyRoute id="s-who" title={T("Quem participa", "Who is involved", "参与方")} note={T("Quatro partes movem o dinheiro e a NexaPay acompanha cada passo pelo console.", "Four parties move the money and NexaPay watches every step from the console.", "四方经手资金，NexaPay 通过控制台监督每一步。")} /></React.Suspense>
       <NextLink to={{ page: "case" }} label={T("Próximo: o caso da NexaPay", "Next: the case for NexaPay", "下一步：NexaPay 的价值")} />
     </div>
   );

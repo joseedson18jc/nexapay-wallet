@@ -9,7 +9,7 @@
  * Without any of them the site works normally and the AI parts say so.
  */
 import { useSyncExternalStore } from "react";
-import Anthropic from "@anthropic-ai/sdk";
+import type Anthropic from "@anthropic-ai/sdk";
 import type { BetaMessage, BetaMessageParam } from "@anthropic-ai/sdk/resources/beta/messages/messages";
 import { T, TA, getLang } from "./i18n";
 import { app } from "./store";
@@ -67,7 +67,7 @@ export const sampleTools = () => builtInTools;
 /** Direct API calls cannot leave this page (the claude.ai viewer). */
 export const directBlocked = () => blocked;
 /** A connection that never left the page (not a timeout): inside claude.ai this means "no network here". */
-export const isConnErr = (e: unknown) => e instanceof Anthropic.APIConnectionError && !(e instanceof Anthropic.APIConnectionTimeoutError);
+export const isConnErr = (e: unknown) => !!SDK && e instanceof SDK.APIConnectionError && !(e instanceof SDK.APIConnectionTimeoutError);
 /** Called when a direct call could not connect while the built-in Claude is there: use it from now on. */
 export function markBlocked() { if (!blocked) { blocked = true; emit(); } }
 
@@ -111,11 +111,14 @@ export const maskKey = (k: string) => (k ? k.slice(0, 7) + "…" + k.slice(-4) :
 export const NOT_CONFIGURED = () => T("A IA ainda não está configurada neste site.", "AI is not configured on this site yet.", "本站尚未配置 AI。");
 
 let client: Anthropic | null = null;
+/** The SDK module, loaded the first time the AI is used, so the page opens without it. */
+let SDK: typeof Anthropic | null = null;
 /** One SDK client per connection; the proxy ignores the placeholder key and uses its own. */
-export function sdk(): Anthropic {
+export async function sdk(): Promise<Anthropic> {
   if (client) return client;
+  if (!SDK) SDK = (await import("@anthropic-ai/sdk")).default;
   const k = conn();
-  client = new Anthropic({ apiKey: k.mode === "key" ? cfg.key : "site-proxy", baseURL: k.baseURL, dangerouslyAllowBrowser: true, maxRetries: 1, timeout: 5 * 60e3 });
+  client = new SDK({ apiKey: k.mode === "key" ? cfg.key : "site-proxy", baseURL: k.baseURL, dangerouslyAllowBrowser: true, maxRetries: 1, timeout: 5 * 60e3 });
   return client;
 }
 
@@ -130,9 +133,11 @@ export class AiError extends Error { code: AiCode; constructor(code: AiCode, msg
 /** Turns SDK errors into short messages in the visitor's language. */
 export function aiErr(e: unknown): AiError {
   if (e instanceof AiError) return e;
-  if (e instanceof Anthropic.APIUserAbortError) return new AiError("aborted", T("Cancelado.", "Cancelled.", "已取消。"));
-  if (e instanceof Anthropic.APIConnectionError) return new AiError("network", T("Sem conexão com a API. Abra a página direto no navegador (algumas pré-visualizações bloqueiam a rede) ou confira o endereço.", "Could not reach the API. Open the page directly in a browser (some previews block the network) or check the endpoint.", "无法连接 API。请直接在浏览器中打开页面（部分预览会阻止网络），或检查地址。"));
-  if (e instanceof Anthropic.APIError) {
+  const A = SDK;
+  if (!A) return new AiError("other", (e as Error)?.message || String(e));
+  if (e instanceof A.APIUserAbortError) return new AiError("aborted", T("Cancelado.", "Cancelled.", "已取消。"));
+  if (e instanceof A.APIConnectionError) return new AiError("network", T("Sem conexão com a API. Abra a página direto no navegador (algumas pré-visualizações bloqueiam a rede) ou confira o endereço.", "Could not reach the API. Open the page directly in a browser (some previews block the network) or check the endpoint.", "无法连接 API。请直接在浏览器中打开页面（部分预览会阻止网络），或检查地址。"));
+  if (e instanceof A.APIError) {
     const body = e.error as { error?: { type?: string; message?: string } } | undefined, ty = body?.error?.type, m = body?.error?.message || e.message;
     if (ty === "not_configured") { site = "off"; emit(); return new AiError("not_configured", NOT_CONFIGURED()); }
     if (e.status === 401) return new AiError("auth", T("Chave recusada (401). Confira a chave da API.", "Key rejected (401). Check the API key.", "密钥被拒绝（401）。请检查 API 密钥。"));
@@ -178,7 +183,7 @@ export async function callClaude(system: string, messages: { role: "user" | "ass
   if (!aiFull(c) && builtIn) return viaBuiltIn();
   if (aiOff(c)) throw new AiError("not_configured", NOT_CONFIGURED());
   try {
-    const msg = await sdk().beta.messages.stream({
+    const msg = await (await sdk()).beta.messages.stream({
       model: c.model, max_tokens: maxTokens, system, messages: messages as BetaMessageParam[],
       thinking: { type: "adaptive" }, output_config: { effort }, ...fallbackOpts(c.model),
     }).finalMessage();
@@ -265,7 +270,7 @@ export async function claudeForecast(f: Forecast, o: Opts): Promise<ClaudeView> 
     if (aiOff()) throw new AiError("not_configured", NOT_CONFIGURED());
     let msg: BetaMessage;
     try {
-      msg = await sdk().beta.messages.stream({
+      msg = await (await sdk()).beta.messages.stream({
         model: cfg.model, max_tokens: 12000, system: sys, messages: [{ role: "user", content: user }],
         thinking: { type: "adaptive" },
         output_config: { effort: "medium", format: { type: "json_schema", schema: forecastSchema(f.events.map((e) => e.k), f.series.map((s) => s.k)) } },
