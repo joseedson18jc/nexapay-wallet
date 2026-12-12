@@ -6,6 +6,9 @@ css = s[css_start:css_end]
 js_start = s.index('<script type="module">') + len('<script type="module">'); js_end = s.rindex('</script>')
 js = s[js_start:js_end]
 assert '</script' not in js.lower()
+# A literal U+FFFD inside a JS string is written as its escape: same value, and publishing tools accept it.
+js = js.replace('"\ufffd"', '"\\uFFFD"')
+assert '\ufffd' not in js, 'unexpected U+FFFD outside a string literal'
 meta = re.search(r'<meta name="claude:search" content="[^"]*" />', src).group(0)
 meta_extra = None
 meta += '\n<!-- Optional: URL of your own Claude proxy (it keeps the API key on the server). Safe to publish. Empty = each visitor adds their own key. -->\n<meta name="nexapay-ai-endpoint" content="' + os.environ.get('NEXAPAY_AI_ENDPOINT', '') + '" />'
