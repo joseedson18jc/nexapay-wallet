@@ -46,8 +46,8 @@ export function Chip({ tone = "", children, className, icon = true, title }: { t
 }
 export const Demo = () => <span className="rounded-full border border-line2 px-1.5 text-[11px] font-medium text-ink3">demo</span>;
 
-export function Panel({ className, children, id, pad = true }: { className?: string; children: React.ReactNode; id?: string; pad?: boolean }) {
-  return <div id={id} className={cn("rounded-[14px] border border-line bg-panel", pad && "p-4 sm:p-5", className)}>{children}</div>;
+export function Panel({ className, children, id, pad = true, "data-testid": tid }: { className?: string; children: React.ReactNode; id?: string; pad?: boolean; "data-testid"?: string }) {
+  return <div id={id} data-testid={tid} className={cn("rounded-[14px] border border-line bg-panel", pad && "p-4 sm:p-5", className)}>{children}</div>;
 }
 
 export function SecHead({ id, title, note, right, className, listen }: { id?: string; title: string; note?: React.ReactNode; right?: React.ReactNode; className?: string; listen?: string }) {
@@ -177,8 +177,8 @@ export function ReadOnly({ children }: { children: React.ReactNode }) {
   return <span className="inline-flex items-center gap-1.5 rounded-full bg-sunk px-2.5 py-1 text-[12.5px] text-ink2"><Lock className="h-3.5 w-3.5" />{children}</span>;
 }
 
-export function Table({ children, className, maxH }: { children: React.ReactNode; className?: string; maxH?: number }) {
-  return <div className={cn("scroll-x rounded-xl border border-line bg-panel", className)} style={maxH ? { maxHeight: maxH, overflowY: "auto" } : undefined}><table className="tbl">{children}</table></div>;
+export function Table({ children, className, maxH, minW }: { children: React.ReactNode; className?: string; maxH?: number; minW?: number }) {
+  return <div className={cn("scroll-x rounded-xl border border-line bg-panel", className)} style={maxH ? { maxHeight: maxH, overflowY: "auto" } : undefined}><table className="tbl" style={minW ? { minWidth: minW } : undefined}>{children}</table></div>;
 }
 
 export function Formula({ label, code, note }: { label: string; code: string; note?: string }) {

@@ -7,7 +7,7 @@ import { LANG_NAME, aiErr, aiReady, callClaude, mdLite, useAi } from "@/lib/clau
 import { CHINA_IMPORTS_BN, CHINA_IMPORTS_SRC, TIERS, fit, revBrl, sectorBy, takeRate, usdBrl, type TierK } from "@/lib/radar";
 import { copyText, deliver } from "@/lib/files";
 import {
-  BS2_LOGO, BS2_PROFILE, BS2_RAILS, CHANNELS, COMP, DD, DEAL, FIT_BS2, FIT_GAPS, FIT_NX, INSIGHTS, KPIS, LVL, MODELS, MODEL_NOTE, MODEL_RECO, NX_PATH, PATHS, PATH_NOTE, PLAN, PLAN_NOTE, QUOTES,
+  BS2_CREDIT, BS2_CREDIT_NOTE, BS2_H1, BS2_ICP, BS2_LOGO, BS2_PROFILE, BS2_RAILS, CHANNELS, CORRIDOR, CORRIDOR_SO, ENTITIES, ENTITY_NOTE, ICP_MATRIX, ICP_SYNERGY, NX_GEO, NX_ICP, REPORT_CHECK, COMP, DD, DEAL, FIT_BS2, FIT_GAPS, FIT_NX, INSIGHTS, KPIS, LVL, MODELS, MODEL_NOTE, MODEL_RECO, NX_PATH, PATHS, PATH_NOTE, PLAN, PLAN_NOTE, QUOTES,
   RECO, REG, REG_READING, REG_SRC, RISKS, SECS, SRC, econ, econDefaults, gtmBrief, loadEcon, radarSummary, radarVolume, saveEcon, secL, type Econ, type SecK, type Src,
 } from "@/lib/gtm";
 import {
@@ -62,7 +62,7 @@ function Rng({ label, value, min, max, step, onChange, fmt, hint }: { label: str
 }
 
 const NAVS: [string, L3][] = [
-  ["g-thesis", ["Tese", "Thesis", "论点"]], ["g-market", ["Mercado", "Market", "市场"]], ["g-reg", ["Regulação", "Regulation", "监管"]], ["g-bs2", ["Parceria BS2", "BS2 partnership", "BS2 合作"]],
+  ["g-thesis", ["Tese", "Thesis", "论点"]], ["g-market", ["Mercado", "Market", "市场"]], ["g-reg", ["Regulação", "Regulation", "监管"]], ["g-bs2", ["Parceria BS2", "BS2 partnership", "BS2 合作"]], ["g-icp", ["Mercados-alvo e ICP", "Target markets and ICP", "目标市场与 ICP"]],
   ["g-models", ["Modelos", "Models", "模式"]], ["g-econ", ["Economia", "Economics", "测算"]], ["g-plan", ["Plano", "Plan", "计划"]], ["g-channels", ["Canais", "Channels", "渠道"]],
   ["g-comp", ["Concorrência", "Competition", "竞争"]], ["g-risks", ["Riscos", "Risks", "风险"]], ["g-kpis", ["KPIs", "KPIs", "KPI"]], ["g-board", ["Quadro dos gestores", "Managers' board", "管理层看板"]],
 ];
@@ -229,6 +229,89 @@ export default function Gtm() {
         <ol className="mt-2 grid list-decimal gap-x-8 gap-y-1.5 pl-5 text-[13.5px] leading-snug md:grid-cols-2" data-testid="gtm-dd">{DD.map((q, i) => <li key={i}>{TA(q)}</li>)}</ol>
       </Panel>
 
+      {/* ---------- Target markets and ICP ---------- */}
+      <Head id="g-icp" sec="icp" icon={Users} listen="g-icp" title={T("Mercados-alvo e ICP: BS2 × NexaPay", "Target markets and ICP: BS2 × NexaPay", "目标市场与 ICP：BS2 × NexaPay")} note={T("Quem cada parceiro atende, conferido nas demonstrações do BS2 e nas páginas da NexaPay.", "Who each partner serves, checked against BS2's filings and NexaPay's own pages.", "双方各自服务的客户，已对照 BS2 财报与 NexaPay 官网核实。")} />
+      <Panel data-testid="gtm-corridor">
+        <div className="grid items-stretch gap-3 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+          {CORRIDOR.map((c, i) => (
+            <React.Fragment key={c.k}>
+              {i === 1 && <div className="flex items-center justify-center text-ink3" aria-hidden><ArrowRight className="hidden h-6 w-6 md:block" /><span className="text-[12px] md:hidden">⇅</span></div>}
+              <div className="flex flex-col gap-1.5 rounded-xl border-l-[3px] bg-sunk px-3.5 py-3" style={{ borderColor: c.k === "bs2" ? "#1b3fd6" : "var(--brand)" }}>
+                <div className="flex items-center gap-2">{c.k === "bs2" ? <img src={BS2_LOGO} alt="" width={22} height={22} className="h-[22px] w-[22px] rounded-[6px]" /> : <Logo className="h-[22px] w-[22px] rounded-[6px] text-[12px]" />}<b className="text-[14px]">{c.k === "bs2" ? T("O cliente do BS2", "BS2's client", "BS2 的客户") : T("O cliente da NexaPay", "NexaPay's client", "NexaPay 的客户")}</b></div>
+                <p className="text-[14px] font-semibold leading-snug">{TA(c.who)}</p>
+                <p className="text-[13px] leading-snug text-ink2">{TA(c.has)} <Srcs list={c.src} /></p>
+              </div>
+            </React.Fragment>
+          ))}
+        </div>
+        <p className="mt-3 text-[13.5px] font-medium leading-snug"><Sparkles className="mr-1.5 inline h-4 w-4 text-s7" />{TA(CORRIDOR_SO)}</p>
+      </Panel>
+      <div className="mt-3 grid items-start gap-3 xl:grid-cols-2">
+        <Panel>
+          <h3 className="text-[15px] font-bold">{T("Quem é quem na operação", "Who does what", "各方分工")}</h3>
+          <dl className="mt-1 divide-y divide-line" data-testid="gtm-entities">
+            {ENTITIES.map((x) => (
+              <div key={x.n} className="grid gap-x-3 gap-y-0.5 py-2 sm:grid-cols-[170px_minmax(0,1fr)]">
+                <dt><b className="text-[13.5px]">{x.n}</b><span className="block text-[12px] leading-snug text-ink3">{TA(x.where)}</span></dt>
+                <dd className="text-[13.5px] leading-snug">{TA(x.role)} <S src={x.src} /></dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-1 text-[12px] leading-snug text-ink3">{TA(ENTITY_NOTE)}</p>
+        </Panel>
+        <Panel>
+          <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-[15px] font-bold">{T("BS2 no 1º semestre de 2026", "BS2 in the first half of 2026", "BS2 2026 年上半年")}</h3><S src={{ s: T("Demonstrações 1S26", "1H26 statements", "2026 年上半年财报"), u: SRC.h126 }} /></div>
+          <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3" data-testid="gtm-bs2-h1">
+            {BS2_H1.map((x, i) => (
+              <div key={i} className="flex min-w-0 flex-col gap-0.5 rounded-xl border border-line px-3 py-2">
+                <span className="text-[12px] text-ink3">{TA(x.l)}</span>
+                <b className="fig text-[17px] leading-tight">{TA(x.v)}</b>
+                <span className="text-[11.5px] leading-snug text-ink3">{TA(x.sub)}</span>
+              </div>
+            ))}
+          </div>
+          <h4 className="mt-3 text-[13px] font-semibold">{T("Carteira de crédito por setor, 30/06/2026 (R$ mi)", "Credit book by sector, 30/06/2026 (R$M)", "信贷按行业分布，2026 年 6 月 30 日（百万雷亚尔）")}</h4>
+          <CreditBars />
+          <p className="mt-1.5 text-[12px] leading-snug text-ink3">{TA(BS2_CREDIT_NOTE)}</p>
+        </Panel>
+      </div>
+      <h3 className="mb-2 mt-4 text-[15px] font-bold">{T("ICP do BS2 e o que significa para a NexaPay", "BS2's ICP and what it means for NexaPay", "BS2 的 ICP 及其对 NexaPay 的意义")}</h3>
+      <Table minW={760}>
+        <thead><tr><th>{T("Segmento", "Segment", "客群")}</th><th>{T("Evidência", "Evidence", "依据")}</th><th>{T("Para a NexaPay", "For NexaPay", "对 NexaPay 的意义")}</th><th>{T("Fonte", "Source", "来源")}</th></tr></thead>
+        <tbody data-testid="gtm-bs2-icp">{BS2_ICP.map((x, i) => <tr key={i}><td className="font-semibold">{TA(x.seg)}</td><td>{TA(x.ev)}</td><td className="text-ink2">{TA(x.nx)}</td><td><Srcs list={x.src} /></td></tr>)}</tbody>
+      </Table>
+      <h3 className="mb-2 mt-4 text-[15px] font-bold">{T("ICP da NexaPay: quatro perfis de cliente", "NexaPay's ICP: four client profiles", "NexaPay 的 ICP：四类客户")}</h3>
+      <div className="grid gap-3 md:grid-cols-2 2xl:grid-cols-4" data-testid="gtm-nx-icp">
+        {NX_ICP.map((x) => (
+          <Panel key={x.k} className="flex flex-col">
+            <div className="flex items-center gap-2"><span className="grid h-7 w-7 flex-none place-items-center rounded-lg bg-brand-soft text-[13px] font-bold text-brand">{x.k}</span><h4 className="text-[14.5px] font-bold leading-snug">{TA(x.t)}</h4></div>
+            <p className="mt-2 text-[13px] leading-snug">{TA(x.who)}</p>
+            <p className="mt-1.5 flex-1 text-[13px] leading-snug text-ink2"><b className="text-ink">{T("Como: ", "How: ", "方式：")}</b>{TA(x.how)}</p>
+            <div className="mt-2"><Srcs list={x.src} /></div>
+          </Panel>
+        ))}
+      </div>
+      <p className="mt-2 text-[12.5px] leading-snug text-ink2" data-testid="gtm-nx-geo">{TA(NX_GEO)} <Srcs list={[{ s: "NexaPay", u: SRC.nxMktAll }, { s: "NexaPay", u: SRC.nxLocal }]} /></p>
+      <h3 className="mb-2 mt-4 text-[15px] font-bold">{T("Lado a lado", "Side by side", "对比")}</h3>
+      <Table minW={760}>
+        <thead><tr><th>{T("Dimensão", "Dimension", "维度")}</th><th>Banco BS2</th><th>NexaPay</th><th>{T("O que fazer com isso", "What it means", "意味着什么")}</th></tr></thead>
+        <tbody data-testid="gtm-icp-matrix">{ICP_MATRIX.map((x, i) => <tr key={i}><td className="font-semibold">{TA(x.k)}</td><td>{TA(x.bs2)}</td><td>{TA(x.nx)}</td><td className="text-ink2">{TA(x.so)}</td></tr>)}</tbody>
+      </Table>
+      <div className="mt-3 grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+        <FitCol title={T("Onde os dois se somam", "Where the two add up", "双方的互补点")} tone="brand" items={ICP_SYNERGY} />
+        <Panel>
+          <h3 className="text-[14.5px] font-bold">{T("O que conferimos no relatório de pesquisa externo", "What we checked in the external research report", "我们对外部研究报告的核查")}</h3>
+          <ul className="mt-2 flex flex-col gap-1.5 text-[13px] leading-snug" data-testid="gtm-icp-check">
+            {REPORT_CHECK.map((x, i) => (
+              <li key={i} className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                <Chip tone={x.st === "ok" ? "ok" : x.st === "diff" ? "warn" : "mute"}>{x.st === "ok" ? T("confirmado", "confirmed", "已确认") : x.st === "diff" ? T("diverge", "differs", "有出入") : T("não encontrado", "not found", "未找到")}</Chip>
+                <b>{TA(x.c)}</b><span className="text-ink2">{TA(x.n)}</span>{x.src.length > 0 && <Srcs list={x.src} />}
+              </li>
+            ))}
+          </ul>
+        </Panel>
+      </div>
+
       {/* ---------- Partnership models ---------- */}
       <Head id="g-models" sec="models" icon={Handshake} title={T("Como ampliar a parceria", "Extending the partnership", "深化合作的方式")} note={TA(MODEL_NOTE)} />
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
@@ -325,6 +408,21 @@ function Rail({ items, color }: { items: { d: string; t: L3; x: L3; src: Src }[]
     </ol>
   );
 }
+/** Horizontal bars: BS2's credit book by sector. One series, one colour, labels and values on the bars. */
+function CreditBars() {
+  const max = Math.max(...BS2_CREDIT.map((x) => x.v)), tot = BS2_CREDIT.reduce((a, x) => a + x.v, 0);
+  return (
+    <ul className="mt-2 flex flex-col gap-1" data-testid="gtm-bs2-credit" aria-label={T("Carteira de crédito do BS2 por setor", "BS2 credit book by sector", "BS2 信贷行业分布")}>
+      {BS2_CREDIT.map((x, i) => (
+        <li key={i} className="grid grid-cols-[minmax(96px,140px)_minmax(0,1fr)_auto] items-center gap-2 text-[12.5px]" title={TA(x.l) + ": R$ " + num(x.v, 1) + " · " + pct(x.v / tot * 100, 0)}>
+          <span className="truncate text-ink2">{TA(x.l)}</span>
+          <span className="h-2.5 rounded-r-[3px]" style={{ width: (x.v / max * 100).toFixed(1) + "%", background: "#1b3fd6", minWidth: 2 }} />
+          <span className="fig w-[74px] text-right text-ink2">{num(x.v, 0)} <span className="text-ink3">· {pct(x.v / tot * 100, 0)}</span></span>
+        </li>
+      ))}
+    </ul>
+  );
+}
 function FitCol({ title, items, tone }: { title: string; items: L3[]; tone: "brand" | "info" | "hot" }) {
   const c = tone === "brand" ? "var(--brand)" : tone === "info" ? "#1b3fd6" : "var(--hot-fill)";
   return (
@@ -416,6 +514,7 @@ function Econ({ e, setE }: { e: Econ; setE: (p: Partial<Econ>) => void }) {
 const ASKS: L3[] = [
   ["Quais 10 contas do radar devem começar o piloto com o BS2, e por quê?", "Which 10 radar accounts should start the BS2 pilot, and why?", "哪 10 家雷达客户应率先参与 BS2 试点？为什么？"],
   ["Monte a pauta da próxima reunião com o BS2 sobre o corredor de importação.", "Draft the agenda for the next meeting with BS2 on the import corridor.", "起草与 BS2 就进口通道召开下次会议的议程。"],
+  ["Onde o ICP do BS2 e o da NexaPay se encontram, e por quais clientes começamos o marketing conjunto?", "Where do BS2's and NexaPay's ICPs meet, and which clients do we co-market to first?", "BS2 与 NexaPay 的 ICP 在哪里交汇？联合营销应先从哪些客户入手？"],
   ["Quais os 3 maiores riscos nos próximos 90 dias e como reduzi-los?", "What are the 3 biggest risks in the next 90 days and how do we reduce them?", "未来 90 天最大的 3 个风险是什么？如何降低？"],
   ["Qual forma de ampliar a parceria dá a melhor economia para a NexaPay a US$ 10 mi por mês?", "Which way of extending the partnership gives NexaPay the best economics at US$10M a month?", "在每月 1000 万美元规模下，哪种深化合作的方式对 NexaPay 最有利？"],
 ];

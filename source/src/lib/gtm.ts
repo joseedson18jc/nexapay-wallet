@@ -22,6 +22,19 @@ export const SRC = {
   nxStories: "https://b2b-nexapay.com/en/customer-stories.html",
   uai: "https://www.uai.com.br/app/noticia/mundo-corporativo/2025/02/10/noticia-mundo-corporativo,354798/fintech-lanca-plataforma-de-pagamento-b2b-no-brasil.shtml",
   ifrs: "https://www.bancobs2.com.br/wp-content/uploads/2026/03/Demonstracoes-Financeiras-Consolidadas-em-IFRS-de-2025.pdf",
+  h126: "https://www.bancobs2.com.br/wp-content/uploads/2026/09/Demonstracoes-Financeiras-BS2-1-Semestre-2026.pdf",
+  pjTerms: "https://www.bancobs2.com.br/wp-content/uploads/2025/11/MODELO-TC-Conta-Internacional-PJ-Multimoeda-12.11.2025-1.pdf",
+  pay25: "https://www.bancobs2.com.br/wp-content/uploads/2026/03/Demonstracoes-Financeiras-de-2025-bs2-payments.pdf",
+  cmp25: "https://www.bancobs2.com.br/wp-content/uploads/2026/04/02_MAR26_CMP_01_RELATORIO-ANUAL-COMPLIANCE-2025-1.pdf",
+  pf24: "https://www.infomoney.com.br/business/pf-investiga-bancos-bonsucesso-rendimento-e-fintechs-em-suposto-esquema-de-r-75-bi/",
+  nxMkt: "https://b2b-nexapay.com/en/brazil-marketplace-collection.html",
+  nxMktAll: "https://b2b-nexapay.com/en/marketplace-collection.html",
+  nxTrade: "https://b2b-nexapay.com/en/brazil-trade-collection.html",
+  nxLinks: "https://b2b-nexapay.com/en/payment-links.html",
+  nxPix: "https://b2b-nexapay.com/en/pix-api-collection.html",
+  nxLocal: "https://b2b-nexapay.com/en/local-payments-api.html",
+  nxStart: "https://b2b-nexapay.com/en/get-started.html",
+  nxGuide: "https://b2b-nexapay.com/en/guides/brazil-local-account-vs-wallet-vs-settlement-account.html",
   ceo: "https://www.bloomberglinea.com.br/negocios/na-disputa-do-cliente-pj-bs2-enxerga-um-mercado-ainda-inexplorado-diz-ceo/",
   ceo21: "https://finsidersbrasil.com.br/gente-em-fintechs/marcos-magalhaes-ex-itau-assume-presidencia-do-banco-digital-bs2-em-maio-no-lugar-de-gabriel-pentagna-guimaraes",
   chair: "https://finsidersbrasil.com.br/noticias-sobre-fintechs/marcos-grodetsky-ex-cfo-da-cielo-e-o-novo-presidente-do-board-do-bs2/",
@@ -51,12 +64,13 @@ export interface Src { s: string; u: string }
 const s = (name: string, url: string): Src => ({ s: name, u: url });
 
 // ========== SECTIONS (notes on the managers' board point at one of these) ==========
-export type SecK = "thesis" | "market" | "reg" | "bs2" | "models" | "econ" | "plan" | "channels" | "comp" | "risks" | "kpis" | "general";
+export type SecK = "thesis" | "market" | "reg" | "bs2" | "icp" | "models" | "econ" | "plan" | "channels" | "comp" | "risks" | "kpis" | "general";
 export const SECS: { k: SecK; l: L3 }[] = [
   { k: "thesis", l: ["Tese e insights", "Thesis and insights", "核心论点与洞察"] },
   { k: "market", l: ["Mercado e ICP", "Market and ICP", "市场与 ICP"] },
   { k: "reg", l: ["Regulação", "Regulation", "监管"] },
   { k: "bs2", l: ["Parceria BS2", "BS2 partnership", "BS2 合作"] },
+  { k: "icp", l: ["Mercados-alvo e ICP", "Target markets and ICP", "目标市场与 ICP"] },
   { k: "models", l: ["Modelos de parceria", "Partnership models", "合作模式"] },
   { k: "econ", l: ["Economia", "Economics", "经济测算"] },
   { k: "plan", l: ["Plano por fases", "Phased plan", "分阶段计划"] },
@@ -179,12 +193,13 @@ export const BS2_PROFILE: { k: L3; v: L3 | string; src: Src }[] = [
   { k: ["Razão social", "Legal name", "公司名称"], v: ["Banco BS2 S.A. (antigo Banco Bonsucesso), fundado em 1992", "Banco BS2 S.A. (formerly Banco Bonsucesso), founded in 1992", "Banco BS2 S.A.（原 Banco Bonsucesso），成立于 1992 年"], src: s("BS2, IFRS 2025", SRC.ifrs) },
   { k: ["CNPJ", "CNPJ", "企业税号"], v: "71.027.866/0001-34", src: s("BS2, IFRS 2025", SRC.ifrs) },
   { k: ["Sede", "Head office", "总部"], v: ["Belo Horizonte (MG)", "Belo Horizonte (MG)", "贝洛奥里藏特（米纳斯吉拉斯州）"], src: s("BS2, IFRS 2025", SRC.ifrs) },
-  { k: ["Foco", "Focus", "定位"], v: ["Banco digital para empresas; crescimento no middle market, faturamento de R$ 1 a 50 milhões por ano", "Digital bank for companies; growth in the middle market, R$1 to 50 million revenue a year", "面向企业的数字银行；重点拓展年营收 100 万至 5000 万雷亚尔的中型企业"], src: s("Bloomberg Línea, 04/2024", SRC.ceo) },
+  { k: ["Foco", "Focus", "定位"], v: ["Banco para empresas desde 2021, nos segmentos de PMEs e Corporate; em 2024 o CEO destacou o middle market, de R$ 1 a 50 milhões de faturamento por ano", "A bank for companies since 2021, in the SME and Corporate segments; in 2024 the CEO singled out the middle market, R$1 to 50 million revenue a year", "自 2021 年起专注企业客户，分为中小企业与大企业两大板块；2024 年 CEO 强调年营收 100 万至 5000 万雷亚尔的中型企业"], src: s("BS2, H1 2026", SRC.h126) },
   { k: ["CEO", "CEO", "首席执行官"], v: ["Marcos Magalhães, desde 2021 (ex-Itaú Unibanco e Rede)", "Marcos Magalhães, since 2021 (ex-Itaú Unibanco and Rede)", "Marcos Magalhães，2021 年起（曾任职伊塔乌联合银行及 Rede）"], src: s("Finsiders", SRC.ceo21) },
   { k: ["Presidente do conselho", "Board chair", "董事会主席"], v: ["Marcos Grodetzky (ex-CFO da Cielo)", "Marcos Grodetzky (former Cielo CFO)", "Marcos Grodetzky（Cielo 前首席财务官）"], src: s("Finsiders", SRC.chair) },
   { k: ["Reguladores", "Regulators", "监管机构"], v: ["Banco Central do Brasil; Cayman Islands Monetary Authority (unidade internacional)", "Central Bank of Brazil; Cayman Islands Monetary Authority (international unit)", "巴西中央银行；开曼群岛金融管理局（国际业务单元）"], src: s("BS2, IFRS 2025", SRC.ifrs) },
+  { k: ["1º semestre de 2026", "First half of 2026", "2026 年上半年"], v: ["Lucro de R$ 46,7 mi (4,4× o 1S25); patrimônio líquido de R$ 1.037,9 mi; Basileia de 13,98%; volume de câmbio de R$ 49,2 bi (+52%)", "Net income R$46.7M (4.4× 1H25); equity R$1,037.9M; Basel ratio 13.98%; FX volume R$49.2bn (+52%)", "净利润 4670 万雷亚尔（为 2025 年上半年的 4.4 倍）；净资产 10.379 亿雷亚尔；巴塞尔比率 13.98%；外汇交易量 492 亿雷亚尔（+52%）"], src: s("BS2, H1 2026", SRC.h126) },
   { k: ["2025 (IFRS)", "2025 (IFRS)", "2025 年（IFRS）"], v: ["Patrimônio líquido ≈ R$ 1,0 bi (+3%); índice de Basileia 14,12%", "Equity ≈ R$1.0bn (+3%); Basel ratio 14.12%", "净资产约 10 亿雷亚尔（+3%）；巴塞尔比率 14.12%"], src: s("BS2, IFRS 2025", SRC.ifrs) },
-  { k: ["Ponto de atenção", "Watch point", "关注点"], v: ["A BS2 Payments (ex-Adiq) tirou R$ 22,5 mi do lucro de 2025; sem ela, R$ 94,5 mi. O banco espera R$ 30–40 mi de sinergias em 2026", "BS2 Payments (ex-Adiq) took R$22.5M off 2025 net income; without it, R$94.5M. The bank expects R$30–40M of synergies in 2026", "BS2 Payments（原 Adiq）使 2025 年净利润减少 2250 万雷亚尔；剔除后为 9450 万。银行预计 2026 年协同效应 3000–4000 万雷亚尔"], src: s("BS2, IFRS 2025", SRC.ifrs) },
+  { k: ["Ponto de atenção", "Watch point", "关注点"], v: ["A BS2 Payments (ex-Adiq) tirou R$ 22,5 mi do lucro de 2025; sem ela, R$ 94,5 mi. No 1S26 o efeito caiu para −R$ 2,8 mi (−R$ 20,9 mi no 1S25)", "BS2 Payments (ex-Adiq) took R$22.5M off 2025 net income; without it, R$94.5M. In 1H26 the hit fell to −R$2.8M (−R$20.9M in 1H25)", "BS2 Payments（原 Adiq）使 2025 年净利润减少 2250 万雷亚尔；剔除后为 9450 万。2026 年上半年影响降至 −280 万（2025 年上半年为 −2090 万）"], src: s("BS2, H1 2026", SRC.h126) },
 ];
 export const BS2_RAILS: { d: string; t: L3; x: L3; src: Src }[] = [
   { d: "11/2023", t: ["BS2 Easy Pay", "BS2 Easy Pay", "BS2 Easy Pay"], x: ["Pagamentos e recebimentos internacionais em tempo real, 24×7, com contas em reais para não residentes; feito para fintechs de câmbio, e-commerce, marketplaces e carteiras", "Real-time international payments and receipts, 24×7, with BRL accounts for non-residents; built for FX fintechs, e-commerce, marketplaces and wallets", "实时跨境收付款，7×24 小时，为非居民提供雷亚尔账户；面向外汇金融科技、电商、平台和钱包"], src: s("PR Newswire", SRC.easy) },
@@ -216,6 +231,96 @@ export const FIT_GAPS: L3[] = [
   ["Pagamento em CNY: via ICBC/CIPS ou parceiro licenciado na China", "CNY payouts: via ICBC/CIPS or a licensed partner in China", "人民币付款：经工银/CIPS 或中国持牌合作方"],
   ["Quem faz o KYC do importador e do fornecedor chinês", "Who runs KYC on the importer and the Chinese supplier", "由谁负责进口商与中国供应商的 KYC"],
   ["Marketing conjunto na base do BS2 e regra de dono do cliente", "Joint marketing to BS2's base and a client-ownership rule", "在 BS2 客户群中联合营销及客户归属规则"],
+];
+
+// ========== TARGET MARKETS AND ICP: BS2 × NEXAPAY (checked against filings and NexaPay's pages, 12/2026) ==========
+/** The corridor has two sides: BS2's clients pay, NexaPay's merchants get paid (or the reverse for exporters). */
+export const CORRIDOR: { k: "bs2" | "nx"; who: L3; has: L3; src: Src[] }[] = [
+  { k: "bs2", who: ["Empresas domiciliadas no Brasil: PMEs e Corporate, com foco no middle market", "Brazil-domiciled companies: SMEs and Corporate, with a middle-market focus", "注册在巴西的企业：中小企业与大企业，重点是中型企业"], has: ["Crédito, câmbio, seguros e pagamentos. A Conta Internacional PJ é exclusiva para empresas domiciliadas no Brasil. Câmbio de R$ 49,2 bi no 1S26 (+52%).", "Credit, FX, insurance and payments. The international PJ account is only for companies domiciled in Brazil. FX volume R$49.2bn in 1H26 (+52%).", "提供信贷、外汇、保险与支付。国际企业账户仅限注册在巴西的企业开立。2026 年上半年外汇交易量 492 亿雷亚尔（+52%）。"], src: [s("BS2, H1 2026", SRC.h126), s("BS2, PJ account terms", SRC.pjTerms)] },
+  { k: "nx", who: ["Empresas asiáticas (sobretudo chinesas) que vendem ou operam no Brasil e na América Latina", "Asian (mostly Chinese) companies selling into or operating in Brazil and Latin America", "在巴西及拉美销售或经营的亚洲企业（以中国企业为主）"], has: ["Contas locais em nome do comerciante, links de pagamento, API Pix e liquidação de BRL para USD, com cadastro (KYB) da empresa no exterior. 200+ comerciantes e vendedores em 08/2026.", "Merchant-named local accounts, payment links, a Pix API and BRL-to-USD settlement, with KYB of the overseas company. 200+ merchants and sellers in 08/2026.", "提供商户同名本地账户、支付链接、Pix API 及雷亚尔兑美元结算，并对境外企业做 KYB。截至 2026 年 8 月有 200 多家商户与卖家。"], src: [s("NexaPay", SRC.nxNews), s("NexaPay", SRC.nxHome)] },
+];
+export const CORRIDOR_SO: L3 = ["Os clientes quase não se sobrepõem: são os dois lados do mesmo comércio. O BS2 atende quem paga no Brasil; a NexaPay atende quem vende da Ásia. Juntar os dois lados mantém o fluxo, o câmbio e o dado do documento dentro da parceria.", "The client bases barely overlap: they are the two sides of the same trade. BS2 serves the payer in Brazil; NexaPay serves the seller from Asia. Joining both sides keeps the flow, the FX and the document data inside the partnership.", "双方客户几乎不重叠，恰是同一笔贸易的两端：BS2 服务巴西的付款方，NexaPay 服务来自亚洲的卖方。把两端连起来，资金流、换汇和单据数据都留在合作体系内。"];
+
+/** Who does what, from NexaPay's compliance page. */
+export const ENTITIES: { n: string; where: L3; role: L3; src: Src }[] = [
+  { n: "NexaPay Pte. Ltd.", where: ["Singapura · UEN 202417570W", "Singapore · UEN 202417570W", "新加坡 · UEN 202417570W"], role: ["Marca, operação regional, tecnologia e propriedade intelectual", "Brand, regional operations, technology and IP", "品牌、区域运营、技术与知识产权"], src: s("NexaPay", SRC.nxComp) },
+  { n: "NexaPay Fintech LLC", where: ["Nova York · registro MSB no FinCEN", "New York · FinCEN MSB registration", "纽约 · FinCEN MSB 登记"], role: ["Contrato com comerciantes e liquidação; a BRL Wallet é um saldo contábil da NexaPay, não uma conta bancária", "Merchant contracts and settlement; the BRL Wallet is a NexaPay bookkeeping balance, not a bank account", "商户签约与结算；BRL Wallet 是 NexaPay 的记账余额，并非银行账户"], src: s("NexaPay", SRC.nxGuide) },
+  { n: "NexaPay Brasil Ltda.", where: ["Curitiba · CNPJ 55.767.457/0001-18", "Curitiba · CNPJ 55.767.457/0001-18", "库里蒂巴 · CNPJ 55.767.457/0001-18"], role: ["Tecnologia e operação locais; não é banco", "Local technology and operations; not a bank", "本地技术与运营；并非银行"], src: s("NexaPay", SRC.nxComp) },
+  { n: "Banco BS2 S.A.", where: ["Belo Horizonte · banco múltiplo autorizado pelo Banco Central", "Belo Horizonte · multiple bank authorized by the Central Bank", "贝洛奥里藏特 · 经巴西央行批准的综合性银行"], role: ["Investidor; interface de câmbio e infraestrutura central de cobrança e pagamento; não é o BaaS da NexaPay", "Investor; FX interface and core collection and payment infrastructure; not NexaPay's BaaS", "投资方；外汇界面及核心收付款基础设施；不是 NexaPay 的 BaaS"], src: s("NexaPay", SRC.nxComp) },
+  { n: "GOWD", where: ["Gowd Instituição de Pagamento Ltda. (Brasil)", "Gowd Instituição de Pagamento Ltda. (Brazil)", "Gowd Instituição de Pagamento Ltda.（巴西）"], role: ["Parceira de BaaS: contas locais e pagamentos dos produtos aplicáveis, sujeitos a aprovação", "BaaS partner: local accounts and payments for applicable products, subject to approval", "BaaS 合作方：为适用产品提供本地账户与支付，须经审批"], src: s("NexaPay", SRC.nxComp) },
+];
+export const ENTITY_NOTE: L3 = ["Um relatório de terceiros cita o Z.ro Bank como parceiro de BaaS; a página de compliance atual da NexaPay cita só a GOWD. Seguimos a página oficial.", "A third-party report names Z.ro Bank as a BaaS partner; NexaPay's current compliance page names only GOWD. We follow the official page.", "第三方报告称 Z.ro Bank 为 BaaS 合作方；NexaPay 现行合规页面只列出 GOWD。我们以官方页面为准。"];
+
+/** BS2, first half of 2026 (R$ millions unless noted). */
+export const BS2_H1: { l: L3; v: L3; sub: L3 }[] = [
+  { l: ["Lucro líquido", "Net income", "净利润"], v: ["R$ 46,7 mi", "R$46.7M", "4670 万雷亚尔"], sub: ["4,4× o 1S25 (R$ 10,6 mi)", "4.4× 1H25 (R$10.6M)", "为 2025 年上半年的 4.4 倍（1060 万）"] },
+  { l: ["Volume de câmbio", "FX volume", "外汇交易量"], v: ["R$ 49,2 bi", "R$49.2bn", "492 亿雷亚尔"], sub: ["+52% sobre o 1S25", "+52% on 1H25", "较 2025 年上半年 +52%"] },
+  { l: ["Carteira de crédito", "Credit book", "信贷余额"], v: ["R$ 2,5 bi", "R$2.5bn", "25 亿雷亚尔"], sub: ["estável desde dez/25", "flat since Dec/25", "与 2025 年 12 月持平"] },
+  { l: ["Captação", "Funding", "资金来源"], v: ["R$ 7,8 bi", "R$7.8bn", "78 亿雷亚尔"], sub: ["+24% desde dez/25", "+24% since Dec/25", "较 2025 年 12 月 +24%"] },
+  { l: ["Patrimônio líquido", "Equity", "净资产"], v: ["R$ 1.037,9 mi", "R$1,037.9M", "10.379 亿雷亚尔"], sub: ["aumento de capital de R$ 103 mi em 05/2026, homologado em 07/2026", "R$103M capital increase in 05/2026, approved by the BCB in 07/2026", "2026 年 5 月增资 1.03 亿，7 月获央行批准"] },
+  { l: ["Índice de Basileia", "Basel ratio", "巴塞尔比率"], v: ["13,98%", "13.98%", "13.98%"], sub: ["14,12% em dez/25", "14.12% in Dec/25", "2025 年 12 月为 14.12%"] },
+];
+/** Credit book by sector at 30/06/2026, R$ millions (note 10c of the 1H26 statements). */
+export const BS2_CREDIT: { l: L3; v: number }[] = [
+  { l: ["Comércio varejista", "Retail", "零售"], v: 462.3 },
+  { l: ["Imobiliário", "Real estate", "房地产"], v: 378.3 },
+  { l: ["Serviços", "Services", "服务业"], v: 373.6 },
+  { l: ["Indústria", "Industry", "工业"], v: 350.7 },
+  { l: ["Agronegócio", "Agribusiness", "农业"], v: 274.3 },
+  { l: ["Fincorp", "Fincorp", "金融公司"], v: 213.1 },
+  { l: ["Infraestrutura", "Infrastructure", "基础设施"], v: 206.4 },
+  { l: ["Mineração", "Mining", "采矿"], v: 101.6 },
+  { l: ["Transporte", "Transport", "运输"], v: 83.2 },
+  { l: ["Administração pública", "Public sector", "公共部门"], v: 41.6 },
+  { l: ["Instituições financeiras", "Financial institutions", "金融机构"], v: 38.2 },
+  { l: ["Pessoa física", "Individuals", "个人"], v: 25.1 },
+];
+export const BS2_CREDIT_NOTE: L3 = ["Por produto: capital de giro R$ 1,17 bi (46%); financiamento de exportação, importação e ACC R$ 210 mi (+28% em seis meses); risco sacado R$ 76 mi.", "By product: working capital R$1.17bn (46%); export, import and ACC finance R$210M (+28% in six months); supply-chain finance (risco sacado) R$76M.", "按产品：流动资金贷款 11.7 亿雷亚尔（46%）；进出口及 ACC 融资 2.1 亿（半年 +28%）；供应链融资（risco sacado）7600 万。"];
+
+/** BS2's target clients and what each means for NexaPay. */
+export const BS2_ICP: { seg: L3; ev: L3; nx: L3; src: Src[] }[] = [
+  { seg: ["Importadores e exportadores", "Importers and exporters", "进出口企业"], ev: ["Câmbio de R$ 49,2 bi no 1S26 (+52%); financiamento de comércio exterior de R$ 210 mi (+28%); Conta Internacional PJ só para empresas do Brasil", "FX volume R$49.2bn in 1H26 (+52%); trade finance R$210M (+28%); international PJ account only for Brazilian companies", "2026 年上半年外汇 492 亿（+52%）；贸易融资 2.1 亿（+28%）；国际企业账户仅限巴西企业"], nx: ["São o lado pagador do corredor; a NexaPay traz o fornecedor chinês, o pagamento em CNY e o documento checado", "They are the payer side of the corridor; NexaPay brings the Chinese supplier, the CNY payout and the checked documents", "他们是通道的付款方；NexaPay 带来中国供应商、人民币付款与已核验单据"], src: [s("BS2, H1 2026", SRC.h126), s("BS2, PJ account terms", SRC.pjTerms)] },
+  { seg: ["Capital de giro e cadeia de fornecimento", "Working capital and supply chain", "流动资金与供应链"], ev: ["Capital de giro é 46% da carteira (R$ 1,17 bi); risco sacado R$ 76 mi", "Working capital is 46% of the book (R$1.17bn); supply-chain finance R$76M", "流动资金贷款占 46%（11.7 亿）；供应链融资 7600 万"], nx: ["Pedido, fatura e B/L checados na NexaPay podem embasar crédito do BS2 ao importador mais tarde", "Orders, invoices and B/Ls checked in NexaPay can later back BS2 credit to the importer", "在 NexaPay 核验的订单、发票和提单，日后可支持 BS2 向进口商放贷"], src: [s("BS2, H1 2026", SRC.h126)] },
+  { seg: ["Plataformas, fintechs e BaaS", "Platforms, fintechs and BaaS", "平台、金融科技与 BaaS"], ev: ["Operação inclui BaaS; a BS2 Payments (ex-Adiq) processou R$ 16,4 bi em 2025; Easy Pay para fintechs de câmbio, marketplaces e carteiras", "Operations include BaaS; BS2 Payments (ex-Adiq) processed R$16.4bn in 2025; Easy Pay for FX fintechs, marketplaces and wallets", "业务包括 BaaS；BS2 Payments（原 Adiq）2025 年处理 164 亿雷亚尔；Easy Pay 面向外汇金融科技、平台和钱包"], nx: ["A própria NexaPay é esse tipo de parceiro; base para white-label e para levar plataformas asiáticas ao BS2", "NexaPay is itself this kind of partner; a base for white-label and for bringing Asian platforms to BS2", "NexaPay 本身就是这类合作方；可作为白标基础，并把亚洲平台引入 BS2"], src: [s("BS2, H1 2026", SRC.h126), s("BS2 Payments, 2025", SRC.pay25), s("PR Newswire", SRC.easy)] },
+  { seg: ["Setores da carteira", "Sectors in the book", "信贷行业分布"], ev: ["Varejo (R$ 462 mi), imobiliário, serviços, indústria e agronegócio (R$ 274 mi, 11%)", "Retail (R$462M), real estate, services, industry and agribusiness (R$274M, 11%)", "零售（4.62 亿）、房地产、服务业、工业与农业（2.74 亿，11%）"], nx: ["Varejo, indústria e agro também lideram o radar: prospectar junto nesses setores", "Retail, industry and agro also lead the radar: prospect jointly in those sectors", "零售、工业与农业也是雷达中的重点行业：在这些行业联合拓客"], src: [s("BS2, H1 2026", SRC.h126)] },
+];
+
+/** NexaPay's client archetypes, from its product pages. */
+export const NX_ICP: { k: string; t: L3; who: L3; how: L3; src: Src[] }[] = [
+  { k: "A", t: ["Vendedores de marketplace", "Marketplace sellers", "电商平台卖家"], who: ["Vendedores e marcas internacionais em marketplaces brasileiros (a página cita Mercado Livre, Shopee, TikTok Shop e TEMU como cenários, sem parceria oficial; Amazon ainda não está aberta)", "International sellers and brands on Brazilian marketplaces (the page names Mercado Livre, Shopee, TikTok Shop and TEMU as scenarios, not official partnerships; Amazon is not open yet)", "在巴西电商平台经营的跨境卖家和品牌（页面以 Mercado Livre、Shopee、TikTok Shop、TEMU 为场景示例，并非官方合作；Amazon 尚未开放）"], how: ["Conta local em nome do vendedor (CNPJ, ou CPF para pessoa física); Pix e TED; BRL para USD em geral em T+1; até R$ 250 mil por transação, sujeito a análise", "Local account in the seller's name (CNPJ, or CPF for individuals); Pix and TED; BRL to USD, usually T+1; up to R$250,000 per transaction, subject to review", "卖家同名本地账户（CNPJ，个人可用 CPF）；Pix 与 TED；雷亚尔兑美元，通常 T+1；单笔最高 25 万雷亚尔，以审核为准"], src: [s("NexaPay", SRC.nxMkt)] },
+  { k: "B", t: ["Comércio direto e B2B", "Direct and B2B trade", "直销与 B2B 贸易"], who: ["Tradings, feiras, sites próprios e venda por redes sociais, sem empresa no Brasil", "Traders, trade fairs, own websites and social selling, with no company in Brazil", "贸易商、展会、独立站与社交电商，在巴西无公司实体"], how: ["Links de pagamento por Pix QR, chave Pix ou TED, enviados por WhatsApp, TikTok ou e-mail; saldo na BRL Wallet", "Payment links by Pix QR, Pix key or TED, sent over WhatsApp, TikTok or email; balance in the BRL Wallet", "通过 WhatsApp、TikTok 或邮件发送 Pix 二维码、Pix 密钥或 TED 支付链接；余额计入 BRL Wallet"], src: [s("NexaPay", SRC.nxTrade), s("NexaPay", SRC.nxLinks)] },
+  { k: "C", t: ["Plataformas e apps", "Platforms and apps", "平台与应用"], who: ["Plataformas, apps e sites que cobram consumidores ou empresas na região", "Platforms, apps and websites that charge consumers or businesses in the region", "向区域内消费者或企业收款的平台、应用和网站"], how: ["Pix QR e Pix Automático por API; API de pagamentos locais no Brasil, Argentina, Peru, Colômbia e Bolívia (fora do Brasil, liquidação em USD)", "Pix QR and Pix Automático by API; a local payments API in Brazil, Argentina, Peru, Colombia and Bolivia (settled in USD outside Brazil)", "通过 API 接入 Pix 二维码与 Pix Automático；本地支付 API 覆盖巴西、阿根廷、秘鲁、哥伦比亚和玻利维亚（巴西以外以美元结算）"], src: [s("NexaPay", SRC.nxPix), s("NexaPay", SRC.nxLocal)] },
+  { k: "D", t: ["Prestadores de serviço", "Service providers", "服务商"], who: ["Logística, armazenagem, publicidade e outros serviços para quem vende no Brasil", "Logistics, warehousing, advertising and other services for those selling into Brazil", "为对巴销售企业提供物流、仓储、广告等服务的公司"], how: ["Links de pagamento para faturas de serviço; pedido como PSP sujeito a qualificação", "Payment links for service invoices; PSP applications subject to qualification", "以支付链接收取服务账单；申请成为 PSP 须符合资质要求"], src: [s("NexaPay", SRC.nxLinks), s("NexaPay", SRC.nxStart)] },
+];
+export const NX_GEO: L3 = ["Brasil primeiro; contas na Argentina (CUIT, em ARS); API e links no Peru, Colômbia e Bolívia; o resto da América Latina está nos planos. Escala: 100+ comerciantes em 30/06 (páginas de produto) e 200+ em 08/2026 (página inicial), datas diferentes e não um conflito.", "Brazil first; accounts in Argentina (CUIT, in ARS); API and links in Peru, Colombia and Bolivia; the rest of Latin America is planned. Scale: 100+ merchants on June 30 (product pages) and 200+ in 08/2026 (home page): two dates, not a conflict.", "以巴西为先；阿根廷账户（CUIT，阿根廷比索）；秘鲁、哥伦比亚和玻利维亚提供 API 与链接；计划拓展拉美其他市场。规模：产品页显示 6 月 30 日 100 多家商户，首页显示 2026 年 8 月 200 多家，时间不同，并不矛盾。"];
+
+/** Side-by-side ICP comparison. */
+export const ICP_MATRIX: { k: L3; bs2: L3; nx: L3; so: L3 }[] = [
+  { k: ["Onde o cliente está", "Where the client is", "客户所在地"], bs2: ["No Brasil (exigência da Conta Internacional PJ)", "In Brazil (required for the international PJ account)", "巴西（国际企业账户的要求）"], nx: ["Na Ásia, vendendo para o Brasil e a região", "In Asia, selling into Brazil and the region", "亚洲，对巴西及区域销售"], so: ["Lados opostos do mesmo pagamento", "Opposite sides of the same payment", "同一笔付款的两端"] },
+  { k: ["Porte", "Size", "规模"], bs2: ["PMEs e Corporate; middle market de R$ 1–50 mi/ano", "SMEs and Corporate; middle market of R$1–50M a year", "中小企业与大企业；年营收 100 万–5000 万雷亚尔的中型企业"], nx: ["Do vendedor de marketplace (até R$ 250 mil por transação) à trading e à plataforma", "From the marketplace seller (up to R$250k per transaction) to traders and platforms", "从电商卖家（单笔最高 25 万雷亚尔）到贸易商和平台"], so: ["O importador do radar cabe no middle market do BS2", "The radar's importers fit BS2's middle market", "雷达中的进口商符合 BS2 的中型企业定位"] },
+  { k: ["Produto", "Product", "产品"], bs2: ["Crédito, câmbio, seguros, pagamentos; Easy Pay; API Pix QR", "Credit, FX, insurance, payments; Easy Pay; Pix QR API", "信贷、外汇、保险、支付；Easy Pay；Pix 二维码 API"], nx: ["Contas locais, links, API Pix, liquidação BRL→USD", "Local accounts, links, Pix API, BRL→USD settlement", "本地账户、支付链接、Pix API、雷亚尔兑美元结算"], so: ["Front-end NexaPay sobre os trilhos do BS2", "NexaPay front end on BS2's rails", "NexaPay 前端 + BS2 通道"] },
+  { k: ["Cadastro", "Onboarding", "开户"], bs2: ["KYC bancário de empresa brasileira; abertura a critério do banco", "Bank KYC of a Brazilian company; opening at the bank's discretion", "对巴西企业做银行级 KYC；开户由银行决定"], nx: ["KYB da empresa no exterior; conta em nome próprio sujeita a aprovação", "KYB of the overseas company; own-name account subject to approval", "对境外企业做 KYB；同名账户须经审批"], so: ["Definir quem faz KYC de cada lado", "Agree who runs KYC on each side", "明确双方各自负责的 KYC"] },
+  { k: ["Canal e idioma", "Channel and language", "渠道与语言"], bs2: ["Gerentes, agentes e portal de parceiros de câmbio; português", "Relationship managers, agents and the FX partner portal; Portuguese", "客户经理、代理及外汇合作伙伴门户；葡萄牙语"], nx: ["Digital, em chinês, inglês e português", "Digital, in Chinese, English and Portuguese", "数字化，中英葡三语"], so: ["Marketing conjunto: o BS2 no Brasil, a NexaPay na Ásia", "Joint marketing: BS2 in Brazil, NexaPay in Asia", "联合营销：BS2 负责巴西，NexaPay 负责亚洲"] },
+  { k: ["Geografia", "Geography", "地域"], bs2: ["Brasil, com unidade em Cayman", "Brazil, with a Cayman unit", "巴西，并设开曼业务单元"], nx: ["Brasil, Argentina, Peru, Colômbia, Bolívia", "Brazil, Argentina, Peru, Colombia, Bolivia", "巴西、阿根廷、秘鲁、哥伦比亚、玻利维亚"], so: ["A NexaPay leva o BS2 a clientes asiáticos na região", "NexaPay takes BS2 to Asian clients across the region", "NexaPay 帮助 BS2 触达区域内的亚洲客户"] },
+];
+export const ICP_SYNERGY: L3[] = [
+  ["Começar onde os dois lados se encontram: importadores do radar que pagam a China e que já são, ou podem ser, clientes de câmbio do BS2.", "Start where both sides meet: radar importers that pay China and already are, or could be, BS2 FX clients.", "从双方交汇处起步：雷达中向中国付款、且已是或可成为 BS2 外汇客户的进口商。"],
+  ["Oferecer aos comerciantes asiáticos da NexaPay o acesso aos compradores brasileiros do BS2, e vice-versa.", "Offer NexaPay's Asian merchants access to BS2's Brazilian buyers, and the reverse.", "让 NexaPay 的亚洲商户接触 BS2 的巴西买家，反之亦然。"],
+  ["O financiamento de comércio exterior do BS2 cresceu 28% em seis meses; documentos checados na NexaPay podem alimentar esse crédito.", "BS2's trade finance grew 28% in six months; documents checked in NexaPay can feed that credit.", "BS2 的贸易融资半年增长 28%；在 NexaPay 核验的单据可为此类信贷提供支撑。"],
+];
+
+/** What we checked in the external research report. ok = confirmed; diff = differs from the primary source; nf = not found. */
+export const REPORT_CHECK: { c: L3; st: "ok" | "diff" | "nf"; n: L3; src: Src[] }[] = [
+  { c: ["Números do BS2 no 1S26", "BS2's 1H26 figures", "BS2 2026 年上半年数据"], st: "ok", n: ["Lucro, patrimônio, Basileia e aumento de capital conferem com as demonstrações", "Net income, equity, Basel ratio and capital increase match the statements", "净利润、净资产、巴塞尔比率与增资均与财报一致"], src: [s("BS2, H1 2026", SRC.h126)] },
+  { c: ["BS2 Payments: R$ 16,4 bi em 2025", "BS2 Payments: R$16.4bn in 2025", "BS2 Payments：2025 年 164 亿雷亚尔"], st: "ok", n: ["Volume processado conforme as demonstrações de 2025", "Processed volume as per the 2025 statements", "与 2025 年财报中的处理量一致"], src: [s("BS2 Payments, 2025", SRC.pay25)] },
+  { c: ["Conta Internacional PJ só para empresas do Brasil", "International PJ account only for Brazilian companies", "国际企业账户仅限巴西企业"], st: "ok", n: ["Cláusula 1.2 dos termos", "Clause 1.2 of the terms", "条款第 1.2 条"], src: [s("BS2, PJ account terms", SRC.pjTerms)] },
+  { c: ["Limite de R$ 250 mil; Amazon não aberta", "R$250k cap; Amazon not open", "25 万雷亚尔上限；Amazon 未开放"], st: "ok", n: ["Na página de coleta em marketplaces do Brasil", "On the Brazil marketplace collections page", "见巴西电商平台收款页面"], src: [s("NexaPay", SRC.nxMkt)] },
+  { c: ["Selo Pró-Ética da CGU", "CGU Pró-Ética seal", "联邦审计署 Pró-Ética 认证"], st: "ok", n: ["Citado no relatório anual de compliance 2025 do BS2", "Cited in BS2's 2025 annual compliance report", "见 BS2 2025 年度合规报告"], src: [s("BS2, compliance 2025", SRC.cmp25)] },
+  { c: ["Faixas PME / Middle Market / Corporate", "SME / Middle Market / Corporate bands", "中小企业/中型企业/大企业分层"], st: "diff", n: ["O relatório do 1S26 cita dois segmentos, PMEs e Corporate; o middle market vem de entrevista do CEO em 2024", "The 1H26 report names two segments, SMEs and Corporate; the middle market comes from a 2024 CEO interview", "2026 年上半年报告只列出中小企业与大企业两类；中型企业说法来自 CEO 2024 年采访"], src: [s("BS2, H1 2026", SRC.h126), s("Bloomberg Línea", SRC.ceo)] },
+  { c: ["Z.ro Bank como BaaS", "Z.ro Bank as BaaS", "Z.ro Bank 为 BaaS"], st: "diff", n: ["A página de compliance da NexaPay cita só a GOWD", "NexaPay's compliance page names only GOWD", "NexaPay 合规页面只列出 GOWD"], src: [s("NexaPay", SRC.nxComp)] },
+  { c: ["Fundadores", "Founders", "创始人"], st: "diff", n: ["Um cofundador citado no relatório não aparece no site; o site lista Wei Duan (CEO) e Lu Zhao (compliance e risco)", "A co-founder named in the report is not on the site; the site lists Wei Duan (CEO) and Lu Zhao (compliance and risk)", "报告提及的一位联合创始人未出现在官网；官网列出 Wei Duan（CEO）和 Lu Zhao（合规与风控）"], src: [s("NexaPay", SRC.nxHome)] },
+  { c: ["Cadastro sem KYC", "Onboarding without KYC", "无需 KYC 开户"], st: "diff", n: ["As páginas da NexaPay exigem KYB da empresa e aprovação da conta", "NexaPay's pages require KYB of the company and account approval", "NexaPay 页面要求对企业做 KYB 并审批账户"], src: [s("NexaPay", SRC.nxStart)] },
+  { c: ["Polo de agro em Goiânia; app RayPay; artigo da Kitei", "Goiânia agro hub; RayPay app; Kitei article", "戈亚尼亚农业中心；RayPay 应用；Kitei 文章"], st: "nf", n: ["Não encontramos fonte primária; fica fora da página", "No primary source found; left off the page", "未找到一手来源，未写入本页"], src: [] },
 ];
 
 export interface PModel { k: string; t: L3; d: L3; effort: L3; time: L3; share: [number, number]; split: number; note: L3; src?: Src }
@@ -329,7 +434,9 @@ export const RISKS: { t: L3; p: 1 | 2 | 3; i: 1 | 2 | 3; m: L3 }[] = [
   { t: ["Dependência de um banco só", "Dependence on a single bank", "依赖单一银行"], p: 3, i: 2, m: ["Segundo banco até o mês 12; autorização própria.", "A second bank by month 12; our own authorization.", "第 12 个月前引入第二家银行；申请自有牌照。"] },
   { t: ["Lavagem de dinheiro via comércio e sanções", "Trade-based money laundering and sanctions", "贸易洗钱与制裁"], p: 2, i: 3, m: ["Fatura e B/L em todo pagamento, triagem dos beneficiários chineses, PLD do banco.", "Invoice and B/L on every payment, screening of Chinese beneficiaries, the bank's AML.", "每笔付款核验发票与提单，筛查中国收款人，配合银行反洗钱。"] },
   { t: ["Guerra de preço (XTransfer, Airwallex)", "Price war (XTransfer, Airwallex)", "价格战（XTransfer、Airwallex）"], p: 2, i: 2, m: ["Competir em serviço e velocidade em CNY; valor extra com escrow e crédito.", "Compete on service and CNY speed; extra value with escrow and credit.", "以服务和人民币到账速度竞争；以托管与融资增加价值。"] },
-  { t: ["Pressão financeira no BS2 (BS2 Payments em 2025)", "Financial strain at BS2 (BS2 Payments in 2025)", "BS2 财务压力（2025 年 BS2 Payments 拖累）"], p: 1, i: 2, m: ["Acompanhar os balanços; Basileia de 14,12% hoje é confortável.", "Follow the quarterly results; a 14.12% Basel ratio is comfortable today.", "跟踪季度财报；当前 14.12% 的巴塞尔比率较为稳健。"] },
+  { t: ["Pressão financeira no BS2 (BS2 Payments)", "Financial strain at BS2 (BS2 Payments)", "BS2 财务压力（BS2 Payments 拖累）"], p: 1, i: 2, m: ["Acompanhar os balanços: no 1S26, lucro de R$ 46,7 mi, aumento de capital de R$ 103 mi e Basileia de 13,98%; o efeito da BS2 Payments caiu 86%.", "Follow the results: in 1H26, net income R$46.7M, a R$103M capital increase and a 13.98% Basel ratio; the BS2 Payments hit fell 86%.", "跟踪财报：2026 年上半年净利润 4670 万雷亚尔、增资 1.03 亿雷亚尔、巴塞尔比率 13.98%；BS2 Payments 的拖累下降 86%。"] },
+  { t: ["Escrutínio de PLD sobre o banco parceiro", "AML scrutiny of the partner bank", "合作银行面临反洗钱审查"], p: 1, i: 3, m: ["Em 08/2024 (Operação Concierge), a imprensa, citando a Reuters, noticiou que a PF apurava contas de duas fintechs sem autorização hospedadas no BS2 (então Bonsucesso) e no Rendimento; o BS2 disse fornecer todas as informações pedidas. O banco tem o selo Pró-Ética da CGU. Manter o KYB e a checagem de documentos da NexaPay e perguntar ao BS2 sobre o desfecho e os controles.", "In 08/2024 (Operação Concierge) the press, citing Reuters, reported that the Federal Police were looking at accounts that two unauthorized fintechs held at BS2 (then Bonsucesso) and Rendimento; BS2 said it was providing all the information requested. The bank holds the CGU Pró-Ética seal. Keep NexaPay's own KYB and document checks, and ask BS2 about the outcome and its controls.", "2024 年 8 月（Concierge 行动），媒体援引路透社报道，联邦警察调查两家未获授权的金融科技公司在 BS2（时称 Bonsucesso）和 Rendimento 开立的账户；BS2 表示正在提供所需的全部信息。该行持有巴西联邦审计署 Pró-Ética 认证。NexaPay 坚持自身的 KYB 与单据审核，并向 BS2 了解调查结果及其内控。"] },
+  { t: ["NexaPay ainda é jovem", "NexaPay is still young", "NexaPay 仍处早期"], p: 2, i: 2, m: ["Receita recorrente só desde 03/2026; mostrar números do piloto e usar a credibilidade do BS2 sem prometer garantia do banco.", "Recurring revenue only since 03/2026; show pilot numbers and use BS2's credibility without promising a bank guarantee.", "自 2026 年 3 月起才有持续收入；展示试点数据，借助 BS2 的信誉，但不承诺银行担保。"] },
   { t: ["Cliente achar que o banco garante a NexaPay", "Clients assuming the bank guarantees NexaPay", "客户误以为银行为 NexaPay 担保"], p: 2, i: 2, m: ["Comunicar o investimento com a mesma ressalva do site: não é garantia de fundos, contas ou resultados.", "Present the investment with the site's own caveat: it is no guarantee of funds, accounts or outcomes.", "宣传投资时沿用官网说明：不构成对资金、账户或结果的担保。"] },
   { t: ["Volatilidade do câmbio e liquidez em CNY", "FX volatility and CNY liquidity", "汇率波动与人民币流动性"], p: 2, i: 2, m: ["Cotação travada por pouco tempo; linhas de liquidez com o parceiro na China.", "Short quote locks; liquidity lines with the partner in China.", "短时锁定报价；与中国合作方建立流动性额度。"] },
 ];
@@ -370,9 +477,16 @@ export function gtmBrief(sum = radarSummary()) {
     "Regulation (Res. BCB 561): " + REG.map((r) => t(r.t) + ": " + t(r.d)).join(" | ") + " Our reading: " + t(REG_READING),
     "Banco BS2: " + BS2_PROFILE.map((r) => t(r.k) + ": " + (typeof r.v === "string" ? r.v : t(r.v))).join("; "),
     "BS2 cross-border rails: " + BS2_RAILS.map((r) => r.d + " " + t(r.t) + ": " + t(r.x)).join("; "),
+    "Target markets: " + CORRIDOR.map((c) => (c.k === "bs2" ? "BS2 serves " : "NexaPay serves ") + t(c.who) + " — " + t(c.has)).join(" | ") + " So: " + t(CORRIDOR_SO),
+    "Entities and partners: " + ENTITIES.map((e) => e.n + " (" + t(e.where) + "): " + t(e.role)).join("; ") + ". " + t(ENTITY_NOTE),
+    "BS2 1H2026: " + BS2_H1.map((x) => t(x.l) + " " + t(x.v) + " (" + t(x.sub) + ")").join("; ") + ". Credit by sector (R$M, 30/06/2026): " + BS2_CREDIT.map((x) => t(x.l) + " " + x.v).join(", ") + ". " + t(BS2_CREDIT_NOTE),
+    "BS2 ICP: " + BS2_ICP.map((x) => t(x.seg) + ": " + t(x.ev) + " → for NexaPay: " + t(x.nx)).join(" | "),
+    "NexaPay ICP: " + NX_ICP.map((x) => x.k + ") " + t(x.t) + ": " + t(x.who) + "; how: " + t(x.how)).join(" | ") + " " + t(NX_GEO),
+    "ICP comparison (BS2 | NexaPay | so): " + ICP_MATRIX.map((x) => t(x.k) + ": " + t(x.bs2) + " | " + t(x.nx) + " | " + t(x.so)).join("; ") + ". Synergies: " + ICP_SYNERGY.map(t).join(" "),
+    "External research report check: " + REPORT_CHECK.map((x) => t(x.c) + " = " + (x.st === "ok" ? "confirmed" : x.st === "diff" ? "differs" : "not found") + " (" + t(x.n) + ")").join("; "),
     "Ways to extend the partnership (NexaPay share of spread is our assumption): " + MODELS.map((m) => t(m.t) + " — " + t(m.d) + " effort " + t(m.effort) + ", time " + t(m.time) + ", share " + m.share.join("-") + "%").join(" | "),
     "Competitors: " + COMP.map((c) => c.n + ": " + t(c.d)).join(" | "),
-    "Risks: " + RISKS.map((r) => t(r.t)).join("; "),
+    "Risks: " + RISKS.map((r) => t(r.t) + " (" + t(r.m) + ")").join("; "),
     "Radar now: " + sum.n + " accounts (" + sum.exp + " exporters), potential R$ " + Math.round(sum.rev / 1e6) + "M/yr, weighted pipeline R$ " + Math.round(sum.w / 1e6) + "M/yr at take rate " + takeRate() + "% and USD/BRL " + usdBrl() + ".",
     "Top pilot candidates (core importers by fit): " + sum.pilots.map(top).join("; "),
   ].join("\n");
