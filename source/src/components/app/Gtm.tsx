@@ -1,5 +1,5 @@
 import React from "react";
-import { ArrowRight, Calculator, CircleHelp, Copy, Download, ExternalLink, Flag, Handshake, KeyRound, Landmark, Lightbulb, ListChecks, Megaphone, MessageSquare, Pencil, Reply, Rocket, Scale, Sparkles, StickyNote, Swords, Target, Trash2, TriangleAlert, Upload, Users } from "lucide-react";
+import { ArrowRight, BadgeCheck, Calculator, CircleHelp, Copy, Download, ExternalLink, Flag, Handshake, KeyRound, Landmark, Lightbulb, ListChecks, Megaphone, MessageSquare, Pencil, Quote, Reply, Rocket, Scale, Sparkles, StickyNote, Swords, Target, Trash2, TriangleAlert, Upload, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { T, TA, loc, num, pct, when, type L3 } from "@/lib/i18n";
 import { go, setUI, toast, useApp } from "@/lib/store";
@@ -7,7 +7,7 @@ import { LANG_NAME, aiErr, aiReady, callClaude, mdLite, useAi } from "@/lib/clau
 import { CHINA_IMPORTS_BN, CHINA_IMPORTS_SRC, TIERS, fit, revBrl, sectorBy, takeRate, usdBrl, type TierK } from "@/lib/radar";
 import { copyText, deliver } from "@/lib/files";
 import {
-  BS2_LOGO, BS2_PROFILE, BS2_RAILS, CHANNELS, COMP, DD, FIT_BS2, FIT_GAPS, FIT_NX, INSIGHTS, KPIS, LVL, MODELS, MODEL_NOTE, MODEL_RECO, PATHS, PATH_NOTE, PLAN, PLAN_NOTE,
+  BS2_LOGO, BS2_PROFILE, BS2_RAILS, CHANNELS, COMP, DD, DEAL, FIT_BS2, FIT_GAPS, FIT_NX, INSIGHTS, KPIS, LVL, MODELS, MODEL_NOTE, MODEL_RECO, NX_PATH, PATHS, PATH_NOTE, PLAN, PLAN_NOTE, QUOTES,
   RECO, REG, REG_READING, REG_SRC, RISKS, SECS, SRC, econ, econDefaults, gtmBrief, loadEcon, radarSummary, radarVolume, saveEcon, secL, type Econ, type SecK, type Src,
 } from "@/lib/gtm";
 import {
@@ -62,7 +62,7 @@ function Rng({ label, value, min, max, step, onChange, fmt, hint }: { label: str
 }
 
 const NAVS: [string, L3][] = [
-  ["g-thesis", ["Tese", "Thesis", "论点"]], ["g-market", ["Mercado", "Market", "市场"]], ["g-reg", ["Regulação", "Regulation", "监管"]], ["g-bs2", ["Estudo BS2", "BS2 study", "BS2 研究"]],
+  ["g-thesis", ["Tese", "Thesis", "论点"]], ["g-market", ["Mercado", "Market", "市场"]], ["g-reg", ["Regulação", "Regulation", "监管"]], ["g-bs2", ["Parceria BS2", "BS2 partnership", "BS2 合作"]],
   ["g-models", ["Modelos", "Models", "模式"]], ["g-econ", ["Economia", "Economics", "测算"]], ["g-plan", ["Plano", "Plan", "计划"]], ["g-channels", ["Canais", "Channels", "渠道"]],
   ["g-comp", ["Concorrência", "Competition", "竞争"]], ["g-risks", ["Riscos", "Risks", "风险"]], ["g-kpis", ["KPIs", "KPIs", "KPI"]], ["g-board", ["Quadro dos gestores", "Managers' board", "管理层看板"]],
 ];
@@ -79,7 +79,7 @@ export default function Gtm() {
   return (
     <div className="animate-rise">
       <PageHead listen="p-gtm" title={T("Estratégia GTM: conquistar o Brasil", "GTM Strategy: winning Brazil", "GTM 策略：拿下巴西市场")}
-        sub={T("Tese, dados, regulação, o estudo de parceria com o Banco BS2 e o plano de entrada, com espaço para os gestores comentarem e decidirem.", "Thesis, data, regulation, the partnership study with Banco BS2 and the entry plan, with room for managers to comment and decide.", "核心论点、数据、监管、与 Banco BS2 的合作研究及进入计划，并为管理层预留评论与决策空间。")}
+        sub={T("Tese, dados, regulação, a parceria com o Banco BS2, nosso investidor, e o plano de crescimento, com espaço para os gestores comentarem e decidirem.", "Thesis, data, regulation, the partnership with Banco BS2, our investor, and the growth plan, with room for managers to comment and decide.", "核心论点、数据、监管、与投资方 Banco BS2 的合作以及增长计划，并为管理层预留评论与决策空间。")}
         right={<Btn v="brand" onClick={() => scrollTo("g-board")}><MessageSquare className="h-4 w-4" />{T("Quadro dos gestores", "Managers' board", "管理层看板")}{open > 0 && <span className="rounded-full bg-ink px-1.5 text-[11.5px] text-bg">{num(open)}</span>}</Btn>} />
 
       {/* Partnership header: NexaPay × Banco BS2 */}
@@ -89,14 +89,18 @@ export default function Gtm() {
           <div className="flex items-center gap-3" data-testid="gtm-logos">
             <div className="flex items-center gap-2.5"><Logo className="h-12 w-12 rounded-[12px] text-[26px]" /><div><div className="font-display text-[20px] font-extrabold leading-none">NexaPay</div><div className="mt-1 text-[12px] text-ink3">Trading Wallet</div></div></div>
             <span className="px-1 text-[24px] font-light text-ink3" aria-hidden>×</span>
-            <div className="flex items-center gap-2.5"><img src={BS2_LOGO} alt="Banco BS2" width={48} height={48} className="h-12 w-12 rounded-[12px] ring-1 ring-line" /><div><div className="font-display text-[20px] font-extrabold leading-none">Banco BS2</div><div className="mt-1 text-[12px] text-ink3">Belo Horizonte · MG</div></div></div>
+            <div className="flex items-center gap-2.5"><img src={BS2_LOGO} alt="Banco BS2" width={48} height={48} className="h-12 w-12 rounded-[12px] ring-1 ring-line" /><div><div className="font-display text-[20px] font-extrabold leading-none">Banco BS2</div><div className="mt-1 text-[12px] text-ink3">{T("Investidor e parceiro de câmbio", "Investor and FX partner", "投资方及外汇合作伙伴")}</div></div></div>
           </div>
-          <div className="flex flex-wrap items-center gap-2"><Chip tone="warn">{T("Estudo de parceria · rascunho interno", "Partnership study · internal draft", "合作研究 · 内部草案")}</Chip><Chip tone="mute">{T("atualizado em dez/2026", "updated Dec 2026", "2026 年 12 月更新")}</Chip></div>
+          <div className="flex flex-wrap items-center gap-2" data-testid="gtm-status"><Chip tone="ok"><BadgeCheck className="mr-1 inline h-3.5 w-3.5" />{T("Parceria ativa · investimento estratégico", "Active partnership · strategic investment", "合作已落地 · 战略投资")}</Chip><Chip tone="mute">{T("anunciada em 07/10/2026", "announced 7 Oct 2026", "2026 年 10 月 7 日公布")}</Chip><Chip tone="mute">{T("plano atualizado em dez/2026", "plan updated Dec 2026", "计划更新于 2026 年 12 月")}</Chip></div>
         </div>
-        <p className="relative mt-3 max-w-[96ch] text-[13px] leading-relaxed text-ink2" data-testid="gtm-disclaimer">{T(
-          "Estudo interno da NexaPay. Não existe acordo com o Banco BS2, e o banco não revisou nem endossa este material. Os logos são marcas de seus donos e aparecem só para identificar as empresas. Fatos têm fonte; números marcados como hipótese são nossos.",
-          "NexaPay internal study. No agreement with Banco BS2 exists, and the bank has not reviewed or endorsed this material. Logos are trademarks of their owners and appear only to identify the companies. Facts carry a source; numbers marked as assumptions are ours.",
-          "NexaPay 内部研究。与 Banco BS2 之间不存在任何协议，该行亦未审阅或认可本材料。标志为其所有者的商标，仅用于识别相关企业。事实均附来源；标为假设的数字为我方估算。")}</p>
+        <p className="relative mt-3 max-w-[96ch] text-[13.5px] leading-relaxed" data-testid="gtm-disclaimer">{T(
+          "Em setembro de 2026 o Banco BS2 assinou um acordo de investimento estratégico na NexaPay e passou a ser o nosso parceiro de infraestrutura bancária e de câmbio no Brasil. Esta página é o plano interno da NexaPay para crescer no Brasil com o BS2.",
+          "In September 2026 Banco BS2 signed a strategic investment agreement with NexaPay and became our banking and FX infrastructure partner in Brazil. This page is NexaPay's internal plan to grow in Brazil with BS2.",
+          "2026 年 9 月，Banco BS2 与 NexaPay 签署战略投资协议，成为我们在巴西的银行与外汇基础设施合作伙伴。本页为 NexaPay 与 BS2 携手拓展巴西市场的内部计划。")}</p>
+        <p className="relative mt-1.5 max-w-[96ch] text-[12.5px] leading-relaxed text-ink3">{T(
+          "Fatos da parceria vêm dos anúncios públicos, com fonte. O valor e os termos do acordo não são públicos e não aparecem aqui; números marcados como hipótese são nossos. Os logos são marcas de seus donos.",
+          "Partnership facts come from the public announcements, with sources. The amount and terms of the agreement are not public and do not appear here; numbers marked as assumptions are ours. Logos are trademarks of their owners.",
+          "合作相关事实均来自公开公告并附来源。协议金额与条款未公开，本页不予呈现；标为假设的数字为我方估算。标志为其所有者的商标。")}{" "}<Srcs list={[{ s: "NexaPay", u: T(SRC.nxNewsPt, SRC.nxNews, SRC.nxNewsZh) }, { s: "Valor Econômico", u: SRC.valor }]} /></p>
       </Panel>
 
       <nav aria-label={T("Seções", "Sections", "章节")} className="scroll-x no-sb -mx-1 mt-4 px-1">
@@ -159,9 +163,34 @@ export default function Gtm() {
       </Table>
       <p className="mt-1.5 text-[12px] text-ink3">{TA(PATH_NOTE)}</p>
 
-      {/* ---------- Banco BS2 study ---------- */}
-      <Head id="g-bs2" sec="bs2" icon={Landmark} listen="g-bs2" title={T("Estudo de parceria: Banco BS2", "Partnership study: Banco BS2", "合作研究：Banco BS2")} note={T("Quem é, o que já tem para pagamentos internacionais e onde nos encaixamos.", "Who it is, what it already has for international payments and where we fit.", "银行概况、已有的跨境支付能力及我们的契合点。")} />
-      <div className="grid items-start gap-3 lg:grid-cols-2">
+      {/* ---------- Banco BS2 partnership ---------- */}
+      <Head id="g-bs2" sec="bs2" icon={Landmark} listen="g-bs2" title={T("Parceria Banco BS2: investidor e parceiro de infraestrutura", "Banco BS2 partnership: investor and infrastructure partner", "Banco BS2 合作：投资方与基础设施伙伴")} note={T("O que foi anunciado, quem é o banco, o caminho até aqui e como crescer juntos.", "What was announced, who the bank is, the road so far and how to grow together.", "公告内容、银行概况、发展历程以及如何共同成长。")} />
+      <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+        <Panel>
+          <div className="mb-2 flex items-center gap-2.5"><BadgeCheck className="h-5 w-5 text-ok" /><h3 className="text-[15px] font-bold">{T("A parceria hoje", "The partnership today", "合作现状")}</h3></div>
+          <dl className="divide-y divide-line" data-testid="gtm-bs2-deal">
+            {DEAL.map((r, i) => (
+              <div key={i} className="grid gap-x-3 gap-y-0.5 py-2 sm:grid-cols-[130px_minmax(0,1fr)]">
+                <dt className="text-[12.5px] text-ink3">{TA(r.k)}</dt>
+                <dd className="text-[13.5px] leading-snug">{TA(r.v)} <Srcs list={r.src} /></dd>
+              </div>
+            ))}
+          </dl>
+        </Panel>
+        <Panel>
+          <h3 className="flex items-center gap-2 text-[15px] font-bold"><Quote className="h-4 w-4 text-ink3" />{T("O que disseram no anúncio", "What they said in the announcement", "公告中的表态")}</h3>
+          <div className="mt-2 grid gap-3" data-testid="gtm-quotes">
+            {QUOTES.map((x, i) => (
+              <figure key={i} className="rounded-xl border-l-[3px] bg-sunk px-3.5 py-2.5" style={{ borderColor: x.who === "Wei Duan" ? "var(--brand)" : "#1b3fd6" }}>
+                <blockquote className="text-[13.5px] leading-relaxed">“{TA(x.q)}”</blockquote>
+                <figcaption className="mt-1 text-[12px] text-ink3"><b className="text-ink2">{x.who}</b> · {TA(x.role)}</figcaption>
+              </figure>
+            ))}
+          </div>
+          <div className="mt-2"><Srcs list={[{ s: "NexaPay", u: T(SRC.nxNewsPt, SRC.nxNews, SRC.nxNewsZh) }]} /></div>
+        </Panel>
+      </div>
+      <div className="mt-3 grid items-start gap-3 lg:grid-cols-2 2xl:grid-cols-3">
         <Panel>
           <div className="mb-2 flex items-center gap-2.5"><img src={BS2_LOGO} alt="" width={32} height={32} className="h-8 w-8 rounded-[8px]" /><h3 className="text-[15px] font-bold">{T("Perfil", "Profile", "概况")}</h3></div>
           <dl className="divide-y divide-line" data-testid="gtm-bs2-profile">
@@ -174,38 +203,34 @@ export default function Gtm() {
           </dl>
         </Panel>
         <Panel>
-          <h3 className="text-[15px] font-bold">{T("Trilhos internacionais já lançados", "Cross-border rails already launched", "已推出的跨境通道")}</h3>
-          <ol className="relative mt-3 border-l border-line2 pl-4">
-            {BS2_RAILS.map((r, i) => (
-              <li key={i} className="relative pb-3 last:pb-0">
-                <span className="absolute -left-[21px] top-1 h-2.5 w-2.5 rounded-full bg-[#1b3fd6] ring-2 ring-panel" />
-                <div className="flex flex-wrap items-baseline gap-x-2"><b className="text-[14px]">{TA(r.t)}</b>{r.d !== "—" && <span className="fig text-[12px] text-ink3">{r.d}</span>}</div>
-                <p className="text-[13px] leading-snug text-ink2">{TA(r.x)} <S src={r.src} /></p>
-              </li>
-            ))}
-          </ol>
+          <h3 className="text-[15px] font-bold">{T("Trilhos internacionais do BS2", "BS2's cross-border rails", "BS2 的跨境通道")}</h3>
+          <Rail items={BS2_RAILS} color="#1b3fd6" />
+        </Panel>
+        <Panel className="lg:col-span-2 2xl:col-span-1">
+          <h3 className="text-[15px] font-bold">{T("O caminho da NexaPay até o BS2", "NexaPay's road to BS2", "NexaPay 与 BS2 携手之路")}</h3>
+          <div data-testid="gtm-nx-path"><Rail items={NX_PATH} color="var(--brand)" /></div>
         </Panel>
       </div>
       <div className="mt-3 grid gap-3 md:grid-cols-3">
         <FitCol title={T("O que a NexaPay traz", "What NexaPay brings", "NexaPay 的优势")} tone="brand" items={FIT_NX} />
         <FitCol title={T("O que o BS2 traz", "What BS2 brings", "BS2 的优势")} tone="info" items={FIT_BS2} />
-        <FitCol title={T("O que falta resolver", "What is still open", "待解决问题")} tone="hot" items={FIT_GAPS} />
+        <FitCol title={T("Próximos passos a definir", "Next steps to agree", "待商定的下一步")} tone="hot" items={FIT_GAPS} />
       </div>
       <Panel className="mt-3">
-        <h3 className="mb-2 text-[15px] font-bold">{T("Fluxo proposto de um pagamento ao fornecedor chinês", "Proposed flow of a payment to a Chinese supplier", "向中国供应商付款的拟议流程")}</h3>
+        <h3 className="mb-2 text-[15px] font-bold">{T("Fluxo de um pagamento ao fornecedor chinês, com o BS2", "Flow of a payment to a Chinese supplier, with BS2", "与 BS2 合作向中国供应商付款的流程")}</h3>
         <FlowRow />
-        <p className="mt-2 text-[12px] text-ink3">{T("Desenho para discussão; o papel de cada parte depende do parecer jurídico e do acordo com o banco.", "A sketch for discussion; each party's role depends on the legal opinion and the agreement with the bank.", "仅供讨论的草图；各方角色取决于法律意见及与银行的协议。")}</p>
+        <p className="mt-2 text-[12px] text-ink3">{T("Desenho para discussão do corredor de importação; o papel de cada parte segue o acordo com o BS2, os termos com o cliente e o parecer jurídico.", "A sketch for discussing the import corridor; each party's role follows the BS2 agreement, the client terms and the legal opinion.", "进口通道讨论草图；各方角色以与 BS2 的协议、客户条款及法律意见为准。")}</p>
       </Panel>
       <Panel className="mt-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-[15px] font-bold">{T("Perguntas para a primeira reunião", "Questions for the first meeting", "首次会谈问题清单")}</h3>
-          <Btn sm onClick={() => copyText(DD.map((q, i) => i + 1 + ". " + TA(q)).join("\n"), T("Perguntas copiadas.", "Questions copied.", "问题已复制。"))}><Copy className="h-3.5 w-3.5" />{T("Copiar lista", "Copy list", "复制清单")}</Btn>
+          <h3 className="text-[15px] font-bold">{T("Pauta para a próxima reunião com o BS2", "Agenda for the next meeting with BS2", "与 BS2 下次会议议程")}</h3>
+          <Btn sm onClick={() => copyText(DD.map((q, i) => i + 1 + ". " + TA(q)).join("\n"), T("Pauta copiada.", "Agenda copied.", "议程已复制。"))}><Copy className="h-3.5 w-3.5" />{T("Copiar lista", "Copy list", "复制清单")}</Btn>
         </div>
         <ol className="mt-2 grid list-decimal gap-x-8 gap-y-1.5 pl-5 text-[13.5px] leading-snug md:grid-cols-2" data-testid="gtm-dd">{DD.map((q, i) => <li key={i}>{TA(q)}</li>)}</ol>
       </Panel>
 
       {/* ---------- Partnership models ---------- */}
-      <Head id="g-models" sec="models" icon={Handshake} title={T("Modelos de parceria", "Partnership models", "合作模式")} note={TA(MODEL_NOTE)} />
+      <Head id="g-models" sec="models" icon={Handshake} title={T("Como ampliar a parceria", "Extending the partnership", "深化合作的方式")} note={TA(MODEL_NOTE)} />
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
         {MODELS.map((m) => (
           <Panel key={m.k} className={cn("flex flex-col", e.nx === m.split && "ring-2 ring-brand")}>
@@ -286,6 +311,20 @@ function Box({ l, v, sub, tone }: { l: React.ReactNode; v: React.ReactNode; sub?
   );
 }
 
+/** A dated vertical timeline with a source on each step. */
+function Rail({ items, color }: { items: { d: string; t: L3; x: L3; src: Src }[]; color: string }) {
+  return (
+    <ol className="relative mt-3 border-l border-line2 pl-4">
+      {items.map((r, i) => (
+        <li key={i} className="relative pb-3 last:pb-0">
+          <span className="absolute -left-[21px] top-1 h-2.5 w-2.5 rounded-full ring-2 ring-panel" style={{ background: color }} />
+          <div className="flex flex-wrap items-baseline gap-x-2"><b className="text-[14px]">{TA(r.t)}</b>{r.d !== "—" && <span className="fig text-[12px] text-ink3">{r.d}</span>}</div>
+          <p className="text-[13px] leading-snug text-ink2">{TA(r.x)} <S src={r.src} /></p>
+        </li>
+      ))}
+    </ol>
+  );
+}
 function FitCol({ title, items, tone }: { title: string; items: L3[]; tone: "brand" | "info" | "hot" }) {
   const c = tone === "brand" ? "var(--brand)" : tone === "info" ? "#1b3fd6" : "var(--hot-fill)";
   return (
@@ -299,8 +338,8 @@ function FitCol({ title, items, tone }: { title: string; items: L3[]; tone: "bra
 function FlowRow() {
   const steps: { t: string; s: string; who: "nx" | "bs2" | "cn" | "" }[] = [
     { t: T("Importador (BR)", "Importer (BR)", "进口商（巴西）"), s: T("cadastro e documentos na NexaPay", "onboarding and documents in NexaPay", "在 NexaPay 开户并提交单据"), who: "nx" },
-    { t: T("Pix em reais", "Pix in reais", "雷亚尔 Pix"), s: T("para a conta no BS2", "into the BS2 account", "转入 BS2 账户"), who: "bs2" },
-    { t: T("Contrato de câmbio", "FX contract", "外汇合同"), s: T("BS2, cotação travada pela NexaPay", "BS2, quote locked by NexaPay", "BS2 执行，NexaPay 锁定报价"), who: "bs2" },
+    { t: T("Pix em reais", "Pix in reais", "雷亚尔 Pix"), s: T("na infraestrutura de cobrança do BS2", "on BS2's collection infrastructure", "经 BS2 收款基础设施"), who: "bs2" },
+    { t: T("Câmbio", "FX", "换汇"), s: T("interface com suporte do BS2; cotação travada pela NexaPay", "interface backed by BS2; quote locked by NexaPay", "BS2 支持的换汇界面；NexaPay 锁定报价"), who: "bs2" },
     { t: "CNY / USD", s: T("CIPS ou compensação do ICBC; ou SWIFT", "CIPS or ICBC clearing; or SWIFT", "CIPS 或工银清算；或 SWIFT"), who: "" },
     { t: T("Parceiro na China", "Partner in China", "中国合作方"), s: T("licenciado, paga em CNY", "licensed, pays out in CNY", "持牌机构，人民币付款"), who: "cn" },
     { t: T("Fornecedor (CN)", "Supplier (CN)", "供应商（中国）"), s: T("recebe e confirma; rastreio na NexaPay", "gets paid and confirms; tracked in NexaPay", "收款并确认；在 NexaPay 追踪"), who: "nx" },
@@ -376,9 +415,9 @@ function Econ({ e, setE }: { e: Econ; setE: (p: Partial<Econ>) => void }) {
 // ---------- Claude insights ----------
 const ASKS: L3[] = [
   ["Quais 10 contas do radar devem começar o piloto com o BS2, e por quê?", "Which 10 radar accounts should start the BS2 pilot, and why?", "哪 10 家雷达客户应率先参与 BS2 试点？为什么？"],
-  ["Monte a pauta e a abertura da primeira reunião com o BS2.", "Draft the agenda and opening pitch for the first meeting with BS2.", "起草与 BS2 首次会谈的议程和开场陈述。"],
+  ["Monte a pauta da próxima reunião com o BS2 sobre o corredor de importação.", "Draft the agenda for the next meeting with BS2 on the import corridor.", "起草与 BS2 就进口通道召开下次会议的议程。"],
   ["Quais os 3 maiores riscos nos próximos 90 dias e como reduzi-los?", "What are the 3 biggest risks in the next 90 days and how do we reduce them?", "未来 90 天最大的 3 个风险是什么？如何降低？"],
-  ["Qual modelo de parceria dá a melhor economia para a NexaPay a US$ 10 mi por mês?", "Which partnership model gives NexaPay the best economics at US$10M a month?", "在每月 1000 万美元规模下，哪种合作模式对 NexaPay 最有利？"],
+  ["Qual forma de ampliar a parceria dá a melhor economia para a NexaPay a US$ 10 mi por mês?", "Which way of extending the partnership gives NexaPay the best economics at US$10M a month?", "在每月 1000 万美元规模下，哪种深化合作的方式对 NexaPay 最有利？"],
 ];
 function AskClaude({ sec }: { sec: SecK }) {
   const ai = useAi(), b = useBoard();
@@ -386,7 +425,7 @@ function AskClaude({ sec }: { sec: SecK }) {
   const run = async (question: string) => {
     const qq = question.trim(); if (!qq || busy) return;
     setBusy(true); setErr(""); setOut(null);
-    const system = "You are NexaPay's go-to-market strategist for Brazil. Answer in " + LANG_NAME() + ", in at most about 250 words, with short bullets. Use only the facts in <study>; label anything else clearly as an assumption. This is not legal advice: say where counsel must confirm. Remember that no agreement with Banco BS2 exists.\n<study>\n" + gtmBrief() + "\n</study>";
+    const system = "You are NexaPay's go-to-market strategist for Brazil. Answer in " + LANG_NAME() + ", in at most about 250 words, with short bullets. Use only the facts in <plan>; label anything else clearly as an assumption. This is not legal advice: say where counsel must confirm. Banco BS2 is NexaPay's strategic investor and infrastructure partner; the deal's amount and terms are not public, so never state or guess them.\n<plan>\n" + gtmBrief() + "\n</plan>";
     try { const a = await callClaude(system, [{ role: "user", content: qq }], 1600, "medium"); setOut({ q: qq, a: a || "—" }); }
     catch (e) { setErr(aiErr(e).message); }
     finally { setBusy(false); }

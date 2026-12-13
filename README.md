@@ -1,6 +1,6 @@
 # NexaPay Trading Wallet
 
-Brazil ⇄ China B2B payments demo: buyer app, 11-module operations console, risk analytics with an AI forecast, a client radar, escrow and trade-finance preview, and a GTM Strategy page for entering Brazil with a Banco BS2 partnership study. Opens in the visitor's browser language (Portuguese, English or Chinese; Portuguese otherwise; `?lang=pt|en|zh` forces one) with a short tutorial; light theme by default.
+Brazil ⇄ China B2B payments demo: buyer app, 11-module operations console, risk analytics with an AI forecast, a client radar, escrow and trade-finance preview, and a GTM Strategy page for growing in Brazil with Banco BS2, NexaPay's strategic investor and infrastructure partner. Opens in the visitor's browser language (Portuguese, English or Chinese; Portuguese otherwise; `?lang=pt|en|zh` forces one) with a short tutorial; light theme by default.
 
 **All companies, amounts, rates and events in the wallet are demo data. No transaction is real.** The client radar and the GTM Strategy page are the exception: they use real companies and public facts, each with its source (see below).
 
@@ -78,17 +78,17 @@ There is no public figure for what each platform pays sellers in China: their vo
 
 ## GTM Strategy
 
-The last menu item (`#gtm`, shortcut 8) is the plan for NexaPay entering the Brazilian market:
+The last menu item (`#gtm`, shortcut 8) is NexaPay's plan to grow in the Brazilian market with Banco BS2:
 
 - **Thesis and insights** with sources: the new eFX rule (Resolution BCB 561, in force 01/10/2026; providers without authorization must apply by 31/05/2027), demand (40,059 importers from China, MDIC), the yuan rails in Brazil (ICBC do Brasil clearing, Bocom BBM on CIPS) and the competitors arriving (XTransfer with Ouribank, Airwallex).
 - **Market and ICP, live from the radar**: accounts, potential and weighted revenue by account type, and the ten best core importers as pilot candidates (each opens in the radar).
-- **Regulation**: what Res. BCB 561 changes, our reading (to confirm with counsel; not legal advice) and the three paths: partner bank now, own payment-institution authorization, or both.
-- **Banco BS2 partnership study**: profile with sources (CNPJ, leadership, 2025 IFRS figures), the cross-border rails BS2 already launched (Easy Pay, MoneyGram, the Abrão Filho white-label FX, VoucherPay, the Pix QR API for foreign institutions, the FX partner portal), what each side brings, a proposed payment flow, ten questions for the first meeting, and five partnership models.
+- **Regulation**: what Res. BCB 561 changes, our reading (to confirm with counsel; not legal advice) and the three paths: grow with BS2 (in place), own payment-institution authorization, or both.
+- **Banco BS2 partnership**: the public facts of BS2's strategic investment in NexaPay (agreement signed in September 2026, announced on 7–8 October 2026, amount not disclosed; BS2 supports NexaPay's FX interface and core Brazilian collection and payment infrastructure, while GOWD is the BaaS partner), the executives' quotes from the announcement, NexaPay's road from incorporation to the deal, the bank's profile (CNPJ, leadership, 2025 IFRS figures), its cross-border rails (Easy Pay, MoneyGram, the Abrão Filho white-label FX, VoucherPay, the Pix QR API, the FX partner portal), what each side brings, the payment flow for the import corridor, the agenda for the next meeting with BS2, and five ways to extend the partnership.
 - **Calculator**: yearly spread, the bank's share, NexaPay's result after payout and fixed costs, and the break-even volume. Every input is an assumption and stays in the browser.
 - **Plan, channels, competition, risks and KPIs**, each open to comments.
-- **Managers' board**: notes, comments, decisions, questions, actions and risks, tied to a section, with replies, status, filters, Markdown/JSON export and JSON import. Claude can suggest an insight from the study, which can be saved to the board. On claude.ai the board is shared through the page's storage and is readable and writable only by people the owner invites as Contributor or above, never by visitors on the public link; elsewhere, notes stay in the visitor's browser.
+- **Managers' board**: notes, comments, decisions, questions, actions and risks, tied to a section, with replies, status, filters, Markdown/JSON export and JSON import. Claude can suggest an insight from the plan, which can be saved to the board. On claude.ai the board is shared through the page's storage and is readable and writable only by people the owner invites as Contributor or above, never by visitors on the public link; elsewhere, notes stay in the visitor's browser.
 
-**The BS2 partnership is an internal study. No agreement with Banco BS2 exists, and the bank has not reviewed or endorsed it.** The Banco BS2 and NexaPay logos are trademarks of their owners, shown only to identify the companies.
+**Banco BS2 is a strategic investor in NexaPay and its banking and FX infrastructure partner** ([NexaPay announcement](https://b2b-nexapay.com/en/news/banco-bs2-strategic-investment-nexapay.html), [Valor Econômico, 07/10/2026](https://valor.globo.com/financas/noticia/2026/10/07/bs2-investe-na-fintech-nexapay-para-ampliar-atuao-em-pagamentos-entre-sia-e-amrica-latina.ghtml)). The amount and terms of the agreement are not public and are not shown; revenue shares, targets and calculator inputs on the page are NexaPay's own assumptions. The Banco BS2 and NexaPay logos are trademarks of their owners.
 
 ## Notes
 - The tutorial opens on every new visit; visitors can skip it.
