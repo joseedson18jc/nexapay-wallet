@@ -1,19 +1,21 @@
 import React from "react";
-import { Check, Download, ExternalLink, KeyRound, Radar as RadarIc, RotateCcw, Search, Sparkles, Square, Star, Trash2, X, Zap } from "lucide-react";
+import { Check, Copy, Download, ExternalLink, KeyRound, Mail, Radar as RadarIc, RotateCcw, Search, Sparkles, Square, Star, Trash2, Upload, UserPlus, X, Zap } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { T, TA, ago, loc, num } from "@/lib/i18n";
-import { setSel, setUI, useApp } from "@/lib/store";
+import { T, TA, ago, getLang, isoDay, loc, num } from "@/lib/i18n";
+import { setSel, setUI, toast, useApp } from "@/lib/store";
 import { opName } from "@/lib/domain";
 import { NOT_CONFIGURED, aiAgent, aiErr, aiFull, aiOff, aiReady, hasBuiltIn, mdLite, modelName, useAi } from "@/lib/claude";
 import { accountBrief, findPeople } from "@/lib/agent";
 import { LOGOS, LOGO_WIDE } from "@/lib/logos";
 import { runRadarScan, stopRun, usePilot } from "@/lib/autopilot";
 import {
-  CONF, FACTORS, ICP_EXP, ICP_LINE, MARKET, MUST, OUT, PEOPLE, PITCH, PLUS, ROLES, ROLE_Q, SECTORS, SEGMENTS, SEG_OUT, STAGES, TIERS, TIER_INFO, W1, inSeg, liSearch, monthly, roleKey, usdBrl,
+  CONF, FACTORS, ICP_EXP, ICP_LINE, MARKET, MUST, OUT, PEOPLE, PLUS, pitchOf, ROLES, ROLE_Q, SECTORS, SEGMENTS, SEG_OUT, STAGES, TIERS, TIER_INFO, W1, inSeg, liSearch, monthly, roleKey, usdBrl,
   CHINA_IMPORTS_BN, CHINA_IMPORTS_SRC, SZ, SZ_SRC, addNote, all, consoleTake, feePerPay, feeRev, fit, isExp, model, paysOf, sizing, tailRev, takeOf, priOf, radar, ranked, recentSignals, removeAdded, resetWeights, revBrl, sectorBy, setModel, setPri, setStage, shareOf, sigTxt, stageOf, stageP, takeRate, txt, volMid, volOf, weighted,
   type FactorK, type Pri, type Prospect, type Segment, type SortK, type Stage, type TierK,
 } from "@/lib/radar";
-import { csv, deliver } from "@/lib/files";
+import { copyText, csv, deliver } from "@/lib/files";
+import { addExtra, clearContact, contactOf, contactRows, extrasOf, hasHunter, hunterCredits, hunterFind, importCsv, initials, liProfile, removeExtra, setContact, setHunterKey, waDigits, type Contact } from "@/lib/contacts";
+import { outreach, type MLang } from "@/lib/outreach";
 import { PageHead } from "./Overview";
 import { Btn, Chip, Input, Msg, Notes, Panel, Pills, SecHead, Seg, Select } from "./ui";
 
@@ -202,6 +204,113 @@ function BriefBox({ p }: { p: Prospect }) {
   );
 }
 
+const lnkC = "inline-flex items-center gap-0.5 text-s7 hover:underline";
+const STATUS: Record<string, [string, string, string]> = { valid: ["verificado", "verified", "已验证"], accept_all: ["domínio aceita tudo: confirmar", "catch-all domain: confirm", "全收域名：需确认"], unknown: ["não verificado", "unverified", "未验证"], invalid: ["inválido", "invalid", "无效"] };
+/** One decision maker: initials (no photos), role and source, saved contact details, a Hunter email lookup and ready first messages. */
+function PersonCard({ p, n, role, src, extra }: { p: Prospect; n: string; role: string; src?: React.ReactNode; extra?: boolean }) {
+  useApp();
+  const c = contactOf(p.id, n), co = short(p);
+  const [mode, setMode] = React.useState<"" | "edit" | "msg">(""), [busy, setBusy] = React.useState(false), [err, setErr] = React.useState("");
+  const [f, setF] = React.useState<Contact>({}), [tab, setTab] = React.useState<"email" | "whatsapp" | "linkedin">("email");
+  const [ml, setMl] = React.useState<MLang>(getLang() === "pt" ? 0 : getLang() === "zh" ? 2 : 1);
+  React.useEffect(() => { setMode(""); setErr(""); }, [p.id]);
+  const find = async () => {
+    setBusy(true); setErr("");
+    try { const r = await hunterFind(p, n); if (!r.email) setErr(T("O Hunter não achou e-mail para esse nome nessa empresa.", "Hunter found no email for this name at this company.", "Hunter 未在该公司找到此人的邮箱。")); }
+    catch (e) { setErr((e as Error).message); }
+    setBusy(false);
+  };
+  const o = outreach(p, n, ml), wa = waDigits(c.phone || "");
+  const msg = tab === "email" ? o.subject + "\n\n" + o.email : tab === "whatsapp" ? o.whatsapp : o.linkedin;
+  const open = tab === "email" ? (c.email ? "mailto:" + c.email + "?subject=" + encodeURIComponent(o.subject) + "&body=" + encodeURIComponent(o.email) : "")
+    : tab === "whatsapp" ? (wa ? "https://wa.me/" + wa + "?text=" + encodeURIComponent(o.whatsapp) : "") : liProfile(c.li) ? c.li! : liSearch(co, n);
+  const openL = tab === "email" ? T("Abrir no e-mail", "Open in email", "在邮件中打开") : tab === "whatsapp" ? T("Abrir no WhatsApp", "Open in WhatsApp", "在 WhatsApp 中打开") : liProfile(c.li) ? T("Abrir perfil no LinkedIn", "Open LinkedIn profile", "打开领英主页") : T("Procurar no LinkedIn", "Search LinkedIn", "在领英搜索");
+  const need = tab === "email" ? T("Sem e-mail ainda: use o Hunter ou edite o contato.", "No email yet: use Hunter or edit the contact.", "尚无邮箱：请用 Hunter 或编辑联系方式。") : T("Sem telefone ainda: edite o contato.", "No phone yet: edit the contact.", "尚无电话：请编辑联系方式。");
+  const st = c.status ? STATUS[c.status] || [c.status, c.status, c.status] : null;
+  const inp = (k: keyof Contact, ph: string, type = "text") => <Input type={type} placeholder={ph} value={(f[k] as string) || ""} onChange={(e) => setF({ ...f, [k]: e.target.value })} className="h-8 text-[12.5px]" />;
+  return (
+    <li data-testid="person" className="rounded-xl border border-line p-2.5">
+      <div className="flex items-start gap-2.5">
+        <span aria-hidden data-testid="avatar" className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-sunk text-[11.5px] font-bold text-ink2">{initials(n)}</span>
+        <div className="min-w-0 flex-1 text-[13.5px] leading-snug">
+          <a href={liProfile(c.li) ? c.li : liSearch(co, n)} target="_blank" rel="noopener noreferrer" className="font-semibold hover:text-s7 hover:underline" data-tt={liProfile(c.li) ? T("Perfil no LinkedIn", "LinkedIn profile", "领英主页") : T("Procurar no LinkedIn", "Search LinkedIn", "在领英搜索")}>{n}</a>
+          <span className="text-ink2"> · {role}</span>{extra && <span className="text-ink3"> · {T("adicionado por você", "added by you", "由您添加")}</span>} {src}
+          {c.pos && <div className="text-[12px] text-ink3">Hunter: {c.pos}</div>}
+          {(c.email || c.phone || liProfile(c.li)) && <div data-testid="contact" className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px]">
+            {c.email && <a href={"mailto:" + c.email} className={lnkC}><Mail className="h-3.5 w-3.5" />{c.email}</a>}
+            {c.email && st && <Chip tone={c.status === "valid" ? "ok" : c.status === "invalid" ? "bad" : ""} icon={false}>{TA(st)}{c.score != null ? " · " + c.score + "%" : ""}</Chip>}
+            {c.phone && (wa ? <a href={"https://wa.me/" + wa} target="_blank" rel="noopener noreferrer" className={lnkC}>WhatsApp {c.phone}</a> : <span>{c.phone}</span>)}
+            {liProfile(c.li) && <a href={c.li} target="_blank" rel="noopener noreferrer" className={lnkC}>LinkedIn<ExternalLink className="h-3 w-3" /></a>}
+          </div>}
+          {c.note && <p className="mt-1 text-[12px] text-ink3">{c.note}</p>}
+          <div className="mt-1.5 flex flex-wrap gap-1.5">
+            <Btn sm onClick={find} disabled={busy} data-testid="hunter-find"><Mail className="h-3.5 w-3.5" />{busy ? T("Buscando…", "Searching…", "查找中…") : c.email ? T("Buscar de novo (Hunter)", "Look up again (Hunter)", "重新查找（Hunter）") : T("Achar e-mail (Hunter)", "Find email (Hunter)", "查找邮箱（Hunter）")}</Btn>
+            <Btn sm onClick={() => { setF(c); setMode(mode === "edit" ? "" : "edit"); }} data-testid="edit-contact">{T("Editar contato", "Edit contact", "编辑联系方式")}</Btn>
+            <Btn sm onClick={() => setMode(mode === "msg" ? "" : "msg")} data-testid="msg-btn">{T("Mensagens prontas", "Ready messages", "现成消息")}</Btn>
+            {extra && <Btn sm onClick={() => removeExtra(p.id, n)} aria-label={T("Remover pessoa", "Remove person", "移除此人")}><Trash2 className="h-3.5 w-3.5" /></Btn>}
+          </div>
+          {err && <Msg tone="bad" className="mt-2">{err}</Msg>}
+          {mode === "edit" && <form className="mt-2 grid gap-1.5 sm:grid-cols-2" data-testid="contact-form" onSubmit={(e) => { e.preventDefault(); setContact(p.id, n, { email: f.email?.trim(), phone: f.phone?.trim(), li: f.li?.trim(), note: f.note?.trim(), src: c.src || "manual" }); setMode(""); }}>
+            {inp("email", "E-mail", "email")}{inp("phone", T("Telefone / WhatsApp (+55 …)", "Phone / WhatsApp (+55 …)", "电话 / WhatsApp（+55 …）"), "tel")}
+            {inp("li", "LinkedIn (https://www.linkedin.com/in/…)", "url")}{inp("note", T("Notas", "Notes", "备注"))}
+            <div className="flex gap-1.5 sm:col-span-2"><Btn sm v="primary" type="submit">{T("Salvar", "Save", "保存")}</Btn><Btn sm type="button" onClick={() => { clearContact(p.id, n); setMode(""); }}>{T("Apagar dados", "Delete details", "删除信息")}</Btn></div>
+          </form>}
+          {mode === "msg" && <div className="mt-2 rounded-xl bg-sunk p-2.5" data-testid="msgs">
+            <div className="flex flex-wrap items-center gap-2">
+              <Seg size="sm" value={tab} options={[["email", "E-mail"], ["whatsapp", "WhatsApp"], ["linkedin", "LinkedIn"]]} onChange={setTab} />
+              <Seg size="sm" value={String(ml) as "0" | "1" | "2"} options={[["0", "PT"], ["1", "EN"], ["2", "中文"]]} onChange={(v) => setMl(+v as MLang)} />
+            </div>
+            <textarea readOnly value={msg} data-testid="msg-text" className="mt-2 h-44 w-full resize-y rounded-lg border border-line bg-panel p-2 text-[12.5px] leading-relaxed" />
+            {tab === "linkedin" && <div className="text-[11.5px] text-ink3" data-testid="li-count">{o.linkedin.length}/300 {T("caracteres (limite do convite)", "characters (invitation limit)", "字符（邀请上限）")}</div>}
+            <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+              <Btn sm onClick={() => copyText(msg)}><Copy className="h-3.5 w-3.5" />{T("Copiar", "Copy", "复制")}</Btn>
+              {open ? <a href={open} target="_blank" rel="noopener noreferrer" data-testid="msg-open" className="inline-flex h-8 items-center gap-1 rounded-lg border border-line px-2.5 text-[12.5px] font-medium hover:border-ink">{openL}<ExternalLink className="h-3 w-3" /></a> : <span className="text-[12px] text-ink3">{need}</span>}
+            </div>
+            <p className="mt-1.5 text-[11.5px] text-ink3">{T("Troque [seu nome] e [telefone] antes de enviar.", "Replace [your name] and [phone] before sending.", "发送前请替换 [您的姓名] 与 [电话]。")}</p>
+          </div>}
+        </div>
+      </div>
+    </li>
+  );
+}
+function AddPerson({ p }: { p: Prospect }) {
+  const [on, setOn] = React.useState(false), [n, setN] = React.useState(""), [r, setR] = React.useState("");
+  React.useEffect(() => { setOn(false); }, [p.id]);
+  if (!on) return <button type="button" onClick={() => setOn(true)} data-testid="add-person" className="mt-2 inline-flex items-center gap-1 text-[12.5px] font-medium text-s7 hover:underline"><UserPlus className="h-3.5 w-3.5" />{T("Adicionar pessoa (achada no LinkedIn)", "Add a person (found on LinkedIn)", "添加联系人（在领英找到）")}</button>;
+  return <form className="mt-2 flex flex-wrap gap-1.5" onSubmit={(e) => { e.preventDefault(); if (n.trim()) { addExtra(p.id, n, r); setN(""); setR(""); setOn(false); } }}>
+    <Input value={n} onChange={(e) => setN(e.target.value)} placeholder={T("Nome", "Name", "姓名")} className="h-8 w-44 text-[12.5px]" autoFocus />
+    <Input value={r} onChange={(e) => setR(e.target.value)} placeholder={T("Cargo", "Role", "职位")} className="h-8 w-44 text-[12.5px]" />
+    <Btn sm v="primary" type="submit">{T("Adicionar", "Add", "添加")}</Btn><Btn sm type="button" onClick={() => setOn(false)}>{T("Cancelar", "Cancel", "取消")}</Btn>
+  </form>;
+}
+/** The user's Hunter key and the contacts file. Both stay in this browser. */
+function ContactTools() {
+  useApp();
+  const [k, setK] = React.useState(""), [cr, setCr] = React.useState(""), [err, setErr] = React.useState(""), file = React.useRef<HTMLInputElement>(null);
+  const credits = async () => { setErr(""); try { const c = await hunterCredits(); setCr(c ? T(c.available - c.used + " de " + c.available + " buscas livres no mês", c.available - c.used + " of " + c.available + " lookups left this month", "本月剩余 " + (c.available - c.used) + " / " + c.available + " 次查询") : ""); } catch (e) { setErr((e as Error).message); } };
+  return (
+    <div data-testid="contact-tools" className="mt-3 rounded-xl border border-dashed border-line p-2.5 text-[12px] leading-snug">
+      <div className="font-semibold text-ink2">{T("Contatos: ficam só neste navegador", "Contacts: kept in this browser only", "联系方式：仅保存在本浏览器")}</div>
+      <p className="mt-0.5 text-ink3">{T("E-mail, telefone e LinkedIn de cada decisor ficam salvos só aqui, fora dos dados compartilhados e da IA. Sem fotos: usamos as iniciais. Use só dados profissionais e respeite quem pedir para não ser contatado (LGPD).", "Each decision maker's email, phone and LinkedIn are saved here only, outside the shared data and the AI. No photos: we show initials. Use professional details only and honour anyone who asks not to be contacted (LGPD).", "每位决策人的邮箱、电话与领英仅保存在此处，不进入共享数据或 AI。不使用照片，仅显示首字母。仅使用职业信息，并尊重拒绝联系的请求（LGPD）。")}</p>
+      {hasHunter() ? <div className="mt-1.5 flex flex-wrap items-center gap-2"><Chip tone="ok">{T("Hunter conectado", "Hunter connected", "Hunter 已连接")}</Chip>{cr && <span data-testid="hunter-credits">{cr}</span>}<Btn sm onClick={credits}>{T("Ver créditos", "Check credits", "查看额度")}</Btn><Btn sm onClick={() => { setHunterKey(""); setCr(""); }}>{T("Remover chave", "Remove key", "移除密钥")}</Btn></div>
+        : <form className="mt-1.5 flex flex-wrap items-center gap-1.5" onSubmit={(e) => { e.preventDefault(); if (k.trim()) { setHunterKey(k); setK(""); credits(); } }}>
+          <Input type="password" value={k} onChange={(e) => setK(e.target.value)} placeholder={T("Sua chave da API do Hunter (hunter.io › API)", "Your Hunter API key (hunter.io › API)", "您的 Hunter API 密钥（hunter.io › API）")} className="h-8 w-72 text-[12.5px]" data-testid="hunter-key" autoComplete="off" />
+          <Btn sm v="primary" type="submit"><KeyRound className="h-3.5 w-3.5" />{T("Salvar chave", "Save key", "保存密钥")}</Btn>
+        </form>}
+      <div className="mt-2 flex flex-wrap gap-1.5">
+        <Btn sm onClick={() => deliver("nexapay-contatos-" + isoDay(Date.now()) + ".csv", csv(contactRows()), "text/csv")} data-testid="contacts-export"><Download className="h-3.5 w-3.5" />{T("Exportar contatos (CSV)", "Export contacts (CSV)", "导出联系人（CSV）")}</Btn>
+        <Btn sm onClick={() => file.current?.click()}><Upload className="h-3.5 w-3.5" />{T("Importar CSV", "Import CSV", "导入 CSV")}</Btn>
+        <input ref={file} type="file" accept=".csv,text/csv" className="hidden" data-testid="contacts-import" onChange={async (e) => {
+          const fl = e.target.files?.[0]; e.target.value = ""; if (!fl) return;
+          try { const r = importCsv(await fl.text()); toast(T(r.ok + " contatos importados" + (r.skip ? ", " + r.skip + " ignorados" : ""), r.ok + " contacts imported" + (r.skip ? ", " + r.skip + " skipped" : ""), "已导入 " + r.ok + " 位联系人" + (r.skip ? "，跳过 " + r.skip : ""))); }
+          catch (x) { setErr((x as Error).message); }
+        }} />
+      </div>
+      {err && <Msg tone="bad" className="mt-2">{err}</Msg>}
+    </div>
+  );
+}
+
 /** Who decides: people named in public news (with source and date), LinkedIn searches by role in the user's own browser, and a live web lookup by Claude where the page has web access. */
 function People({ p }: { p: Prospect }) {
   useApp();
@@ -220,12 +329,14 @@ function People({ p }: { p: Prospect }) {
   return (
     <div data-testid="people">
       <div className="mb-1.5 text-[12px] font-semibold text-ink3">{T("Decisores", "Decision makers", "决策人")}</div>
-      {known.length > 0 ? <ul className="flex flex-col gap-1.5">{known.map((x, i) => <li key={i} className="text-[13.5px] leading-snug">
-        {x.n.split(", ").map((n, j) => <React.Fragment key={j}>{j > 0 && ", "}<a href={liSearch(co, n)} target="_blank" rel="noopener noreferrer" className="font-semibold hover:text-s7 hover:underline" data-tt={T("Procurar no LinkedIn", "Search LinkedIn", "在领英搜索")}>{n}</a></React.Fragment>)}
-        <span className="text-ink2"> · {TA(x.r)}</span> <a href={x.url} target="_blank" rel="noopener noreferrer" className={cn(lnk, "whitespace-nowrap text-[12px]")}>{x.src}{x.d ? " · " + monthTxt(x.d) : ""}<ExternalLink className="h-3 w-3" /></a></li>)}</ul>
-        : <p className="text-[12.5px] text-ink3">{T("Nenhum nome nas notícias que encontramos: use a busca por cargo.", "No name in the news we found: use the search by role.", "我们找到的新闻中没有具名人选：请按职位搜索。")}</p>}
+      {known.length + extrasOf(p.id).length > 0 ? <ul className="flex flex-col gap-2">
+        {known.flatMap((x, i) => x.n.split(", ").map((n, j) => <PersonCard key={i + "-" + j} p={p} n={n} role={TA(x.r)} src={<a href={x.url} target="_blank" rel="noopener noreferrer" className={cn(lnk, "whitespace-nowrap text-[12px]")}>{x.src}{x.d ? " · " + monthTxt(x.d) : ""}<ExternalLink className="h-3 w-3" /></a>} />))}
+        {extrasOf(p.id).map((x) => <PersonCard key={"x-" + x.n} p={p} n={x.n} role={x.r} extra />)}</ul>
+        : <p className="text-[12.5px] text-ink3">{T("Nenhum nome nas notícias que encontramos: use a busca por cargo e adicione quem achar.", "No name in the news we found: use the search by role and add who you find.", "我们找到的新闻中没有具名人选：请按职位搜索并添加找到的人。")}</p>}
+      <AddPerson p={p} />
       <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[12px]"><span className="text-ink3">{T("LinkedIn por cargo:", "LinkedIn by role:", "按职位搜领英：")}</span>
         {ROLE_Q[roleKey(p)].map((r, i) => <a key={i} href={liSearch(co, TA(r))} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-full border border-line px-2.5 py-0.5 font-medium text-ink2 transition hover:border-ink hover:text-ink">{TA(r)}<ExternalLink className="h-3 w-3" /></a>)}</div>
+      <ContactTools />
       <div className="mt-3">
         {aiFull(ai) ? <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-[12px] text-ink3">{b ? "✦ " + modelName(b.model) + " · " + ago(b.at) + T(" atrás", " ago", "前") : T("Claude pesquisa na web quem ocupa esses cargos hoje, com fonte e data.", "Claude searches the web for who holds these roles today, with source and date.", "Claude 联网查找当前任职者，附来源与日期。")}</span>
@@ -409,7 +520,7 @@ function Detail({ p }: { p: Prospect }) {
             {p.ai?.why && <p className="mt-2 text-[12.5px] text-ink2"><b className="text-s7">✦ Claude:</b> {p.ai.why}</p>}
             {p.caveat && <Msg tone="warn" className="mt-2">{TA(p.caveat)}</Msg>}
           </div>
-          <div><div className="mb-1 text-[12px] font-semibold text-ink3">{T("Argumento", "Pitch", "销售话术")}</div><p className="text-[13.5px] leading-relaxed">{TA(PITCH[p.sector])}</p></div>
+          <div><div className="mb-1 text-[12px] font-semibold text-ink3">{T("Argumento", "Pitch", "销售话术")}</div><p className="text-[13.5px] leading-relaxed">{TA(pitchOf(p))}</p></div>
           <div><div className="mb-1 text-[12px] font-semibold text-ink3">{T("Quem procurar", "Who to approach", "接触对象")}</div><p className="text-[13.5px]">{TA(ROLES[p.tier])}</p></div>
           <People p={p} />
           <div><div className="mb-1 text-[12px] font-semibold text-ink3">{T("Papel na receita", "Role in revenue", "收入角色")}</div><p className="text-[13.5px]">{TA(TIER_INFO[p.tier].role)}</p></div>
@@ -546,8 +657,8 @@ export default function Radar() {
       </div>
       <SecHead title={T("Mapa do ICP global", "Global ICP map", "全球 ICP 地图")} note={T(SEGMENTS.length + " segmentos de comércio Brasil⇄China, nos dois sentidos, cada um com um número público e empresas reais com fonte. Toque num segmento para ver as contas no radar.", SEGMENTS.length + " Brazil⇄China trade segments, both directions, each with a public figure and real companies with sources. Tap a segment to see its accounts on the radar.", SEGMENTS.length + " 个巴西⇄中国双向贸易细分，每个均附公开数据与有来源的真实企业。点击细分查看雷达中的客户。")} />
       <SegMap open={open} seg={seg} setSeg={setSeg} />
-      <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{TIER_KEYS.map((k) => { const ps2 = live.filter((p) => p.tier === k), v = ps2.reduce((a, p) => a + revBrl(p), 0);
-        return <button key={k} type="button" onClick={() => setTier(tier === k ? "all" : k)} aria-pressed={tier === k} className={cn("flex flex-col gap-1 rounded-[14px] border bg-panel p-4 text-left transition hover:border-ink", tier === k ? "border-ink" : "border-line")}>
+      <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{TIER_KEYS.map((k) => { const ps2 = open.filter((p) => p.tier === k), v = ps2.reduce((a, p) => a + revBrl(p), 0);
+        return <button key={k} type="button" data-tier={k} onClick={() => setTier(tier === k ? "all" : k)} aria-pressed={tier === k} className={cn("flex flex-col gap-1 rounded-[14px] border bg-panel p-4 text-left transition hover:border-ink", tier === k ? "border-ink" : "border-line")}>
           <span className="flex items-center gap-2 text-[13px] font-semibold"><i className="h-3 w-3 rounded-full" style={{ background: DOT[k] }} />{TA(TIERS[k])} · {ps2.length}</span>
           <b className="fig text-[24px] leading-tight"><Count v={v} /><span className="ml-1 text-[12px] font-medium text-ink3">{yr()}</span></b>
           <span className="text-[12.5px] leading-snug text-ink2">{TA(TIER_INFO[k].role)}</span>
