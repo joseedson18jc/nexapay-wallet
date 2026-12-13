@@ -17,6 +17,7 @@ const Console = React.lazy(() => import("@/components/app/Console"));
 const Phases = React.lazy(() => import("@/components/app/Phases"));
 const RiskPage = React.lazy(() => import("@/components/app/RiskPage"));
 const Radar = React.lazy(() => import("@/components/app/Radar"));
+const Gtm = React.lazy(() => import("@/components/app/Gtm"));
 import { initAutopilot } from "@/lib/autopilot";
 import { areaGo } from "@/lib/domain";
 import { AssistantSheet, BriefDialog, DataDialog, SearchDialog } from "@/components/app/Tools";
@@ -192,7 +193,7 @@ export default function App() {
       const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((ev.target as HTMLElement).tagName);
       if (typing || ev.ctrlKey || ev.metaKey || ev.altKey || app.UI.dlg || app.UI.deck || app.UI.tour >= 0) return;
       if (ev.key === "/") { ev.preventDefault(); setUI({ dlg: "assistant" }); }
-      else if (/^[1-7]$/.test(ev.key) && NAV[+ev.key - 1]) go({ page: NAV[+ev.key - 1].page });
+      else if (/^[1-8]$/.test(ev.key) && NAV[+ev.key - 1]) go({ page: NAV[+ev.key - 1].page });
     };
     addEventListener("keydown", onKey);
     return () => removeEventListener("keydown", onKey);
@@ -215,6 +216,7 @@ export default function App() {
             {UI.page === "console" && <Console />}
             {UI.page === "risk" && <RiskPage />}
             {UI.page === "radar" && <Radar />}
+            {UI.page === "gtm" && <Gtm />}
             {UI.page === "phases" && <Phases />}
           </React.Suspense>
           <footer className="mt-14 flex flex-wrap justify-between gap-x-6 gap-y-2 border-t border-line pt-5 text-[12.5px] leading-relaxed text-ink3">

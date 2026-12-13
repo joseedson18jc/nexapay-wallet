@@ -1,8 +1,8 @@
 # NexaPay Trading Wallet
 
-Brazil ⇄ China B2B payments demo: buyer app, 11-module operations console, risk analytics with an AI forecast, a client radar, escrow and trade-finance preview. Opens in the visitor's browser language (Portuguese, English or Chinese; Portuguese otherwise; `?lang=pt|en|zh` forces one) with a short tutorial; light theme by default.
+Brazil ⇄ China B2B payments demo: buyer app, 11-module operations console, risk analytics with an AI forecast, a client radar, escrow and trade-finance preview, and a GTM Strategy page for entering Brazil with a Banco BS2 partnership study. Opens in the visitor's browser language (Portuguese, English or Chinese; Portuguese otherwise; `?lang=pt|en|zh` forces one) with a short tutorial; light theme by default.
 
-**All companies, amounts, rates and events in the wallet are demo data. No transaction is real.** The client radar is the exception: it lists real Brazilian companies from cited public sources (see below).
+**All companies, amounts, rates and events in the wallet are demo data. No transaction is real.** The client radar and the GTM Strategy page are the exception: they use real companies and public facts, each with its source (see below).
 
 ## What's here
 
@@ -75,6 +75,20 @@ Each company also has:
 There is no public figure for what each platform pays sellers in China: their volumes are order-of-magnitude guesses with low confidence. The volumes are planning estimates from public figures, not company data: confirm them on the first call. None of these companies is a client and nothing was confirmed with them: check before contacting anyone, and use business channels only. The list is visible to anyone who can open the site. Companies Claude finds are marked "found by Claude". The CSV export includes volume, confidence, basis and revenue.
 
 **Live information.** On Vercel, or on GitHub Pages with the visitor's key, Claude searches the web for new companies, account briefs and decision makers. Inside claude.ai the page has no internet access, so those answers come from the radar's own sources and Claude's knowledge, and the page says so; the decision-maker lookup there points to the online version instead.
+
+## GTM Strategy
+
+The last menu item (`#gtm`, shortcut 8) is the plan for NexaPay entering the Brazilian market:
+
+- **Thesis and insights** with sources: the new eFX rule (Resolution BCB 561, in force 01/10/2026; providers without authorization must apply by 31/05/2027), demand (40,059 importers from China, MDIC), the yuan rails in Brazil (ICBC do Brasil clearing, Bocom BBM on CIPS) and the competitors arriving (XTransfer with Ouribank, Airwallex).
+- **Market and ICP, live from the radar**: accounts, potential and weighted revenue by account type, and the ten best core importers as pilot candidates (each opens in the radar).
+- **Regulation**: what Res. BCB 561 changes, our reading (to confirm with counsel; not legal advice) and the three paths: partner bank now, own payment-institution authorization, or both.
+- **Banco BS2 partnership study**: profile with sources (CNPJ, leadership, 2025 IFRS figures), the cross-border rails BS2 already launched (Easy Pay, MoneyGram, the Abrão Filho white-label FX, VoucherPay, the Pix QR API for foreign institutions, the FX partner portal), what each side brings, a proposed payment flow, ten questions for the first meeting, and five partnership models.
+- **Calculator**: yearly spread, the bank's share, NexaPay's result after payout and fixed costs, and the break-even volume. Every input is an assumption and stays in the browser.
+- **Plan, channels, competition, risks and KPIs**, each open to comments.
+- **Managers' board**: notes, comments, decisions, questions, actions and risks, tied to a section, with replies, status, filters, Markdown/JSON export and JSON import. Claude can suggest an insight from the study, which can be saved to the board. On claude.ai the board is shared through the page's storage and is readable and writable only by people the owner invites as Contributor or above, never by visitors on the public link; elsewhere, notes stay in the visitor's browser.
+
+**The BS2 partnership is an internal study. No agreement with Banco BS2 exists, and the bank has not reviewed or endorsed it.** The Banco BS2 and NexaPay logos are trademarks of their owners, shown only to identify the companies.
 
 ## Notes
 - The tutorial opens on every new visit; visitors can skip it.

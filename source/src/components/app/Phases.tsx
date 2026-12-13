@@ -74,7 +74,7 @@ export default function Phases() {
         <Phone className="max-w-[340px]"><FinScreen /></Phone>
       </div>
       <Roadmap />
-      <NextLink to={{ page: "overview" }} label={T("Voltar à visão geral", "Back to the overview", "返回总览")} />
+      <NextLink to={{ page: "gtm" }} label={T("Próximo: Estratégia GTM", "Next: GTM Strategy", "下一步：GTM 策略")} />
     </div>
   );
 }
