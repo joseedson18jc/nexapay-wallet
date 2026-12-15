@@ -65,7 +65,7 @@ export default function Overview() {
     <div className="animate-rise">
       <PageHead listen="p-overview"
         title={T("Visão geral da operação", "Operations overview", "运营总览")}
-        sub={acts.length ? <button type="button" className="text-left hover:underline" onClick={()=>go(first.go)}>{T(acts.length + (acts.length === 1 ? " item pede ação" : " itens pedem ação") + ". Mais urgente: ", acts.length + (acts.length === 1 ? " item needs action" : " items need action") + ". Most urgent: ", acts.length + " 项待处理。最紧急：")}<b className="font-semibold text-ink">{nb(first.t)} ↗</b></button> : T("Filas, exceções e conciliação em dia.", "Queues, exceptions and reconciliation are up to date.", "队列、异常和对账均已处理完毕。")}
+        sub={acts.length ? <button type="button" className="text-left hover:underline" onClick={()=>go(first.go)}>{T(acts.length + (acts.length === 1 ? " item pede ação" : " itens pedem ação") + ". Mais urgente: ", acts.length + (acts.length === 1 ? " item needs action" : " items need action") + ". Most urgent: ", acts.length + " 项待处理。最紧急：")}<b className="font-semibold text-ink">{nb(first.t)} <ArrowRight className="inline h-4 w-4" aria-hidden="true"/></b></button> : T("Filas, exceções e conciliação em dia.", "Queues, exceptions and reconciliation are up to date.", "队列、异常和对账均已处理完毕。")}
         right={<span className="inline-flex items-center gap-2 text-[13px] text-ink3"><span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-ok-fill opacity-60" /><span className="relative inline-flex h-2 w-2 rounded-full bg-ok-fill" /></span>{fmtD(Date.now())} · {T("atualizado ", "updated ", "更新于 ") + clock(Date.now())}</span>}
       />
 
@@ -151,7 +151,7 @@ export default function Overview() {
         </section>
         <InOneMinute />
       </div>
-      <React.Suspense fallback={<Wait />}><MoneyRoute id="s-who" title={T("Quem participa", "Who is involved", "参与方")} note={T("Quatro partes movem o dinheiro e a NexaPay acompanha cada passo pelo console.", "Four parties move the money and NexaPay watches every step from the console.", "四方经手资金，NexaPay 通过控制台监督每一步。")} /></React.Suspense>
+      <React.Suspense fallback={<Wait />}><MoneyRoute id="s-who" title={T("Quem participa", "Who is involved", "参与方")} note={T("Selecione uma etapa para ver o que conferir e abrir a tela correspondente.", "Choose a step to see what to check and open its screen.", "选择一个步骤，查看核对事项并打开相应页面。")} /></React.Suspense>
       <NextLink to={{ page: "case" }} label={T("Próximo: o caso da NexaPay", "Next: the case for NexaPay", "下一步：NexaPay 的价值")} />
     </div>
   );

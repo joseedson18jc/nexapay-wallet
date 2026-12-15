@@ -131,7 +131,7 @@ export function AiForecast() {
           <ClaudePanel f={f} o={o} apply={(v, sh) => setStress(v, sh)} />
 
           {/* Trend cards */}
-          <h3 className="mb-3 mt-7 text-[16px] font-bold">{T("Tendências", "Trends", "趋势")} <span className="text-[12.5px] font-normal text-ink3">{T("· últimos 14 dias e previsão de " + h + " dias", "· last 14 days and a " + h + "-day forecast", "· 近 14 天与未来 " + h + " 天预测")}</span></h3>
+          <h3 className="mb-3 mt-7 text-[16px] font-bold">{T("Tendências", "Trends", "趋势")} <span className="text-[12.5px] font-normal text-ink3">{T("· cartões com 14 dias de histórico e previsão de " + h + " dias", "· cards show 14 days of history and a " + h + "-day forecast", "· 卡片显示近 14 天与未来 " + h + " 天预测")}</span></h3>
           <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
             {cards.map((c) => { const Ic = DIR[c.dir]; return (
               <button key={c.k} type="button" onClick={() => setSel(c.k)} aria-pressed={sel === c.k} className={cn("rounded-xl border bg-panel p-3 text-left transition hover:-translate-y-0.5", sel === c.k ? "border-ink shadow-pop" : "border-line hover:border-line2")}>
@@ -146,7 +146,7 @@ export function AiForecast() {
           <div className="mt-6 rounded-xl border border-line p-4">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div className="scroll-x no-sb flex gap-1">{tabs.map(([k, l, c]) => <button key={k} type="button" aria-pressed={sel === k} onClick={() => setSel(k)} className={cn("flex flex-none items-center gap-1.5 rounded-full px-3 py-1.5 text-[12.5px] font-medium transition", sel === k ? "bg-ink text-bg" : "bg-sunk text-ink2 hover:text-ink")}><i className="h-2 w-2 rounded-full" style={{ background: c }} />{l}</button>)}</div>
-              <span className="text-[12px] text-ink3">{T("faixa clara: " + cf + "% · faixa escura: 50%", "light band: " + cf + "% · dark band: 50%", "浅色带：" + cf + "% · 深色带：50%")}</span>
+              <span className="text-[12px] text-ink3">{T("Histórico de 30 dias · faixa clara " + cf + "% · escura 50%", "30-day history · light band " + cf + "% · dark band 50%", "30 天历史 · 浅色带 " + cf + "% · 深色带 50%")}</span>
             </div>
             {isFx
               ? <FanChart labels={f.labels} fut={f.fut} hist={f.fx.fan.hist} q={f.fx.fan.q} lo={ql} hi={qh} color="var(--s6)" fmt={(v) => num(v, 3)} aria="USD/CNY forecast" />
@@ -156,10 +156,10 @@ export function AiForecast() {
               <span className="text-ink3">{T("Mediana no dia ", "Median on day ", "第 ") + h + T("", "", " 天中位数")} <b className="text-ink">{fmtOf(s)(s.end)}</b></span>
               <span className="text-ink3">{cf}% <b className="text-ink">{fmtOf(s)(s.lo)} – {fmtOf(s)(s.hi)}</b></span>
               {s.pBreach != null ? <span className="text-ink3">{T("Chance de estourar", "Odds of a breach", "超限概率")} <b className="text-ink">{Math.round(s.pBreach * 100)}%</b></span> : <span className="text-ink3">{T("Semana mais cheia", "Busier week", "更忙的一周")} <b className="text-ink">{Math.round(f.growth.p * 100)}%</b></span>}
-              <span className="col-span-2 font-mono text-[11.5px] text-ink3 sm:col-span-4">ETS(A,Ad,{s.fit.m > 1 ? "A" : "N"}) · α={num(s.fit.alpha, 2)} β={num(s.fit.beta, 2)}{s.fit.m > 1 ? " γ=" + num(s.fit.gamma, 2) + " m=7" : ""} φ={num(s.fit.phi, 2)} · MAPE ({T("ajuste","in-sample","样本内")}) {pct(s.fit.mape, 1)} · 1.500 {T("trajetórias", "paths", "条路径")}</span>
+              <span className="col-span-2 font-mono text-[11.5px] text-ink3 sm:col-span-4">ETS(A,Ad,{s.fit.m > 1 ? "A" : "N"}) · α={num(s.fit.alpha, 2)} β={num(s.fit.beta, 2)}{s.fit.m > 1 ? " γ=" + num(s.fit.gamma, 2) + " m=7" : ""} φ={num(s.fit.phi, 2)} · MAPE ({T("ajuste","in-sample","样本内")}) {pct(s.fit.mape, 1)} · {num(1500)} {T("trajetórias", "paths", "条路径")}</span>
             </div>}
             {s && <ModelCheck series={s} />}
-            {isFx && <p className="mt-3 font-mono text-[11.5px] text-ink3">GBM · σ<sub>d</sub>={pct(f.fx.vol, 3)} · 4.000 {T("trajetórias", "paths", "条路径")}</p>}
+            {isFx && <p className="mt-3 font-mono text-[11.5px] text-ink3">GBM · σ<sub>d</sub>={pct(f.fx.vol, 3)} · {num(4000)} {T("trajetórias", "paths", "条路径")}</p>}
           </div>
 
           {/* Event gauges */}
@@ -200,7 +200,7 @@ export function AiForecast() {
           <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
             <div className="rounded-xl border border-line p-4">
               <h4 className="text-[14.5px] font-bold">{T("Parceiro na China: chance de cruzar a linha de segurança", "China partner: odds of crossing the safety line", "中国合作方：跌破安全线的概率")}</h4>
-              <p className="mb-2 text-[12.5px] text-ink3">{T("Próximas 12 horas, sem nova transferência; saída média de " + moneyShort(f.liq.rate, "CNY") + "/h com variação de 30%.", "Next 12 hours, without a top-up; average outflow " + moneyShort(f.liq.rate, "CNY") + "/h with 30% variation.", "未来 12 小时，不补充资金；平均流出 " + moneyShort(f.liq.rate, "CNY") + "/小时，波动 30%。")}</p>
+              <p className="mb-2 text-[12.5px] text-ink3">{T("Projeção de 12 h sem novo aporte. Saída de referência de " + moneyShort(f.liq.rate, "CNY") + "/h com volatilidade de " + pct(30*vol,1) + ".", "Next 12 hours without a top-up. Reference outflow of " + moneyShort(f.liq.rate, "CNY") + "/h with " + pct(30*vol,1) + " volatility.", "未来 12 小时，不补充资金；平均流出 " + moneyShort(f.liq.rate, "CNY") + "/小时，波动率 " + pct(30*vol,1) + "。")}</p>
               <LineChart area labels={f.liq.curve.map((_, i) => "+" + (i + 1) + "h")} series={[{ name: T("Chance acumulada", "Cumulative odds", "累计概率"), color: "var(--s8)", data: f.liq.curve }]} min={0} max={100} fmt={(v) => num(v, 0) + "%"} h={190} aria="liquidity odds" />
             </div>
             <div className="grid grid-cols-3 content-start gap-2 rounded-xl border border-line p-4">
@@ -222,7 +222,7 @@ export function AiForecast() {
               <li>{T("Intervalos e chances: 1.500 trajetórias por série, reamostrando os resíduos do ajuste (bootstrap).", "Intervals and odds: 1,500 paths per series, resampling the fitted residuals (bootstrap).", "区间与概率：每条序列 1,500 条路径，对拟合残差重采样（自助法）。")}</li>
               <li>{T("Câmbio: movimento browniano geométrico com a volatilidade realizada de 30 dias; resultado da carteira com as taxas travadas de cada pagamento.", "FX: geometric Brownian motion with 30-day realised volatility; book result uses each payment's locked rate.", "汇率：使用 30 天实现波动率的几何布朗运动；头寸损益按每笔付款的锁定汇率计算。")}</li>
               <li>{T("Liquidez: simulação hora a hora das saídas do parceiro na China contra a linha de segurança.", "Liquidity: hour-by-hour simulation of the China partner's outflows against the safety line.", "流动性：逐小时模拟中国合作方资金流出与安全线的关系。")}</li>
-              <li>{T("Roda no navegador; nenhum dado sai da página. Séries de 29 dias simuladas para a demonstração mais os dados de hoje. Não é recomendação financeira.", "Runs in the browser; no data leaves the page. 29 simulated days for the demo plus today's data. Not financial advice.", "在浏览器中运行，数据不离开页面。演示用 29 天模拟数据加今日数据。不构成财务建议。")}</li>
+              <li>{T("A simulação usa 29 dias sintéticos e as últimas 24 h da demonstração. A análise opcional via Claude usa o serviço configurado. Uso ilustrativo.", "The local simulation uses 29 synthetic days and the latest 24 demo hours. Optional Claude analysis uses the configured provider. For illustration only.", "本地模拟使用 29 天合成数据和最近 24 小时的演示数据。可选的 Claude 分析使用所配置的服务。仅供演示。")}</li>
             </ul>
           </details>
         </div>
