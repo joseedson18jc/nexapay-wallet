@@ -7,6 +7,6 @@ function apply(t){if(t==="auto")R.removeAttribute("data-theme");else R.setAttrib
 var b=document.createElement("button");b.type="button";b.id="nxp-theme";
 function draw(){var t=get(),l=lang();b.innerHTML=I[t]+"<span></span>";b.lastChild.textContent=L[t][l];b.title=H[l]+": "+L[t][l];b.setAttribute("aria-label",H[l]+": "+L[t][l])}
 b.onclick=function(){var n={auto:"light",light:"dark",dark:"auto"}[get()];try{localStorage.setItem(K,n)}catch(e){}apply(n);draw()};
-apply(get());draw();document.body.appendChild(b);
+apply(get());draw();(document.querySelector(".nx-theme-slot")||document.body).appendChild(b);
 try{mq.addEventListener("change",function(){if(get()==="auto")apply("auto")})}catch(e){}
 new MutationObserver(draw).observe(R,{attributes:true,attributeFilter:["lang"]});})();</script>

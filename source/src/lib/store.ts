@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { H, T, TA, store, setLangRaw, ymd, type L3, type Lang } from "./i18n";
-import { OPS, PERMS, ROLES, rebase, seed, type AuditCat, type OpId, type Perm, type State } from "./data";
+import { MODS, OPS, PERMS, ROLES, rebase, seed, type AuditCat, type OpId, type Perm, type State } from "./data";
 
 export type Page = "overview" | "case" | "buyer" | "console" | "risk" | "radar" | "phases" | "gtm";
 export type Dlg = null | "assistant" | "brief" | "data" | "more" | "search" | "ai";
@@ -114,16 +114,18 @@ export function parseHash(h: string): { page: Page; mod?: string } | null {
   if (h === "gtm") return { page: "gtm" };
   if (h === "console") return { page: "console" };
   const m = /^console-([a-z]+)$/.exec(h);
-  if (m) return { page: "console", mod: m[1] };
+  if (m && (m[1] === "all" || MODS.some(([id])=>id===m[1]))) return { page: "console", mod: m[1] };
   return null;
 }
 function writeHash(page: Page, mod?: string) {
   const h = "#" + hashFor(page, mod);
-  try { if (location.hash !== h) history.replaceState(null, "", h); } catch { /* sandboxed */ }
+  try { if (location.hash !== h) history.pushState(null, "", h); } catch { /* sandboxed */ }
 }
 export interface GoTo { page?: Page; mod?: string; sel?: string; sec?: string; tab?: string }
+let navigation = 0;
 export function go(d: GoTo) {
   const page = d.page || app.UI.page;
+  const id = ++navigation;
   const p: Partial<UIState> = { page, dlg: null };
   if (d.mod) p.mod = d.mod;
   const key = d.mod || (page === "phases" ? "esc" : page);
@@ -132,14 +134,22 @@ export function go(d: GoTo) {
   if (d.mod) p.view = { ...app.UI.view, [d.mod]: "op" };
   setUI(p);
   writeHash(page, p.mod);
-  requestAnimationFrame(() => {
+  const target = d.sec || (d.mod ? "mod-tabs" : "");
+  const start = performance.now();
+  const reveal = () => {
+    if (navigation !== id || app.UI.page !== page || (d.mod && app.UI.mod !== d.mod)) return;
     const el = d.sec ? document.getElementById(d.sec) : d.mod ? document.getElementById("mod-tabs") : null;
-    if (el) el.scrollIntoView({ block: "start", behavior: "smooth" });
-    else window.scrollTo({ top: 0 });
-  });
+    if (el) {
+      const details = el.closest("details");
+      if (details) details.open = true;
+      el.scrollIntoView({block:"start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+    } else if(target && performance.now()-start < 3000) setTimeout(reveal,60);
+    else window.scrollTo({top:0});
+  };
+  requestAnimationFrame(reveal);
 }
 export function initHash() {
   const r = parseHash(location.hash);
   if (r) { app.UI.page = r.page; if (r.mod) app.UI.mod = r.mod; }
-  addEventListener("hashchange", () => { const x = parseHash(location.hash); if (x) setUI({ page: x.page, ...(x.mod ? { mod: x.mod } : {}) }); });
+  addEventListener("hashchange", () => { const x = parseHash(location.hash); navigation++; if (x) setUI({ page: x.page, dlg:null, ...(x.mod ? { mod: x.mod } : {}) }); });
 }

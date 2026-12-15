@@ -372,7 +372,7 @@ export function econ(e: Econ) {
 }
 /** Monthly US$ volume the radar expects us to win (each account's estimated China flow × our share of it), importers and exporters. */
 export function radarVolume() {
-  return all().filter((p) => p.tier !== "platform").reduce((a, p) => a + volMid(p) * shareOf(p), 0) / 12;
+  return all().filter((p) => p.tier !== "platform" && stageOf(p.id) !== "lost").reduce((a, p) => a + volMid(p) * shareOf(p), 0) / 12;
 }
 
 // ========== PLAN ==========

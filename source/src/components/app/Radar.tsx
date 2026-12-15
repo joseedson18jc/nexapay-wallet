@@ -537,13 +537,17 @@ function Detail({ p }: { p: Prospect }) {
 // ---------- Page ----------
 /** Scrolling strip of the newest dated public signals; hover pauses it, a click opens the company. */
 function Ticker({ onPick }: { onPick: (id: string) => void }) {
+  const [paused,setPaused] = React.useState(false);
   const items = recentSignals(16);
   if (!items.length) return null;
   const chip = (k: string, hidden: boolean) => items.map(({ p, s, d }, i) => <button key={k + i} type="button" tabIndex={hidden ? -1 : undefined} aria-hidden={hidden || undefined} onClick={() => onPick(p.id)} className="inline-flex flex-none items-center gap-2 rounded-full border border-line bg-panel py-1 pl-1 pr-3 text-[12.5px] transition hover:border-ink">
     <Mono p={p} size={22} /><b className="tabular-nums text-ink3">{monthTxt(d)}</b><b>{short(p)}</b><span className="max-w-[360px] truncate text-ink2">{sigTxt(s)}</span></button>);
   return (
-    <div className="group relative mt-4 overflow-hidden py-0.5 [mask-image:linear-gradient(90deg,transparent,#000_5%,#000_95%,transparent)]" aria-label={T("Sinais recentes", "Recent signals", "最新信号")}>
-      <div className="rd-marquee flex w-max gap-2 group-hover:[animation-play-state:paused] group-focus-within:[animation-play-state:paused]">{chip("a", false)}{chip("b", true)}</div>
+    <div className="mt-4 flex items-center gap-2">
+    <button className="nx-pill shrink-0" type="button" aria-pressed={paused} onClick={()=>setPaused(!paused)}>{paused? T("Retomar","Resume","继续"):T("Pausar","Pause","暂停")}</button>
+    <div className="group relative min-w-0 overflow-hidden py-0.5 [mask-image:linear-gradient(90deg,transparent,#000_5%,#000_95%,transparent)]" aria-label={T("Sinais recentes", "Recent signals", "最新信号")}>
+      <div style={paused?{animationPlayState:"paused"}:undefined} className="rd-marquee flex w-max gap-2 group-hover:[animation-play-state:paused] group-focus-within:[animation-play-state:paused]">{chip("a", false)}{chip("b", true)}</div>
+    </div>
     </div>
   );
 }
@@ -569,9 +573,12 @@ export default function Radar() {
   const [tier, setTier] = React.useState<"all" | TierK>("all"), [sec, setSec] = React.useState("all"), [min, setMin] = React.useState("0"), [q, setQ] = React.useState(""), [stg, setStg] = React.useState<"all" | Stage>("all"), [by, setBy] = React.useState<SortK>("fit"), [seg, setSeg] = React.useState("all");
   const open = all().filter((p) => stageOf(p.id) !== "lost"), live = open.filter((p) => p.sector !== "platform"), plats = open.filter((p) => p.sector === "platform");
   const segK = SEGMENTS.find((g) => g.k === seg);
-  const list = ranked(by).filter((p) => (!segK || inSeg(p, segK)) && (tier === "all" || p.tier === tier) && (sec === "all" || p.sector === sec) && (stg === "all" || stageOf(p.id) === stg) && fit(p) >= +min && (!q || (p.name + " " + p.city + " " + p.uf + " " + txt(p.buys)).toLowerCase().includes(q.toLowerCase())));
-  const sel = UI.sel.radar && all().some((p) => p.id === UI.sel.radar) ? UI.sel.radar : list[0]?.id || null, cur = all().find((p) => p.id === sel);
-  const pick = (id: string) => { setSel("radar", id); requestAnimationFrame(() => document.getElementById("rd-detail")?.scrollIntoView({ block: "nearest", behavior: "smooth" })); };
+  const normalize = (v:string) => v.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+  const filtered = tier!=="all" || stg!=="all" || sec!=="all" || min!=="0" || seg!=="all" || !!q;
+  function resetFilters() {setTier("all");setSec("all");setMin("0");setQ("");setStg("all");setSeg("all");}
+  const list = ranked(by).filter((p) => (!segK || inSeg(p, segK)) && (tier === "all" || p.tier === tier) && (sec === "all" || p.sector === sec) && (stg === "all" || stageOf(p.id) === stg) && fit(p) >= +min && (!q || normalize(p.name + " " + p.city + " " + p.uf + " " + txt(p.buys)).includes(normalize(q))));
+  const sel = UI.sel.radar && list.some((p) => p.id === UI.sel.radar) ? UI.sel.radar : list[0]?.id || null, cur = all().find((p) => p.id === sel);
+  const pick = (id: string) => { if(!list.some(p=>p.id===id)) resetFilters(); setSel("radar", id); requestAnimationFrame(() => document.getElementById("rd-detail")?.scrollIntoView({ block: "nearest", behavior: "smooth" })); };
   const lastScan = radar().lastScan, nAi = radar().added.length;
   const sum = (f: (p: Prospect) => number) => live.reduce((a, p) => a + f(p), 0);
   const totRev = sum(revBrl), totW = sum(weighted), totVol = sum(volMid), expVol = live.filter(isExp).reduce((a, p) => a + volMid(p), 0);
@@ -678,11 +685,12 @@ export default function Radar() {
       <div id="rd-list" className="scroll-mt-20" />
       <SecHead title={T("Radar", "Radar", "雷达")} note={T(list.length + " de " + all().length + " empresas" + (nAi ? " · " + nAi + " achadas pelo Claude" : "") + (lastScan ? " · última busca " + ago(lastScan) : ""), list.length + " of " + all().length + " companies" + (nAi ? " · " + nAi + " found by Claude" : "") + (lastScan ? " · last search " + ago(lastScan) + " ago" : ""), list.length + " / " + all().length + " 家企业" + (nAi ? " · Claude 发现 " + nAi + " 家" : "") + (lastScan ? " · 上次搜索 " + ago(lastScan) + "前" : ""))}
         right={<div className="flex flex-wrap items-center gap-2">
+          {filtered && <Btn sm onClick={resetFilters}><RotateCcw size={14}/>{T("Limpar filtros","Clear filters","清除筛选")}</Btn>}
           {segK && <button type="button" onClick={() => setSeg("all")} className="inline-flex h-8 items-center gap-1 rounded-full bg-brand-soft px-3 text-[12.5px] font-semibold" data-testid="seg-chip">{T("Segmento", "Segment", "细分")}: {TA(segK.l)} <X className="h-3.5 w-3.5" /></button>}
           <Pills value={tier} onChange={setTier} items={[["all", T("Todos", "All", "全部")], ...TIER_KEYS.map((k) => [k, TA(TIERS[k])] as [TierK, string])]} />
           <Select value={sec} onChange={(e) => setSec(e.target.value)} aria-label={T("Setor", "Sector", "行业")} className="h-8 w-auto text-[13px]"><option value="all">{T("Todos os setores", "All sectors", "全部行业")}</option>{SECTORS.filter((s) => all().some((p) => p.sector === s.k)).map((s) => <option key={s.k} value={s.k}>{TA(s.l)}</option>)}</Select>
           <Select value={min} onChange={(e) => setMin(e.target.value)} aria-label={T("Aderência mínima", "Minimum fit", "最低匹配度")} className="h-8 w-auto text-[13px]">{["0", "60", "75", "85"].map((v) => <option key={v} value={v}>{v === "0" ? T("Qualquer nota", "Any score", "任意分数") : "≥ " + v}</option>)}</Select>
-          <label className="relative"><Search className="pointer-events-none absolute left-2.5 top-2 h-4 w-4 text-ink3" /><Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={T("Buscar", "Search", "搜索")} className="h-8 w-32 pl-8 text-[13px]" /></label>
+          <label className="relative"><Search className="pointer-events-none absolute left-2.5 top-2 h-4 w-4 text-ink3" /><Input aria-label={T("Buscar empresa ou cidade","Find a company or city","搜索公司或城市")} value={q} onChange={(e) => setQ(e.target.value)} placeholder={T("Buscar", "Search", "搜索")} className="h-8 w-32 pl-8 text-[13px]" /></label>
         </div>} />
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
         <Panel>

@@ -3,7 +3,7 @@ import { ArrowDown, ArrowRight, Building2, Clock3, Globe2, HelpCircle, Landmark,
 import { cn } from "@/lib/utils";
 import { T, TA, money, num } from "@/lib/i18n";
 import { quotePay } from "@/lib/data";
-import { useApp } from "@/lib/store";
+import { go, useApp, type GoTo } from "@/lib/store";
 import { Field, FigNote, NumIn, Panel, SecHead } from "./ui";
 import { NextLink } from "./Overview";
 import { Listen } from "./Listen";
@@ -97,6 +97,14 @@ function Compare() {
 
 /** The money route: four parties move the money; the console watches every station. */
 export function MoneyRoute({ id = "s-parties", title, note }: { id?: string; title?: string; note?: string } = {}) {
+  const [step, setStep] = React.useState(0);
+  const targets: [GoTo,string,string][] = [
+    [{page:"buyer"},T("Abrir carteira","Open wallet","打开钱包"),T("A empresa conclui o KYB e inicia o aporte.","The company completes KYB and initiates funding.","企业完成 KYB 并发起入金。")],
+    [{page:"console",mod:"funds",tab:"pix"},T("Ver Pix","Inspect Pix","查看 Pix"),T("A equipe confere o pagador e concilia a entrada em BRL.","Operations matches the payer and reconciles the BRL deposit.","运营核对付款人及雷亚尔入账。")],
+    [{page:"console",mod:"fx"},T("Ver câmbio","Inspect FX","查看汇率"),T("A cotação define a conversão, o spread e as tarifas.","The quote sets the conversion, spread and fees.","报价确定兑换率、点差和手续费。")],
+    [{page:"console",mod:"funds",tab:"bal"},T("Ver saldos","Check balances","查看余额"),T("O saldo em CNY cobre as ordens pendentes e a reserva de segurança?","Does the CNY balance cover pending orders and the safety buffer?","人民币余额能否覆盖待付订单和安全储备？")],
+    [{page:"console",mod:"sup"},T("Ver fornecedores","Open suppliers","查看供应商"),T("Confira o Seller ID e a conta de destino antes do pagamento.","Check the Seller ID and destination account before payout.","付款前核对卖家编号与收款账户。")],
+  ];
   const st: [React.ComponentType<{ className?: string }>, string, string][] = [
     [Building2, T("Comprador brasileiro", "Brazilian buyer", "巴西买方"), T("Aporta por Pix, converte e paga no app", "Funds by Pix, converts and pays in the app", "在应用内 Pix 入金、换汇、付款")],
     [Landmark, T("PSAV licenciado no Brasil", "Licensed Brazil PSAV", "巴西持牌 PSAV"), T("Aporte em BRL via Pix e câmbio", "BRL funding via Pix and FX", "Pix 入金 BRL 与换汇")],
@@ -106,7 +114,7 @@ export function MoneyRoute({ id = "s-parties", title, note }: { id?: string; tit
   ];
   return (
     <section id={id}>
-      <SecHead listen={id === "s-who" ? "o-who" : "c-how"} title={title || T("Como funciona", "How it works", "运作方式")} note={note || T("Setas cheias: dinheiro. Tracejado: supervisão do console.", "Solid arrows: money. Dashed: console oversight.", "实线箭头：资金。虚线：控制台监督。")} />
+      <SecHead listen={id === "s-who" ? "o-who" : "c-how"} title={title || T("Como funciona", "How it works", "运作方式")} note={note || T("Selecione uma etapa para ver o controle e abrir o módulo correspondente.", "Select a step to inspect its controls and open the corresponding module.", "选择一个步骤，查看控制措施并打开相应模块。")} />
       <Panel className="overflow-hidden">
         <div className="flex items-center gap-3 rounded-xl bg-ink px-4 py-3 text-bg">
           <MonitorCog className="h-5 w-5 flex-none text-brand" />
@@ -117,11 +125,15 @@ export function MoneyRoute({ id = "s-parties", title, note }: { id?: string; tit
           <div className="absolute bottom-6 left-[19px] top-6 w-[3px] rounded bg-ok-soft md:bottom-auto md:left-[10%] md:right-[10%] md:top-[19px] md:h-[3px] md:w-auto" aria-hidden="true"><span className="route-token absolute h-3 w-3 rounded-full bg-ok-fill ring-4 ring-ok-soft" /></div>
           <ol className="relative grid gap-5 md:grid-cols-5 md:gap-3">
             {st.map(([Ic, t, s], i) => (
-              <li key={i} className="flex items-start gap-3 md:flex-col md:items-center md:text-center">
+              <li key={i}><button type="button" className="nx-route" aria-pressed={step===i} onClick={()=>setStep(i)}>
                 <span className={cn("grid h-10 w-10 flex-none place-items-center rounded-full border-[3px] bg-panel", i === 0 || i === 4 ? "border-ink" : "border-ok-fill")}><Ic className="h-[18px] w-[18px]" /></span>
-                <div className="min-w-0 pt-1 md:pt-0"><div className="text-[14px] font-semibold leading-snug">{t}</div><div className="text-[12.5px] leading-snug text-ink2">{s}</div>{i < 4 && <ArrowDown className="mt-1 h-4 w-4 text-ok md:hidden" />}</div>
-              </li>))}
+                <span className="min-w-0 pt-1 md:pt-0"><span className="block text-[14px] font-semibold leading-snug">{t}</span><span className="block text-[12.5px] leading-snug text-ink2">{s}</span>{i < 4 && <ArrowDown className="mt-1 h-4 w-4 text-ok md:hidden" />}</span>
+              </button></li>))}
           </ol>
+        </div>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-sunk p-3 text-[13px]">
+          <span aria-live="polite"><b>{step+1}/5 · {st[step][1]}</b><br/>{targets[step][2]}</span>
+          <button type="button" className="nx-pill" onClick={()=>go(targets[step][0])}>{targets[step][1]} <ArrowRight size={14}/></button>
         </div>
         <p className="mt-5 max-w-[80ch] text-[13.5px] leading-relaxed text-ink2">{T("Custódia, câmbio e pagamento são executados por instituições parceiras licenciadas; a NexaPay dá a experiência, as regras e a supervisão.", "Custody, conversion and payment are executed by licensed partner institutions; NexaPay provides the experience, the rules and the oversight.", "托管、换汇和付款由持牌合作机构执行；NexaPay 提供体验、规则和监督。")}<ArrowRight className="ml-1 inline h-4 w-4" /></p>
         <style>{`.route-token{top:-4.5px;left:0;animation:rt 7s cubic-bezier(.45,0,.55,1) infinite}@keyframes rt{0%{left:0}100%{left:calc(100% - 12px)}}@media(max-width:767px){.route-token{left:-4.5px;top:0;animation-name:rtv}@keyframes rtv{0%{top:0}100%{top:calc(100% - 12px)}}}`}</style>

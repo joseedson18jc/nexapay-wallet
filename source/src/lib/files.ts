@@ -21,7 +21,7 @@ export const canSave = () => !!dl || !inFrame;
 export async function saveFile(filename: string, data: string, mimeType: string) {
   if (dl) { await dl.save({ filename, data, mimeType }); return true; }
   if (inFrame) return false;
-  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([data], { type: mimeType })); a.download = filename; document.body.appendChild(a); a.click(); a.remove(); return true;
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([data], { type: mimeType })); a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 30000); return true;
 }
 /** Download with a toast; falls back to copying when the viewer blocks downloads. */
 export async function deliver(filename: string, data: string, mimeType: string) {

@@ -51,13 +51,15 @@ export default function ModPay() {
   const { S, UI } = useApp();
   const f = UI.tab.pay || "all", [q, setQ] = React.useState(""), [ch, setCh] = React.useState("all"), [cc, setCc] = React.useState("all");
   const grp = (p: Payment) => (p.status === "processing" ? "processing" : p.status === "review" || p.status === "docs" ? "action" : p.status === "completed" ? "completed" : "failed");
-  const base = S.payments.slice().sort((a, b) => b.at - a.at).filter((p) => (ch === "all" || p.chan === ch) && (cc === "all" || p.ccy === cc) && (!q.trim() || (p.id + " " + custName(p.cust) + " " + payeeName(p) + " " + p.order).toLowerCase().indexOf(q.trim().toLowerCase()) >= 0));
+  const normalize = (v:string)=>v.trim().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[‑–]/g,"-").toLowerCase();
+  const base = S.payments.slice().sort((a, b) => b.at - a.at).filter((p) => (ch === "all" || p.chan === ch) && (cc === "all" || p.ccy === cc) && (!q.trim() || normalize(p.id + " " + custName(p.cust) + " " + payeeName(p) + " " + p.order).includes(normalize(q))));
   const list = base.filter((p) => f === "all" || grp(p) === f), cnt = (g: string) => base.filter((p) => grp(p) === g).length;
-  const s0 = payBy(UI.sel.pay), sel = s0 && list.indexOf(s0) >= 0 ? s0 : s0 && f === "all" ? s0 : list[0];
+  const s0 = payBy(UI.sel.pay), sel = s0 && list.indexOf(s0) >= 0 ? s0 : list[0];
   return <>
     <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
       <Pills value={f} onChange={(v) => setTab("pay", v)} items={[["all", T("Todos", "All", "全部"), base.length], ["processing", T("Em processamento", "Processing", "处理中"), cnt("processing")], ["action", T("Pede ação", "Needs action", "需处理"), cnt("action")], ["completed", T("Concluídos", "Completed", "已完成"), cnt("completed")], ["failed", T("Falhas", "Failed", "失败"), cnt("failed")]]} />
-      <Btn sm onClick={() => deliver("nexapay-payments.csv", paymentsCSV(list), "text/csv")}><Download className="h-3.5 w-3.5" />{T("Exportar CSV", "Export CSV", "导出 CSV")}</Btn>
+      {(q || f!=="all" || cc!=="all" || ch!=="all") && <Btn sm onClick={()=>{setQ("");setCh("all");setCc("all");setTab("pay","all");}}>{T("Limpar filtros","Clear filters","清除筛选")}</Btn>}
+      <Btn sm disabled={!list.length} onClick={() => deliver("nexapay-payments.csv", paymentsCSV(list), "text/csv")}><Download className="h-3.5 w-3.5" />{T("Exportar CSV", "Export CSV", "导出 CSV")}</Btn>
     </div>
     <div className="mb-4 grid gap-2 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)]">
       <label className="relative"><Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink3" /><Input className="pl-9" value={q} onChange={(e) => setQ(e.target.value)} placeholder={T("Referência, empresa, pedido", "Reference, business, order", "编号、企业、订单")} aria-label={T("Buscar pagamentos", "Search payments", "搜索付款")} /></label>

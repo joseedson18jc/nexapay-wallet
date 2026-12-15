@@ -184,7 +184,7 @@ export const bandOf = (s: number): [Tone, string] => (s >= 15 ? ["bad", T("crít
 export function hist() {
   const st = S(), r = rng(20261201), n = 30, o = { lab: [] as string[], pay: [] as number[], al: [] as number[], fail: [] as number[], stuck: [] as number[], doc: [] as number[], stp: [] as number[], sla: [] as number[], rate: [] as number[] };
   for (let i = n - 1; i >= 1; i--) {
-    const ts = Date.now() - i * D, wk = [0, 6].indexOf(new Date(ts).getDay()) >= 0, pay = Math.round((wk ? 55 : 104) + r() * (wk ? 20 : 30));
+    const ts = Date.now() - i * D, wk = [0, 6].indexOf(new Date(ts).getDay()) >= 0, sample = Math.round((wk ? 55 : 104) + r() * (wk ? 20 : 30)), pay = i === 1 ? st.base.yday.n : sample;
     o.lab.push(dayLbl(ts)); o.pay.push(pay); o.al.push(Math.round(pay * (0.03 + r() * 0.05))); o.fail.push(Math.round(r() * 3)); o.stuck.push(r() < 0.5 ? 1 : 0); o.doc.push(Math.round(1 + r() * 3)); o.stp.push(84 + r() * 10); o.sla.push(90 + r() * 10);
   }
   const ov = overview(), touched = (id: string) => st.exceptions.some((e) => e.ref === id);

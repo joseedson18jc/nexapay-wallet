@@ -17,9 +17,10 @@ const msTxt = (e: Escrow) => T(MS[e.ms][1], MS[e.ms][2], MS[e.ms][3]);
 
 export default function Phases() {
   const { S, UI } = useApp();
+  const [filter, setFilter] = React.useState<"all"|Escrow["status"]>("all");
   const cnt = (st: Escrow["status"]) => S.escrows.filter((e) => e.status === st).length;
-  const list = S.escrows.filter((e) => e.status !== "done").sort((a, b) => (a.status === "await" ? 0 : a.status === "dispute" ? 1 : 2) - (b.status === "await" ? 0 : b.status === "dispute" ? 1 : 2));
-  const sel = S.escrows.find((e) => e.id === UI.sel.esc) || list[0];
+  const list = S.escrows.filter((e) => filter === "all" ? e.status !== "done" : e.status === filter).sort((a, b) => (a.status === "await" ? 0 : a.status === "dispute" ? 1 : 2) - (b.status === "await" ? 0 : b.status === "dispute" ? 1 : 2));
+  const sel = (filter === "all" ? S.escrows : list).find((e) => e.id === UI.sel.esc) || list[0];
   const steps: [React.ComponentType<{ className?: string }>, string, string][] = [
     [FileCheck2, T("Ordem protegida", "Protected order", "保障订单"), T("O comprador define a condição de liberação", "The buyer sets the release condition", "买方设定放款条件")],
     [Lock, T("Depósito", "Deposit", "存入资金"), T("Fundos travados e visíveis ao vendedor", "Funds locked and visible to the seller", "资金锁定且卖方可见")],
@@ -45,7 +46,12 @@ export default function Phases() {
       <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4">
         <Mini l={T("Travadas", "Locked", "锁定中")} v={cnt("locked")} /><Mini l={T("Aguardam liberação", "Awaiting release", "待放款")} v={cnt("await")} tone={cnt("await") ? "brand" : undefined} /><Mini l={T("Em disputa", "In dispute", "争议")} v={cnt("dispute")} tone={cnt("dispute") ? "hot" : undefined} /><Mini l={T("Concluídas", "Completed", "已完成")} v={S.base.escDone + cnt("done")} />
       </div>
-      <EscBoard />
+      <div className="mb-3 flex flex-wrap gap-2">
+        {([["all",T("Todas as etapas","All stages","所有状态")],["locked",T("Travadas","Locked","锁定中")],["await",T("Aguardando","Awaiting","待放款")],["dispute",T("Em disputa","Disputes","争议中")],["done",T("Concluídas","Completed","已完成")]] as const).map(([k,l])=>
+          <button key={k} type="button" aria-pressed={filter===k} className="nx-pill" onClick={()=>setFilter(k)}>{l}</button>)}
+      </div>
+      <EscBoard filter={filter} />
+      {filter!=="all" && !list.length && <p className="mb-3 text-ink2">{T("Nenhum pedido nesta etapa.","No orders at this stage.","本阶段没有订单。")}</p>}
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <Table><thead><tr><th>{T("Pedido", "Order", "订单")}</th><th>{T("Comprador → vendedor", "Buyer → seller", "买方 → 卖方")}</th><th className="r">{T("Valor travado", "Locked amount", "锁定金额")}</th><th>{T("Marco", "Milestone", "里程碑")}</th></tr></thead>
           <tbody>{list.map((e) => { const g = () => pickAndShow(() => setSel("esc", e.id), "esc-detail"); return (
@@ -166,7 +172,7 @@ function FinScreen() {
 }
 
 /** Escrow board from the original panel: one column per state, with the next action on each card. */
-function EscBoard() {
+function EscBoard({filter}:{filter:"all"|Escrow["status"]}) {
   const { S } = useApp();
   const canE = can("esc");
   const cols: [Escrow["status"], string, string][] = [
@@ -175,14 +181,14 @@ function EscBoard() {
   ];
   return (
     <div className="scroll-x no-sb -mx-1 mb-5 px-1">
-      <div className="grid min-w-[880px] grid-cols-4 gap-3">
-        {cols.map(([st, l, c]) => { const es = S.escrows.filter((e) => e.status === st); return (
+      <div className={filter==="all" ? "grid gap-3 sm:grid-cols-2 xl:grid-cols-4" : "grid gap-3"}>
+        {cols.filter(([key])=>filter==="all" || key===filter).map(([st, l, c]) => { const es = S.escrows.filter((e) => e.status === st); return (
           <div key={st} className="flex flex-col gap-2 rounded-xl bg-sunk p-2.5">
             <div className="flex items-center justify-between px-1 pt-0.5"><span className="flex items-center gap-1.5 text-[12.5px] font-semibold"><i className="h-2.5 w-2.5 rounded-full" style={{ background: c }} />{l}</span><b className="fig text-[14px]">{es.length}</b></div>
             {es.map((e) => { const pend = S.approvals.some((a) => a.kind === "esc" && a.ref === e.id && a.st === "pending"); return (
               <div key={e.id} className="rounded-lg border border-line bg-panel p-2.5 shadow-[inset_3px_0_0_var(--line2)]" style={{ boxShadow: "inset 3px 0 0 " + c }}>
                 <button type="button" onClick={() => pickAndShow(() => setSel("esc", e.id), "esc-detail")} className="block w-full text-left">
-                  <div className="flex items-baseline justify-between gap-2"><b className="mono text-[12.5px]">{e.id}</b><b className="fig text-[13.5px]">{money(e.amt, e.ccy)}</b></div>
+                  <div className="flex flex-wrap items-baseline justify-between gap-2"><b className="mono text-[12.5px]">{e.id}</b><b className="fig text-[13.5px]">{money(e.amt, e.ccy)}</b></div>
                   <div className="mt-0.5 truncate text-[12px] text-ink2">{custName(e.cust)} → {e.sid}</div>
                   <div className="mt-1 text-[11.5px] text-ink3">{T("Condição: ", "Condition: ", "条件：") + TA(COND[e.cond])}</div>
                   {st !== "done" && <div className="text-[11.5px] text-ink3">{T("Prazo: ", "Deadline: ", "截止：") + isoDay(e.due)}</div>}

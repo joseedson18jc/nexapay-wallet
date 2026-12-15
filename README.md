@@ -13,6 +13,18 @@ Brazil ⇄ China B2B payments demo: buyer app, 11-module operations console, ris
 | `api/claude.js` | Server function that lets visitors use Claude without exposing your API key |
 | `source/` | React + TypeScript source (Tailwind, shadcn/ui). `pnpm install && NEXAPAY_AI_ENDPOINT=/api/claude ./build.sh` rebuilds `out/` (copy `out/NexaPay_Wallet_BR.html` as `index.html`, plus every `out/*.js`) |
 
+## Working with the dashboards
+
+- The header contains the appearance control and a menu of the current page's visible sections. Browser Back and Forward move between pages and console modules.
+- Overview uses the scenario's rolling 24-hour window. Total payment requests, USD source principal and CNY payouts answer different questions. USD funding can be converted to CNY, so never add these amounts. The currency donut counts eligible CNY and USD payouts, excluding failures, cancellations and refunds. Background totals also include activity outside the itemized demo records.
+- Activity offers bars, lines, a table and CSV for the same series. The scenario supplies seven USD observations. Counts, alerts and straight-through processing use up to 30 days of demo history. Yesterday’s payment count comes from the same baseline as the KPI. Use the priority chips to narrow the queue.
+- The five money-route nodes lead to the related wallet, Pix, FX, liquidity and supplier screens. Escrow supports stage filtering. The radar and payment monitor clear stale details when their filters change.
+- Risk analytics compares stress settings with neutral assumptions using the same seed. The volume shock scales payment counts and CNY outflows. The daily inspector shows the simulated median and central interval. The trend compares the first seven projected daily medians with the trailing week. The selected horizon controls the end point. The separate FX holding period controls locked-book losses.
+- The rolling check fits ETS to earlier observations only, then compares the last seven one-day errors against using the previous week's corresponding day. MAE is measured in payments or percentage points. The fitted MAPE is descriptive. Neither test establishes real-world accuracy from a synthetic month. Live mode resamples simulations, it does not fetch market data.
+- The GTM calculator shows annual results at 80%, 100% and 120% of the chosen monthly volume. Other inputs stay fixed. Its radar volume excludes lost opportunities and platforms.
+
+Regression tests live in `source/tests/analytics.test.ts`. From `source/` with dependencies installed, run `npx tsx --test tests/analytics.test.ts`.
+
 ## Deploy on Vercel
 
 1. vercel.com → **Add New… → Project** → import this GitHub repo → **Deploy** (no build settings needed).

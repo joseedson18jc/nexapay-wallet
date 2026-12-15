@@ -25,7 +25,7 @@ export const MODEL_L: Record<string, string> = { "claude-opus-5-5": "Claude Opus
 export const modelName = (m: string) => MODEL_L[m] || m;
 const K = "nxp-ai", KL = "nxp-ai-last", KA = "nxp-ai-auth";
 /** A published copy can name its own proxy in <meta name="nexapay-ai-endpoint">: visitors then need no key at all. */
-export const SITE_EP = (() => { try { return document.querySelector('meta[name="nexapay-ai-endpoint"]')?.getAttribute("content")?.trim() || ""; } catch { return ""; } })();
+export const SITE_EP = (() => { try { if (location.hostname.endsWith(".github.io") && document.querySelector('meta[name="nexapay-ai-endpoint"]')?.getAttribute("content")==="/api/claude") return ""; return document.querySelector('meta[name="nexapay-ai-endpoint"]')?.getAttribute("content")?.trim() || ""; } catch { return ""; } })();
 const DEF: AiCfg = { key: "", model: MODELS[0], endpoint: SITE_EP, auto: false, every: 15, autoApply: false, pilot: "act", pilotEvery: 30 };
 
 /** A pasted key often carries a line break, spaces, quotes, an invisible character or a "Bearer"/"x-api-key:" label.

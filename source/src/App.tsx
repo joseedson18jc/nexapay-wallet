@@ -9,6 +9,7 @@ import { app, go, setOperator, setUI, useApp } from "@/lib/store";
 import { actions, alertsOpen, apprGo, canApprove, goMod, modCounts, opName, pendingAppr } from "@/lib/domain";
 import { TooltipLayer } from "@/components/app/charts";
 import { Avatar, Logo } from "@/components/app/ui";
+import { SectionMenu } from "./components/app/SectionMenu";
 import Overview from "@/components/app/Overview";
 // Pages other than the overview load on first visit, so phones download and parse less up front.
 const Case = React.lazy(() => import("@/components/app/Case"));
@@ -152,11 +153,11 @@ function Topbar() {
         <button type="button" onClick={() => setUI({ dlg: "search" })} className="hidden h-9 min-w-0 max-w-[380px] flex-1 items-center gap-2 rounded-lg border border-line2 bg-sunk px-3 text-left text-[13px] text-ink3 hover:border-ink md:flex"><Search className="h-4 w-4 flex-none" /><span className="flex-1 truncate">{T("Buscar empresa, Seller ID, referência", "Search business, Seller ID, reference", "搜索企业、Seller ID、编号")}</span><kbd className="rounded border border-line2 px-1.5 text-[10.5px]">⌘K</kbd></button>
         <div className="ml-auto flex min-w-0 items-center gap-1.5 sm:gap-2">
           <button type="button" onClick={() => setUI({ dlg: "search" })} aria-label={T("Buscar", "Search", "搜索")} className="grid h-9 w-9 place-items-center rounded-lg text-ink2 hover:bg-sunk md:hidden"><Search className="h-[18px] w-[18px]" /></button>
+          <SectionMenu />
+          <span className="nx-theme-slot" ref={(el)=>{const b=document.getElementById("nxp-theme"); if (b && el && b.parentNode!==el) el.appendChild(b);}} />
           <Bellbox />
           <OperatorSelect />
-          <claude-people></claude-people>
-          <claude-comment></claude-comment>
-          <claude-share></claude-share>
+          {["claude-people","claude-comment","claude-share"].map(tag=>React.createElement(tag,{key:tag}))}
         </div>
       </div>
     </header>
@@ -205,10 +206,11 @@ export default function App() {
   React.useEffect(() => { document.documentElement.lang = getLang() === "pt" ? "pt-BR" : getLang() === "zh" ? "zh-CN" : "en"; });
   return (
     <div className="min-h-screen bg-bg">
+      <a className="nx-skip" href="#top" onClick={e=>{e.preventDefault(); document.getElementById("top")?.focus();}}>{T("Ir ao conteúdo","Skip to content","跳到内容")}</a>
       <Sidebar />
       <div className="md:pl-[232px] lg:pl-[252px]">
         <Topbar />
-        <main id="top" className="mx-auto max-w-[1280px] px-4 pb-16 pt-6 sm:px-6 lg:pt-8">
+        <main id="top" tabIndex={-1} data-page={UI.page} className="mx-auto max-w-[1280px] px-4 pb-16 pt-6 sm:px-6 lg:pt-8">
           {UI.page === "overview" && <Overview />}
           <React.Suspense fallback={<PageLoading />}>
             {UI.page === "case" && <Case />}

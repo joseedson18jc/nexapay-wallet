@@ -83,6 +83,11 @@ export default function Console() {
   const { UI } = useApp();
   const all = UI.mod === "all";
   const k = all ? "all" : MODS.some((m) => m[0] === UI.mod) ? UI.mod : "kyb";
+  React.useLayoutEffect(()=>{
+    const row = document.querySelector<HTMLElement>("#mod-tabs [role=tablist]");
+    const active = row?.querySelector<HTMLElement>('[aria-selected="true"]');
+    if(row && active) row.scrollLeft = active.offsetLeft - (row.clientWidth-active.offsetWidth)/2;
+  },[k]);
   const cnt = modCounts();
   const tab = (m: string, l: React.ReactNode, c?: number) => (
     <button key={m} type="button" role="tab" aria-selected={k === m} onClick={() => go({ page: "console", mod: m })}

@@ -23,6 +23,8 @@ export const Count = ({ v, fmt }: { v: number; fmt: (x: number) => string }) => 
 export function FanChart(o: { labels: string[]; fut: string[]; hist: number[]; q: Record<string, number[]>; lo: number; hi: number; color: string; fmt: (v: number) => string; thr?: { v: number; label: string }; h?: number; aria: string }) {
   const [ref, W] = useWidth<HTMLDivElement>();
   const Hh = o.h || 270, L = 54, R = 14, Tp = 16, B = 26, nh = o.hist.length, n = nh + o.fut.length;
+  const [cursor,setCursor] = React.useState<number|null>(null);
+  const pos = Math.max(0,Math.min(n-1,cursor==null ? nh : nh+cursor));
   const lo = o.q[o.lo], hi = o.q[o.hi], md = o.q[50], q25 = o.q[25], q75 = o.q[75];
   const all = [...o.hist, ...lo, ...hi, ...(o.thr ? [o.thr.v] : [])], [mn, mx] = niceRange(Math.min(...all), Math.max(...all));
   const x = (i: number) => L + (W - L - R) * (i / (n - 1)), y = (v: number) => Tp + (Hh - Tp - B) * (1 - (v - mn) / (mx - mn));
@@ -30,35 +32,43 @@ export function FanChart(o: { labels: string[]; fut: string[]; hist: number[]; q
   const band = (a: number[], b: number[]) => "M" + r2(x(nh - 1)) + " " + r2(y(o.hist[nh - 1])) + " " + a.map((v, i) => "L" + r2(x(nh + i)) + " " + r2(y(v))).join(" ") + " " + b.map((v, i) => [i, v] as const).reverse().map(([i, v]) => "L" + r2(x(nh + i)) + " " + r2(y(v))).join(" ") + " Z";
   const labs = [...o.labels, ...o.fut], every = Math.max(1, Math.ceil(n / Math.max(2, Math.floor((W - L) / 64))));
   const gid = React.useId().replace(/:/g, "");
-  const st = (d: string): React.CSSProperties => ({ d: `path("${d}")` } as unknown as React.CSSProperties);
+
   return (
-    <div ref={ref} className="w-full">
+    <div ref={ref} className="w-full min-w-0">
       {W > 0 && (
         <svg width={W} height={Hh} role="img" aria-label={o.aria} className="block overflow-visible">
           <defs><linearGradient id={"g" + gid} x1="0" x2="1" y1="0" y2="0"><stop offset="0" stopColor={o.color} stopOpacity="0.32" /><stop offset="1" stopColor={o.color} stopOpacity="0.1" /></linearGradient></defs>
           <rect x={x(nh - 1)} y={Tp} width={W - R - x(nh - 1)} height={Hh - Tp - B} fill="var(--sunk)" opacity={0.6} rx={6} />
           {ticks(mn, mx, 4).map((t, i) => <g key={i}><line className="ch-grid" x1={L} x2={W - R} y1={y(t)} y2={y(t)} /><text className="ch-ax" x={L - 8} y={y(t) + 3.5} textAnchor="end">{o.fmt(t)}</text></g>)}
           {labs.map((l, i) => (i % every === 0 || i === n - 1) && (i === n - 1 || n - 1 - i >= every * 0.6) ? <text key={i} className="ch-ax" x={x(i)} y={Hh - 7} textAnchor={i === n - 1 ? "end" : i === 0 ? "start" : "middle"}>{l}</text> : null)}
-          <path className="fan-anim" style={st(band(hi, lo))} fill={"url(#g" + gid + ")"} />
-          <path className="fan-anim" style={st(band(q75, q25))} fill={o.color} opacity={0.28} />
+          <path className="fan-anim" d={band(hi, lo)} fill={"url(#g" + gid + ")"} />
+          <path className="fan-anim" d={band(q75, q25)} fill={o.color} opacity={0.28} />
           {o.thr && <g><line className="ch-thr" x1={L} x2={W - R} y1={y(o.thr.v)} y2={y(o.thr.v)} /><text className="ch-lab" x={L + 6} y={y(o.thr.v) - 6}>{o.thr.label}</text></g>}
           <path d={line(o.hist, 0)} fill="none" stroke={o.color} strokeWidth={2.2} strokeLinejoin="round" strokeLinecap="round" />
-          <path className="fan-anim" style={st("M" + r2(x(nh - 1)) + " " + r2(y(o.hist[nh - 1])) + " " + line(md, nh).slice(1).replace(/^/, "L"))} fill="none" stroke={o.color} strokeWidth={2.2} strokeDasharray="6 5" strokeLinecap="round" />
+          <path className="fan-anim" d={"M" + r2(x(nh - 1)) + " " + r2(y(o.hist[nh - 1])) + " " + line(md, nh).slice(1).replace(/^/, "L")} fill="none" stroke={o.color} strokeWidth={2.2} strokeDasharray="6 5" strokeLinecap="round" />
           <line x1={x(nh - 1)} x2={x(nh - 1)} y1={Tp - 4} y2={Hh - B} stroke="var(--ink)" strokeWidth={1.2} strokeDasharray="2 3" opacity={0.6} />
-          <text className="ch-lab" x={x(nh - 1) + 6} y={Tp + 10}>{T("hoje → previsão", "today → forecast", "今天 → 预测")}</text>
+          <text className="ch-lab" x={Math.max(4,Math.min(W-105,x(nh - 1)+6))} y={Tp + 10}>{T("hoje → previsão", "today → forecast", "今天 → 预测")}</text>
           <circle cx={x(nh - 1)} cy={y(o.hist[nh - 1])} r={4.5} fill={o.color} stroke="var(--panel)" strokeWidth={2} />
           <circle className="fan-pulse" cx={x(nh - 1)} cy={y(o.hist[nh - 1])} r={9} fill="none" stroke={o.color} strokeWidth={1.5} />
           {labs.map((l, i) => {
             const isF = i >= nh, k = i - nh, bw = (W - L - R) / (n - 1);
             const lines = isF ? [l + " · " + T("previsão", "forecast", "预测"), T("mediana ", "median ", "中位数 ") + o.fmt(md[k]), T("faixa ", "range ", "区间 ") + o.fmt(lo[k]) + " – " + o.fmt(hi[k])] : [l, o.fmt(o.hist[i])];
-            return <g key={"h" + i} className="group" data-tt={tt(...lines)}>
+            return <g key={"h" + i} className="group cursor-pointer" onClick={()=>setCursor(i-nh)} data-tt={tt(...lines)}>
               <rect x={x(i) - bw / 2} y={Tp} width={Math.max(1, bw)} height={Hh - Tp - B} fill="transparent" />
               <line className="opacity-0 group-hover:opacity-100" stroke="var(--line2)" x1={x(i)} x2={x(i)} y1={Tp} y2={Hh - B} />
               <circle className="opacity-0 group-hover:opacity-100" cx={x(i)} cy={y(isF ? md[k] : o.hist[i])} r={4} fill={o.color} stroke="var(--panel)" strokeWidth={2} />
             </g>;
           })}
+          <line x1={x(pos)} x2={x(pos)} y1={Tp} y2={Hh-B} pointerEvents="none" stroke={o.color} opacity={0.65}/>
+          <circle cx={x(pos)} cy={y(pos<nh ? o.hist[pos] : md[pos-nh])} r={4.5} fill={o.color} stroke="var(--panel)" strokeWidth={2} pointerEvents="none" />
         </svg>
       )}
+      <div className="nx-inspect">
+        <button className="nx-icon" type="button" disabled={pos===0} aria-label={T("Dia anterior","Previous day","前一天")} onClick={()=>setCursor(pos-nh-1)}>←</button>
+        <output><b>{labs[pos]}</b> · {pos<nh ? T("Histórico","History","历史")+" "+o.fmt(o.hist[pos]) : T("Mediana","Median","中位数")+" "+o.fmt(md[pos-nh])+" · "+(o.hi-o.lo)+"% ["+o.fmt(lo[pos-nh])+", "+o.fmt(hi[pos-nh])+"]"}</output>
+        <button className="nx-icon" type="button" disabled={pos===n-1} aria-label={T("Próximo dia","Next day","后一天")} onClick={()=>setCursor(pos-nh+1)}>→</button>
+      </div>
+      <input aria-label={T("Explorar a série por dia","Explore series by day","按日查看序列")} className="w-full" style={{accentColor:o.color}} type="range" min={0} max={n-1} value={pos} aria-valuetext={labs[pos]} onChange={e=>setCursor(Number(e.target.value)-nh)} />
     </div>
   );
 }
