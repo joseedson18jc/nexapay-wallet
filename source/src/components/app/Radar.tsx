@@ -1,7 +1,7 @@
 import React from "react";
 import { Check, Copy, Download, ExternalLink, KeyRound, Mail, Radar as RadarIc, RotateCcw, Search, Sparkles, Square, Star, Trash2, Upload, UserPlus, X, Zap } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { T, TA, ago, getLang, isoDay, loc, num } from "@/lib/i18n";
+import { T, TA, ago, getLang, isoDay, loc, num, safeMailto } from "@/lib/i18n";
 import { setSel, setUI, toast, useApp } from "@/lib/store";
 import { opName } from "@/lib/domain";
 import { NOT_CONFIGURED, aiAgent, aiErr, aiFull, aiOff, aiReady, hasBuiltIn, mdLite, modelName, useAi } from "@/lib/claude";
@@ -17,7 +17,7 @@ import { copyText, csv, deliver } from "@/lib/files";
 import { addExtra, clearContact, contactOf, contactRows, extrasOf, hasHunter, hunterCredits, hunterFind, importCsv, initials, liProfile, removeExtra, setContact, setHunterKey, waDigits, type Contact } from "@/lib/contacts";
 import { outreach, type MLang } from "@/lib/outreach";
 import { PageHead } from "./Overview";
-import { Btn, Chip, Input, Msg, Notes, Panel, Pills, SecHead, Seg, Select } from "./ui";
+import { Btn, Chip, Input, Msg, Notes, Panel, Pills, SafeLink, SecHead, Seg, Select } from "./ui";
 
 const TIER_TONE: Record<TierK, "ok" | "info" | ""> = { core: "ok", strategic: "info", channel: "", platform: "info" };
 const DOT: Record<TierK, string> = { core: "var(--brand)", strategic: "var(--s7)", channel: "var(--ink2)", platform: "var(--info-fill)" };
@@ -198,7 +198,7 @@ function BriefBox({ p }: { p: Prospect }) {
       {busy && <div className="mt-3">{q.map((x, i) => <Chip key={i} tone="info" className="mb-1 mr-1">🔎 {x}</Chip>)}<div className="mt-1 text-[13.5px] leading-relaxed text-ink2 [&_b]:font-semibold [&_b]:text-ink" dangerouslySetInnerHTML={{ __html: mdLite(live || "…") }} /></div>}
       {!busy && b && <div className="mt-3 rounded-xl bg-sunk p-3.5">
         <div className="text-[13.5px] leading-relaxed [&_b]:font-semibold" dangerouslySetInnerHTML={{ __html: mdLite(b.md) }} />
-        {b.src.length > 0 && <ol className="mt-3 flex flex-col gap-1 border-t border-line pt-2 text-[12px]">{b.src.map((s, i) => <li key={i}><a href={s.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-s7 underline-offset-2 hover:underline">{i + 1}. {s.title}<ExternalLink className="h-3 w-3" /></a></li>)}</ol>}
+        {b.src.length > 0 && <ol className="mt-3 flex flex-col gap-1 border-t border-line pt-2 text-[12px]">{b.src.map((s, i) => <li key={i}><SafeLink href={s.url} className="inline-flex items-center gap-1 text-s7 underline-offset-2 hover:underline">{i + 1}. {s.title}<ExternalLink className="h-3 w-3" /></SafeLink></li>)}</ol>}
       </div>}
     </div>
   );
@@ -237,7 +237,7 @@ function PersonCard({ p, n, role, src, extra }: { p: Prospect; n: string; role: 
           <span className="text-ink2"> · {role}</span>{extra && <span className="text-ink3"> · {T("adicionado por você", "added by you", "由您添加")}</span>} {src}
           {c.pos && <div className="text-[12px] text-ink3">Hunter: {c.pos}</div>}
           {(c.email || c.phone || liProfile(c.li)) && <div data-testid="contact" className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px]">
-            {c.email && <a href={"mailto:" + c.email} className={lnkC}><Mail className="h-3.5 w-3.5" />{c.email}</a>}
+            {c.email && (safeMailto(c.email) ? <a href={safeMailto(c.email)!} className={lnkC}><Mail className="h-3.5 w-3.5" />{c.email}</a> : <span className={lnkC}>{c.email}</span>)}
             {c.email && st && <Chip tone={c.status === "valid" ? "ok" : c.status === "invalid" ? "bad" : ""} icon={false}>{TA(st)}{c.score != null ? " · " + c.score + "%" : ""}</Chip>}
             {c.phone && (wa ? <a href={"https://wa.me/" + wa} target="_blank" rel="noopener noreferrer" className={lnkC}>WhatsApp {c.phone}</a> : <span>{c.phone}</span>)}
             {liProfile(c.li) && <a href={c.li} target="_blank" rel="noopener noreferrer" className={lnkC}>LinkedIn<ExternalLink className="h-3 w-3" /></a>}
@@ -347,7 +347,7 @@ function People({ p }: { p: Prospect }) {
         {busy && <div className="mt-2">{q.map((x, i) => <Chip key={i} tone="info" className="mb-1 mr-1">🔎 {x}</Chip>)}<div className="mt-1 text-[13px] leading-relaxed text-ink2 [&_b]:font-semibold [&_b]:text-ink" dangerouslySetInnerHTML={{ __html: mdLite(live || "…") }} /></div>}
         {!busy && b && <div className="mt-2 rounded-xl bg-sunk p-3">
           <div className="text-[13px] leading-relaxed [&_b]:font-semibold" dangerouslySetInnerHTML={{ __html: mdLite(b.md) }} />
-          {b.src.length > 0 && <ol className="mt-2 flex flex-col gap-1 border-t border-line pt-2 text-[12px]">{b.src.map((s, i) => <li key={i}><a href={s.url} target="_blank" rel="noopener noreferrer" className={lnk}>{i + 1}. {s.title}<ExternalLink className="h-3 w-3" /></a></li>)}</ol>}
+          {b.src.length > 0 && <ol className="mt-2 flex flex-col gap-1 border-t border-line pt-2 text-[12px]">{b.src.map((s, i) => <li key={i}><SafeLink href={s.url} className={lnk}>{i + 1}. {s.title}<ExternalLink className="h-3 w-3" /></SafeLink></li>)}</ol>}
         </div>}
       </div>
       <p className="mt-2 text-[11.5px] leading-snug text-ink3">{T("Só dados profissionais públicos (LGPD): nome, cargo e fonte. Cargos mudam: confirme no LinkedIn antes do contato. Os links abrem a busca no seu navegador; o painel não copia dados do LinkedIn.", "Public professional data only (LGPD): name, title and source. Titles change: confirm on LinkedIn before reaching out. The links open the search in your browser; the dashboard copies no LinkedIn data.", "仅限公开职业信息（LGPD）：姓名、职位与来源。职位会变动：联系前请在领英确认。链接在您的浏览器中打开搜索；本面板不复制领英数据。")}</p>
@@ -577,7 +577,9 @@ export default function Radar() {
   const filtered = tier!=="all" || stg!=="all" || sec!=="all" || min!=="0" || seg!=="all" || !!q;
   function resetFilters() {setTier("all");setSec("all");setMin("0");setQ("");setStg("all");setSeg("all");}
   const list = ranked(by).filter((p) => (!segK || inSeg(p, segK)) && (tier === "all" || p.tier === tier) && (sec === "all" || p.sector === sec) && (stg === "all" || stageOf(p.id) === stg) && fit(p) >= +min && (!q || normalize(p.name + " " + p.city + " " + p.uf + " " + txt(p.buys)).includes(normalize(q))));
-  const sel = UI.sel.radar && list.some((p) => p.id === UI.sel.radar) ? UI.sel.radar : list[0]?.id || null, cur = all().find((p) => p.id === sel);
+  const wanted = UI.sel.radar;
+  if (wanted && all().some((p) => p.id === wanted) && !list.some((p) => p.id === wanted)) resetFilters();
+  const sel = wanted && list.some((p) => p.id === wanted) ? wanted : list[0]?.id || null, cur = all().find((p) => p.id === sel);
   const pick = (id: string) => { if(!list.some(p=>p.id===id)) resetFilters(); setSel("radar", id); requestAnimationFrame(() => document.getElementById("rd-detail")?.scrollIntoView({ block: "nearest", behavior: "smooth" })); };
   const lastScan = radar().lastScan, nAi = radar().added.length;
   const sum = (f: (p: Prospect) => number) => live.reduce((a, p) => a + f(p), 0);

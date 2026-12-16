@@ -8,7 +8,8 @@ export const store = {
   set(k: string, v: string) { try { localStorage.setItem(k, v); } catch { /* storage unavailable */ } },
 };
 
-/** Every new visit opens in Chinese; a language picked during the visit stays for that tab (sessionStorage).
+/** A language picked during the visit stays for that tab (sessionStorage).
+ *  Otherwise the first supported browser language is used, then Portuguese.
  *  A link can still force one with ?lang=pt|en|zh. */
 const sess = {
   get(k: string) { try { return sessionStorage.getItem(k); } catch { return null; } },
@@ -83,5 +84,21 @@ export const dueTxt = (ts: number) => {
 export const mmss = (ms: number) => { const s = Math.max(0, Math.ceil(ms / 1000)); return pad(Math.floor(s / 60)) + ":" + pad(s % 60); };
 export const esc = (s: unknown) =>
   String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c] as string));
+/** http(s) only, so a model citation or an imported field cannot become a javascript: link. */
+export function safeHref(url: string): string | null {
+  const raw = String(url || "").trim();
+  if (!raw || raw.length > 2000 || /[\s<>]/.test(raw)) return null;
+  try {
+    const u = new URL(raw);
+    if (u.protocol !== "http:" && u.protocol !== "https:") return null;
+    return u.href;
+  } catch { return null; }
+}
+/** A single mailbox, with no header injection and no query string. */
+export function safeMailto(email: string): string | null {
+  const e = String(email || "").trim();
+  if (!/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(e)) return null;
+  return "mailto:" + e;
+}
 export const r2 = (v: number) => Math.round(v * 100) / 100;
 export const r4 = (v: number) => Math.round(v * 10000) / 10000;
