@@ -28,5 +28,16 @@ b.onclick=function(){var n={auto:"light",light:"dark",dark:"auto"}[get()];try{lo
 apply(get());draw();(document.querySelector(".nx-theme-slot")||document.body).appendChild(b);
 try{mq.addEventListener("change",function(){if(get()==="auto")apply("auto")})}catch(e){}
 new MutationObserver(draw).observe(R,{attributes:true,attributeFilter:["lang"]});})();</script>
+<script>/* Team links in the side menu: José's first 90 days (director targets, live). Lives outside the React bundle so builds and claude.ai copies keep it. */(function(){var R=document.documentElement,URL90="https://claude.ai/artifact/RCisMw3VtFuFW8i6HGEcNJ";
+var T={h:{pt:"Equipe",en:"Team",zh:"团队"},l:{pt:"Os 90 dias do José",en:"José’s first 90 days",zh:"José 的前 90 天"},s:{pt:"Metas dos diretores, ao vivo",en:"Director targets, live",zh:"董事目标 · 实时"},t:{pt:"Abre em nova aba",en:"Opens in a new tab",zh:"在新标签页打开"}};
+function lang(){var l=(R.lang||"pt").slice(0,2);return l==="en"||l==="zh"?l:"pt"}
+var ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" style="flex:none;width:18px;height:18px" class="text-ink3" aria-hidden="true"><path d="M5 21V4M5 4h12l-2.5 4L17 12H5"/></svg>',EXT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14" style="flex:none;width:14px;height:14px" class="text-ink3" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg>';
+function fill(box){var l=lang();if(box.getAttribute("data-l")===l)return;box.setAttribute("data-l",l);var a=box.querySelector("a");a.href=URL90+"#"+l;a.title=T.t[l];
+ box.querySelector("[data-h]").textContent=T.h[l];a.querySelector("[data-t]").textContent=T.l[l];a.querySelector("[data-s]").textContent=T.s[l]}
+function add(){var navs=document.querySelectorAll('nav[aria-label="Menu"]');for(var i=0;i<navs.length;i++){var n=navs[i],box=n.querySelector(".nx-team");
+ if(!box){var ul=n.querySelector("ul");if(!ul)continue;box=document.createElement("div");box.className="nx-team";
+  box.innerHTML='<div data-h class="mt-5 px-2.5 pb-1 text-[12px] font-medium text-ink3"></div><ul class="flex flex-col gap-0.5"><li><a target="_blank" rel="noopener" class="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[14px] font-medium text-ink2 transition hover:bg-sunk hover:text-ink">'+ICON+'<span class="min-w-0 flex-1"><span data-t class="block truncate"></span><span data-s class="block truncate text-[12px] font-normal text-ink3"></span></span>'+EXT+'</a></li></ul>';
+  ul.parentNode.insertBefore(box,ul.nextSibling)}fill(box)}}
+add();new MutationObserver(add).observe(document.body,{childList:true,subtree:true});new MutationObserver(add).observe(R,{attributes:true,attributeFilter:["lang"]});})();</script>
 </body>
 </html>
