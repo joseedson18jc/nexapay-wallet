@@ -1,11 +1,12 @@
 import React from "react";
-import { Bell, ChevronDown, Menu, Search, X } from "lucide-react";
+import { Bell, ChevronDown, Link2, Menu, Search, X } from "lucide-react";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { NAV, TOOLS, openTool, LangSwitch } from "@/components/app/nav";
 import { cn } from "@/lib/utils";
 import { T, TA, getLang, when } from "@/lib/i18n";
 import { MODS, OPS, ROLES, type OpId } from "@/lib/data";
-import { app, go, setOperator, setUI, useApp } from "@/lib/store";
+import { app, go, hashFor, setOperator, setUI, useApp } from "@/lib/store";
+import { copyText } from "@/lib/files";
 import { actions, alertsOpen, apprGo, canApprove, goMod, modCounts, opName, pendingAppr } from "@/lib/domain";
 import { TooltipLayer } from "@/components/app/charts";
 import { Avatar, Logo } from "@/components/app/ui";
@@ -122,14 +123,21 @@ function OperatorSelect() {
 function Bellbox() {
   const { S } = useApp();
   const [open, setOpen] = React.useState(false), ref = React.useRef<HTMLDivElement>(null);
-  React.useEffect(() => { if (!open) return; const f = (e: PointerEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); }; document.addEventListener("pointerdown", f); return () => document.removeEventListener("pointerdown", f); }, [open]);
+  React.useEffect(() => {
+    if (!open) return;
+    const f = (e: PointerEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
+    const k = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("pointerdown", f);
+    document.addEventListener("keydown", k);
+    return () => { document.removeEventListener("pointerdown", f); document.removeEventListener("keydown", k); };
+  }, [open]);
   const ap = pendingAppr(), mine = ap.filter((a) => canApprove(a)), al = alertsOpen().filter((a) => a.risk === "high" || a.kind === "sanc"), un = S.threads.filter((t) => t.unread);
   const ai = (S.ai?.alerts || []).filter((a) => a.st === "open" && a.sev !== "low"), aiP = (S.ai?.log || []).filter((a) => a.st === "proposed").length;
   const n = mine.length + al.length + un.length + ai.length + aiP;
   const item = (k: string, t: string, d: string, g: Parameters<typeof go>[0]) => <li key={k}><button type="button" onClick={() => { setOpen(false); go(g); }} className="flex w-full flex-col items-start gap-0.5 rounded-lg px-3 py-2 text-left hover:bg-sunk"><b className="text-[13px] leading-snug">{t}</b><span className="text-[12px] text-ink3">{d}</span></button></li>;
   return (
     <div ref={ref} className="relative">
-      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={T("Notificações", "Notifications", "通知")} className="relative grid h-9 w-9 place-items-center rounded-lg text-ink2 hover:bg-sunk hover:text-ink"><Bell className="h-[18px] w-[18px]" />{n > 0 && <span className="absolute right-1 top-1 min-w-[16px] rounded-full bg-hot-fill px-1 text-center text-[10px] font-bold leading-4 text-white">{n}</span>}</button>
+      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={T("Notificações", "Notifications", "通知") + (n > 0 ? " (" + n + ")" : "")} className="relative grid h-9 w-9 place-items-center rounded-lg text-ink2 hover:bg-sunk hover:text-ink"><Bell className="h-[18px] w-[18px]" />{n > 0 && <span aria-hidden className="absolute right-1 top-1 min-w-[16px] rounded-full bg-hot-fill px-1 text-center text-[10px] font-bold leading-4 text-white">{n}</span>}</button>
       {open && <div className="absolute right-0 top-11 z-50 w-[min(360px,calc(100vw-24px))] rounded-xl border border-line2 bg-panel p-2 shadow-pop">
         <div className="px-3 pb-1 pt-1 text-[12px] font-semibold text-ink3">{T("Para você aprovar", "For you to approve", "待您批准")} · {mine.length}</div>
         <ul>{mine.slice(0, 4).map((a) => item(a.id, TA(a.what), opName(a.by) + " · " + when(a.at), apprGo(a)))}{!mine.length && <li className="px-3 py-1.5 text-[12.5px] text-ink3">{ap.length ? T("Há pedidos, mas não para o seu papel.", "There are requests, but not for your role.", "有申请，但不属于您的角色。") : "—"}</li>}</ul>
@@ -153,6 +161,7 @@ function Topbar() {
         <button type="button" onClick={() => setUI({ dlg: "search" })} className="hidden h-9 min-w-0 max-w-[380px] flex-1 items-center gap-2 rounded-lg border border-line2 bg-sunk px-3 text-left text-[13px] text-ink3 hover:border-ink md:flex"><Search className="h-4 w-4 flex-none" /><span className="flex-1 truncate">{T("Buscar empresa, Seller ID, referência", "Search business, Seller ID, reference", "搜索企业、Seller ID、编号")}</span><kbd className="rounded border border-line2 px-1.5 text-[10.5px]">⌘K</kbd></button>
         <div className="ml-auto flex min-w-0 items-center gap-1.5 sm:gap-2">
           <button type="button" onClick={() => setUI({ dlg: "search" })} aria-label={T("Buscar", "Search", "搜索")} className="grid h-9 w-9 place-items-center rounded-lg text-ink2 hover:bg-sunk md:hidden"><Search className="h-[18px] w-[18px]" /></button>
+          <CopyView />
           <SectionMenu />
           <span className="nx-theme-slot" ref={(el)=>{const b=document.getElementById("nxp-theme"); if (b && el && b.parentNode!==el) el.appendChild(b);}} />
           <Bellbox />
@@ -164,9 +173,19 @@ function Topbar() {
   );
 }
 
+function CopyView() {
+  const { UI } = useApp();
+  return (
+    <button type="button" aria-label={T("Copiar link desta tela", "Copy link to this screen", "复制本页链接")} title={T("Copiar link desta tela", "Copy link to this screen", "复制本页链接")}
+      onClick={() => { const hash = hashFor(UI.page, UI.page === "console" ? UI.mod : undefined); copyText(location.origin + location.pathname + location.search + "#" + hash, T("Link desta tela copiado.", "Link to this screen copied.", "已复制本页链接。")); }}
+      className="hidden h-9 w-9 place-items-center rounded-lg text-ink2 hover:bg-sunk hover:text-ink sm:grid"><Link2 className="h-[18px] w-[18px]" /></button>
+  );
+}
+
 function PageLoading() {
   return (
     <div className="space-y-4" aria-busy="true">
+      <p className="sr-only">{T("Carregando a página", "Loading the page", "正在加载页面")}</p>
       <div className="h-7 w-1/3 animate-pulse rounded-md bg-line" />
       <div className="h-32 animate-pulse rounded-xl bg-sunk" />
       <div className="h-32 animate-pulse rounded-xl bg-sunk" />
@@ -181,7 +200,7 @@ function Toast() {
     <div role="status" aria-live="polite" key={UI.toast.k}
       className={cn("fixed bottom-6 left-1/2 z-[400] flex max-w-[min(540px,calc(100vw-24px))] -translate-x-1/2 animate-rise items-start gap-3 rounded-xl bg-[#111110] px-4 py-3 text-[13.5px] font-medium text-white shadow-pop", UI.toast.bad && "ring-2 ring-hot-fill")}>
       <span className="flex-1">{UI.toast.msg}</span>
-      <button type="button" aria-label={T("Fechar", "Close", "关闭")} onClick={() => setUI({ toast: null })} className="-mr-1 opacity-70 hover:opacity-100"><X className="h-4 w-4" /></button>
+      <button type="button" aria-label={T("Fechar", "Close", "关闭")} onClick={() => setUI({ toast: null })} className="-mr-1 grid h-8 w-8 flex-none place-items-center rounded-md opacity-70 hover:bg-white/10 hover:opacity-100"><X className="h-4 w-4" /></button>
     </div>
   );
 }

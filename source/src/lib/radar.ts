@@ -804,6 +804,19 @@ export type SortK = "fit" | "rev";
 export const ranked = (by: SortK = "fit") => all().slice().sort((a, b) => (priOf(b.id) === "high" ? 1 : 0) - (priOf(a.id) === "high" ? 1 : 0) || (priOf(a.id) === "low" ? 1 : 0) - (priOf(b.id) === "low" ? 1 : 0) || (by === "rev" ? revBrl(b) - revBrl(a) : fit(b) - fit(a) || revBrl(b) - revBrl(a)));
 export const sigTxt = (s: Signal) => (typeof s.t === "string" ? s.t : TA(s.t));
 export const txt = (v: L3 | string | undefined) => (v == null ? "" : typeof v === "string" ? v : TA(v));
+const foldQ = (x: string) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const placeOf = (p: Prospect) => [p.city, p.uf].filter((x) => x && x !== "BR").join(" · ");
+/** Companies the global search can open on the radar. Kept here so the search index does not import this module in a cycle. */
+export function prospectHits(q: string) {
+  const s = foldQ(q.trim());
+  if (s.length < 2) return [];
+  return all().filter((p) => foldQ([p.name, p.city, p.uf, p.id, txt(p.buys)].join(" ")).includes(s)).slice(0, 8).map((p) => ({
+    k: T("Radar", "Radar", "雷达"),
+    t: p.name,
+    d: [placeOf(p), TA(TIERS[p.tier])].filter(Boolean).join(" · "),
+    go: { page: "radar" as const, sel: p.id, sec: "rd-detail" },
+  }));
+}
 /** Dated signals, newest first, for the live ticker. */
 export const recentSignals = (n = 14) => all().flatMap((p) => p.signals.filter((s) => s.d || p.ai).map((s) => ({ p, s, d: s.d || new Date(p.ai!.at).toISOString().slice(0, 7) }))).sort((a, b) => b.d.localeCompare(a.d)).slice(0, n);
 

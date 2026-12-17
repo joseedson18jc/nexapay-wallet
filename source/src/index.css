@@ -12,7 +12,7 @@
   :root {
     color-scheme: light;
     --bg: #ffffff; --panel: #ffffff; --sunk: #f6f6f3; --line: #ebeae5; --line2: #d9d8d1;
-    --ink: #111110; --ink2: #57564f; --ink3: #85847d;
+    --ink: #111110; --ink2: #57564f; --ink3: #5c6578;
     --brand: #ffc414; --brand-ink: #0b0b0b; --brand-soft: #fff4d1;
     --hot: #e2530b; --hot-fill: #ff6a13; --hot-soft: #fff0e6;
     --warn: #8a5a00; --warn-fill: #f2b200; --warn-soft: #fff6dc;
@@ -30,7 +30,7 @@
   :root[data-theme="dark"] {
     color-scheme: dark;
     --bg: #0b0b0a; --panel: #121211; --sunk: #191917; --line: #262623; --line2: #36352f;
-    --ink: #f2f1ec; --ink2: #b1b0a8; --ink3: #85847d;
+    --ink: #f2f1ec; --ink2: #b1b0a8; --ink3: #a8b4c8;
     --brand-soft: #2a2107; --hot: #ff8a4c; --hot-fill: #ff7a33; --hot-soft: #2b170b; --warn: #ffc933; --warn-fill: #ffc414; --warn-soft: #241c08; --ok: #5fd28b; --ok-fill: #34b46a; --ok-soft: #0f2318; --info: #9db7ff; --info-fill: #6b8dff; --info-soft: #131b33;
     --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263; --s1-soft: #10213a; --s2-soft: #2b170b; --s3-soft: #0b2722; --s7-soft: #1d1937;
     --q1: #1e1a0e; --q2: #3b2d0b; --q3: #7a5a06; --q4: #c26a12; --q5: #ff7a2b;
@@ -44,7 +44,7 @@
     :root:not([data-theme="light"]) {
       color-scheme: dark;
       --bg: #0b0b0a; --panel: #121211; --sunk: #191917; --line: #262623; --line2: #36352f;
-      --ink: #f2f1ec; --ink2: #b1b0a8; --ink3: #85847d;
+      --ink: #f2f1ec; --ink2: #b1b0a8; --ink3: #a8b4c8;
       --brand-soft: #2a2107; --hot: #ff8a4c; --hot-fill: #ff7a33; --hot-soft: #2b170b; --warn: #ffc933; --warn-fill: #ffc414; --warn-soft: #241c08; --ok: #5fd28b; --ok-fill: #34b46a; --ok-soft: #0f2318; --info: #9db7ff; --info-fill: #6b8dff; --info-soft: #131b33;
       --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263; --s1-soft: #10213a; --s2-soft: #2b170b; --s3-soft: #0b2722; --s7-soft: #1d1937;
       --q1: #1e1a0e; --q2: #3b2d0b; --q3: #7a5a06; --q4: #c26a12; --q5: #ff7a2b;

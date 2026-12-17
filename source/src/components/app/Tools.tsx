@@ -9,11 +9,12 @@ import { NOT_CONFIGURED, aiAgent, aiErr, aiOff, aiReady, aiSource, callClaude, c
 import { chatTurn, newChat, type Chat, type Cite } from "@/lib/agent";
 import { TOOLS as AI_TOOLS, ops, undo } from "@/lib/aiops";
 import { POOL_PREV, actions, alertsOpen, excOpen, kybOpen, opName, overview, pendingAppr, search, cnProjection, riskReg } from "@/lib/domain";
+import { prospectHits } from "@/lib/radar";
 import { canSave, copyText, deliver, inFrame, saveFile } from "@/lib/files";
 import * as A from "@/lib/actions";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { Btn, KV, Msg } from "./ui";
+import { Btn, KV, Msg, SafeLink } from "./ui";
 import { LangSwitch, TOOLS, openTool } from "./nav";
 export { copyText };
 
@@ -97,7 +98,7 @@ export function AssistantSheet() {
             {m.q && m.q.length > 0 && <div className="mb-1.5 flex flex-wrap gap-1">{m.q.map((x, k) => <span key={k} className="rounded-full bg-info-soft px-2 py-0.5 text-[11.5px] text-info">🔎 {x}</span>)}</div>}
             {m.wait && !m.html ? <span className="inline-flex gap-1 py-1"><i className="h-1.5 w-1.5 animate-bounce rounded-full bg-ink3" /><i className="h-1.5 w-1.5 animate-bounce rounded-full bg-ink3 [animation-delay:.15s]" /><i className="h-1.5 w-1.5 animate-bounce rounded-full bg-ink3 [animation-delay:.3s]" /></span> : <div className="[&_b]:font-semibold" dangerouslySetInnerHTML={{ __html: m.html }} />}
             {m.tools && m.tools.length > 0 && <ul className="mt-2 flex flex-col gap-1">{m.tools.map((t, k) => <li key={k} className={cn("flex items-center gap-2 rounded-lg px-2 py-1 text-[12.5px]", t.ok ? "bg-panel ring-1 ring-line" : "bg-hot-soft text-hot")} title={t.msg}><span className="flex-1">{t.ok ? "✦ " : "✕ "}{t.label}</span>{t.act && <UndoBtn id={t.act} />}</li>)}</ul>}
-            {m.cites && m.cites.length > 0 && <ol className="mt-2 flex flex-col gap-0.5 border-t border-line pt-1.5 text-[11.5px]">{m.cites.map((c, k) => <li key={k}><a href={c.url} target="_blank" rel="noopener noreferrer" className="text-s7 hover:underline">{k + 1}. {c.title}</a></li>)}</ol>}
+            {m.cites && m.cites.length > 0 && <ol className="mt-2 flex flex-col gap-0.5 border-t border-line pt-1.5 text-[11.5px]">{m.cites.map((c, k) => <li key={k}><SafeLink href={c.url} className="text-s7 hover:underline">{k + 1}. {c.title}</SafeLink></li>)}</ol>}
             {m.chips && <div className="mt-2.5 flex flex-wrap gap-1.5">{(full ? [...SUGG_AI, ...SUGG.slice(0, 3)] : SUGG).map((s, j) => <button key={j} type="button" onClick={() => ask(TA(s))} className="rounded-full border border-line2 bg-panel px-3 py-1.5 text-left text-[12.5px] font-medium hover:border-ink">{TA(s)}</button>)}</div>}
           </div>)}
           <div ref={end} /></div></div>
@@ -123,17 +124,24 @@ function UndoBtn({ id }: { id: string }) {
 // ========== GLOBAL SEARCH ==========
 export function SearchDialog() {
   const { UI } = useApp();
-  const open = UI.dlg === "search", [q, setQ] = React.useState(""), [i, setI] = React.useState(0), hits = search(q);
+  const open = UI.dlg === "search", [q, setQ] = React.useState(""), [i, setI] = React.useState(0);
+  const records = search(q), prospects = prospectHits(q), seen = new Set<string>(), hits: typeof records = [];
+  for (const h of [...prospects, ...records]) {
+    const key = h.k + "\0" + h.t;
+    if (seen.has(key)) continue;
+    seen.add(key); hits.push(h);
+    if (hits.length >= 30) break;
+  }
   React.useEffect(() => { if (open) { setQ(UI.q || ""); setI(0); } }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
   const pick = (n: number) => { const h = hits[n]; if (h) { setUI({ dlg: null, q: "" }); go(h.go); } };
   return (
     <Dialog open={open} onOpenChange={(o) => setUI({ dlg: o ? "search" : null })}>
       <DialogContent className="top-[12vh] w-[calc(100vw-24px)] max-w-[620px] translate-y-0 gap-0 overflow-hidden rounded-2xl border-line bg-panel p-0">
         <DialogHeader className="sr-only"><DialogTitle>{T("Buscar", "Search", "搜索")}</DialogTitle><DialogDescription>{T("Empresa, Seller ID ou referência", "Business, Seller ID or reference", "企业、Seller ID 或编号")}</DialogDescription></DialogHeader>
-        <label className="flex items-center gap-3 border-b border-line px-4"><Search className="h-5 w-5 text-ink3" /><input autoFocus value={q} onChange={(e) => { setQ(e.target.value); setI(0); }} onKeyDown={(e) => { if (e.key === "ArrowDown") { e.preventDefault(); setI(Math.min(hits.length - 1, i + 1)); } else if (e.key === "ArrowUp") { e.preventDefault(); setI(Math.max(0, i - 1)); } else if (e.key === "Enter") pick(i); }} placeholder={T("Empresa, Seller ID, referência (PAY-, DEP-, KYB-, PO-)…", "Business, Seller ID, reference (PAY-, DEP-, KYB-, PO-)…", "企业、Seller ID、编号（PAY-、DEP-、KYB-、PO-）…")} className="h-14 flex-1 bg-transparent text-[16px] outline-none placeholder:text-ink3" aria-label={T("Buscar", "Search", "搜索")} /></label>
+        <label className="flex items-center gap-3 border-b border-line px-4"><Search className="h-5 w-5 text-ink3" /><input autoFocus value={q} onChange={(e) => { setQ(e.target.value); setI(0); }} onKeyDown={(e) => { if (e.key === "ArrowDown") { e.preventDefault(); setI(Math.min(hits.length - 1, i + 1)); } else if (e.key === "ArrowUp") { e.preventDefault(); setI(Math.max(0, i - 1)); } else if (e.key === "Enter") pick(i); }} placeholder={T("Empresa do radar, Seller ID, referência, BS2…", "Radar company, Seller ID, reference, BS2…", "雷达企业、Seller ID、编号、BS2…")} className="h-14 flex-1 bg-transparent text-[16px] outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--hot-fill)] placeholder:text-ink3" aria-label={T("Buscar", "Search", "搜索")} /></label>
         <div className="max-h-[56vh] overflow-y-auto p-2">
-          {q.trim().length < 2 ? <div className="flex flex-wrap gap-1.5 p-2 text-[12.5px] text-ink3">{T("Tente: ", "Try: ", "试试：")}{["Shenzhen", "S-001", "0225", "PO-2026-121", "Casa Lima", "Foshan"].map((x) => <button key={x} type="button" onClick={() => setQ(x)} className="mono rounded-md bg-sunk px-2 py-1 text-ink2 hover:text-ink">{x}</button>)}</div>
-            : hits.length ? <ul>{hits.map((h, n) => <li key={n}><button type="button" onMouseEnter={() => setI(n)} onClick={() => pick(n)} className={cn("flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left", n === i && "bg-sunk")}><span className="w-20 flex-none text-[11.5px] font-medium uppercase tracking-wide text-ink3">{h.k}</span><span className="min-w-0 flex-1"><b className="block truncate text-[14px]">{h.t}</b><span className="block truncate text-[12.5px] text-ink2">{h.d}</span></span><ArrowRight className="h-4 w-4 text-ink3" /></button></li>)}</ul>
+          {q.trim().length < 2 ? <div className="flex flex-wrap gap-1.5 p-2 text-[12.5px] text-ink3">{T("Tente: ", "Try: ", "试试：")}{["MTR", "BS2", "Shenzhen", "S-001", "0225", "PO-2026-121", "Casa Lima", "Foshan"].map((x) => <button key={x} type="button" onClick={() => setQ(x)} className="mono rounded-md bg-sunk px-2 py-1 text-ink2 hover:text-ink">{x}</button>)}</div>
+            : hits.length ? <ul role="listbox" aria-label={T("Resultados", "Results", "结果")}>{hits.map((h, n) => <li key={n} role="option" aria-selected={n === i}><button type="button" onMouseEnter={() => setI(n)} onClick={() => pick(n)} className={cn("flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left", n === i && "bg-sunk")}><span className="w-20 flex-none text-[11.5px] font-medium uppercase tracking-wide text-ink3">{h.k}</span><span className="min-w-0 flex-1"><b className="block truncate text-[14px]">{h.t}</b><span className="block truncate text-[12.5px] text-ink2">{h.d}</span></span><ArrowRight className="h-4 w-4 text-ink3" /></button></li>)}</ul>
             : <p className="p-4 text-center text-[13.5px] text-ink3">{T("Nada encontrado.", "Nothing found.", "未找到。")}</p>}
         </div>
       </DialogContent>

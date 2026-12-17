@@ -1,5 +1,5 @@
 import { D, H, T, TA, money, r2, type L3 } from "./i18n";
-import { DEMO_REG, PDOC_L, ROUTE_L, TIER_L, quoteFund, quotePay, rateOf, routeOfPay, seed, type Appr, type ApprKind, type Ccy, type Cust, type OpId, type PDocK, type Payment, type RouteK, type State, type TierK } from "./data";
+import { DEMO_REG, OPS, PDOC_L, ROUTE_L, TIER_L, quoteFund, quotePay, rateOf, routeOfPay, seed, type Appr, type ApprKind, type Ccy, type Cust, type OpId, type PDocK, type Payment, type RouteK, type State, type TierK } from "./data";
 import { addHook, app, commit, log, need, nextId, toast, replaceState, setUI, can } from "./store";
 import { bMax, canApprove, custBy, custName, kybBy, limitCheck, opName, payAmt, payBy, payeeName, ruleHit, supBy, supName } from "./domain";
 
@@ -467,7 +467,8 @@ export function escInterest() { log("esc", ["Cliente pediu aviso do lançamento 
 export function resetData() { replaceState(seed()); setUI({ sel: {}, tab: {} }); }
 export function importData(o: unknown) {
   const x = o as State;
-  if (!x || x.v !== 5 || !x.sess || !Array.isArray(x.payments) || !Array.isArray(x.kyb)) throw new Error("invalid");
+  if (!x || x.v !== 5 || !x.sess || !Array.isArray(x.payments) || !Array.isArray(x.kyb) || !OPS.some((op) => op.id === x.op)) throw new Error("invalid");
+  if (x.payments.length > 8000 || x.kyb.length > 8000) throw new Error("invalid");
   replaceState(x);
 }
 export { H };

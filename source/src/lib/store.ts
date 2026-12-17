@@ -15,7 +15,7 @@ function load(): State {
     const raw = store.get("nxp-state-v5");
     if (raw) {
       const o = JSON.parse(raw) as State;
-      if (o && o.v === 5 && o.sess && Array.isArray(o.payments) && Array.isArray(o.kyb)) {
+      if (o && o.v === 5 && o.sess && Array.isArray(o.payments) && Array.isArray(o.kyb) && OPS.some((op) => op.id === o.op)) {
         const last = o.savedAt || o.anchor, delta = Date.now() - last;
         if (last && delta > H) rebase(o, delta);
         return o;

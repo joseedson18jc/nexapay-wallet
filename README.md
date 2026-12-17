@@ -23,7 +23,7 @@ Brazil ⇄ China B2B payments demo: buyer app, 11-module operations console, ris
 - The rolling check fits ETS to earlier observations only, then compares the last seven one-day errors against using the previous week's corresponding day. MAE is measured in payments or percentage points. The fitted MAPE is descriptive. Neither test establishes real-world accuracy from a synthetic month. Live mode resamples simulations, it does not fetch market data.
 - The GTM calculator shows annual results at 80%, 100% and 120% of the chosen monthly volume. Other inputs stay fixed. Its radar volume excludes lost opportunities and platforms.
 
-Regression tests live in `source/tests/analytics.test.ts`. From `source/` with dependencies installed, run `npx tsx --test tests/analytics.test.ts`.
+Regression tests live in `source/tests/`. From `source/` with dependencies installed, run `npx tsx --test tests/*.test.ts`.
 
 ## Deploy on Vercel
 
