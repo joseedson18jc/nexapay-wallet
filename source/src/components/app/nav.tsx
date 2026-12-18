@@ -1,11 +1,13 @@
 import React from "react";
-import { LayoutGrid, Smartphone, SlidersHorizontal, ShieldCheck, MessageSquare, FileText, Presentation, Database, CircleHelp, BookOpen, Activity, KeyRound, Radar, Target, Flag, Newspaper } from "lucide-react";
+import { LayoutGrid, Smartphone, SlidersHorizontal, ShieldCheck, MessageSquare, FileText, Presentation, Database, CircleHelp, BookOpen, Activity, KeyRound, Radar, Target, Globe2, Wallet, Flag, Newspaper } from "lucide-react";
 import { setLang, setUI, type Page } from "@/lib/store";
 import { getLang, type Lang } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 export const NAV: { page: Page; icon: React.ComponentType<{ className?: string }>; l: [string, string, string]; sub: [string, string, string] }[] = [
   { page: "overview", icon: LayoutGrid, l: ["Visão geral", "Overview", "运营总览"], sub: ["Operação de hoje", "Today's operation", "今日运营"] },
+  { page: "fxintel", icon: Globe2, l: ["FX Intel", "FX Intel", "外汇情报"], sub: ["Relatório para a CEO Wei Duan", "Report for CEO Ms. Wei Duan", "致 CEO Wei Duan 女士的报告"] },
+  { page: "usdt", icon: Wallet, l: ["Carteira USDT", "USDT Wallet", "USDT 钱包"], sub: ["Novo fluxo: Pix → USDT → repasse", "New flow: Pix → USDT → payout", "新流程：Pix → USDT → 付款"] },
   { page: "case", icon: BookOpen, l: ["O caso", "The case", "项目背景"], sub: ["Corredor, problema e Pix", "Corridor, problem and Pix", "通道、问题与 Pix"] },
   { page: "buyer", icon: Smartphone, l: ["Fase 1 · Pagar", "Phase 1 · Pay", "阶段一 · 支付"], sub: ["App do comprador", "Buyer app", "买方应用"] },
   { page: "console", icon: SlidersHorizontal, l: ["Console", "Console", "控制台"], sub: ["11 módulos", "11 modules", "11 个模块"] },
