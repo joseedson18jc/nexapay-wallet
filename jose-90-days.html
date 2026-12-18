@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>José's first 90 days at NexaPay</title>
+<meta name="claude:search" content="A 90-day onboarding tracker for a new NexaPay team member, in English, Portuguese, Spanish and Chinese. Four colour-coded stages from week one to day 90 hold goals, people and tools to tick off, with progress rings, a live timeline and confetti when a stage is done, and directors add up to ten live targets with due dates, KPIs and priority. Modern, minimal and colourful design on black and white with yellow, orange, coral and pink, like a 30-60-90 day plan or onboarding checklist.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* NexaPay, modern and minimal: black and white ground, yellow and orange lead, each stage its own warm colour (yellow, orange, coral, pink). Manrope titles, Inter text. */
+:root{color-scheme:light dark;--y:#FFC20E;--o:#FF8A00;--r:#FF5A36;--m:#E8368F;--k:#0B0B0F;--grad:linear-gradient(90deg,#FFC20E,#FF8A00 38%,#FF5A36 68%,#E8368F);
+  --bg:light-dark(#F6F5F1,#0B0B0F);--card:light-dark(#FFFFFF,#15151B);--ink:light-dark(#0B0B0F,#F3F3F5);--ink2:light-dark(#5B5B66,#A8A8B3);--line:light-dark(#EAE8E2,#26262F);--soft:light-dark(#F2F0EA,#1D1D25);--sh:0 1px 2px rgba(0,0,0,.05),0 12px 32px -14px rgba(0,0,0,.18)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Manrope,Inter,"PingFang SC","Microsoft YaHei",sans-serif;margin:0;line-height:1.05;letter-spacing:-.025em}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--o);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(4vw,16px)}
+svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:relative;overflow:hidden;background:var(--k);color:#fff;padding:22px 0 34px;isolation:isolate}
+.orbs i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;z-index:-1;animation:drift 18s ease-in-out infinite alternate}
+.orbs i:nth-child(1){width:420px;height:420px;background:var(--y);top:-200px;right:8%}
+.orbs i:nth-child(2){width:360px;height:360px;background:var(--m);bottom:-220px;right:-80px;animation-duration:22s;opacity:.45}
+.orbs i:nth-child(3){width:300px;height:300px;background:var(--o);top:40px;right:34%;animation-duration:26s;opacity:.35}
+@keyframes drift{to{transform:translate(-70px,50px) scale(1.12)}}
+.hrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font:800 19px Manrope,Inter,sans-serif;letter-spacing:-.01em;margin-right:auto}
+.brand i{width:22px;height:22px;border-radius:7px;background:var(--grad)}
+.live{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:#d6d6dc;padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1)}
+.live::before{content:"";width:8px;height:8px;border-radius:50%;background:#777}
+.live.on::before{background:var(--y);animation:beat 1.8s ease-out infinite}
+.live.warn::before{background:var(--o)}
+@keyframes beat{0%{box-shadow:0 0 0 0 rgba(255,194,14,.6)}100%{box-shadow:0 0 0 10px rgba(255,194,14,0)}}
+.langs{display:flex;border-radius:99px;padding:3px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1)}
+.langs button{border:0;background:none;color:#d6d6dc;border-radius:99px;min-height:36px;min-width:44px;padding:0 11px;font-size:13px;font-weight:600;transition:background .2s,color .2s}
+.langs button[aria-pressed=true]{background:#fff;color:#0B0B0F}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px;align-items:center;margin-top:34px}
+.top h1{font-size:clamp(40px,6.4vw,74px);font-weight:800;color:#fff}
+.top p{color:#c9c9d1;max-width:60ch;margin:16px 0 0;font-size:17px}
+.ring{position:relative;width:168px;height:168px;flex:none}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:11}
+.ring .trk{stroke:rgba(255,255,255,.1)}
+.ring .val{stroke:url(#ringG);stroke-linecap:round;stroke-dasharray:326.73;stroke-dashoffset:326.73;transition:stroke-dashoffset 1.1s cubic-bezier(.3,.7,.2,1)}
+.ring div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring b{font:800 38px/1 Manrope,Inter,sans-serif;font-variant-numeric:tabular-nums}
+.ring span{font-size:13px;color:#b9b9c2;margin-top:4px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:30px}
+.kpi{padding:16px 18px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(8px)}
+.kpi b{display:block;font:800 clamp(26px,3.2vw,36px)/1.05 Manrope,Inter,sans-serif;font-variant-numeric:tabular-nums}
+.kpi span{color:#b9b9c2;font-size:13.5px}
+.kpi.y b{color:var(--y)}.kpi.o b{color:var(--o)}.kpi.m b{color:#FF6FB0}
+@media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr)}.ring{width:132px;height:132px}.ring b{font-size:30px}.kpis{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:8px}.kpi{padding:12px}.kpi b{font-size:21px}.kpi span{font-size:12.5px}.hrow .live{order:3}}
+</style>
+<header class="top">
+  <div class="orbs" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="wrap">
+    <div class="hrow">
+      <div class="brand"><i aria-hidden="true"></i><span>NexaPay</span></div>
+      <span class="live" id="live"></span>
+      <div class="langs" id="langs" role="group" aria-label="Language">
+        <button type="button" data-l="pt">PT</button><button type="button" data-l="en">EN</button><button type="button" data-l="es">ES</button><button type="button" data-l="zh">中文</button>
+      </div>
+    </div>
+    <div class="hero">
+      <div><h1 id="h1">José’s first 90 days</h1><p id="lead"></p></div>
+      <div class="ring" aria-live="polite">
+        <svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="ringG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFC20E"/><stop offset=".5" stop-color="#FF8A00"/><stop offset="1" stop-color="#E8368F"/></linearGradient></defs><circle class="trk" cx="60" cy="60" r="52"/><circle class="val" id="ringV" cx="60" cy="60" r="52"/></svg>
+        <div><b id="kPct">0%</b><span id="kPctL"></span></div>
+      </div>
+    </div>
+    <div class="kpis">
+      <div class="kpi y"><b id="kDay"></b><span id="kDayL"></span></div>
+      <div class="kpi o"><b id="kOpen"></b><span id="kOpenL"></span></div>
+      <div class="kpi m"><b id="kLate"></b><span id="kLateL"></span></div>
+    </div>
+  </div>
+</header>
+
+<style>
+.stages{padding-block:30px 8px}
+.path{position:relative;height:260px;margin-bottom:18px;border-radius:22px;background:var(--card);border:1.5px solid var(--line);box-shadow:var(--sh);overflow:hidden}
+body:not(.ready) .path{animation:rise .5s both}
+.path svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pcap{position:absolute;top:14px;left:18px;right:18px;z-index:1;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;pointer-events:none}
+.pcap b{font:800 15px Manrope,Inter,sans-serif}
+.lg{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink2)}
+.lg i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.lgp{background:var(--grad)}.lgt{background:var(--card);border:3px solid var(--o);margin-left:8px}
+.pdot{fill:var(--line)}
+.shp{fill:none;stroke:var(--c);stroke-width:2;opacity:.5;animation:spin var(--dur) linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pseg{fill:none;stroke:none}
+.ptrack{fill:none;stroke:var(--soft);stroke-width:18;stroke-linecap:round}
+.pflow{fill:none;stroke:var(--ink2);stroke-width:3;stroke-linecap:round;stroke-dasharray:1 12;opacity:.45;animation:flow 1.3s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-13}}
+.pprog{fill:none;stroke:url(#pg);stroke-width:11;stroke-linecap:round}
+.pnode{cursor:pointer}
+.pnode .hx{fill:var(--card);stroke:var(--pc);stroke-width:3;transition:fill .3s,stroke .3s}
+.pnode:hover .hx{fill:color-mix(in srgb,var(--pc) 25%,var(--card))}
+.pnode.done .hx{fill:var(--pc)}
+.pnode.sel .hx{fill:var(--pc);stroke:var(--ink);stroke-width:3.5}
+.pnode .pn{font:800 13px Manrope,Inter,sans-serif;fill:var(--ink);pointer-events:none}
+.pnode.done .pn,.pnode.sel .pn{fill:#0B0B0F}
+.pl{font:600 12px Inter,sans-serif;fill:var(--ink2)}
+.pnode.sel .pl{fill:var(--ink);font-weight:700}
+.pstart circle{fill:var(--ink)}
+.ptoday circle{fill:var(--card);stroke:var(--o);stroke-width:3.5}
+.ptoday text{font:700 11.5px Inter,sans-serif;fill:var(--o)}
+.pcomet .core{fill:var(--ink)}
+.pcomet text{font:800 12px Manrope,Inter,sans-serif;fill:var(--bg)}
+.pcomet .halo{fill:var(--o);transform-box:fill-box;transform-origin:center;animation:halo 1.8s ease-out infinite}
+@keyframes halo{from{transform:scale(.7);opacity:.55}to{transform:scale(1.7);opacity:0}}
+@media(max-width:600px){.path{height:230px}.pl{font-size:11px}}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.stage{--pc:var(--y);position:relative;display:flex;flex-direction:column;gap:6px;text-align:start;padding:16px;border-radius:18px;border:1.5px solid var(--line);background:var(--card);box-shadow:var(--sh);transition:transform .2s,border-color .2s,background .2s}
+body:not(.ready) .stage{animation:rise .5s both;animation-delay:var(--d)}
+.stage:hover{transform:translateY(-3px)}
+.stage.sel{border-color:var(--pc);background:color-mix(in srgb,var(--pc) 10%,var(--card))}
+.st-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.num{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--pc);color:#0B0B0F;font:800 15px Manrope,Inter,sans-serif}
+.num svg{width:16px;height:16px;stroke:#0B0B0F;stroke-width:3}
+.stage .lb{font-size:12.5px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.stage>b{font:800 17px/1.2 Manrope,Inter,sans-serif;letter-spacing:-.01em}
+.mini{height:6px;border-radius:99px;background:var(--soft);overflow:hidden;margin-top:6px}
+.mini i{display:block;height:100%;border-radius:99px;background:var(--pc);transition:width .6s cubic-bezier(.3,.7,.2,1)}
+.stage .cnt{font-size:12.5px;font-weight:600;color:var(--ink2);font-variant-numeric:tabular-nums}
+.pill{border-radius:99px;padding:3px 10px;font-size:12px;font-weight:700;background:var(--soft);color:var(--ink);white-space:nowrap}
+.pill.now{background:var(--y);color:#0B0B0F}.pill.late{background:var(--r);color:#0B0B0F}.pill.ok{background:var(--ink);color:var(--bg)}
+@media(max-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.stage{padding:13px}.stage>b{font-size:15.5px}}
+</style>
+<section class="wrap stages" aria-label="Stages">
+  <div class="path" id="path"><div class="pcap"><b id="pTitle"></b><span class="lg"><i class="lgp"></i><span id="pLp"></span><i class="lgt"></i><span id="pLt"></span></span></div><svg id="pathSvg" aria-hidden="true"></svg></div>
+  <div class="cards" id="rail"></div>
+</section>
+
+<style>
+.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:22px;align-items:start;padding-block:22px 60px}
+@media(max-width:920px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{border:1.5px solid var(--line);border-radius:22px;background:var(--card);padding:24px;box-shadow:var(--sh)}
+body:not(.ready) .card{animation:rise .6s .15s both}
+.phase{--pc:var(--y);position:relative;overflow:hidden}
+.phase::before{content:"";position:absolute;inset:0 0 auto 0;height:6px;background:var(--pc);transition:background .3s}
+.meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13.5px;color:var(--ink2)}
+.phase h2{font-size:clamp(28px,3.4vw,40px);font-weight:800;margin:14px 0 8px}
+.phase .sum{margin:0 0 16px;color:var(--ink2);max-width:62ch}
+.pbar{height:8px;background:var(--soft);border-radius:99px;overflow:hidden;margin-bottom:18px}
+.pbar i{display:block;height:100%;border-radius:99px;background:var(--pc);transition:width .5s cubic-bezier(.3,.7,.2,1)}
+.tabs{display:flex;gap:6px;padding:5px;border-radius:14px;background:var(--soft);overflow-x:auto}
+.tab{flex:1 0 auto;border:0;background:none;padding:8px 14px;border-radius:10px;font-weight:600;font-size:14.5px;color:var(--ink2);white-space:nowrap;min-height:42px;transition:background .2s,color .2s}
+.tab span{font-weight:500;font-size:12.5px;margin-left:6px;opacity:.8;font-variant-numeric:tabular-nums}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:var(--sh)}
+.tab[aria-selected=true] span{color:var(--ink)}
+.swap .items,.swap .empty{animation:rise .3s both}
+.items{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.row{display:flex;align-items:center;gap:12px;padding:10px 12px;min-height:58px;border-radius:14px;border:1.5px solid var(--line);cursor:pointer;transition:background .15s,border-color .15s,transform .15s}
+.row:hover{background:var(--soft);transform:translateX(2px)}
+.row.on{border-color:color-mix(in srgb,var(--pc) 45%,var(--line));background:color-mix(in srgb,var(--pc) 7%,var(--card))}
+.row input{position:absolute;opacity:0;width:1px;height:1px}
+.cb{flex:none;width:24px;height:24px;border:2px solid var(--ink2);border-radius:8px;display:grid;place-items:center;transition:background .15s,border-color .15s}
+.cb svg{width:14px;height:14px;stroke:#0B0B0F;stroke-width:3.4;opacity:0;transform:scale(.4);transition:opacity .15s,transform .25s cubic-bezier(.3,1.6,.5,1)}
+.row input:checked+.cb{background:var(--pc);border-color:var(--pc);animation:pop .3s}
+.row input:checked+.cb svg{opacity:1;transform:none}
+@keyframes pop{50%{transform:scale(1.2)}}
+.row input:focus-visible+.cb{outline:3px solid var(--o);outline-offset:2px}
+.row input:disabled+.cb{opacity:.45}
+.rtx{display:flex;flex-direction:column;flex:1;line-height:1.3}
+.rtx b{font-weight:600}
+.rtx small{color:var(--ink2);font-size:13px}
+.row.on .rtx b{text-decoration:line-through;text-decoration-color:var(--pc);text-decoration-thickness:2px;color:var(--ink2)}
+.due{font-size:13px;color:var(--ink2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.due.late{color:var(--r);font-weight:700}
+.av{flex:none;width:34px;height:34px;border-radius:12px;display:grid;place-items:center;font:700 12px Inter,sans-serif}
+.empty{color:var(--ink2);padding:18px 4px;margin:0}
+.note{font-size:13px;color:var(--ink2);margin:16px 0 0}
+</style>
+<main class="wrap grid">
+  <section class="card phase" id="phase" aria-live="polite"></section>
+
+<style>
+.board h2{font-size:26px;font-weight:800}
+.board .sub{color:var(--ink2);font-size:14px;margin:6px 0 16px}
+.capn{margin:-4px 0 16px;padding:11px 14px;border-radius:12px;font-size:14px;background:linear-gradient(var(--card),var(--card)) padding-box,var(--grad) border-box;border:1.5px solid transparent}
+.f{display:grid;gap:10px;padding:16px;border-radius:16px;background:var(--soft);margin-bottom:18px}
+.f2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.f label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--ink2)}
+.f input,.f select,.f textarea,.tg select{width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;background:var(--card);font-size:16px;color:var(--ink);transition:border-color .15s}
+.f input:focus,.f select:focus,.f textarea:focus{border-color:var(--o);outline:none}
+.f textarea{min-height:64px;resize:vertical}
+.btn{min-height:46px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);font-weight:700;padding:0 18px;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .15s,filter .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn.y{background:var(--grad);color:#0B0B0F;background-size:160% 100%;transition:background-position .4s,transform .15s}
+.btn.y:hover{background-position:100% 0}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.ro{font-size:13.5px;color:var(--ink2);margin:0}
+.capu{margin:0;font-size:13.5px;font-weight:600;color:var(--ink2)}.capu.full{color:var(--r)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.chip{border:1.5px solid var(--line);border-radius:99px;padding:5px 13px;min-height:38px;background:none;font-size:13.5px;font-weight:600;color:var(--ink);transition:background .15s,color .15s}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tlist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.tg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:14px;border-radius:14px;border:1.5px solid var(--line);border-left:5px solid var(--tc,var(--y))}
+.tg h3{font:700 15.5px/1.3 Inter,sans-serif;letter-spacing:0}
+.tg.done{opacity:.7}.tg.done h3{text-decoration:line-through;color:var(--ink2)}
+.tg .m{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:13px;color:var(--ink2)}
+.tg .m .late{color:var(--r);font-weight:700}
+.tg .n{grid-column:1/-1;font-size:13.5px;color:var(--ink2);margin:0}
+.tg select{min-height:38px;padding:4px 8px;font-size:14px;width:auto}
+.kp{background:var(--soft);border-radius:8px;padding:1px 8px;color:var(--ink);font-weight:600}
+.hi{background:var(--r);color:#0B0B0F;border-radius:8px;padding:1px 8px;font-weight:700;font-size:12.5px}
+.del{border:0;background:none;color:var(--ink2);font-size:13px;min-height:38px;padding:0 6px;text-decoration:underline}
+.del.arm{color:var(--r);font-weight:700}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.copybox{width:100%;min-height:160px;margin-top:10px;border:1.5px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);color:var(--ink);font-size:14px}
+.feed h3{font-size:16px;margin:26px 0 8px}
+.feed ul{list-style:none;margin:0;padding:0;font-size:14px}
+.feed li{display:flex;gap:10px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line)}
+.feed li::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--grad);transform:translateY(-1px)}
+.feed li span{margin-left:auto;color:var(--ink2);white-space:nowrap;font-size:13px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,14px);opacity:0;pointer-events:none;background:var(--k);color:#fff;padding:11px 20px;border-radius:999px;font-size:14.5px;font-weight:600;transition:opacity .25s,transform .25s;max-width:calc(100% - 32px);z-index:30;box-shadow:0 0 0 2px transparent,0 12px 30px rgba(0,0,0,.3);background-image:linear-gradient(var(--k),var(--k)),var(--grad);background-origin:border-box;background-clip:padding-box,border-box;border:2px solid transparent}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:25;overflow:hidden}
+.confetti i{position:absolute;top:-14px;width:8px;height:13px;border-radius:2px;animation:fall 1.9s cubic-bezier(.2,.6,.4,1) forwards}
+@keyframes fall{to{transform:translate(var(--x),106vh) rotate(var(--rt))}}
+</style>
+  <aside class="card board" id="board">
+    <h2 id="bH"></h2>
+    <p class="sub" id="bSub"></p>
+    <p class="capn" id="capNote"></p>
+    <form class="f" id="form" autocomplete="off">
+      <label><span id="lTitle"></span><input id="tTitle" maxlength="140" required></label>
+      <div class="f2">
+        <label><span id="lDue"></span><input id="tDue" type="date" required></label>
+        <label><span id="lPrio"></span><select id="tPrio"><option value="normal"></option><option value="high"></option></select></label>
+      </div>
+      <label><span id="lKpi"></span><input id="tKpi" maxlength="80"></label>
+      <label><span id="lNote"></span><textarea id="tNote" maxlength="400"></textarea></label>
+      <p class="capu" id="capUse"></p>
+      <button class="btn y" id="tAdd" type="submit"></button>
+      <p class="ro" id="roNote" hidden></p>
+    </form>
+    <div class="chips" id="chips"></div>
+    <ul class="tlist" id="tlist"></ul>
+    <div class="acts"><button type="button" class="btn" id="copy"></button></div>
+    <textarea class="copybox" id="copybox" readonly hidden></textarea>
+    <div class="feed"><h3 id="fH"></h3><ul id="feed"></ul></div>
+  </aside>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+/* ================= Plan (edit freely). Text order in L(): en, pt, es, zh ================= */
+const L=(en,pt,es,zh)=>({en,pt,es,zh});
+const START=[2027,0,4]; // first day at NexaPay: 4 Jan 2027
+const PHASES=[
+ {label:L('Week 1','Semana 1','Semana 1','第 1 周'),title:L('Settle in and align','Chegar e alinhar','Instalarse y alinear','入职与对齐'),days:[1,7],
+  summary:L('Get set up, meet the founders and lock the V1 Trading Wallet scope with the CEO.','Configurar acessos, conhecer os fundadores e fechar o escopo da V1 da Trading Wallet com o CEO.','Configurar accesos, conocer a los fundadores y cerrar el alcance de la V1 de la Trading Wallet con el CEO.','完成入职配置，认识创始人，并与 CEO 确定 Trading Wallet V1 的范围。'),
+  goals:[[L('Finish onboarding, accounts and NDA','Concluir onboarding, acessos e NDA','Completar onboarding, accesos y NDA','完成入职、账号开通和保密协议'),2],
+         [L('Align V1 Trading Wallet scope with Wei Duan','Alinhar o escopo da V1 da Trading Wallet com Wei Duan','Alinear el alcance de la V1 de la Trading Wallet con Wei Duan','与 Wei Duan 对齐 Trading Wallet V1 范围'),3],
+         [L('Map the current provider stack and the FX gap','Mapear a stack atual de provedores e a lacuna de câmbio','Mapear el stack actual de proveedores y la brecha de cambio','梳理现有服务商体系与外汇缺口'),5],
+         [L('Review the Brazil risk assessment with the team','Revisar a avaliação de risco Brasil com o time','Revisar la evaluación de riesgo de Brasil con el equipo','与团队复核巴西风险评估'),7]],
+  people:[['Wei Duan',L('CEO and co-founder','CEO e cofundador','CEO y cofundador','CEO 兼联合创始人')],['Lu Zhao',L('Co-founder, board director','Cofundadora, conselheira','Cofundadora, consejera','联合创始人、董事')],['Banco BS2',L('Local banking partner in Brazil','Parceiro bancário local no Brasil','Socio bancario local en Brasil','巴西本地银行合作伙伴')]],
+  tools:[[L('Partner WhatsApp group','Grupo de WhatsApp de parceiros','Grupo de WhatsApp de socios','合作伙伴 WhatsApp 群'),L('Day-to-day partner channel','Canal do dia a dia com parceiros','Canal diario con socios','日常合作沟通渠道')],
+         [L('Brazil risk assessment','Avaliação de risco Brasil','Evaluación de riesgo Brasil','巴西风险评估'),L('Updated for the local market','Atualizada para o mercado local','Actualizada para el mercado local','已按本地市场更新')],
+         [L('V1 proposal','Proposta da V1','Propuesta de la V1','V1 方案'),L('Scope sent to the CEO in December','Escopo enviado ao CEO em dezembro','Alcance enviado al CEO en diciembre','12 月已发给 CEO 的范围')]]},
+ {label:L('Day 30','Dia 30','Día 30','第 30 天'),title:L('Choose the FX rail','Escolher o trilho de câmbio','Elegir el riel de cambio','选定外汇通道'),days:[8,30],
+  summary:L('Pick a reliable FX API for the major LatAm currencies and turn the V1 proposal into a signed-off plan.','Escolher uma API de câmbio confiável para as principais moedas da América Latina e transformar a proposta da V1 em plano aprovado.','Elegir una API de cambio confiable para las principales monedas de Latinoamérica y convertir la propuesta de la V1 en un plan aprobado.','为拉美主要币种选定可靠的外汇 API，并把 V1 方案变成获批的计划。'),
+  goals:[[L('Shortlist FX API providers for major LatAm currencies','Fazer shortlist de APIs de câmbio para as principais moedas LatAm','Preseleccionar APIs de cambio para las principales monedas LatAm','筛选覆盖拉美主要币种的外汇 API 服务商'),14],
+         [L('Run sandbox tests with the top two','Rodar testes em sandbox com os dois melhores','Hacer pruebas en sandbox con los dos mejores','对前两名进行沙盒测试'),22],
+         [L('Present the FX recommendation to the CEO','Apresentar a recomendação de câmbio ao CEO','Presentar la recomendación de cambio al CEO','向 CEO 汇报外汇方案建议'),26],
+         [L('Sign off V1 scope, roadmap and budget','Aprovar escopo, roadmap e orçamento da V1','Aprobar alcance, roadmap y presupuesto de la V1','确认 V1 范围、路线图和预算'),30]],
+  people:[['dLocal',L('FX provider candidate','Candidato a provedor de câmbio','Candidato a proveedor de cambio','外汇服务商候选')],['Ebury',L('FX provider candidate','Candidato a provedor de câmbio','Candidato a proveedor de cambio','外汇服务商候选')],['Ouribank',L('FX provider candidate','Candidato a provedor de câmbio','Candidato a proveedor de cambio','外汇服务商候选')],['Banco Genial',L('FX provider candidate','Candidato a provedor de câmbio','Candidato a proveedor de cambio','外汇服务商候选')]],
+  tools:[[L('FX provider scorecard','Scorecard de provedores de câmbio','Scorecard de proveedores de cambio','外汇服务商评分表'),L('Coverage, pricing, SLA, compliance','Cobertura, preço, SLA, compliance','Cobertura, precio, SLA, cumplimiento','覆盖范围、价格、SLA、合规')],
+         [L('Product backlog','Backlog do produto','Backlog del producto','产品待办列表'),L('V1 epics and stories','Épicos e histórias da V1','Épicas e historias de la V1','V1 史诗与用户故事')],
+         [L('BCB compliance checklist','Checklist de compliance BCB','Checklist de cumplimiento BCB','巴西央行合规清单'),L('Licensing and reporting duties','Licenças e obrigações de reporte','Licencias y obligaciones de reporte','牌照与报送义务')]]},
+ {label:L('Day 60','Dia 60','Día 60','第 60 天'),title:L('Build V1','Construir a V1','Construir la V1','构建 V1'),days:[31,60],
+  summary:L('Integrate the chosen rails, run the first end-to-end transactions and open the financial-institution pipeline.','Integrar os trilhos escolhidos, rodar as primeiras transações ponta a ponta e abrir o pipeline de instituições financeiras.','Integrar los rieles elegidos, hacer las primeras transacciones de punta a punta y abrir el pipeline de instituciones financieras.','接入选定通道，跑通首批端到端交易，并建立金融机构合作管道。'),
+  goals:[[L('Integrate the chosen FX provider in sandbox','Integrar o provedor de câmbio escolhido em sandbox','Integrar el proveedor de cambio elegido en sandbox','在沙盒中接入选定的外汇服务商'),42],
+         [L('First end-to-end test transaction','Primeira transação de teste ponta a ponta','Primera transacción de prueba de punta a punta','完成首笔端到端测试交易'),50],
+         [L('Open conversations with 5 financial institutions','Abrir conversas com 5 instituições financeiras','Abrir conversaciones con 5 instituciones financieras','与 5 家金融机构建立洽谈'),55],
+         [L('Weekly demo to the directors','Demo semanal para os diretores','Demo semanal a los directores','每周向董事演示进展'),60]],
+  people:[[L('Engineering lead','Líder de engenharia','Líder de ingeniería','技术负责人'),L('V1 build','Construção da V1','Construcción de la V1','V1 开发')],[L('Compliance lead','Líder de compliance','Líder de cumplimiento','合规负责人'),L('KYC, AML and BCB rules','KYC, PLD e regras do BCB','KYC, PLD y reglas del BCB','KYC、反洗钱与央行规则')],[L('Pilot clients','Clientes piloto','Clientes piloto','试点客户'),L('First wallet users','Primeiros usuários da carteira','Primeros usuarios de la billetera','首批钱包用户')]],
+  tools:[[L('Wallet admin console','Console de administração da carteira','Consola de administración de la billetera','钱包管理后台'),L('Accounts, limits and balances','Contas, limites e saldos','Cuentas, límites y saldos','账户、限额与余额')],
+         [L('Transaction monitoring','Monitoramento de transações','Monitoreo de transacciones','交易监控'),L('Alerts and risk rules','Alertas e regras de risco','Alertas y reglas de riesgo','告警与风控规则')],
+         [L('Partner CRM','CRM de parceiros','CRM de socios','合作伙伴 CRM'),L('FI pipeline and next steps','Pipeline de IFs e próximos passos','Pipeline de IF y próximos pasos','金融机构管道与下一步')]]},
+ {label:L('Day 90','Dia 90','Día 90','第 90 天'),title:L('Launch the pilot','Lançar o piloto','Lanzar el piloto','启动试点'),days:[61,90],
+  summary:L('Put V1 in front of real users, sign the first partners and report back to the board.','Colocar a V1 nas mãos de usuários reais, assinar os primeiros parceiros e reportar ao conselho.','Poner la V1 frente a usuarios reales, firmar los primeros socios e informar al consejo.','让真实用户用上 V1，签下首批合作伙伴，并向董事会汇报。'),
+  goals:[[L('V1 Trading Wallet pilot live','Piloto da V1 da Trading Wallet no ar','Piloto de la V1 de la Trading Wallet en vivo','Trading Wallet V1 试点上线'),75],
+         [L('First pilot clients transacting','Primeiros clientes piloto transacionando','Primeros clientes piloto operando','首批试点客户开始交易'),82],
+         [L('Sign the first financial-institution partner','Assinar o primeiro parceiro instituição financeira','Firmar el primer socio institución financiera','签约首家金融机构合作伙伴'),88],
+         [L('90-day review with the directors','Revisão de 90 dias com os diretores','Revisión de 90 días con los directores','与董事进行 90 天复盘'),90]],
+  people:[['Wei Duan',L('CEO, pilot sign-off','CEO, aprovação do piloto','CEO, aprobación del piloto','CEO，试点审批')],['Lu Zhao',L('Board review','Revisão do conselho','Revisión del consejo','董事会审阅')],['Banco BS2',L('Go-live readiness','Prontidão para o go-live','Preparación para el go-live','上线就绪')]],
+  tools:[[L('KPI dashboard','Painel de KPIs','Panel de KPIs','KPI 看板'),L('Volume, users and FX margin','Volume, usuários e margem de câmbio','Volumen, usuarios y margen de cambio','交易量、用户与外汇利润')],
+         [L('Go-to-market plan','Plano de go-to-market','Plan de go-to-market','市场进入计划'),L('Brazil launch sequence','Sequência de lançamento no Brasil','Secuencia de lanzamiento en Brasil','巴西上线节奏')],
+         [L('Board pack','Material do conselho','Material del consejo','董事会材料'),L('90-day results and next quarter','Resultados de 90 dias e próximo trimestre','Resultados de 90 días y próximo trimestre','90 天成果与下季度计划')]]}
+];
+/* ========================================================================================= */
+
+const T={
+ en:{h1:'José’s first 90 days',lead:'Building V1 of the NexaPay Trading Wallet and opening financial-institution partnerships in Brazil. Directors add targets live; José ticks them off.',
+  dayL:'of 90',startsIn:n=>`Starts in ${n} day${n===1?'':'s'}`,day:'Day',pct:'complete',open:'open targets',late:'late items',today:'Today',start:'Start',
+  goals:'Goals',people:'People',tools:'Tools',targets:'Director targets',upcoming:'Upcoming',now:'In progress',done:'Done',pastDue:'Past due',ofDone:(a,b)=>`${a} of ${b} done`,
+  lateP:'Late · ',noT:'No director targets in this stage yet.',noTAll:'No director targets yet.',stageDone:'stage complete',route:'The route to day 90',lp:'Progress',lt:'Today',liveLink:'Open the live board',capNote:'Up to 10 targets in total across all directors. Keep each one achievable within the 90 days.',used:n=>`${n} of 10 targets used`,full:'All 10 targets are set. Delete one to add another.',planNote:'Starting plan built from what José has shared so far; edit as onboarding fills in the details.',
+  bH:'Director targets',bSub:'Live for everyone this page is shared with. Whoever adds a target is recorded automatically.',
+  lTitle:'Target',lDue:'Due date',lPrio:'Priority',normal:'Normal',high:'High',lKpi:'KPI or measure (optional)',lNote:'Context (optional)',add:'Add target',added:'Target added',
+  ro:'You can follow along. Ask José for Contributor access to add targets.',local:'Saved in this browser only. Open the page in Claude to share targets live.',
+  all:'All',fOpen:'Open',fDone:'Done',fLate:'Late',sOpen:'Open',sProg:'In progress',sDone:'Done',by:'by',due:'Due',del:'Delete',delQ:'Delete?',
+  copy:'Copy weekly update',copied:'Update copied',copyFail:'Select the text below to copy it',fH:'Recent activity',noAct:'Nothing yet.',
+  aAdd:(w,t)=>`${w} added “${t}”`,aDone:(w,t)=>`${w} completed “${t}”`,aChk:(w,t)=>`${w} ticked “${t}”`,you:'You',someone:'Someone',newFrom:w=>`New target from ${w}`,
+  live:'Live',conn:'Connecting…',slow:'Live data unreachable, retrying',offline:'This browser only',quota:'Storage is full: delete old targets first.',
+  ago:{now:'now',m:'m',h:'h',d:'d'},
+  upd:{t:'NexaPay · José’s 90-day update',stage:'Stage',wk:'Done in the last 7 days',op:'Open targets',lt:'Late',none:'none'}},
+ pt:{h1:'Os primeiros 90 dias do José',lead:'Construindo a V1 da NexaPay Trading Wallet e abrindo parcerias com instituições financeiras no Brasil. Os diretores adicionam metas ao vivo; o José vai marcando.',
+  dayL:'de 90',startsIn:n=>`Começa em ${n} dia${n===1?'':'s'}`,day:'Dia',pct:'concluído',open:'metas abertas',late:'itens atrasados',today:'Hoje',start:'Início',
+  goals:'Metas',people:'Pessoas',tools:'Ferramentas',targets:'Metas dos diretores',upcoming:'Próxima',now:'Em andamento',done:'Concluída',pastDue:'Atrasada',ofDone:(a,b)=>`${a} de ${b} concluídos`,
+  lateP:'Atrasado · ',noT:'Ainda não há metas dos diretores nesta etapa.',noTAll:'Ainda não há metas dos diretores.',stageDone:'etapa concluída',route:'O caminho até o dia 90',lp:'Progresso',lt:'Hoje',liveLink:'Abrir o quadro ao vivo',capNote:'Até 10 metas no total, somando todos os diretores. Cada uma deve ser alcançável dentro dos 90 dias.',used:n=>`${n} de 10 metas usadas`,full:'As 10 metas já estão definidas. Exclua uma para adicionar outra.',planNote:'Plano inicial montado com o que o José compartilhou até agora; ajuste conforme o onboarding trouxer detalhes.',
+  bH:'Metas dos diretores',bSub:'Ao vivo para todos com quem a página é compartilhada. Quem adiciona a meta fica registrado automaticamente.',
+  lTitle:'Meta',lDue:'Prazo',lPrio:'Prioridade',normal:'Normal',high:'Alta',lKpi:'KPI ou métrica (opcional)',lNote:'Contexto (opcional)',add:'Adicionar meta',added:'Meta adicionada',
+  ro:'Você pode acompanhar. Peça ao José acesso de Colaborador para adicionar metas.',local:'Salvo só neste navegador. Abra a página no Claude para compartilhar metas ao vivo.',
+  all:'Todas',fOpen:'Abertas',fDone:'Concluídas',fLate:'Atrasadas',sOpen:'Aberta',sProg:'Em andamento',sDone:'Concluída',by:'por',due:'Prazo',del:'Excluir',delQ:'Excluir?',
+  copy:'Copiar atualização semanal',copied:'Atualização copiada',copyFail:'Selecione o texto abaixo para copiar',fH:'Atividade recente',noAct:'Nada ainda.',
+  aAdd:(w,t)=>`${w} adicionou “${t}”`,aDone:(w,t)=>`${w} concluiu “${t}”`,aChk:(w,t)=>`${w} marcou “${t}”`,you:'Você',someone:'Alguém',newFrom:w=>`Nova meta de ${w}`,
+  live:'Ao vivo',conn:'Conectando…',slow:'Dados ao vivo indisponíveis, tentando de novo',offline:'Só neste navegador',quota:'Armazenamento cheio: exclua metas antigas primeiro.',
+  ago:{now:'agora',m:'min',h:'h',d:'d'},
+  upd:{t:'NexaPay · Atualização dos 90 dias do José',stage:'Etapa',wk:'Concluído nos últimos 7 dias',op:'Metas abertas',lt:'Atrasados',none:'nenhum'}},
+ es:{h1:'Los primeros 90 días de José',lead:'Construyendo la V1 de la NexaPay Trading Wallet y abriendo alianzas con instituciones financieras en Brasil. Los directores agregan metas en vivo; José las va marcando.',
+  dayL:'de 90',startsIn:n=>`Empieza en ${n} día${n===1?'':'s'}`,day:'Día',pct:'completado',open:'metas abiertas',late:'pendientes atrasados',today:'Hoy',start:'Inicio',
+  goals:'Objetivos',people:'Personas',tools:'Herramientas',targets:'Metas de directores',upcoming:'Próxima',now:'En curso',done:'Completada',pastDue:'Atrasada',ofDone:(a,b)=>`${a} de ${b} completados`,
+  lateP:'Atrasado · ',noT:'Aún no hay metas de directores en esta etapa.',noTAll:'Aún no hay metas de directores.',stageDone:'etapa completada',route:'El camino al día 90',lp:'Progreso',lt:'Hoy',liveLink:'Abrir el tablero en vivo',capNote:'Hasta 10 metas en total, sumando todos los directores. Cada una debe ser alcanzable dentro de los 90 días.',used:n=>`${n} de 10 metas usadas`,full:'Las 10 metas ya están definidas. Elimina una para agregar otra.',planNote:'Plan inicial armado con lo que José compartió hasta ahora; ajústalo a medida que el onboarding aporte detalles.',
+  bH:'Metas de directores',bSub:'En vivo para todos con quienes se comparte la página. Quien agrega una meta queda registrado automáticamente.',
+  lTitle:'Meta',lDue:'Fecha límite',lPrio:'Prioridad',normal:'Normal',high:'Alta',lKpi:'KPI o medida (opcional)',lNote:'Contexto (opcional)',add:'Agregar meta',added:'Meta agregada',
+  ro:'Puedes seguir el avance. Pide a José acceso de Colaborador para agregar metas.',local:'Guardado solo en este navegador. Abre la página en Claude para compartir metas en vivo.',
+  all:'Todas',fOpen:'Abiertas',fDone:'Completadas',fLate:'Atrasadas',sOpen:'Abierta',sProg:'En curso',sDone:'Completada',by:'por',due:'Vence',del:'Eliminar',delQ:'¿Eliminar?',
+  copy:'Copiar actualización semanal',copied:'Actualización copiada',copyFail:'Selecciona el texto de abajo para copiarlo',fH:'Actividad reciente',noAct:'Nada todavía.',
+  aAdd:(w,t)=>`${w} agregó “${t}”`,aDone:(w,t)=>`${w} completó “${t}”`,aChk:(w,t)=>`${w} marcó “${t}”`,you:'Tú',someone:'Alguien',newFrom:w=>`Nueva meta de ${w}`,
+  live:'En vivo',conn:'Conectando…',slow:'Datos en vivo no disponibles, reintentando',offline:'Solo en este navegador',quota:'Almacenamiento lleno: elimina metas antiguas primero.',
+  ago:{now:'ahora',m:'min',h:'h',d:'d'},
+  upd:{t:'NexaPay · Actualización de 90 días de José',stage:'Etapa',wk:'Completado en los últimos 7 días',op:'Metas abiertas',lt:'Atrasados',none:'ninguno'}},
+ zh:{h1:'José 的前 90 天',lead:'正在构建 NexaPay Trading Wallet V1，并在巴西拓展金融机构合作。董事可实时添加目标，José 逐项完成。',
+  dayL:'/ 90',startsIn:n=>`${n} 天后开始`,day:'第',pct:'已完成',open:'进行中目标',late:'逾期事项',today:'今天',start:'开始',
+  goals:'目标',people:'人员',tools:'工具',targets:'董事目标',upcoming:'未开始',now:'进行中',done:'已完成',pastDue:'已逾期',ofDone:(a,b)=>`已完成 ${a} / ${b}`,
+  lateP:'逾期 · ',noT:'本阶段暂无董事目标。',noTAll:'暂无董事目标。',stageDone:'阶段完成',route:'通往第 90 天之路',lp:'进度',lt:'今天',liveLink:'打开实时看板',capNote:'所有董事合计最多 10 个目标，每个目标都应能在 90 天内完成。',used:n=>`已使用 ${n} / 10 个目标`,full:'10 个目标已满，删除一个后才能新增。',planNote:'初始计划基于 José 目前分享的信息，入职后可随时调整。',
+  bH:'董事目标',bSub:'对所有共享此页面的人实时同步。添加者会被自动记录。',
+  lTitle:'目标',lDue:'截止日期',lPrio:'优先级',normal:'普通',high:'高',lKpi:'KPI 或衡量指标（可选）',lNote:'背景说明（可选）',add:'添加目标',added:'目标已添加',
+  ro:'你可以查看进展。如需添加目标，请向 José 申请“贡献者”权限。',local:'仅保存在此浏览器。在 Claude 中打开此页面即可实时共享目标。',
+  all:'全部',fOpen:'未完成',fDone:'已完成',fLate:'逾期',sOpen:'未开始',sProg:'进行中',sDone:'已完成',by:'添加人',due:'截止',del:'删除',delQ:'确认删除？',
+  copy:'复制每周进展',copied:'已复制进展',copyFail:'请选中下方文字进行复制',fH:'最近动态',noAct:'暂无动态。',
+  aAdd:(w,t)=>`${w} 添加了“${t}”`,aDone:(w,t)=>`${w} 完成了“${t}”`,aChk:(w,t)=>`${w} 勾选了“${t}”`,you:'你',someone:'某人',newFrom:w=>`${w} 添加了新目标`,
+  live:'实时',conn:'连接中…',slow:'暂时无法获取实时数据，正在重试',offline:'仅此浏览器',quota:'存储已满：请先删除旧目标。',
+  ago:{now:'刚刚',m:'分钟',h:'小时',d:'天'},
+  upd:{t:'NexaPay · José 90 天进展',stage:'阶段',wk:'最近 7 天完成',op:'进行中目标',lt:'逾期',none:'无'}}
+};
+const LOC={en:'en-GB',pt:'pt-BR',es:'es-ES',zh:'zh-CN'};
+const HTML_LANG={en:'en',pt:'pt-BR',es:'es',zh:'zh-CN'};
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CHECK='<path d="M5 12l5 5L20 7"/>';
+
+let lang='en';
+try{const v=localStorage.getItem('nexapay90:lang');if(T[v])lang=v;else{const n=(navigator.language||'').toLowerCase();lang=n.startsWith('pt')?'pt':n.startsWith('es')?'es':n.startsWith('zh')?'zh':'en'}}catch(e){}
+{const h=location.hash.slice(1);if(T[h])lang=h;} // the hub links here with #pt, #en, #es or #zh
+const t=()=>T[lang];
+const tx=v=>typeof v==='string'?v:(v[lang]||v.en);
+
+/* dates */
+const t0=new Date(),today=new Date(t0.getFullYear(),t0.getMonth(),t0.getDate());
+const start=new Date(START[0],START[1],START[2]);
+const DAY=Math.round((today-start)/864e5)+1;
+const dayOf=n=>new Date(start.getFullYear(),start.getMonth(),start.getDate()+n-1);
+const fmt=d=>d.toLocaleDateString(LOC[lang],{day:'numeric',month:'short'});
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const parse=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]):null};
+const dayNum=s=>{const d=parse(s);return d?Math.round((d-start)/864e5)+1:null};
+
+const P=PHASES.map((p,i)=>({...p,n:i+1,base:[
+  ...p.goals.map((g,j)=>({id:`${i+1}-g${j}`,kind:'g',title:g[0],due:g[1]})),
+  ...p.people.map((g,j)=>({id:`${i+1}-p${j}`,kind:'p',title:g[0],sub:g[1]})),
+  ...p.tools.map((g,j)=>({id:`${i+1}-t${j}`,kind:'t',title:g[0],sub:g[1]}))]}));
+const BASE=new Map(P.flatMap(p=>p.base.map(x=>[x.id,x])));
+const phaseOfDay=n=>{const i=P.findIndex(p=>n<=p.days[1]);return i<0?P.length-1:i};
+
+/* state */
+let checks=new Map(),targets=[],db=null,user=null,me=null,owner=false,canWrite=true,mode='conn',firstT=true;
+let sel=Math.max(0,Math.min(P.length-1,phaseOfDay(Math.max(DAY,1)))),tab='g',filter='all';
+const names={};
+const isDone=x=>x.kind==='x'?x.t.status==='done':checks.has(x.id);
+const tItems=i=>targets.filter(tg=>phaseOfDay(dayNum(tg.due)??P[i].days[1])===i).sort((a,b)=>(a.due||'').localeCompare(b.due||'')).map(tg=>({id:'x-'+tg.id,kind:'x',title:tg.title,due:dayNum(tg.due),t:tg}));
+const items=i=>[...P[i].base,...tItems(i)];
+const nDone=i=>items(i).filter(isDone).length;
+const isLate=x=>x.due!=null&&!isDone(x)&&x.due<DAY;
+const nm=id=>!id?t().someone:id===me?t().you:(names[id]||t().someone);
+
+/* local fallback */
+const LKEY='nexapay90:local';
+function loadLocal(){try{const v=JSON.parse(localStorage.getItem(LKEY)||'{}');checks=new Map((v.checks||[]).map(c=>[c[0],c[1]]));targets=(v.targets||[]).filter(ok)}catch(e){}}
+function saveLocal(){if(mode!=='local')return;try{localStorage.setItem(LKEY,JSON.stringify({checks:[...checks],targets}))}catch(e){}}
+const MAX=10;
+const ok=d=>d&&typeof d.title==='string'&&d.title.trim()&&typeof d.id==='string';
+
+/* static labels */
+function labels(){
+  const s=t();document.documentElement.lang=HTML_LANG[lang];
+  $('h1').textContent=s.h1;$('lead').textContent=s.lead;
+  ['bH','bSub','lTitle','lDue','lPrio','lKpi','lNote','fH'].forEach(k=>$(k).textContent=s[k]);
+  $('tAdd').textContent=s.add;$('copy').textContent=s.copy;
+  const o=$('tPrio').options;o[0].textContent=s.normal;o[1].textContent=s.high;
+  $('tDue').min=iso(today>start?today:start);$('tDue').max=iso(dayOf(90));$('capNote').textContent=s.capNote;
+  document.querySelectorAll('#langs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));
+  const ro=$('roNote');ro.textContent=mode==='local'?s.local+' ':s.ro;
+  if(mode==='local'){const a=document.createElement('a');a.href=LIVE;a.target='_blank';a.rel='noopener';a.textContent=s.liveLink+' →';ro.appendChild(a)}
+}
+
+function render(){renderTop();renderRoute();renderPhase();renderBoard();renderFeed()}
+
+const PC=['#FFC20E','#FF8A00','#FF5A36','#E8368F'];
+const RM=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const shown={},tok={};
+function count(id,val,suf=''){
+  const el=$(id),from=shown[id]??0;shown[id]=val;const k0=(tok[id]=(tok[id]||0)+1);
+  if(RM()||from===val){el.textContent=val+suf;return}
+  const st=performance.now(),d=800;
+  const step=now=>{if(tok[id]!==k0)return;const k=Math.min(1,(now-st)/d),e=1-Math.pow(1-k,3);el.textContent=Math.round(from+(val-from)*e)+suf;if(k<1)requestAnimationFrame(step)};
+  requestAnimationFrame(step);
+}
+function renderTop(){
+  const s=t(),all=P.flatMap((_,i)=>items(i)),d=all.filter(isDone).length,pct=all.length?Math.round(d/all.length*100):0;
+  if(DAY<1){$('kDay').textContent=fmt(start);$('kDayL').textContent=s.startsIn(1-DAY)}
+  else{$('kDay').textContent=(lang==='zh'?`第 ${Math.min(DAY,90)} 天`:`${s.day} ${Math.min(DAY,90)}`);$('kDayL').textContent=lang==='zh'?'共 90 天':s.dayL}
+  count('kPct',pct,'%');$('kPctL').textContent=s.pct;
+  $('ringV').style.strokeDashoffset=(326.73*(1-pct/100)).toFixed(2);
+  count('kOpen',targets.filter(x=>x.status!=='done').length);$('kOpenL').textContent=s.open;
+  count('kLate',all.filter(isLate).length);$('kLateL').textContent=s.late;
+  const lv=$('live');lv.className='live '+(mode==='live'?'on':mode==='slow'?'warn':'');lv.textContent=s[mode==='conn'?'conn':mode==='local'?'offline':mode];
+}
+
+function status(i){
+  const p=P[i],n=items(i).length;
+  if(n&&nDone(i)===n)return['ok',t().done];
+  if(DAY<p.days[0])return['',t().upcoming];
+  if(DAY>p.days[1])return['late',t().pastDue];
+  return['now',t().now];
+}
+
+/* geometric route: a curved path through the four stages; the J marker follows progress, the ring marks today */
+const LIVE='https://claude.ai/artifact/RCisMw3VtFuFW8i6HGEcNJ';
+const PATH={},pbox=$('path'),psvg=$('pathSvg');let progAnim=0;
+const SHAPES=[[.07,.2,'tri',1,15],[.2,.86,'hex',2,13],[.33,.13,'sq',3,10],[.5,.88,'cir',0,9],[.61,.16,'tri',2,13],[.77,.86,'hex',0,15],[.9,.2,'sq',1,11],[.43,.5,'cir',3,5],[.84,.5,'tri',3,8]];
+function poly(n,x,y,r,rot){let d='';for(let k=0;k<n;k++){const a=rot+k*2*Math.PI/n;d+=(k?'L':'M')+(x+r*Math.cos(a)).toFixed(1)+','+(y+r*Math.sin(a)).toFixed(1)}return d+'Z'}
+function shape(ty,x,y,r){return ty==='cir'?`<circle cx="${x}" cy="${y}" r="${r}"/>`:ty==='sq'?`<rect x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" rx="2"/>`:`<path d="${poly(ty==='tri'?3:6,x,y,r,-Math.PI/2)}"/>`}
+function buildPath(){
+  const W=pbox.clientWidth,H=pbox.clientHeight;if(!W||!H)return;
+  const pad=Math.max(34,W*.06),ys=[.66,.3,.64,.3,.56];
+  const top=48,pts=ys.map((f,i)=>[+(pad+i*(W-2*pad)/4).toFixed(1),Math.round(top+f*(H-top))]);
+  const seg=i=>{const [x0,y0]=pts[i],[x1,y1]=pts[i+1],dx=(x1-x0)/2;return `C${(x0+dx).toFixed(1)},${y0} ${(x1-dx).toFixed(1)},${y1} ${x1},${y1}`};
+  const full=`M${pts[0][0]},${pts[0][1]}`+[0,1,2,3].map(seg).join('');
+  psvg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  psvg.innerHTML=`<defs><linearGradient id="pg" gradientUnits="userSpaceOnUse" x1="${pts[0][0]}" y1="0" x2="${pts[4][0]}" y2="0">${PC.map((c,i)=>`<stop offset="${(i/3).toFixed(3)}" stop-color="${c}"/>`).join('')}</linearGradient><pattern id="pdots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" class="pdot"/></pattern></defs>
+    <rect width="${W}" height="${H}" fill="url(#pdots)"/>
+    <g>${SHAPES.map(([fx,fy,ty,ci,r],k)=>{const x=+(fx*W).toFixed(1),y=+(fy*H).toFixed(1);return `<g class="shp" style="--c:${PC[ci]};--dur:${16+k*4}s;transform-origin:${x}px ${y}px;animation-direction:${k%2?'reverse':'normal'}">${shape(ty,x,y,r)}</g>`}).join('')}</g>
+    ${[0,1,2,3].map(i=>`<path class="pseg" d="M${pts[i][0]},${pts[i][1]}${seg(i)}"/>`).join('')}
+    <path class="ptrack" d="${full}"/><path class="pflow" d="${full}"/><path class="pprog" id="pprog" d="${full}"/>
+    <g class="pstart"><circle cx="${pts[0][0]}" cy="${pts[0][1]}" r="7"/><text class="pl" x="${pts[0][0]-8}" y="${pts[0][1]+30}"></text></g>
+    ${pts.slice(1).map((p,i)=>`<g class="pnode" data-i="${i}" style="--pc:${PC[i]}"><path class="hx" d="${poly(6,p[0],p[1],18,Math.PI/6)}"/><text class="pn" x="${p[0]}" y="${p[1]+4.5}" text-anchor="middle"></text><text class="pl" x="${p[0]}" y="${p[1]+(ys[i+1]>.5?38:-28)}" text-anchor="${i===3?'end':'middle'}" dx="${i===3?20:0}"></text></g>`).join('')}
+    <g id="ptoday" class="ptoday"><circle r="8"/><text y="-15" text-anchor="middle"></text></g>
+    <g id="pcomet" class="pcomet"><circle class="halo" r="15"/><circle class="core" r="12"/><text y="4.5" text-anchor="middle">J</text></g>`;
+  PATH.seg=[...psvg.querySelectorAll('.pseg')].map(e=>e.getTotalLength());PATH.cum=[0];PATH.seg.forEach((l,i)=>PATH.cum.push(PATH.cum[i]+l));
+  PATH.full=$('pprog');PATH.total=PATH.full.getTotalLength();PATH.ready=true;
+  if(PATH.target!=null)setProg(PATH.target);else setProg(0);
+}
+function setProg(L){PATH.cur=L;PATH.full.style.strokeDasharray=`${L.toFixed(1)} ${(PATH.total+40).toFixed(1)}`;PATH.full.style.opacity=L<1?0:1;
+  const pt=PATH.full.getPointAtLength(Math.min(L,PATH.total));$('pcomet').setAttribute('transform',`translate(${pt.x.toFixed(1)},${pt.y.toFixed(1)})`)}
+function tween(to){const from=PATH.cur??0,id=++progAnim;PATH.target=to;if(RM()||Math.abs(to-from)<.5){setProg(to);return}
+  const st=performance.now(),d=1000;const step=now=>{if(id!==progAnim)return;const k=Math.min(1,(now-st)/d),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;setProg(from+(to-from)*e);if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+function updatePath(){
+  if(!PATH.ready)return;const s=t();
+  const all=P.flatMap((_,i)=>items(i)),done=all.filter(isDone).length;
+  tween(all.length?PATH.total*done/all.length:0);
+  const td=$('ptoday');
+  if(DAY<1)td.style.display='none';
+  else{td.style.display='';const i=phaseOfDay(DAY),p=P[i],f=Math.min(1,(Math.min(DAY,90)-p.days[0]+1)/(p.days[1]-p.days[0]+1)),pt=PATH.full.getPointAtLength(PATH.cum[i]+f*PATH.seg[i]);
+    td.setAttribute('transform',`translate(${pt.x.toFixed(1)},${pt.y.toFixed(1)})`);td.querySelector('text').textContent=s.today}
+  psvg.querySelectorAll('.pnode').forEach(g=>{const i=+g.dataset.i,n=items(i).length,d=nDone(i),full=n&&d===n;
+    g.classList.toggle('done',!!full);g.classList.toggle('sel',i===sel);g.querySelector('.pn').textContent=full?'✓':P[i].n;
+    g.querySelector('.pl').textContent=`${tx(P[i].label)} · ${n?Math.round(d/n*100):0}%`});
+  psvg.querySelector('.pstart .pl').textContent=DAY<1?`${fmt(start)} · ${s.startsIn(1-DAY)}`:fmt(start);
+}
+psvg.addEventListener('click',e=>{const g=e.target.closest('.pnode');if(!g)return;sel=+g.dataset.i;render()});
+
+function renderRoute(){
+  const s=t(),rail=$('rail'),foc=document.activeElement?.dataset?.i;
+  $('pTitle').textContent=s.route;$('pLp').textContent=s.lp;$('pLt').textContent=s.lt;updatePath();
+  rail.innerHTML=P.map((p,i)=>{const n=items(i).length,d=nDone(i),pc=n?Math.round(d/n*100):0,[sc,sl]=status(i),full=n&&d===n;
+    return `<button type="button" class="stage${i===sel?' sel':''}${full?' done':''}" data-i="${i}" aria-pressed="${i===sel}" style="--pc:${PC[i]};--d:${i*70}ms">
+      <span class="st-top"><span class="num">${full?`<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${CHECK}</svg>`:p.n}</span><span class="pill ${sc}">${esc(sl)}</span></span>
+      <span class="lb">${esc(tx(p.label))} · ${esc(fmt(dayOf(p.days[0])))} – ${esc(fmt(dayOf(p.days[1])))}</span>
+      <b>${esc(tx(p.title))}</b>
+      <span class="mini"><i style="width:${pc}%"></i></span><span class="cnt">${d}/${n} · ${pc}%</span></button>`}).join('');
+  if(foc!=null)rail.querySelector(`.stage[data-i="${foc}"]`)?.focus();
+}
+
+const HUES=[['#0B0B0F','#fff'],['#FF8A00','#0B0B0F'],['#FFC20E','#0B0B0F'],['#FF5A36','#0B0B0F'],['#E8368F','#fff']];
+const initials=n=>n.split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
+const av=n=>{const h=[...n].reduce((a,c)=>a+c.charCodeAt(0),0),c=HUES[h%HUES.length];return `<span class="av" style="background:${c[0]};color:${c[1]}" aria-hidden="true">${esc(initials(n))}</span>`};
+
+let lastView='';
+function renderPhase(){
+  const s=t(),p=P[sel],all=items(sel),[sc,sl]=status(sel),focId=document.activeElement?.dataset?.id,ph=$('phase');
+  const by=k=>all.filter(x=>k==='x'?x.kind==='x':x.kind===k),cnt=k=>`${by(k).filter(isDone).length}/${by(k).length}`;
+  const row=x=>{const on=isDone(x),late=isLate(x),title=tx(x.title),sub=x.kind==='x'?[x.t.kpi,`${s.by} ${nm(x.t.by)}`].filter(Boolean).join(' · '):x.sub?tx(x.sub):'';
+    return `<li><label class="row${on?' on':''}"><input type="checkbox" data-id="${esc(x.id)}"${on?' checked':''}${canWrite?'':' disabled'}><span class="cb"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">${CHECK}</svg></span>${x.kind==='p'?av(title):''}
+      <span class="rtx"><b>${esc(title)}</b>${sub?`<small>${esc(sub)}</small>`:''}</span>${x.kind==='x'&&x.t.prio==='high'?`<span class="hi">${esc(s.high)}</span>`:''}${x.due!=null?`<span class="due${late?' late':''}">${late?esc(s.lateP):''}${esc(fmt(dayOf(x.due)))}</span>`:''}</label></li>`};
+  const TABS=[['g',s.goals],['p',s.people],['t',s.tools],['x',s.targets]];
+  const list=by(tab),view=sel+tab;
+  ph.style.setProperty('--pc',PC[sel]);ph.classList.toggle('swap',view!==lastView);lastView=view;
+  ph.innerHTML=`<div class="meta"><span class="pill ${sc}">${esc(sl)}</span><span>${esc(tx(p.label))} · ${esc(fmt(dayOf(p.days[0])))} – ${esc(fmt(dayOf(p.days[1])))}</span><span>${esc(s.ofDone(nDone(sel),all.length))}</span></div>
+    <h2>${esc(tx(p.title))}</h2><p class="sum">${esc(tx(p.summary))}</p>
+    <div class="pbar"><i style="width:${all.length?Math.round(nDone(sel)/all.length*100):0}%"></i></div>
+    <div class="tabs" role="tablist">${TABS.map(([k,h])=>`<button type="button" class="tab" role="tab" data-tab="${k}" aria-selected="${k===tab}">${esc(h)}<span>${cnt(k)}</span></button>`).join('')}</div>
+    <div role="tabpanel">${list.length?`<ul class="items">${list.map(row).join('')}</ul>`:`<p class="empty">${esc(s.noT)}</p>`}</div>
+    <p class="note">${esc(s.planNote)}</p>`;
+  if(focId)ph.querySelector(`[data-id="${CSS.escape(focId)}"]`)?.focus();
+}
+function confetti(){
+  if(RM())return;const box=document.createElement('div');box.className='confetti';box.setAttribute('aria-hidden','true');
+  for(let i=0;i<70;i++){const c=document.createElement('i');c.style.left=(Math.random()*100)+'%';c.style.background=PC[i%4];c.style.animationDelay=(Math.random()*.35)+'s';c.style.setProperty('--x',(Math.random()*240-120)+'px');c.style.setProperty('--rt',(Math.random()*900-450)+'deg');box.appendChild(c)}
+  document.body.appendChild(box);setTimeout(()=>box.remove(),2600);
+}
+const complete=i=>{const a=items(i);return a.length>0&&a.every(isDone)};
+function celebrate(i,was){if(!was&&complete(i)){confetti();toast(`${tx(P[i].label)} · ${t().stageDone}`)}}
+
+let pendingBoard=false;
+function renderBoard(){
+  const s=t(),list=$('tlist');
+  const ae=document.activeElement;
+  if(list.contains(ae)&&ae.tagName==='SELECT'){pendingBoard=true;return}
+  pendingBoard=false;
+  const full=targets.length>=MAX;
+  $('form').querySelectorAll('input,select,textarea,button').forEach(e=>e.disabled=!canWrite||full);
+  $('capUse').textContent=full?s.full:s.used(targets.length);$('capUse').classList.toggle('full',full);
+  $('roNote').hidden=canWrite&&mode!=='local';
+  const authors=[...new Set(targets.map(x=>x.by).filter(Boolean))];
+  const F=[['all',s.all],['open',s.fOpen],['late',s.fLate],['done',s.fDone],...authors.map(a=>['u:'+a,nm(a)])];
+  if(!F.some(f=>f[0]===filter))filter='all';
+  $('chips').innerHTML=F.map(([k,h])=>`<button type="button" class="chip" data-f="${esc(k)}" aria-pressed="${k===filter}">${esc(h)}</button>`).join('');
+  const lateT=x=>{const d=dayNum(x.due);return x.status!=='done'&&d!=null&&d<DAY};
+  const shown=targets.filter(x=>filter==='all'||(filter==='open'&&x.status!=='done')||(filter==='done'&&x.status==='done')||(filter==='late'&&lateT(x))||filter==='u:'+x.by)
+    .sort((a,b)=>(a.status==='done')-(b.status==='done')||(a.due||'').localeCompare(b.due||''));
+  if(!shown.length){list.innerHTML=`<li class="empty">${esc(s.noTAll)}</li>`;return}
+  list.innerHTML=shown.map(x=>{const d=parse(x.due),mine=x.by&&x.by===me;
+    return `<li class="tg${x.status==='done'?' done':''}" data-tid="${esc(x.id)}" style="--tc:${PC[phaseOfDay(dayNum(x.due)??90)]}"><h3>${esc(x.title)}</h3>
+      <select aria-label="Status" data-st="${esc(x.id)}"${canWrite?'':' disabled'}>${[['open',s.sOpen],['progress',s.sProg],['done',s.sDone]].map(([v,h])=>`<option value="${v}"${(x.status||'open')===v?' selected':''}>${esc(h)}</option>`).join('')}</select>
+      <div class="m"><span class="${lateT(x)?'late':''}">${lateT(x)?esc(s.lateP):''}${esc(s.due)} ${d?esc(fmt(d)):'—'}</span>${x.kpi?`<span class="kp">${esc(x.kpi)}</span>`:''}${x.prio==='high'?`<span class="hi">${esc(s.high)}</span>`:''}<span>${esc(s.by)} ${esc(nm(x.by))}</span>${canWrite&&(mine||owner||mode==='local')?`<button type="button" class="del" data-del="${esc(x.id)}">${esc(s.del)}</button>`:''}</div>
+      ${x.note?`<p class="n">${esc(x.note)}</p>`:''}</li>`}).join('');
+}
+
+function ago(ms){const a=t().ago,m=Math.round((Date.now()-ms)/6e4);if(m<1)return a.now;if(m<60)return m+' '+a.m;const h=Math.round(m/60);if(h<24)return h+' '+a.h;return Math.round(h/24)+' '+a.d}
+function events(){
+  const s=t(),ev=[];
+  targets.forEach(x=>{if(x.at)ev.push([x.at,s.aAdd(nm(x.by),x.title)]);if(x.status==='done'&&x.doneAt)ev.push([x.doneAt,s.aDone(nm(x.doneBy),x.title)])});
+  checks.forEach((c,id)=>{const b=BASE.get(id);if(b&&c&&c.at)ev.push([c.at,s.aChk(nm(c.by),tx(b.title))])});
+  return ev.sort((a,b)=>b[0]-a[0]);
+}
+function renderFeed(){
+  const ev=events().slice(0,6);
+  $('feed').innerHTML=ev.length?ev.map(e=>`<li>${esc(e[1])}<span>${esc(ago(e[0]))}</span></li>`).join(''):`<li>${esc(t().noAct)}</li>`;
+}
+
+/* names */
+async function resolveNames(){
+  if(!user?.profiles)return;
+  const ids=[...new Set([...targets.flatMap(x=>[x.by,x.doneBy]),...[...checks.values()].map(c=>c?.by)].filter(id=>id&&id!==me&&!(id in names)))];
+  if(!ids.length)return;
+  try{const ps=await user.profiles(ids);ids.forEach(id=>names[id]=ps?.[id]?.name||'');render()}catch(e){}
+}
+
+/* writes */
+function fail(e){
+  if(e?.code==='invalid_argument'){canWrite=false;render()}
+  else if(e?.code==='quota_exceeded')toast(t().quota);
+}
+async function setCheck(id,on){
+  if(on)checks.set(id,{by:me||'',at:Date.now()});else checks.delete(id);
+  render();
+  if(mode==='local'){saveLocal();return}
+  if(!db)return;
+  try{on?await db.doc('checks/'+id).set({by:me||'',at:Date.now()}):await db.doc('checks/'+id).delete()}catch(e){fail(e)}
+}
+async function setStatus(id,st){
+  const x=targets.find(v=>v.id===id);if(!x||x.status===st)return;
+  const patch={status:st,doneAt:st==='done'?Date.now():null,doneBy:st==='done'?(me||''):null};
+  Object.assign(x,patch);render();
+  if(mode==='local'){saveLocal();return}
+  try{await db.doc('targets/'+id).update(patch)}catch(e){fail(e)}
+}
+async function delTarget(id){
+  targets=targets.filter(v=>v.id!==id);render();
+  if(mode==='local'){saveLocal();return}
+  try{await db.doc('targets/'+id).delete()}catch(e){fail(e)}
+}
+async function addTarget(d){
+  if(targets.length>=MAX){toast(t().full);return}
+  const id=(self.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2,10));
+  const doc={id,title:d.title,due:d.due,kpi:d.kpi,prio:d.prio,note:d.note,status:'open',by:me||'',at:Date.now(),doneAt:null,doneBy:null};
+  targets.push(doc);
+  const i=phaseOfDay(dayNum(d.due));sel=i;tab='x';render();toast(t().added);
+  if(mode==='local'){saveLocal();return}
+  try{await db.doc('targets/'+id).set(doc)}catch(e){targets=targets.filter(v=>v.id!==id);render();fail(e)}
+}
+
+/* weekly update */
+function update(){
+  const s=t(),u=s.upd,all=P.flatMap((_,i)=>items(i)),d=all.filter(isDone).length,pct=all.length?Math.round(d/all.length*100):0;
+  const week=Date.now()-7*864e5,lines=[`${u.t} · ${today.toLocaleDateString(LOC[lang],{day:'numeric',month:'long',year:'numeric'})}`];
+  lines.push(DAY<1?s.startsIn(1-DAY)+` (${fmt(start)})`:`${$('kDay').textContent} ${$('kDayL').textContent} · ${pct}% ${s.pct}`);
+  const cur=P[phaseOfDay(Math.max(DAY,1))];lines.push(`${u.stage}: ${tx(cur.label)} · ${tx(cur.title)}`,'');
+  const wk=[];checks.forEach((c,id)=>{const b=BASE.get(id);if(b&&c?.at>week)wk.push(tx(b.title))});
+  targets.forEach(x=>{if(x.status==='done'&&x.doneAt>week)wk.push(x.title)});
+  lines.push(u.wk+':',...(wk.length?wk.map(v=>'• '+v):['• '+u.none]),'');
+  const op=targets.filter(x=>x.status!=='done').sort((a,b)=>(a.due||'').localeCompare(b.due||''));
+  lines.push(u.op+':',...(op.length?op.map(x=>`• ${x.title} · ${s.due} ${parse(x.due)?fmt(parse(x.due)):'—'}${x.kpi?' · '+x.kpi:''}${x.prio==='high'?' · '+s.high:''} (${nm(x.by)})`):['• '+u.none]),'');
+  const lt=all.filter(isLate);lines.push(u.lt+':',...(lt.length?lt.map(x=>`• ${tx(x.title)} · ${fmt(dayOf(x.due))}`):['• '+u.none]));
+  return lines.join('\n');
+}
+
+/* events */
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(T[h]&&h!==lang){lang=h;labels();render()}});
+$('langs').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;lang=b.dataset.l;try{localStorage.setItem('nexapay90:lang',lang)}catch(x){}labels();render();if(!$('copybox').hidden)$('copybox').value=update()});
+$('rail').addEventListener('click',e=>{const b=e.target.closest('button.stage');if(!b)return;sel=+b.dataset.i;render()});
+$('phase').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;tab=b.dataset.tab;renderPhase();$('phase').querySelector(`[data-tab="${tab}"]`)?.focus()});
+$('phase').addEventListener('change',e=>{const id=e.target.dataset.id;if(!id||!canWrite)return;
+  const i=sel,was=complete(i);
+  if(id.startsWith('x-'))setStatus(id.slice(2),e.target.checked?'done':'open');else setCheck(id,e.target.checked);
+  celebrate(i,was)});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;filter=b.dataset.f;renderBoard()});
+$('tlist').addEventListener('change',e=>{const id=e.target.dataset.st;if(!id)return;const x=targets.find(v=>v.id===id),i=x?phaseOfDay(dayNum(x.due)??90):0,was=complete(i);setStatus(id,e.target.value);celebrate(i,was)});
+$('tlist').addEventListener('focusout',()=>{setTimeout(()=>{if(pendingBoard)renderBoard()},0)});
+let armed=null,armT;
+$('tlist').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const id=b.dataset.del;
+  if(armed===id){clearTimeout(armT);armed=null;delTarget(id);return}
+  armed=id;b.textContent=t().delQ;b.classList.add('arm');clearTimeout(armT);armT=setTimeout(()=>{armed=null;renderBoard()},3500)});
+$('form').addEventListener('submit',e=>{e.preventDefault();if(!canWrite)return;
+  const title=$('tTitle').value.trim(),due=$('tDue').value;if(!title||!parse(due))return;
+  addTarget({title:title.slice(0,140),due,kpi:$('tKpi').value.trim().slice(0,80),prio:$('tPrio').value==='high'?'high':'normal',note:$('tNote').value.trim().slice(0,400)});
+  $('form').reset();$('tDue').value=iso(dayOf(P[sel].days[1]))});
+$('copy').addEventListener('click',async()=>{const txt=update();
+  try{await navigator.clipboard.writeText(txt);toast(t().copied);$('copybox').hidden=true}
+  catch(x){const c=$('copybox');c.hidden=false;c.value=txt;c.focus();c.select();toast(t().copyFail)}});
+addEventListener('claude:export',e=>e.detail?.setRows?.('#tlist',targets.map(x=>({Target:x.title,Due:x.due||'',KPI:x.kpi||'',Priority:x.prio||'normal',Status:x.status||'open','Added by':nm(x.by),Context:x.note||''}))));
+let tt;function toast(m){const el=$('toast');el.textContent=m;el.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('show'),2400)}
+
+/* boot */
+$('tDue').value=iso(dayOf(P[sel].days[1]));
+buildPath();labels();render();
+setTimeout(()=>document.body.classList.add('ready'),1200);
+let pT;const pathRO=new ResizeObserver(()=>{clearTimeout(pT);pT=setTimeout(()=>{const w=pbox.clientWidth,h=pbox.clientHeight;if(w===PATH.w&&h===PATH.h)return;PATH.w=w;PATH.h=h;buildPath();updatePath()},80)});pathRO.observe(pbox);
+/* Inside the NexaPay Wallet site (same origin), follow the app's theme and language. Elsewhere this throws and is skipped. */
+try{const pr=parent!==self&&parent.document.documentElement;if(pr){const R=document.documentElement,sync=()=>{const th=pr.getAttribute('data-theme');th?R.setAttribute('data-theme',th):R.removeAttribute('data-theme');const pl=(pr.lang||'').slice(0,2);if(T[pl]&&pl!==lang){lang=pl;labels();render()}};new MutationObserver(sync).observe(pr,{attributes:true,attributeFilter:['data-theme','lang']});sync()}}catch(e){}
+
+const clean=d=>({id:String(d.id),title:String(d.title).slice(0,140),due:typeof d.due==='string'?d.due:'',kpi:typeof d.kpi==='string'?d.kpi.slice(0,80):'',prio:d.prio==='high'?'high':'normal',note:typeof d.note==='string'?d.note.slice(0,400):'',
+  status:['open','progress','done'].includes(d.status)?d.status:'open',by:typeof d.by==='string'?d.by:'',at:+d.at||0,doneAt:+d.doneAt||0,doneBy:typeof d.doneBy==='string'?d.doneBy:''});
+function goLocal(){if(mode==='live')return;mode='local';loadLocal();labels();render()}
+async function connect(){
+  const C=window.claude;if(!C?.use){goLocal();return}
+  const slow=setTimeout(()=>{if(mode==='conn'){mode='slow';renderTop()}},10000);
+  try{
+    const [d,u]=await Promise.all([C.use('db'),C.use('user')]);
+    user=u;db=d;
+    if(user){try{me=await user.id()}catch(e){}try{owner=(await user.isOwner())??false}catch(e){}try{const w=await user.can?.('data.write');if(w===false)canWrite=false}catch(e){}}
+    if(!db){clearTimeout(slow);goLocal();return}
+    let gotT=false,gotC=false;
+    const settle=m=>{if(!m.fromCache){clearTimeout(slow);mode='live'}};
+    db.collection('targets').onSnapshot(s=>{
+      const before=new Set(targets.map(x=>x.id));
+      targets=s.docs.map(x=>({...x.data(),id:x.id})).filter(ok).map(clean);
+      if(!firstT){const fresh=targets.filter(x=>!before.has(x.id)&&x.by&&x.by!==me);if(fresh.length)resolveNames().then(()=>toast(t().newFrom(nm(fresh[0].by))))}
+      if(!s.metadata.fromCache)firstT=false;
+      gotT=true;settle(s.metadata);resolveNames();render();
+    },e=>{clearTimeout(slow);if(!gotT){mode='slow';renderTop()}});
+    db.collection('checks').onSnapshot(s=>{
+      checks=new Map(s.docs.filter(x=>BASE.has(x.id)).map(x=>{const v=x.data()||{};return[x.id,{by:typeof v.by==='string'?v.by:'',at:+v.at||0}]}));
+      gotC=true;settle(s.metadata);resolveNames();render();
+    },e=>{});
+  }catch(e){clearTimeout(slow);goLocal()}
+}
+connect();
+setInterval(renderFeed,60000);
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
