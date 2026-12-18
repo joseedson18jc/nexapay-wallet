@@ -6,14 +6,20 @@ import { subOf, useApp } from "@/lib/store";
 import { FXI_MODS } from "@/lib/menus";
 import { copyText } from "@/lib/files";
 import { AVC, AVN, CN, CONN, FX_BASE, K, ME, PRE, RISK, type BenchRow, type CritK, type FxBase, type PayRow, type Person, type Provider, type ScoreRow, type StackCo, type Weights } from "@/lib/fxdata";
+import { FX_TR } from "@/lib/fxtr";
 import { FLAGS, FX_LOGOS } from "@/lib/fxlogos";
-import { useData, useTr, type UpdSpec } from "@/lib/claudeUpdate";
+import { addFixedTr, useData, useTr, type UpdSpec } from "@/lib/claudeUpdate";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { UpdateAll, UpdateBar } from "./ClaudeUpdate";
 import { SubNav } from "./SubNav";
 import { PageHead } from "./Overview";
 import { Btn, Chip, Msg, Panel, SafeLink, SecHead, Seg, Table } from "./ui";
 import { LiveIntel, WeiFeedback } from "./FxIntelLive";
+
+// The provider prose ships in Portuguese and Chinese too, so the page never mixes languages.
+const trEntries = Object.entries(FX_TR);
+addFixedTr("pt", Object.fromEntries(trEntries.map(([en, [pt]]) => [en, pt])));
+addFixedTr("zh", Object.fromEntries(trEntries.map(([en, [, zh]]) => [en, zh])));
 
 // ========== modules and their "Update with Claude" briefs ==========
 const ints15 = (segs: string[], v: unknown) => {
@@ -69,7 +75,9 @@ function loadW(): { preset: PreK | "custom"; w: Weights } { try { const o = JSON
 export const fitW = (s: Weights, w: Weights) => { const t = K.reduce((a, c) => a + w[c.k], 0) || 1; return Math.round(K.reduce((a, c) => a + w[c.k] * s[c.k], 0) / t / 5 * 100); };
 const rankBy = (rows: ScoreRow[], w: Weights) => rows.map((r) => ({ r, v: fitW(r.s, w) })).sort((a, b) => b.v - a.v || a.r.n.localeCompare(b.r.n));
 const colOf = (v: number) => (v >= 85 ? "var(--brand)" : v >= 72 ? "var(--s4)" : v >= 60 ? "var(--s2)" : "var(--ink3)");
-const usd = (v: number) => (v > 0 && v < 10 ? "US$" + v.toFixed(2) : "US$" + Math.round(v).toLocaleString(loc()));
+const usd = (v: number) => (v > 0 && v < 10 ? "US$" + num(v, 2) : "US$" + num(Math.round(v)));
+/** Billions of US dollars in the reader's style: $82B, US$ 82 bi, 820 亿美元. */
+const usdB = (b: number) => { const d = b < 20 ? 1 : 0; return T("US$ " + num(b, d) + " bi", "$" + num(b, d) + "B", num(b * 10, b < 2 ? 1 : 0) + " 亿美元"); };
 const usdK = (v: number) => (v >= 1e6 ? "US$" + (v / 1e6).toLocaleString(loc(), { maximumFractionDigits: 1 }) + "M" : v >= 1e3 ? "US$" + (v / 1e3).toLocaleString(loc(), { maximumFractionDigits: 1 }) + "k" : "US$" + v);
 const initials = (n: string) => n.replace(/\(.*?\)/g, "").split(/\s+/).filter(Boolean).map((w) => w[0]).filter((c) => /[A-ZÀ-Ý]/.test(c)).slice(0, 2).join("");
 
@@ -77,7 +85,8 @@ export function Logo({ id, size = 28, className }: { id: string; size?: number; 
   const src = FX_LOGOS[id];
   if (!src) return <span className={cn("grid flex-none place-items-center rounded-md bg-[#0d1424] text-[10px] font-bold text-[#ffc414]", className)} style={{ width: size, height: size }}>{id === "nexapay" ? "NX" : id.slice(0, 2).toUpperCase()}</span>;
   const pad = id === "dlocal" || id === "owlting" || id === "gowd";
-  return <img src={src} alt="" width={size} height={size} className={cn("flex-none rounded-[22%] bg-[#1f1f1f]", pad ? "object-contain p-[17%]" : "object-cover", className)} style={{ width: size, height: size }} />;
+  // Padding in px: a % padding is measured against the parent's width and blows the tile up in wide cards.
+  return <img src={src} alt="" width={size} height={size} className={cn("box-border flex-none rounded-[22%] bg-[#1f1f1f]", pad ? "object-contain" : "object-cover", className)} style={{ width: size, height: size, minWidth: size, maxWidth: size, padding: pad ? Math.round(size * 0.17) : 0 }} />;
 }
 export function Flag({ cc }: { cc: string }) {
   const src = FLAGS[cc]; const name = CN[cc] ? TA(CN[cc]) : cc.toUpperCase();
@@ -215,7 +224,7 @@ function payAt(r: PayRow, t: number): { lo: number; hi?: number; under?: boolean
   const a = (r.a ?? 0) + (r.plusUsd ? (r.plusUsd / t) * 100 : 0);
   return r.under ? { lo: r.a ?? 0, hi: r.b, under: true } : { lo: a, hi: r.b, est: r.est };
 }
-const f2 = (x: number) => (x < 1 ? x.toFixed(2).replace(/0$/, "") : x.toFixed(1));
+const f2 = (x: number) => (x < 1 ? num(x, Math.round(x * 100) % 10 ? 2 : 1) : num(x, 1));
 const RAL: Record<string, L3> = { Great: ["Ótimo", "Great", "优秀"], Good: ["Bom", "Good", "良好"], Fair: ["Regular", "Fair", "一般"], "Not recommended": ["Não recomendado", "Not recommended", "不推荐"] };
 function Charts() {
   const fx = useFx();
@@ -227,7 +236,7 @@ function Charts() {
   const cov = (id: string) => Math.round([...(ch.av[id] || "").slice(0, 6)].reduce((a, c) => a + (c === "y" ? 1 : c === "p" ? 0.5 : 0), 0) / 6 * 100);
   const trust = (id: string) => { const tr = ch.trust[id]; if (!tr) return 0; const r = ch.ra[id] ? ch.ra[id].s * 10 : 50, yr = tr.y ? Math.min((2026 - tr.y) / 15, 1) * 100 : 50; return Math.round(0.4 * r + 0.3 * tr.reg + 0.15 * tr.tr + 0.15 * yr); };
   const Row = ({ id, children, tag }: { id: string; children: React.ReactNode; tag?: string }) => (
-    <div className="grid grid-cols-[minmax(120px,34%)_minmax(0,1fr)] items-center gap-3 text-[13px]"><span className="flex min-w-0 items-center gap-2"><Logo id={id} size={22} /><span className="min-w-0 leading-tight"><b className="block truncate font-medium">{nm(id)}</b>{tag && <span className="block truncate text-[11.5px] text-ink3">{tag}</span>}</span></span>{children}</div>
+    <div className="grid grid-cols-[minmax(120px,34%)_minmax(0,1fr)] items-center gap-3 text-[13px]"><span className="flex min-w-0 items-center gap-2"><Logo id={id} size={22} /><span className="min-w-0 leading-tight"><b className="block truncate font-medium">{nm(id)}</b>{tag && <span className="block text-[11.5px] leading-snug text-ink3">{tag}</span>}</span></span>{children}</div>
   );
   const ra = Object.entries(ch.ra).sort((a, b) => b[1].s - a[1].s), trs = fx.scores.map((s) => ({ id: s.id, v: trust(s.id) })).sort((a, b) => b.v - a.v);
   const vol = [...ch.volume].sort((a, b) => b.usdB - a.usdB), vmax = vol[0]?.usdB || 1;
@@ -262,7 +271,7 @@ function Charts() {
                 const amt = !v ? "" : v.under ? T("abaixo de ", "under ", "低于 ") + usd(t * v.hi! / 100) : v.hi ? usd(t * v.lo / 100) + "–" + usd(t * v.hi / 100) : usd(t * v.lo / 100);
                 return (
                   <div key={i} className="grid grid-cols-[minmax(150px,34%)_minmax(0,1fr)] items-center gap-3 text-[13px]">
-                    <span className="flex min-w-0 items-center gap-2">{r.lg ? <Logo id={r.lg} size={22} /> : <Logo id="nexapay" size={22} />}<span className="min-w-0 leading-tight"><b className="block truncate font-medium">{r.n}</b><span className="block truncate text-[11.5px] text-ink3">{r.d}</span></span></span>
+                    <span className="flex min-w-0 items-center gap-2">{r.lg ? <Logo id={r.lg} size={22} /> : <Logo id="nexapay" size={22} />}<span className="min-w-0 leading-tight"><b className="block truncate font-medium">{r.n}</b><span className="block text-[11.5px] leading-snug text-ink3">{r.d}</span></span></span>
                     {v ? <div data-tt={r.n + "|" + pct + " · " + amt + (v.est ? "|" + T("Não é preço: receita ÷ volume", "Not a price: revenue ÷ volume", "非报价：收入 ÷ 交易量") : "")}><div className="relative h-4 rounded bg-sunk">
                       {gi === 1 && <i className="absolute inset-y-0 border-l-2 border-dashed border-hot-fill" style={{ left: X(ch.refPct) + "%" }} />}
                       {v.hi ? <span className="absolute top-1/2 h-2 -translate-y-1/2 rounded-full" style={{ left: L + "%", width: Math.max(1, Rr - L) + "%", background: v.under ? "linear-gradient(90deg,transparent,var(--s1))" : "var(--s1)" }} />
@@ -276,12 +285,12 @@ function Charts() {
           <h3 className="text-[15px] font-bold">{T("Preço por volume mensal (tabela pública da Bitso, livros USDT)", "Price by monthly volume (Bitso public fees, USDT books)", "按月交易量的价格（Bitso 公开费率，USDT 交易对）")}</h3>
           <StepChart tiers={ch.tiers} mv={mv} rfq={ch.rfqPct} />
           <label className="mt-2 flex items-center gap-3 text-[13px]">{T("Volume mensal", "Monthly volume", "月交易量")} <b className="tabular-nums">{usdK(mv)}</b><input type="range" min={0} max={MV.length - 1} value={mi} onChange={(e) => setMi(+e.target.value)} className="flex-1 accent-[var(--brand)]" aria-label="volume" /></label>
-          <p className="mt-2 text-[13px] text-ink2">{T(`Com ${usdK(mv)} por mês: taker ${tier.taker.toFixed(3)}%, maker ${tier.maker.toFixed(3)}%. Uma conversão de US$50.000 custaria cerca de ${usd(5e4 * tier.taker / 100)}.`, `At ${usdK(mv)} a month: taker ${tier.taker.toFixed(3)}%, maker ${tier.maker.toFixed(3)}%. A US$50,000 conversion would cost about ${usd(5e4 * tier.taker / 100)}.`, `月交易量 ${usdK(mv)} 时：吃单 ${tier.taker.toFixed(3)}%，挂单 ${tier.maker.toFixed(3)}%。一笔 5 万美元的换汇约需 ${usd(5e4 * tier.taker / 100)}。`)}</p>
+          <p className="mt-2 text-[13px] text-ink2">{T(`Com ${usdK(mv)} por mês: taker ${num(tier.taker, 3)}%, maker ${num(tier.maker, 3)}%. Uma conversão de US$50.000 custaria cerca de ${usd(5e4 * tier.taker / 100)}.`, `At ${usdK(mv)} a month: taker ${tier.taker.toFixed(3)}%, maker ${tier.maker.toFixed(3)}%. A US$50,000 conversion would cost about ${usd(5e4 * tier.taker / 100)}.`, `月交易量 ${usdK(mv)} 时：吃单 ${num(tier.taker, 3)}%，挂单 ${num(tier.maker, 3)}%。一笔 5 万美元的换汇约需 ${usd(5e4 * tier.taker / 100)}。`)}</p>
         </Panel>
         <Panel>
           <h3 className="text-[15px] font-bold">{T("Reputação no Reclame Aqui", "Reputation on Reclame Aqui", "Reclame Aqui 口碑")}</h3>
           <div className="mt-3 space-y-2.5">{ra.map(([id, r]) => { const tone = r.l === "Great" || r.l === "Good" ? "var(--ok-fill)" : r.l === "Fair" ? "var(--warn-fill)" : "var(--hot-fill)";
-            return <Row key={id} id={id} tag={TA(RAL[r.l] || [r.l, r.l, r.l])}><div className="flex items-center gap-2" data-tt={nm(id) + "|Reclame Aqui " + r.s + "/10 · " + TA(RAL[r.l] || [r.l, r.l, r.l]) + "|" + num(r.n) + T(" reclamações", " complaints", " 条投诉") + (r.sol ? " · " + r.sol + T("% resolvidas", "% solved", "% 已解决") : "") + (r.ag ? " · " + r.ag + T("% voltariam", "% would return", "% 愿再合作") : "")}><Bar v={r.s} max={10} color={tone} /><SafeLink href={r.u} className="w-9 text-right text-[12.5px] font-semibold tabular-nums">{r.s}</SafeLink></div></Row>; })}</div>
+            return <Row key={id} id={id} tag={TA(RAL[r.l] || [r.l, r.l, r.l])}><div className="flex items-center gap-2" data-tt={nm(id) + "|Reclame Aqui " + num(r.s, 1) + "/10 · " + TA(RAL[r.l] || [r.l, r.l, r.l]) + "|" + num(r.n) + T(" reclamações", " complaints", " 条投诉") + (r.sol ? " · " + r.sol + T("% resolvidas", "% solved", "% 已解决") : "") + (r.ag ? " · " + r.ag + T("% voltariam", "% would return", "% 愿再合作") : "")}><Bar v={r.s} max={10} color={tone} /><SafeLink href={r.u} className="w-9 text-right text-[12.5px] font-semibold tabular-nums">{num(r.s, 1)}</SafeLink></div></Row>; })}</div>
           <p className="mt-3 text-[12px] text-ink3">{T("Sem nota no Reclame Aqui para Conduit, OpenFX, Vita Wallet e OwlTing.", "No Reclame Aqui rating for Conduit, OpenFX, Vita Wallet or OwlTing.", "Conduit、OpenFX、Vita Wallet 和 OwlTing 在 Reclame Aqui 上无评分。")}</p>
         </Panel>
         <Panel>
@@ -290,8 +299,8 @@ function Charts() {
           <div className="mt-3 space-y-2.5">{trs.map(({ id, v }) => { const tr = ch.trust[id]; return <Row key={id} id={id} tag={tr?.rn}><div className="flex items-center gap-2" data-tt={nm(id) + ": " + v + "/100|" + (tr ? tr.rn + "|" + tr.tn + "|" + T("Desde ", "Since ", "成立于 ") + (tr.y || "?") : "")}><Bar v={v} color={id === "genial" ? "var(--hot-fill)" : "var(--s3)"} /><span className="w-8 text-right text-[12.5px] font-semibold tabular-nums">{v}</span></div></Row>; })}</div>
         </Panel>
         <Panel>
-          <h3 className="text-[15px] font-bold">{T("Escala: volume por ano, US$ bilhões", "Scale: yearly volume, US$ billions", "规模：年交易量（十亿美元）")}</h3>
-          <div className="mt-3 space-y-2.5">{vol.map((x) => <Row key={x.id} id={x.id} tag={x.note}><div className="flex items-center gap-2"><Bar v={x.usdB} max={vmax} color="var(--s1)" /><span className="w-12 text-right text-[12.5px] font-semibold tabular-nums">${x.usdB < 20 ? x.usdB.toFixed(1) : Math.round(x.usdB)}B</span></div></Row>)}</div>
+          <h3 className="text-[15px] font-bold">{T("Escala: volume por ano, US$ bilhões", "Scale: yearly volume, US$ billions", "规模：年交易量（美元）")}</h3>
+          <div className="mt-3 space-y-2.5">{vol.map((x) => <Row key={x.id} id={x.id} tag={x.note}><div className="flex items-center gap-2"><Bar v={x.usdB} max={vmax} color="var(--s1)" /><span className="w-[4.75rem] flex-none whitespace-nowrap text-right text-[12.5px] font-semibold tabular-nums">{usdB(x.usdB)}</span></div></Row>)}</div>
         </Panel>
       </div>
     </>
@@ -304,8 +313,8 @@ function StepChart({ tiers, mv, rfq }: { tiers: { over: number; taker: number; m
   const t = tiers.reduce((m, x) => (mv > x.over ? x : m), tiers[0]);
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="mt-2 w-full" role="img" aria-label="Bitso fee by monthly volume">
-      {[0, 0.1, 0.2, 0.3, 0.4].map((y) => <g key={y}><line x1={ml} x2={W - mr} y1={ys(y)} y2={ys(y)} stroke="var(--line)" /><text x={ml - 8} y={ys(y) + 4} textAnchor="end" fontSize="11" fill="var(--ink3)">{y}%</text></g>)}
-      {[[1e3, "1k"], [1e4, "10k"], [1e5, "100k"], [1e6, "1M"], [1e7, "10M"], [1e8, "100M"]].map(([x, l]) => <text key={l as string} x={xs(x as number)} y={H - 8} textAnchor="middle" fontSize="11" fill="var(--ink3)">{l}</text>)}
+      {[0, 0.1, 0.2, 0.3, 0.4].map((y) => <g key={y}><line x1={ml} x2={W - mr} y1={ys(y)} y2={ys(y)} stroke="var(--line)" /><text x={ml - 8} y={ys(y) + 4} textAnchor="end" fontSize="11" fill="var(--ink3)">{num(y, y ? 1 : 0)}%</text></g>)}
+      {[[1e3, "1k"], [1e4, "10k"], [1e5, "100k"], [1e6, "1M"], [1e7, "10M"], [1e8, "100M"]].map(([x, l], i, a) => <text key={l as string} x={xs(x as number)} y={H - 8} textAnchor={i === a.length - 1 ? "end" : "middle"} fontSize="11" fill="var(--ink3)">{l}</text>)}
       <line x1={ml} x2={W - mr} y1={ys(rfq)} y2={ys(rfq)} stroke="var(--brand)" strokeDasharray="5 4" strokeWidth={1.5} /><text x={ml + 8} y={ys(rfq) + 16} fontSize="11" fill="var(--ink2)">{T("Bitso Business por cotação: abaixo de 0,10%", "Bitso Business RFQ: under 0.10%", "Bitso Business 询价：低于 0.10%")}</text>
       <path d={d} fill="none" stroke="var(--s1)" strokeWidth={2} />
       <line x1={xs(mv)} x2={xs(mv)} y1={mt} y2={mt + ph} stroke="var(--ink3)" strokeDasharray="3 3" /><circle cx={xs(mv)} cy={ys(t.taker)} r={6} fill="var(--s1)" stroke="var(--panel)" strokeWidth={2} />
@@ -445,7 +454,7 @@ function FlowMod() {
         <Panel key={s.n} className={cn("relative", s.open && "border-[var(--brand)] ring-2 ring-brand-soft")}>
           <span className={cn("grid h-7 w-7 place-items-center rounded-full text-[13px] font-bold", s.open ? "bg-brand text-brand-ink" : "bg-sunk")}>{s.n}</span>
           <h3 className="mt-2 text-[16px] font-bold">{TA(s.t)}</h3><div className="mt-2">{s.who}</div>
-          <Chip tone={s.open ? "warn" : "ok"} icon={false} className="mt-2">{TA(s.tag)}</Chip>
+          <Chip tone={s.open ? "warn" : "ok"} icon={false} className="mt-2 max-w-full whitespace-normal !rounded-xl leading-snug">{TA(s.tag)}</Chip>
           <p className="mt-2 text-[13px] text-ink2">{TA(s.d)}</p>
         </Panel>))}</div>
       <SecHead title={T("Parceiros em operação", "Partners in place", "已就位的合作方")} />

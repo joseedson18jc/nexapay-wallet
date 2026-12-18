@@ -24,7 +24,7 @@ wanted = set(re.findall(r'import\("([A-Za-z0-9]{5})"\)', everything)) - set(IDS)
 for ids, mod in re.findall(r'e\.exports=(?:Promise\.all\(\[)?((?:import\("[A-Za-z0-9]{5}"\),?)+)\]?\)?\.then\(\(\)=>\w+\("([A-Za-z0-9]{5})"\)\)', everything):
     last = re.findall(r'"([A-Za-z0-9]{5})"', ids)[-1]
     if last in wanted:
-        hit = [n for n, c in files.items() if re.search(r'register\)?\("' + mod + r'"|\bt\("' + mod + '"', c)]
+        hit = [n for n, c in files.items() if re.search(r'register\)?\("' + mod + r'"|\b[A-Za-z_$][\w$]?\("' + mod + r'",\s*function', c)]
         if len(hit) == 1: IDS[last] = './' + hit[0]
 left_ids = wanted - set(IDS); left_files = [n for n in files if './' + n not in IDS.values()]
 if len(left_ids) == 1 and len(left_files) == 1: IDS[left_ids.pop()] = './' + left_files[0]

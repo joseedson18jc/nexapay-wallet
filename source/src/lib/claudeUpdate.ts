@@ -287,16 +287,25 @@ function mapStrings<V>(v: V, m: Record<string, string>, skip?: (segs: string[]) 
   if (isObj(v)) { const o: Record<string, unknown> = {}; for (const [k, x] of Object.entries(v)) o[k] = SKIP.has(k) ? x : mapStrings(x, m, skip, [...segs, k]); return o as V; }
   return v;
 }
+/** Shipped translations (English string → text), checked before any "Translate with Claude" result. */
+const fixed: Partial<Record<Lang, Record<string, string>>> = {};
+export function addFixedTr(lang: Lang, map: Record<string, string>) { fixed[lang] = { ...(fixed[lang] || {}), ...map }; }
+/** True when every string in the data already has a shipped translation, so no button is needed. */
+const fullyFixed = (data: unknown, skip: ((segs: string[]) => boolean) | undefined, l: Lang) => { const f = fixed[l]; return !!f && [...strings(data, skip)].every((s) => s in f); };
 export const hasTr = (id: string, data: unknown, lang = getLang()) => lang !== "en" && tr[id]?.[lang]?.sig === sig(data);
+export const coveredTr = (data: unknown, skip?: (segs: string[]) => boolean, lang = getLang()) => lang !== "en" && fullyFixed(data, skip, lang);
 export function useTr<V>(id: string, data: V, skip?: (segs: string[]) => boolean): V {
   useUpdates();
   const l = getLang(); if (l === "en") return data;
-  const c = tr[id]?.[l]; return c && c.sig === sig(data) ? mapStrings(data, c.map, skip) : data;
+  const c = tr[id]?.[l], f = fixed[l];
+  const m = c && c.sig === sig(data) ? (f ? { ...f, ...c.map } : c.map) : f;
+  return m ? mapStrings(data, m, skip) : data;
 }
 export function clearTr(id: string) { delete tr[id]; store.set(TKEY, JSON.stringify(tr)); emit(); }
 export async function translate(id: string, data: unknown, skip?: (segs: string[]) => boolean) {
   const l = getLang(); if (l === "en" || trRun[id]) return;
-  const all = [...strings(data, skip)];
+  const f = fixed[l] || {};
+  const all = [...strings(data, skip)].filter((s) => !(s in f));
   const batches: string[][] = []; let cur: string[] = [], size = 0;
   for (const s of all) { if (cur.length && (size + s.length > 9000 || cur.length >= 90)) { batches.push(cur); cur = []; size = 0; } cur.push(s); size += s.length; }
   if (cur.length) batches.push(cur);
