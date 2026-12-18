@@ -2111,6 +2111,11 @@ html,body{background:var(--desk)}
 
 /* read-only copy inside the NexaPay Wallet app */
 .pick,.notice,#mast-sub{display:none!important}
+
+/* Safari draws the back of a turned leaf mirrored through backface-visibility; hide the unseen face outright */
+.leaf:not(.moving).flipped>.face.front,.leaf:not(.moving):not(.flipped)>.face.back,
+.leaf.moving[data-show=front]>.face.back,.leaf.moving[data-show=back]>.face.front{visibility:hidden}
+.face *{-webkit-backface-visibility:hidden;backface-visibility:hidden}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><clipPath id="pieclip"><ellipse cx="20" cy="14" rx="16.5" ry="7.5"/></clipPath><filter id="wob" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="2.6"/></filter></svg>
@@ -2951,7 +2956,7 @@ function layoutBook(animate,from){
       if(leaf._anim){leaf._anim.cancel();leaf._anim=null}leaf.classList.remove("moving");leaf.style.zIndex=flipped?i+1:10-i;book.style.setProperty("--shift",(edge?1350:1100)+"ms");
     }else if(animate&&was!==flipped&&!reduced()&&leaf.animate){
       const pos=order.indexOf(leaf);const delay=pos*90;const cover=i===0||i===leaves.length-1;const dur=cover?1300:1050;
-      leaf.classList.add("moving");leaf.style.setProperty("--dl",delay+"ms");leaf.style.setProperty("--dur",dur+"ms");leaf.style.zIndex=40+(was?i+1:10-i);clearTimeout(leaf._zt);leaf._zt=setTimeout(()=>{if(leaf.classList.contains("moving"))leaf.style.zIndex=40+(flipped?i+1:10-i)},delay+dur/2);
+      leaf.classList.add("moving");leaf.dataset.show=was?"back":"front";leaf.style.setProperty("--dl",delay+"ms");leaf.style.setProperty("--dur",dur+"ms");leaf.style.zIndex=40+(was?i+1:10-i);clearTimeout(leaf._zt);leaf._zt=setTimeout(()=>{if(leaf.classList.contains("moving")){leaf.style.zIndex=40+(flipped?i+1:10-i);leaf.dataset.show=flipped?"back":"front"}},delay+dur/2);
       const a=was?-180:0,b=flipped?-180:0,d=b-a,bend=flipped?-1:1;
       if(leaf._anim)leaf._anim.cancel();
       const ez=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2,N=36,kf=[];
