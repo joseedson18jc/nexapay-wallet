@@ -25,6 +25,7 @@ export type AgentEvent =
 // ========== TOOL SCHEMAS (strict: inputs always match the schema; ranges are re-checked in lib/aiops.ts) ==========
 const S_ = (description: string) => ({ type: "string", description });
 const obj = (props: Record<string, unknown>) => ({ type: "object" as const, additionalProperties: false, required: Object.keys(props), properties: props });
+export const PAGES = ["overview", "fxintel", "usdt", "case", "buyer", "console", "risk", "radar", "phases", "gtm"] as const;
 const AREA = { type: "string", enum: [...AREAS], description: "Where in the app this belongs" };
 const tool = (name: string, description: string, props: Record<string, unknown>): BetaToolUnion => ({ name, description, strict: true, input_schema: obj(props) } as BetaToolUnion);
 const SCHEMAS: Record<string, BetaToolUnion> = {
@@ -52,7 +53,7 @@ const SCHEMAS: Record<string, BetaToolUnion> = {
     evidence: S_("The fact from the source, one sentence"), why_fit: S_("Why it fits NexaPay's ICP"), source_url: S_("URL of the source page"), source_title: S_("Publisher or page title"),
   }),
   open_page: tool("open_page", "Open a page of the app for the user (only when they ask to go somewhere or it clearly helps).", {
-    page: { type: "string", enum: ["overview", "case", "buyer", "console", "risk", "radar", "phases"] }, module: { type: "string", enum: ["", "kyb", "pay", "exc", "fx", "limits", "pool", "sup", "funds", "comp", "msg", "sys"], description: "Console module when page is console, else empty" }, target: S_("Record or prospect id to select, or empty string"),
+    page: { type: "string", enum: [...PAGES] }, module: { type: "string", enum: ["", "kyb", "pay", "exc", "fx", "limits", "pool", "sup", "funds", "comp", "msg", "sys"], description: "Console module when page is console, else empty" }, target: S_("Record or prospect id to select, or empty string"),
   }),
 };
 const webSearch = (max: number): BetaToolUnion => ({ type: "web_search_20260318", name: "web_search", max_uses: max } as BetaToolUnion);
@@ -60,8 +61,10 @@ const CORE = ["set_kpi_goal", "create_alert", "close_alert", "add_task", "comple
 
 /** The page itself is the only thing open_page changes; it is not logged as an AI action. */
 function openPage(i: Record<string, unknown>): ApplyOut {
-  const page = String(i.page) as Page, mod = String(i.module || ""), sel = String(i.target || "");
-  if (page === "console") go({ page, mod: mod || app.UI.mod, sel: sel || undefined }); else go({ page, sel: sel || undefined });
+  const page = String(i.page || ""), mod = String(i.module || ""), sel = String(i.target || "");
+  if (!(PAGES as readonly string[]).includes(page)) return { ok: false, msg: "Unknown page" };
+  if (page === "console") go({ page, mod: mod || app.UI.mod, sel: sel || undefined });
+  else go({ page: page as Page, sel: sel || undefined });
   return { ok: true, msg: "Opened " + page + (mod ? "/" + mod : "") };
 }
 

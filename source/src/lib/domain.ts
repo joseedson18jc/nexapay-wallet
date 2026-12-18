@@ -64,8 +64,9 @@ export function overview() {
   const cny = b.pay.cny + live.filter((p) => p.ccy === "CNY").reduce((a, p) => a + p.amt, 0), nCny = b.pay.nCny + live.filter((p) => p.ccy === "CNY").length, nUsd = b.pay.nUsd + live.filter((p) => p.ccy === "USD").length;
   const proc = st.payments.filter((p) => p.status === "processing"), longest = Math.max(b.flight.longest, ...proc.map((p) => (Date.now() - p.at) / MIN).concat([0]));
   const ko = kybOpen(), px = st.pix.filter((x) => isToday(x.at) && x.status !== "returned");
+  const chg = (now: number, prev: number) => (prev > 0 ? now / prev - 1 : now > 0 ? 1 : 0) * 100;
   return {
-    n, usd, cny, nCny, nUsd, dN: (n / b.yday.n - 1) * 100, dUsd: (usd / b.yday.usd - 1) * 100, mixCny: (nCny / Math.max(1, nCny + nUsd)) * 100,
+    n, usd, cny, nCny, nUsd, dN: chg(n, b.yday.n), dUsd: chg(usd, b.yday.usd), mixCny: (nCny / Math.max(1, nCny + nUsd)) * 100,
     kyb: ko.length, kybB: ko.filter((k) => k.kind === "buyer").length, kybS: ko.filter((k) => k.kind === "seller").length,
     flight: b.flight.n + proc.length, longest: Math.round(longest), week: [...b.week, usd],
     pixN: b.pix.n + px.length, pixBrl: b.pix.brl + px.reduce((a, x) => a + x.brl, 0),
@@ -119,9 +120,9 @@ export function actions(): ActionItem[] {
   return a.sort((x, y) => x.pri - y.pri);
 }
 /** Where an area named by the AI leads in the app. */
-export const AREAS = ["overview", "kyb", "pay", "exc", "fx", "limits", "funds", "comp", "pool", "risk", "radar"] as const;
+export const AREAS = ["overview", "kyb", "pay", "exc", "fx", "limits", "funds", "comp", "pool", "risk", "radar", "gtm"] as const;
 export type Area = (typeof AREAS)[number];
-export const areaGo = (a: string, ref?: string): GoTo => a === "overview" ? { page: "overview", sec: "s-pilot" } : a === "risk" ? { page: "risk" } : a === "radar" ? { page: "radar", sel: ref } : a === "funds" ? goMod("funds", undefined, "bal") : (MODS_K as readonly string[]).includes(a) ? goMod(a, ref) : { page: "overview" };
+export const areaGo = (a: string, ref?: string): GoTo => a === "overview" ? { page: "overview", sec: "s-pilot" } : a === "risk" ? { page: "risk" } : a === "radar" ? { page: "radar", sel: ref } : a === "gtm" ? { page: "gtm", sec: "g-thesis" } : a === "funds" ? goMod("funds", undefined, "bal") : (MODS_K as readonly string[]).includes(a) ? goMod(a, ref) : { page: "overview" };
 const MODS_K = ["kyb", "pay", "exc", "fx", "limits", "pool", "sup", "funds", "comp", "msg", "sys"] as const;
 export const apprGo = (x: Appr): GoTo => (x.kind === "lim" || x.kind === "tier" ? goMod("limits") : x.kind === "price" ? goMod("fx") : x.kind === "xfer" ? goMod("funds", undefined, "bal") : x.kind === "refund" ? goMod("exc") : x.kind === "key" ? goMod("sys", undefined, "keys") : x.kind === "freeze" || x.kind === "alert" ? goMod("comp") : { page: "phases", sec: "s-escws" });
 export const opName = (id: string | undefined) => { const o = opBy(id); return o ? (getLang() === "zh" && o.zh ? o.zh : o.n) : id === "C" ? T("Cliente", "Customer", "客户") : id === "AI" ? "Claude" : T("Sistema", "System", "系统"); };
@@ -184,7 +185,7 @@ export const bandOf = (s: number): [Tone, string] => (s >= 15 ? ["bad", T("crít
 export function hist() {
   const st = S(), r = rng(20261201), n = 30, o = { lab: [] as string[], pay: [] as number[], al: [] as number[], fail: [] as number[], stuck: [] as number[], doc: [] as number[], stp: [] as number[], sla: [] as number[], rate: [] as number[] };
   for (let i = n - 1; i >= 1; i--) {
-    const ts = Date.now() - i * D, wk = [0, 6].indexOf(new Date(ts).getDay()) >= 0, pay = Math.round((wk ? 55 : 104) + r() * (wk ? 20 : 30));
+    const ts = Date.now() - i * D, wk = [0, 6].indexOf(new Date(ts).getDay()) >= 0, sample = Math.round((wk ? 55 : 104) + r() * (wk ? 20 : 30)), pay = i === 1 ? st.base.yday.n : sample;
     o.lab.push(dayLbl(ts)); o.pay.push(pay); o.al.push(Math.round(pay * (0.03 + r() * 0.05))); o.fail.push(Math.round(r() * 3)); o.stuck.push(r() < 0.5 ? 1 : 0); o.doc.push(Math.round(1 + r() * 3)); o.stp.push(84 + r() * 10); o.sla.push(90 + r() * 10);
   }
   const ov = overview(), touched = (id: string) => st.exceptions.some((e) => e.ref === id);
@@ -225,9 +226,26 @@ export const payQuote = () => quotePay(S(), S().sess.payCcy, payAmt());
 
 // ========== SEARCH ==========
 export interface Hit { k: string; t: string; d: string; go: GoTo }
+const fold = (x: string) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 export function search(q: string): Hit[] {
-  const st = S(), s = q.trim().toLowerCase(); if (s.length < 2) return [];
-  const m = (...a: (string | undefined)[]) => a.some((x) => x && x.toLowerCase().indexOf(s) >= 0), out: Hit[] = [];
+  const st = S(), raw = q.trim(); if (raw.length < 2) return [];
+  const s = fold(raw);
+  const m = (...a: (string | undefined)[]) => a.some((x) => x && fold(x).includes(s)), out: Hit[] = [];
+  const words = s.split(/\s+/).filter(Boolean);
+  const page = (keys: string, t: L3, d: L3, go: GoTo) => {
+    const ks = fold(keys).split(/\s+/);
+    if (words.length && words.every((w) => ks.some((k) => k === w || (w.length >= 4 && k.includes(w))))) out.push({ k: T("Página", "Page", "页面"), t: T(t[0], t[1], t[2]), d: T(d[0], d[1], d[2]), go });
+  };
+  page("bs2 banco parceria partnership investidor investor 投资 合作", ["Parceria Banco BS2", "Banco BS2 partnership", "Banco BS2 合作"], ["Investidor e infraestrutura", "Investor and infrastructure", "投资方与基础设施"], { page: "gtm", sec: "g-bs2" });
+  page("efx 561 regulacao regulation resolucao 监管", ["Regra do eFX", "eFX rule", "eFX 新规"], ["Resolução BCB 561", "Resolution BCB 561", "巴西央行第 561 号决议"], { page: "gtm", sec: "g-reg" });
+  page("calculadora calculator economia economics 测算", ["Calculadora da parceria", "Partnership calculator", "合作测算器"], ["Premissas em reais por ano", "Yearly assumptions in BRL", "按年的雷亚尔假设"], { page: "gtm", sec: "g-econ" });
+  page("fx intel cambio provedor provedores provider providers bitso conduit openfx dlocal ouribank ebury vita genial bs2 relatorio report wei 外汇 服务商 报告", ["FX Intel · provedores", "FX Intel · providers", "外汇情报 · 服务商"], ["Relatório para a CEO Wei Duan", "Report for CEO Ms. Wei Duan", "致 CEO Wei Duan 女士的报告"], { page: "fxintel", tab: "providers" });
+  page("pais paises country countries risco risk argentina venezuela bolivia mexico 国家 风险", ["FX Intel · risco por país", "FX Intel · country risk", "外汇情报 · 国家风险"], ["Onde dá para operar na América Latina", "Where V1 can operate in LatAm", "V1 可在拉美哪些国家开展"], { page: "fxintel", tab: "countries" });
+  page("bcb 521 519 520 575 regras rules resolucao 规则", ["FX Intel · regras de 2026", "FX Intel · 2026 rules", "外汇情报 · 2026 年规则"], ["Banco Central e stablecoins", "Central Bank and stablecoins", "央行与稳定币"], { page: "fxintel", tab: "rules" });
+  page("wei opiniao feedback opinion 意见 反馈", ["Opinião da Wei", "Wei's feedback", "Wei 的意见"], ["Responder por texto ou voz", "Answer by text or voice", "文字或语音回答"], { page: "fxintel", tab: "feedback" });
+  page("usdt carteira wallet owlting gowd 钱包", ["Carteira USDT", "USDT Wallet", "USDT 钱包"], ["Pix → USDT → repasse", "Pix → USDT → payout", "Pix → USDT → 付款"], { page: "usdt", tab: "overview" });
+  page("gtm estrategia strategy 策略", ["Estratégia GTM", "GTM Strategy", "GTM 策略"], ["Entrada no Brasil com o BS2", "Brazil entry with BS2", "与 BS2 进入巴西"], { page: "gtm", sec: "g-thesis" });
+  page("nexmagazine revista magazine news noticias time team equipe 杂志 新闻", ["NexMagazine News", "NexMagazine News", "NexMagazine News"], ["A revista da NexaPay", "NexaPay's company magazine", "NexaPay 公司杂志"], { page: "magazine" });
   st.custs.forEach((c) => { if (m(c.name, c.cnpj, c.id)) out.push({ k: T("Cliente", "Customer", "客户"), t: c.name, d: c.cnpj + " · " + tierName(c.tier), go: goMod("limits", c.id) }); });
   st.sups.forEach((x) => { if (m(x.id, x.en, x.zh)) out.push({ k: "Seller ID", t: x.id + " · " + supName(x), d: x.zh && getLang() !== "zh" ? x.zh : x.en, go: goMod("sup", x.id) }); });
   st.kyb.forEach((k) => { if (m(k.id, k.co, k.zh, k.reg)) out.push({ k: "KYB", t: k.id, d: k.co + " · " + kstTxt(k.status), go: goMod("kyb", k.id) }); });

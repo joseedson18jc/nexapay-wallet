@@ -2,11 +2,12 @@ import React from "react";
 import { Listen } from "./Listen";
 import { AlertTriangle, ArrowRight, BadgeCheck, FileWarning, Landmark, MessagesSquare, Scale, ShieldAlert, TriangleAlert, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { D, T, TA, clock, dayLbl, fmtD, money, moneyShort, num } from "@/lib/i18n";
+import { T, TA, clock, fmtD, money, moneyShort, num } from "@/lib/i18n";
 import { PARTNER_L } from "@/lib/data";
 import { go, useApp } from "@/lib/store";
 import { POOL_PREV, actions, alertsOpen, cnProjection, excOpen, fxBook, goMod, hist, overview } from "@/lib/domain";
-import { Amt, Btn, Delta, Panel, SecHead, Stat, useTick } from "./ui";
+import { Amt, Btn, Delta, Panel, SecHead, Stat } from "./ui";
+import { Activity, PriorityFilter } from "./Activity";
 import { Cols, Donut } from "./charts";
 import { OverviewInsights } from "./Insights";
 import { AutopilotPanel } from "./Autopilot";
@@ -39,9 +40,16 @@ const PRI = ["", "bg-hot-fill text-white", "bg-brand text-brand-ink", "bg-sunk t
 
 export default function Overview() {
   const { S } = useApp();
-  useTick(true);
+  const [, minute] = React.useReducer(v=>v+1,0);
+  React.useEffect(()=>{
+    const refresh = () => { if(!document.hidden) minute(); };
+    const timer = setInterval(refresh,30000);
+    document.addEventListener("visibilitychange",refresh);
+    return ()=>{clearInterval(timer);document.removeEventListener("visibilitychange",refresh);};
+  },[]);
   const o = overview(), acts = actions(), first = acts[0], pj = cnProjection();
-  const wk = o.week.map((_, i) => dayLbl(Date.now() - (6 - i) * D));
+  const [priority, setPriority] = React.useState(0);
+  const queue = acts.filter(a=>!priority || a.pri === priority);
   const pool = POOL_PREV.reduce((a, r) => a + r.fee + r.fx - r.cost, 0), hs = hist();
   const todo: [React.ComponentType<{ className?: string }>, string, number, Parameters<typeof go>[0], boolean?][] = [
     [BadgeCheck, T("KYB a revisar", "KYB to review", "待审 KYB"), o.kyb, goMod("kyb")],
@@ -57,35 +65,33 @@ export default function Overview() {
     <div className="animate-rise">
       <PageHead listen="p-overview"
         title={T("Visão geral da operação", "Operations overview", "运营总览")}
-        sub={acts.length ? <>{T(acts.length + (acts.length === 1 ? " item pede ação" : " itens pedem ação") + ". Mais urgente: ", acts.length + (acts.length === 1 ? " item needs action" : " items need action") + ". Most urgent: ", acts.length + " 项待处理。最紧急：")}<b className="font-semibold text-ink">{nb(first.t)}</b></> : T("Filas, exceções e conciliação em dia.", "Queues, exceptions and reconciliation are up to date.", "队列、异常和对账均已处理完毕。")}
+        sub={acts.length ? <button type="button" className="text-left hover:underline" onClick={()=>go(first.go)}>{T(acts.length + (acts.length === 1 ? " item pede ação" : " itens pedem ação") + ". Mais urgente: ", acts.length + (acts.length === 1 ? " item needs action" : " items need action") + ". Most urgent: ", acts.length + " 项待处理。最紧急：")}<b className="font-semibold text-ink">{nb(first.t)} <ArrowRight className="inline h-4 w-4" aria-hidden="true"/></b></button> : T("Filas, exceções e conciliação em dia.", "Queues, exceptions and reconciliation are up to date.", "队列、异常和对账均已处理完毕。")}
         right={<span className="inline-flex items-center gap-2 text-[13px] text-ink3"><span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-ok-fill opacity-60" /><span className="relative inline-flex h-2 w-2 rounded-full bg-ok-fill" /></span>{fmtD(Date.now())} · {T("atualizado ", "updated ", "更新于 ") + clock(Date.now())}</span>}
       />
 
-      <OverviewInsights />
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-        <Stat l={T("Pagamentos hoje", "Payments today", "今日付款")} v={num(o.n)} onClick={() => go(goMod("pay"))} foot={<Delta v={o.dN} l={T("vs. ontem", "vs yesterday", "较昨日")} />} />
-        <Stat l={T("USD pagos", "USD paid", "USD 付款额")} v={<Amt v={o.usd} c="USD" />} onClick={() => go(goMod("pay"))} foot={<Delta v={o.dUsd} l={T("vs. ontem", "vs yesterday", "较昨日")} />} />
-        <Stat l={T("CNY pagos", "CNY paid", "CNY 付款额")} v={<Amt v={o.cny} c="CNY" />} sub={T(o.nCny + " pagamentos pelo parceiro na China", o.nCny + " payments via the China partner", o.nCny + " 笔经中国合作方")} onClick={() => go(goMod("pay"))} />
+
+      <div className="nx-kpi">
+        <Stat l={T("Pagamentos · 24 h", "Payments · 24h", "付款 · 24 小时")} v={num(o.n)} onClick={() => go(goMod("pay"))} foot={<Delta v={o.dN} l={T("vs. ontem", "vs yesterday", "较昨日")} />} />
+        <Stat l={T("Origem em USD", "USD principal", "美元本金")} v={<Amt v={o.usd} c="USD" />} onClick={() => go(goMod("pay"))} foot={<Delta v={o.dUsd} l={T("vs. ontem", "vs yesterday", "较昨日")} />} />
+        <Stat l={T("Destino em CNY", "CNY payouts", "人民币付款")} v={<Amt v={o.cny} c="CNY" />} sub={T(o.nCny + " pagamentos pelo parceiro na China", o.nCny + " payments via the China partner", o.nCny + " 笔经中国合作方")} onClick={() => go(goMod("pay"))} />
         <Stat l={T("Empresas aguardando KYB", "Businesses awaiting KYB", "待审核企业")} v={num(o.kyb)} sub={T(o.kybB + " compradores · " + o.kybS + " vendedores", o.kybB + " buyers · " + o.kybS + " sellers", o.kybB + " 个买方 · " + o.kybS + " 个卖方")} onClick={() => go(goMod("kyb"))} />
         <Stat l={T("Em processamento", "In progress", "处理中")} v={num(o.flight)} sub={T("mais antigo: " + o.longest + " min", "longest: " + o.longest + " min", "最长 " + o.longest + " 分钟")} onClick={() => go(goMod("pay", undefined, "processing"))} />
+        <Stat l={T("Exceções abertas","Open exceptions","未结异常")} v={num(o.exc)} sub={T("Ver fila","View queue","查看队列")+" →"} tone={o.exc ? "hot" : undefined} onClick={()=>go(goMod("exc"))}/>
       </div>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+      <div className="nx-activity mt-4 grid gap-4">
+        <Activity />
         <Panel>
-          <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2"><h3 className="text-[15px] font-bold">{T("Volume em USD · 7 dias", "USD volume · 7 days", "近 7 日 USD 付款额")}</h3><span className="text-[12.5px] text-ink3">{T("hoje: ", "today: ", "今日：") + moneyShort(o.usd, "USD")}</span></div>
-          <Cols labels={wk} series={[{ name: "USD", color: "var(--s1)", data: o.week }]} h={200} aria="USD volume, 7 days" hiLast fmt={(v) => (!v ? "0" : v >= 1e6 ? num(v / 1e6, 1) + "M" : num(v / 1e3, 0) + "k")} />
-        </Panel>
-        <Panel>
-          <h3 className="mb-3 text-[15px] font-bold">{T("Mix de moedas hoje", "Currency mix today", "今日币种结构")}</h3>
-          <Donut center={num(o.mixCny, 0) + "%"} sub="CNY" parts={[{ l: "CNY", v: o.nCny, color: "var(--brand)" }, { l: "USD", v: o.nUsd, color: "var(--s1)" }]} />
-          <p className="mt-3 text-[12px] leading-snug text-ink3">{T("Participação por número de pagamentos internacionais. Cada moeda é somada separada.", "Share by number of cross-border payments. Each currency is totalled on its own.", "按跨境付款笔数计算占比。各币种分别汇总。")}</p>
+          <h3 className="mb-3 text-[16px] font-bold">{T("Mix de moedas hoje", "Currency mix today", "今日币种结构")}</h3>
+          <div className="nx-donut"><Donut center={num(o.mixCny, 0) + "%"} sub="CNY" parts={[{ l: "CNY", v: o.nCny, color: "var(--brand)" }, { l: "USD", v: o.nUsd, color: "var(--s1)" }]} /></div>
+          <div className="mt-3 flex justify-between border-y border-line py-3 text-[13px]"><b>CNY · {num(o.nCny)}</b><b>USD · {num(o.nUsd)}</b></div>
+          <p className="mt-3 text-[12px] leading-snug text-ink2">{T("Participação nos " + (o.nCny+o.nUsd) + " pagamentos internacionais elegíveis. Falhas, cancelamentos e reembolsos ficam fora.", "Share of " + (o.nCny+o.nUsd) + " eligible international payments. Excludes failures, cancellations and refunds.", "按 " + (o.nCny+o.nUsd) + " 笔合格跨境付款计算，不含失败、取消及退款。")}</p>
         </Panel>
       </div>
 
-      <TodayNumbers />
-
-      <AutopilotPanel />
+      <div className="mt-4"><OverviewInsights /></div>
+      <div className="mt-4"><details className="nx-more"><summary>{T("Todos os indicadores de hoje","All of today’s metrics","全部今日指标")}</summary><TodayNumbers /></details></div>
 
       <SecHead listen="o-todo" title={T("Para fazer", "To do", "待办")} note={T("Toque para abrir o módulo certo do console.", "Tap to open the right console module.", "点击打开对应的控制台模块。")} />
       <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
@@ -107,15 +113,16 @@ export default function Overview() {
       <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
         <section id="s-actions">
           <SecHead listen="o-priority" className="mt-0" title={T("Por prioridade", "By priority", "按优先级")} note={T("KYB, exceções, revisões, aprovações, alertas, Pix, liquidez, escrow e chaves.", "KYB, exceptions, reviews, approvals, alerts, Pix, liquidity, escrow and keys.", "KYB、异常、审核、审批、预警、Pix、流动性、托管与密钥。")} />
+          <PriorityFilter value={priority} change={setPriority} counts={[acts.length,...[1,2,3].map(i=>acts.filter(a=>a.pri===i).length)]} />
           <Panel pad={false}>
-            {acts.length ? <ol className="max-h-[520px] overflow-y-auto">
-              {acts.map((a, i) => (
+            {queue.length ? <ol className="max-h-[520px] overflow-y-auto">
+              {queue.map((a, i) => (
                 <li key={i} className="flex items-start gap-3 border-b border-line px-4 py-3 last:border-b-0 sm:px-5">
                   <span className={cn("mt-0.5 grid h-6 w-6 flex-none place-items-center rounded-full text-[12px] font-bold", PRI[a.pri])} title={T("Prioridade ", "Priority ", "优先级 ") + a.pri}>{a.pri}</span>
                   <div className="min-w-0 flex-1"><div className="text-[14px] font-semibold leading-snug">{nb(a.t)}</div><div className="mt-0.5 text-[13px] leading-snug text-ink2">{nb(a.d)}</div></div>
                   <Btn sm v="ghost" className="-mr-2 flex-none" onClick={() => go(a.go)} aria-label={T("Abrir", "Open", "打开") + ": " + a.t}>{T("Abrir", "Open", "打开")}<ArrowRight className="h-3.5 w-3.5" /></Btn>
                 </li>))}
-            </ol> : <p className="px-5 py-8 text-center text-ink3">{T("Nenhum item em aberto.", "No open items.", "没有未结事项。")}</p>}
+            </ol> : <p className="px-5 py-8 text-center text-ink3">{T("Nenhum item nesta fila.", "No items in this queue.", "此队列无事项。")}</p>}
           </Panel>
         </section>
         <section>
@@ -133,6 +140,7 @@ export default function Overview() {
           </div>
         </section>
       </div>
+      <AutopilotPanel />
       <div className="mt-12 grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
         <section>
           <SecHead listen="o-perday" className="mt-0" title={T("Pagamentos por dia", "Payments per day", "每日付款笔数")} note={T("Últimos 30 dias · hoje: " + num(o.n), "Last 30 days · today: " + num(o.n), "近 30 天 · 今日：" + num(o.n))} />
@@ -143,7 +151,7 @@ export default function Overview() {
         </section>
         <InOneMinute />
       </div>
-      <React.Suspense fallback={<Wait />}><MoneyRoute id="s-who" title={T("Quem participa", "Who is involved", "参与方")} note={T("Quatro partes movem o dinheiro e a NexaPay acompanha cada passo pelo console.", "Four parties move the money and NexaPay watches every step from the console.", "四方经手资金，NexaPay 通过控制台监督每一步。")} /></React.Suspense>
+      <React.Suspense fallback={<Wait />}><MoneyRoute id="s-who" title={T("Quem participa", "Who is involved", "参与方")} note={T("Selecione uma etapa para ver o que conferir e abrir a tela correspondente.", "Choose a step to see what to check and open its screen.", "选择一个步骤，查看核对事项并打开相应页面。")} /></React.Suspense>
       <NextLink to={{ page: "case" }} label={T("Próximo: o caso da NexaPay", "Next: the case for NexaPay", "下一步：NexaPay 的价值")} />
     </div>
   );
@@ -155,7 +163,7 @@ function TodayNumbers() {
   const o = overview(), bk = fxBook(), diffs = S.diffs.filter((d) => d.status !== "resolved").length;
   const tiles: [string, React.ReactNode, string, string, Parameters<typeof go>[0]][] = [
     [T("Entradas Pix hoje · BRL", "Pix inflows today · BRL", "今日 Pix 入金 · BRL"), <Amt v={o.pixBrl} c="BRL" />, T("Recebidas pelo parceiro licenciado no Brasil", "Received by the licensed Brazilian partner", "由巴西持牌合作方收取"), "var(--s3)", goMod("funds", undefined, "pix")],
-    [T("Pagamentos hoje · USD", "Payments today · USD", "今日付款 · USD"), <Amt v={o.usd} c="USD" />, T("Repasses em dólar a fornecedores", "Dollar payouts to suppliers", "向供应商的美元付款"), "var(--s1)", goMod("pay")],
+    [T("Origem em USD", "USD principal", "美元本金"), <Amt v={o.usd} c="USD" />, T("Inclui conversões para CNY", "Includes conversions to CNY", "包含兑换为人民币的部分"), "var(--s1)", goMod("pay")],
     [T("Pagamentos hoje · CNY", "Payments today · CNY", "今日付款 · CNY"), <Amt v={o.cny} c="CNY" />, T("Convertidos e pagos pelo parceiro na China", "Converted and paid by the China payout partner", "由中国付款合作方换汇并支付"), "var(--s8)", goMod("pay")],
     [T("KYB pendente", "Pending KYB", "待审 KYB"), num(o.kyb), T("Empresas na fila de verificação", "Businesses in the verification queue", "验证队列中的企业"), "var(--s7)", goMod("kyb")],
     [T("Pagamentos em trânsito", "Payments in flight", "在途付款"), num(o.flight), T("Em processamento, revisão ou pendentes", "Processing, under review or pending", "处理中、审核中或待处理"), "var(--s4)", goMod("pay", undefined, "processing")],

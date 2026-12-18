@@ -1,11 +1,13 @@
 import React from "react";
-import { LayoutGrid, Smartphone, SlidersHorizontal, ShieldCheck, MessageSquare, FileText, Presentation, Database, CircleHelp, BookOpen, Activity, KeyRound, Radar, Target } from "lucide-react";
+import { LayoutGrid, Smartphone, SlidersHorizontal, ShieldCheck, MessageSquare, FileText, Presentation, Database, CircleHelp, BookOpen, Activity, KeyRound, Radar, Target, Globe2, Wallet, Flag, Newspaper } from "lucide-react";
 import { setLang, setUI, type Page } from "@/lib/store";
 import { getLang, type Lang } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 export const NAV: { page: Page; icon: React.ComponentType<{ className?: string }>; l: [string, string, string]; sub: [string, string, string] }[] = [
   { page: "overview", icon: LayoutGrid, l: ["Visão geral", "Overview", "运营总览"], sub: ["Operação de hoje", "Today's operation", "今日运营"] },
+  { page: "fxintel", icon: Globe2, l: ["FX Intel", "FX Intel", "外汇情报"], sub: ["Relatório para a CEO Wei Duan", "Report for CEO Ms. Wei Duan", "致 CEO Wei Duan 女士的报告"] },
+  { page: "usdt", icon: Wallet, l: ["Carteira USDT", "USDT Wallet", "USDT 钱包"], sub: ["Novo fluxo: Pix → USDT → repasse", "New flow: Pix → USDT → payout", "新流程：Pix → USDT → 付款"] },
   { page: "case", icon: BookOpen, l: ["O caso", "The case", "项目背景"], sub: ["Corredor, problema e Pix", "Corridor, problem and Pix", "通道、问题与 Pix"] },
   { page: "buyer", icon: Smartphone, l: ["Fase 1 · Pagar", "Phase 1 · Pay", "阶段一 · 支付"], sub: ["App do comprador", "Buyer app", "买方应用"] },
   { page: "console", icon: SlidersHorizontal, l: ["Console", "Console", "控制台"], sub: ["11 módulos", "11 modules", "11 个模块"] },
@@ -13,6 +15,8 @@ export const NAV: { page: Page; icon: React.ComponentType<{ className?: string }
   { page: "radar", icon: Radar, l: ["Radar de clientes", "Prospect radar", "客户雷达"], sub: ["ICP e empresas-alvo", "ICP and target companies", "ICP 与目标企业"] },
   { page: "phases", icon: ShieldCheck, l: ["Fases 2 e 3", "Phases 2 and 3", "阶段二与三"], sub: ["Escrow e crédito", "Escrow and credit", "托管与融资"] },
   { page: "gtm", icon: Target, l: ["Estratégia GTM", "GTM Strategy", "GTM 策略"], sub: ["Entrada no Brasil e parceria BS2", "Brazil entry and BS2 partnership", "进入巴西与 BS2 合作"] },
+  { page: "ninety", icon: Flag, l: ["Os 90 dias do José", "José’s first 90 days", "José 的前 90 天"], sub: ["Rota, metas e diretores", "Route, goals and director targets", "路线、目标与董事目标"] },
+  { page: "magazine", icon: Newspaper, l: ["NexMagazine News", "NexMagazine News", "NexMagazine News"], sub: ["A revista da NexaPay", "NexaPay's company magazine", "NexaPay 公司杂志"] },
 ];
 export const TOOLS = [
   { k: "assistant", icon: MessageSquare, l: ["Assistente", "Assistant", "助手"], kbd: "/" },

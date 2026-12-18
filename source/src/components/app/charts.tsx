@@ -21,7 +21,7 @@ function niceMax(v: number) { if (v <= 0) return 1; const p = Math.pow(10, Math.
 export const tt = (...lines: string[]) => lines.join("|");
 
 export interface Series { name: string; color: string; data: number[]; dash?: boolean }
-export function LineChart(o: { labels: string[]; series: Series[]; h?: number; fmt?: (v: number) => string; thr?: { v: number; label: string }; min?: number; max?: number; area?: boolean; aria: string }) {
+export function LineChart(o: { labels: string[]; series: Series[]; h?: number; fmt?: (v: number) => string; detail?: (v: number) => string; thr?: { v: number; label: string }; min?: number; max?: number; area?: boolean; aria: string }) {
   const [ref, W] = useWidth<HTMLDivElement>();
   const Hh = o.h || 200, L = 50, R = 12, Tp = 14, B = 24, n = o.labels.length;
   const all = o.series.flatMap((s) => s.data);
@@ -49,8 +49,8 @@ export function LineChart(o: { labels: string[]; series: Series[]; h?: number; f
           })}
           {o.thr && <g><line className="ch-thr" x1={L} x2={W - R} y1={y(o.thr.v)} y2={y(o.thr.v)} /><text className="ch-lab" x={L + 6} y={y(o.thr.v) - 6}>{o.thr.label}</text></g>}
           {o.labels.map((l, i) => (
-            <g key={"h" + i} className="group" data-tt={tt(l, ...o.series.map((s) => s.name + ": " + fmt(s.data[i])))}>
-              <rect x={x(i) - bw / 2} y={Tp} width={Math.max(1, bw)} height={Hh - Tp - B} fill="transparent" />
+            <g key={"h" + i} className="group" data-tt={tt(l, ...o.series.map((s) => s.name + ": " + (o.detail || fmt)(s.data[i])))}>
+              <rect x={Math.max(L,x(i) - bw / 2)} y={Tp} width={Math.max(1,Math.min(W-R,x(i)+bw/2)-Math.max(L,x(i)-bw/2))} height={Hh - Tp - B} fill="transparent" />
               <line className="opacity-0 group-hover:opacity-100" stroke="var(--line2)" x1={x(i)} x2={x(i)} y1={Tp} y2={Hh - B} />
               {o.series.map((s, si) => <circle key={si} className="opacity-0 group-hover:opacity-100" cx={x(i)} cy={r2(y(s.data[i]))} r={4} fill={s.color} stroke="var(--panel)" strokeWidth={2} />)}
             </g>
@@ -61,11 +61,11 @@ export function LineChart(o: { labels: string[]; series: Series[]; h?: number; f
   );
 }
 
-export function Cols(o: { labels: string[]; series: Series[]; h?: number; fmt?: (v: number) => string; aria: string; hiLast?: boolean }) {
+export function Cols(o: { labels: string[]; series: Series[]; h?: number; fmt?: (v: number) => string; detail?: (v: number) => string; aria: string; hiLast?: boolean }) {
   const [ref, W] = useWidth<HTMLDivElement>();
-  const Hh = o.h || 180, L = 34, R = 6, Tp = 10, B = 24, n = o.labels.length, fmt = o.fmt || ((v: number) => num(v, 0));
+  const Hh = o.h || 180, L = o.fmt ? 52 : 34, R = 6, Tp = 10, B = 24, n = o.labels.length, fmt = o.fmt || ((v: number) => num(v, 0));
   const tot = o.labels.map((_, i) => o.series.reduce((a, s) => a + s.data[i], 0)), mx = niceMax(Math.max(...tot, 1));
-  const step = (W - L - R) / n, bw = Math.max(3, Math.min(18, step - 3)), y = (v: number) => Tp + (Hh - Tp - B) * (1 - v / mx);
+  const step = (W - L - R) / n, bw = Math.max(3, Math.min(32, step * .65)), y = (v: number) => Tp + (Hh - Tp - B) * (1 - v / mx);
   const every = Math.max(1, Math.ceil(n / Math.max(2, Math.floor((W - L) / 64))));
   return (
     <div ref={ref} className="w-full">
@@ -75,7 +75,7 @@ export function Cols(o: { labels: string[]; series: Series[]; h?: number; fmt?: 
           {o.labels.map((l, i) => {
             const cx = L + step * i + step / 2; let acc = 0;
             return (
-              <g key={i} data-tt={tt(l, ...o.series.map((s) => s.name + ": " + fmt(s.data[i])))} className="hover:opacity-80">
+              <g key={i} data-tt={tt(l, ...o.series.map((s) => s.name + ": " + (o.detail || fmt)(s.data[i])))} className="hover:opacity-80">
                 <rect x={L + step * i} y={Tp} width={step} height={Hh - Tp - B} fill="transparent" />
                 {o.series.map((s, si) => { const v = s.data[i]; if (!(v > 0)) return null; const y1 = y(acc + v), hh = y(acc) - y1; acc += v; return <rect key={si} x={cx - bw / 2} y={r2(y1)} width={bw} height={r2(Math.max(0, hh - 1.5))} rx={2} fill={o.hiLast && i === n - 1 && o.series.length === 1 ? "var(--hot-fill)" : s.color} />; })}
                 {(i % every === 0 || i === n - 1) && (i === n - 1 || n - 1 - i >= every * 0.6) && <text className="ch-ax" x={cx} y={Hh - 6} textAnchor={i === n - 1 ? "end" : "middle"}>{l}</text>}
@@ -163,14 +163,19 @@ export function Meter({ total, med, high, ttl }: { total: number; med: number; h
 }
 
 export function Matrix({ reg }: { reg: { n: number; L: number; I: number; t: L3 }[] }) {
+  const [selected, setSelected] = React.useState("");
+  const chosen = reg.filter(r => Math.min(5,r.L)+"-"+r.I === selected);
   const cells: React.ReactNode[] = [];
   for (let L = 5; L >= 1; L--) for (let I = 1; I <= 5; I++) {
     const s = L * I, q = s >= 15 ? 5 : s >= 10 ? 4 : s >= 6 ? 3 : s >= 3 ? 2 : 1, here = reg.filter((r) => Math.min(5, r.L) === L && r.I === I);
     cells.push(
-      <div key={L + "-" + I} className="flex aspect-[1.5] flex-wrap items-center justify-center gap-0.5 rounded p-0.5" style={{ background: `var(--q${q})` }}
+      <button type="button" key={L + "-" + I} disabled={!here.length}
+        aria-label={[L+" × "+I+" = "+s, ...here.map(r=>TA(r.t))].join(", ")}
+        aria-pressed={selected === L+"-"+I} onClick={()=>setSelected(selected === L+"-"+I ? "" : L+"-"+I)}
+        className="nx-cell flex aspect-[1.5] flex-wrap items-center justify-center gap-0.5 rounded p-0.5" style={{ background: `var(--q${q})` }}
         data-tt={tt(T("P ", "L ", "可能性 ") + L + " × " + T("I ", "I ", "影响 ") + I + " = " + s, ...here.map((r) => r.n + ". " + TA(r.t)))}>
         {here.map((r) => <i key={r.n} className="grid h-[19px] w-[19px] place-items-center rounded-full bg-panel text-[11px] font-bold not-italic text-ink ring-1 ring-line2">{r.n}</i>)}
-      </div>
+      </button>
     );
   }
   return (
@@ -178,6 +183,9 @@ export function Matrix({ reg }: { reg: { n: number; L: number; I: number; t: L3 
       <div className="text-center text-[11px] text-ink3 [transform:rotate(180deg)] [writing-mode:vertical-rl]">{T("Probabilidade", "Likelihood", "可能性")}</div>
       <div className="grid grid-cols-5 gap-0.5">{cells}</div>
       <div className="col-start-2 text-center text-[11px] text-ink3">{T("Impacto", "Impact", "影响")} →</div>
+      <div className="col-span-2 text-[12px] text-ink2" aria-live="polite">
+        {chosen.length ? chosen.map(r=><p key={r.n}><b>{r.n} · {r.L} × {r.I}</b> {TA(r.t)}</p>) : T("Selecione uma célula numerada para ver os riscos.","Select a numbered cell to inspect its risks.","选择带编号的单元格查看风险。")}
+      </div>
     </div>
   );
 }
@@ -192,27 +200,33 @@ export function TooltipLayer() {
       el.hidden = false;
       const w = el.offsetWidth, h = el.offsetHeight; let x = ev.clientX + 14, y = ev.clientY - h - 12;
       if (x + w > innerWidth - 8) x = ev.clientX - w - 14; if (x < 8) x = 8; if (y < 8) y = ev.clientY + 16;
-      el.style.left = x + "px"; el.style.top = y + "px";
+      el.style.left = x + "px"; el.style.top = Math.max(8,Math.min(innerHeight-h-8,y)) + "px";
     };
     const mv = (ev: PointerEvent) => { const t = (ev.target as Element)?.closest?.("[data-tt]"); if (t) show(t, ev); else el.hidden = true; };
     const hide = () => { el.hidden = true; };
+    const dismiss = (e:KeyboardEvent) => {if(e.key === "Escape") hide();};
+    document.addEventListener("keydown",dismiss);
+    document.addEventListener("pointercancel",hide);
+    document.addEventListener("pointerleave",hide);
     document.addEventListener("pointermove", mv); document.addEventListener("pointerdown", mv); addEventListener("scroll", hide, { passive: true });
-    return () => { document.removeEventListener("pointermove", mv); document.removeEventListener("pointerdown", mv); removeEventListener("scroll", hide); };
+    return () => { document.removeEventListener("keydown",dismiss); document.removeEventListener("pointerleave",hide); document.removeEventListener("pointercancel",hide); document.removeEventListener("pointermove", mv); document.removeEventListener("pointerdown", mv); removeEventListener("scroll", hide); };
   }, []);
   return <div ref={ref} hidden className="pointer-events-none fixed z-[500] max-w-[280px] rounded-lg border border-line2 bg-panel px-2.5 py-1.5 text-[12.5px] leading-snug text-ink shadow-pop" />;
 }
 
 /** Two-to-four part donut with the share in the middle. */
 export function Donut({ parts, center, sub, size = 132 }: { parts: { l: string; v: number; color: string }[]; center: string; sub?: string; size?: number }) {
+  const [active,setActive] = React.useState(-1);
+  const selected = parts[active];
   const tot = parts.reduce((a, p) => a + p.v, 0) || 1, R = 52, C = 2 * Math.PI * R; let acc = 0;
   return (
-    <div className="flex items-center gap-5">
+    <div className="flex flex-wrap items-center gap-5">
       <svg viewBox="0 0 132 132" width={size} height={size} role="img" aria-label={parts.map((p) => p.l + " " + Math.round((p.v / tot) * 100) + "%").join(", ")} className="flex-none -rotate-90">
         <circle cx="66" cy="66" r={R} fill="none" stroke="var(--sunk)" strokeWidth="16" />
-        {parts.map((p, i) => { const len = (p.v / tot) * C, el = <circle key={i} cx="66" cy="66" r={R} fill="none" stroke={p.color} strokeWidth="16" strokeDasharray={Math.max(0, len - 2) + " " + C} strokeDashoffset={-acc} data-tt={tt(p.l, num((p.v / tot) * 100, 0) + "%")} />; acc += len; return el; })}
-        <g className="rotate-90" style={{ transformOrigin: "66px 66px" }}><text x="66" y={sub ? 64 : 71} textAnchor="middle" className="fig" style={{ font: "700 22px 'Schibsted Grotesk', system-ui", fill: "var(--ink)" }}>{center}</text>{sub && <text x="66" y="82" textAnchor="middle" className="ch-ax">{sub}</text>}</g>
+        {parts.map((p, i) => { const len = (p.v / tot) * C, el = <circle key={i} cx="66" cy="66" r={R} fill="none" stroke={p.color} strokeWidth={active===i ? 20 : 16} opacity={active<0 || active===i ? 1 : .4} style={{cursor:"pointer"}} onClick={()=>setActive(active===i ? -1 : i)} strokeDasharray={Math.max(0, len - 2) + " " + C} strokeDashoffset={-acc} data-tt={tt(p.l, num((p.v / tot) * 100, 0) + "%")} />; acc += len; return el; })}
+        <g className="rotate-90" style={{ transformOrigin: "66px 66px" }}><text x="66" y={sub ? 64 : 71} textAnchor="middle" className="fig" style={{ font: "700 22px 'Schibsted Grotesk', system-ui", fill: "var(--ink)" }}>{selected ? num(selected.v/tot*100,1)+"%" : center}</text>{sub && <text x="66" y="82" textAnchor="middle" className="ch-ax">{selected?.l || sub}</text>}</g>
       </svg>
-      <ul className="flex flex-col gap-2 text-[13px]">{parts.map((p, i) => <li key={i} className="flex items-center gap-2"><i className="h-2.5 w-2.5 rounded-[3px]" style={{ background: p.color }} /><span className="text-ink2">{p.l}</span><b className="num ml-auto pl-3">{num((p.v / tot) * 100, 0)}%</b></li>)}</ul>
+      <ul className="flex flex-col gap-2 text-[13px]">{parts.map((p, i) => <li key={i}><button type="button" aria-pressed={active===i} onClick={()=>setActive(active===i ? -1 : i)} className="flex w-full items-center gap-2 rounded-lg p-2 hover:bg-sunk aria-pressed:bg-sunk"><i className="h-2.5 w-2.5 rounded-[3px]" style={{ background: p.color }} /><span className="text-ink2">{p.l}</span><b className="num ml-auto pl-3">{num((p.v / tot) * 100, 0)}%</b></button></li>)}</ul>
     </div>
   );
 }

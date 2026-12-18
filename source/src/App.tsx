@@ -1,14 +1,16 @@
 import React from "react";
-import { Bell, ChevronDown, Menu, Search, X } from "lucide-react";
+import { Bell, ChevronDown, Link2, Menu, Search, X } from "lucide-react";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { NAV, TOOLS, openTool, LangSwitch } from "@/components/app/nav";
 import { cn } from "@/lib/utils";
 import { T, TA, getLang, when } from "@/lib/i18n";
 import { MODS, OPS, ROLES, type OpId } from "@/lib/data";
-import { app, go, setOperator, setUI, useApp } from "@/lib/store";
+import { SUBNAV, app, go, hashFor, setOperator, setUI, subOf, useApp } from "@/lib/store";
+import { copyText } from "@/lib/files";
 import { actions, alertsOpen, apprGo, canApprove, goMod, modCounts, opName, pendingAppr } from "@/lib/domain";
 import { TooltipLayer } from "@/components/app/charts";
 import { Avatar, Logo } from "@/components/app/ui";
+import { SectionMenu } from "./components/app/SectionMenu";
 import Overview from "@/components/app/Overview";
 // Pages other than the overview load on first visit, so phones download and parse less up front.
 const Case = React.lazy(() => import("@/components/app/Case"));
@@ -18,6 +20,10 @@ const Phases = React.lazy(() => import("@/components/app/Phases"));
 const RiskPage = React.lazy(() => import("@/components/app/RiskPage"));
 const Radar = React.lazy(() => import("@/components/app/Radar"));
 const Gtm = React.lazy(() => import("@/components/app/Gtm"));
+const FxIntel = React.lazy(() => import("@/components/app/FxIntel"));
+const UsdtWallet = React.lazy(() => import("@/components/app/UsdtWallet"));
+const Ninety = React.lazy(() => import("@/components/app/Ninety"));
+const Magazine = React.lazy(() => import("@/components/app/Magazine"));
 import { initAutopilot } from "@/lib/autopilot";
 import { areaGo } from "@/lib/domain";
 import { AssistantSheet, BriefDialog, DataDialog, SearchDialog } from "@/components/app/Tools";
@@ -65,6 +71,18 @@ function NavBody({ drawer }: { drawer?: boolean }) {
                           className={cn("flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px]", UI.mod === k ? "bg-brand-soft font-medium text-ink" : "text-ink2 hover:text-ink")}>
                           <span className="flex-1 truncate">{TA(l)}</span>
                           {cnt[k] ? <span className="text-[11.5px] font-semibold tabular-nums text-hot">{cnt[k]}</span> : null}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {SUBNAV[n.page] && on && (
+                  <ul className="mb-1 ml-[21px] mt-0.5 border-l border-line pl-2">
+                    {SUBNAV[n.page]!.map(([k, l]) => (
+                      <li key={k}>
+                        <button type="button" onClick={() => { go({ page: n.page, tab: k }); close(); }} aria-current={subOf(n.page) === k ? "location" : undefined}
+                          className={cn("flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px]", subOf(n.page) === k ? "bg-brand-soft font-medium text-ink" : "text-ink2 hover:text-ink")}>
+                          <span className="flex-1 truncate">{TA(l)}</span>
                         </button>
                       </li>
                     ))}
@@ -122,14 +140,21 @@ function OperatorSelect() {
 function Bellbox() {
   const { S } = useApp();
   const [open, setOpen] = React.useState(false), ref = React.useRef<HTMLDivElement>(null);
-  React.useEffect(() => { if (!open) return; const f = (e: PointerEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); }; document.addEventListener("pointerdown", f); return () => document.removeEventListener("pointerdown", f); }, [open]);
+  React.useEffect(() => {
+    if (!open) return;
+    const f = (e: PointerEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
+    const k = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("pointerdown", f);
+    document.addEventListener("keydown", k);
+    return () => { document.removeEventListener("pointerdown", f); document.removeEventListener("keydown", k); };
+  }, [open]);
   const ap = pendingAppr(), mine = ap.filter((a) => canApprove(a)), al = alertsOpen().filter((a) => a.risk === "high" || a.kind === "sanc"), un = S.threads.filter((t) => t.unread);
   const ai = (S.ai?.alerts || []).filter((a) => a.st === "open" && a.sev !== "low"), aiP = (S.ai?.log || []).filter((a) => a.st === "proposed").length;
   const n = mine.length + al.length + un.length + ai.length + aiP;
   const item = (k: string, t: string, d: string, g: Parameters<typeof go>[0]) => <li key={k}><button type="button" onClick={() => { setOpen(false); go(g); }} className="flex w-full flex-col items-start gap-0.5 rounded-lg px-3 py-2 text-left hover:bg-sunk"><b className="text-[13px] leading-snug">{t}</b><span className="text-[12px] text-ink3">{d}</span></button></li>;
   return (
     <div ref={ref} className="relative">
-      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={T("Notificações", "Notifications", "通知")} className="relative grid h-9 w-9 place-items-center rounded-lg text-ink2 hover:bg-sunk hover:text-ink"><Bell className="h-[18px] w-[18px]" />{n > 0 && <span className="absolute right-1 top-1 min-w-[16px] rounded-full bg-hot-fill px-1 text-center text-[10px] font-bold leading-4 text-white">{n}</span>}</button>
+      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={T("Notificações", "Notifications", "通知") + (n > 0 ? " (" + n + ")" : "")} className="relative grid h-9 w-9 place-items-center rounded-lg text-ink2 hover:bg-sunk hover:text-ink"><Bell className="h-[18px] w-[18px]" />{n > 0 && <span aria-hidden className="absolute right-1 top-1 min-w-[16px] rounded-full bg-hot-fill px-1 text-center text-[10px] font-bold leading-4 text-white">{n}</span>}</button>
       {open && <div className="absolute right-0 top-11 z-50 w-[min(360px,calc(100vw-24px))] rounded-xl border border-line2 bg-panel p-2 shadow-pop">
         <div className="px-3 pb-1 pt-1 text-[12px] font-semibold text-ink3">{T("Para você aprovar", "For you to approve", "待您批准")} · {mine.length}</div>
         <ul>{mine.slice(0, 4).map((a) => item(a.id, TA(a.what), opName(a.by) + " · " + when(a.at), apprGo(a)))}{!mine.length && <li className="px-3 py-1.5 text-[12.5px] text-ink3">{ap.length ? T("Há pedidos, mas não para o seu papel.", "There are requests, but not for your role.", "有申请，但不属于您的角色。") : "—"}</li>}</ul>
@@ -153,20 +178,31 @@ function Topbar() {
         <button type="button" onClick={() => setUI({ dlg: "search" })} className="hidden h-9 min-w-0 max-w-[380px] flex-1 items-center gap-2 rounded-lg border border-line2 bg-sunk px-3 text-left text-[13px] text-ink3 hover:border-ink md:flex"><Search className="h-4 w-4 flex-none" /><span className="flex-1 truncate">{T("Buscar empresa, Seller ID, referência", "Search business, Seller ID, reference", "搜索企业、Seller ID、编号")}</span><kbd className="rounded border border-line2 px-1.5 text-[10.5px]">⌘K</kbd></button>
         <div className="ml-auto flex min-w-0 items-center gap-1.5 sm:gap-2">
           <button type="button" onClick={() => setUI({ dlg: "search" })} aria-label={T("Buscar", "Search", "搜索")} className="grid h-9 w-9 place-items-center rounded-lg text-ink2 hover:bg-sunk md:hidden"><Search className="h-[18px] w-[18px]" /></button>
+          <CopyView />
+          <SectionMenu />
+          <span className="nx-theme-slot" ref={(el)=>{const b=document.getElementById("nxp-theme"); if (b && el && b.parentNode!==el) el.appendChild(b);}} />
           <Bellbox />
           <OperatorSelect />
-          <claude-people></claude-people>
-          <claude-comment></claude-comment>
-          <claude-share></claude-share>
+          {["claude-people","claude-comment","claude-share"].map(tag=>React.createElement(tag,{key:tag}))}
         </div>
       </div>
     </header>
   );
 }
 
+function CopyView() {
+  const { UI } = useApp();
+  return (
+    <button type="button" aria-label={T("Copiar link desta tela", "Copy link to this screen", "复制本页链接")} title={T("Copiar link desta tela", "Copy link to this screen", "复制本页链接")}
+      onClick={() => { const hash = hashFor(UI.page, UI.page === "console" ? UI.mod : undefined); copyText(location.origin + location.pathname + location.search + "#" + hash, T("Link desta tela copiado.", "Link to this screen copied.", "已复制本页链接。")); }}
+      className="hidden h-9 w-9 place-items-center rounded-lg text-ink2 hover:bg-sunk hover:text-ink sm:grid"><Link2 className="h-[18px] w-[18px]" /></button>
+  );
+}
+
 function PageLoading() {
   return (
     <div className="space-y-4" aria-busy="true">
+      <p className="sr-only">{T("Carregando a página", "Loading the page", "正在加载页面")}</p>
       <div className="h-7 w-1/3 animate-pulse rounded-md bg-line" />
       <div className="h-32 animate-pulse rounded-xl bg-sunk" />
       <div className="h-32 animate-pulse rounded-xl bg-sunk" />
@@ -181,7 +217,7 @@ function Toast() {
     <div role="status" aria-live="polite" key={UI.toast.k}
       className={cn("nx-toast fixed bottom-6 left-1/2 z-[400] flex max-w-[min(540px,calc(100vw-24px))] -translate-x-1/2 animate-rise items-start gap-3 rounded-xl bg-[#111110] px-4 py-3 text-[13.5px] font-medium text-white shadow-pop", UI.toast.bad && "ring-2 ring-hot-fill")}>
       <span className="flex-1">{UI.toast.msg}</span>
-      <button type="button" aria-label={T("Fechar", "Close", "关闭")} onClick={() => setUI({ toast: null })} className="-mr-1 opacity-70 hover:opacity-100"><X className="h-4 w-4" /></button>
+      <button type="button" aria-label={T("Fechar", "Close", "关闭")} onClick={() => setUI({ toast: null })} className="-mr-1 grid h-8 w-8 flex-none place-items-center rounded-md opacity-70 hover:bg-white/10 hover:opacity-100"><X className="h-4 w-4" /></button>
     </div>
   );
 }
@@ -194,7 +230,7 @@ export default function App() {
       const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((ev.target as HTMLElement).tagName);
       if (typing || ev.ctrlKey || ev.metaKey || ev.altKey || app.UI.dlg || app.UI.deck || app.UI.tour >= 0) return;
       if (ev.key === "/") { ev.preventDefault(); setUI({ dlg: "assistant" }); }
-      else if (/^[1-8]$/.test(ev.key) && NAV[+ev.key - 1]) go({ page: NAV[+ev.key - 1].page });
+      else if (/^[0-9]$/.test(ev.key) && NAV[(+ev.key + 9) % 10]) go({ page: NAV[(+ev.key + 9) % 10].page });
     };
     addEventListener("keydown", onKey);
     return () => removeEventListener("keydown", onKey);
@@ -206,12 +242,15 @@ export default function App() {
   React.useEffect(() => { document.documentElement.lang = getLang() === "pt" ? "pt-BR" : getLang() === "zh" ? "zh-CN" : "en"; });
   return (
     <div className="min-h-screen bg-bg">
+      <a className="nx-skip" href="#top" onClick={e=>{e.preventDefault(); document.getElementById("top")?.focus();}}>{T("Ir ao conteúdo","Skip to content","跳到内容")}</a>
       <Sidebar />
       <div className="md:pl-[232px] lg:pl-[252px]">
         <Topbar />
-        <main id="top" className="mx-auto max-w-[1280px] px-4 pb-16 pt-6 sm:px-6 lg:pt-8">
+        <main id="top" tabIndex={-1} data-page={UI.page} className="mx-auto max-w-[1280px] px-4 pb-16 pt-6 sm:px-6 lg:pt-8">
           {UI.page === "overview" && <Overview />}
           <React.Suspense fallback={<PageLoading />}>
+            {UI.page === "fxintel" && <FxIntel />}
+            {UI.page === "usdt" && <UsdtWallet />}
             {UI.page === "case" && <Case />}
             {UI.page === "buyer" && <Buyer />}
             {UI.page === "console" && <Console />}
@@ -219,6 +258,8 @@ export default function App() {
             {UI.page === "radar" && <Radar />}
             {UI.page === "gtm" && <Gtm />}
             {UI.page === "phases" && <Phases />}
+            {UI.page === "ninety" && <Ninety />}
+            {UI.page === "magazine" && <Magazine />}
           </React.Suspense>
           <footer className="mt-14 flex flex-wrap justify-between gap-x-6 gap-y-2 border-t border-line pt-5 text-[12.5px] leading-relaxed text-ink3">
             <span className="max-w-[78ch]"><b className="font-semibold text-ink2">NexaPay Trading Wallet</b> · {T("Baseado no vídeo da proposta (7 min 47 s), apresentado por Pedro Magalhães, e no material de estudo NexaPay. As telas do vídeo estão em chinês; este painel as traz em português, inglês e chinês.", "Based on the proposal video (7 min 47 s), presented by Pedro Magalhães, and the NexaPay study material. The video's screens are in Chinese; this panel brings them in Portuguese, English and Chinese.", "基于提案视频（7 分 47 秒，由 Pedro Magalhães 讲解）及 NexaPay 学习资料。视频界面为中文；本面板提供葡、英、中三语。")}</span>

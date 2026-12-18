@@ -1,6 +1,6 @@
 # NexaPay Trading Wallet
 
-Brazil ⇄ China B2B payments demo: buyer app, 11-module operations console, risk analytics with an AI forecast, a client radar, escrow and trade-finance preview, and a GTM Strategy page for growing in Brazil with Banco BS2, NexaPay's strategic investor and infrastructure partner. Opens in the visitor's browser language (Portuguese, English or Chinese; Portuguese otherwise; `?lang=pt|en|zh` forces one) with a short tutorial; light theme by default.
+Brazil ⇄ China B2B payments demo: an FX Intel report for the CEO, a USDT Wallet built on the new Pix → USDT flow, buyer app, 11-module operations console, risk analytics with an AI forecast, a client radar, escrow and trade-finance preview, and a GTM Strategy page for growing in Brazil with Banco BS2, NexaPay's strategic investor and infrastructure partner. Opens in the visitor's browser language (Portuguese, English or Chinese; Portuguese otherwise; `?lang=pt|en|zh` forces one) with a short tutorial; light theme by default.
 
 **All companies, amounts, rates and events in the wallet are demo data. No transaction is real.** The client radar and the GTM Strategy page are the exception: they use real companies and public facts, each with its source (see below).
 
@@ -9,9 +9,32 @@ Brazil ⇄ China B2B payments demo: buyer app, 11-module operations console, ris
 | Path | What it is |
 |---|---|
 | `index.html` and `*.js` | The app: the overview is in `index.html`; the other pages and the AI library are the `*.js` files next to it, loaded on first visit. Publish them together |
+| `jose-90-days.html` | José's first 90 days tracker (route, goals, director targets), shown by the "José's first 90 days" page (`#90-days`). Progress there is kept in the visitor's browser; the shared live board runs on claude.ai. Copy it from the claude.ai artifact when it changes |
+| `nexmagazine/` | NexMagazine News, NexaPay's company magazine (index.html and its photos), shown by the "NexMagazine News" page (`#nexmagazine`). It is a read-only copy; the live edition with editing and reactions runs on claude.ai. Copy it from the claude.ai artifact when it changes |
 | `audio/` | Recorded voice-overs (xAI Text to Speech, voice "lumen") for the Listen buttons and the tutorial, in pt / en / zh; subtitles come from the same texts |
 | `api/claude.js` | Server function that lets visitors use Claude without exposing your API key |
 | `source/` | React + TypeScript source (Tailwind, shadcn/ui). `pnpm install && NEXAPAY_AI_ENDPOINT=/api/claude ./build.sh` rebuilds `out/` (copy `out/NexaPay_Wallet_BR.html` as `index.html`, plus every `out/*.js`) |
+
+## FX Intel and USDT Wallet
+
+Two menus sit right under Overview, each with its own sub-menu (in the sidebar and as pills at the top of the page; every sub-page has a link such as `#fx-intel-providers` or `#usdt-funds`).
+
+- **FX Intel**: the report for CEO Ms. Wei Duan on finding a reliable FX API provider with all major LatAm currencies (researched 17 Dec 2026). Sub-menus: summary and ranking (adjustable weights), charts, country risk, providers and people (profiles of each decision maker), compare criteria, flow and partners, 2026 Central Bank rules, questions to send, backup benches, live intel (Claude with web search), Wei's feedback (typed or dictated in Chinese, English or Portuguese, kept in the browser, sent by email or copy), codes and symbols, sources and method. José Edson's internal connections and his licence-risk call on Banco Genial are marked as such. Data: `source/src/lib/fxdata.ts`.
+- **USDT Wallet**: the new model (BRL account at GOWD → BRL to USDT → one USDT balance per merchant at NexaPay Fintech LLC → payout through OwlTing or the China rail) with overview, the 8-step merchant simulator, the nine console modules and phases 2 and 3. Operating data is demo data in the browser; switch operator at the top to test roles and the two-person rule. Model: `source/src/lib/usdt.ts`.
+
+**Update with Claude.** Every data section has an *Update with Opus 5.5* button (the model set in AI settings). Claude searches the web for what changed, then proposes edits as JSON patches. Each patch is checked before anyone sees it (the path exists, the type and shape match, ids are untouched, values are in range, there is an http(s) source) and only the ones you tick are applied. Applied updates stay in that browser, show who made them and when, can be reset, and can be copied as JSON to publish for everyone (paste into `fxdata.ts` / `usdt.ts`). Rates applied to the USDT Wallet move every quote on the page. In Portuguese and Chinese, *Translate with Claude* translates a section's English prose and caches it. *Update every section* runs them one after another. No API key is stored in the code: on GitHub Pages each visitor adds their own key in AI settings; on Vercel the page uses `/api/claude`.
+
+## Working with the dashboards
+
+- The header contains the appearance control and a menu of the current page's visible sections. Browser Back and Forward move between pages and console modules.
+- Overview uses the scenario's rolling 24-hour window. Total payment requests, USD source principal and CNY payouts answer different questions. USD funding can be converted to CNY, so never add these amounts. The currency donut counts eligible CNY and USD payouts, excluding failures, cancellations and refunds. Background totals also include activity outside the itemized demo records.
+- Activity offers bars, lines, a table and CSV for the same series. The scenario supplies seven USD observations. Counts, alerts and straight-through processing use up to 30 days of demo history. Yesterday’s payment count comes from the same baseline as the KPI. Use the priority chips to narrow the queue.
+- The five money-route nodes lead to the related wallet, Pix, FX, liquidity and supplier screens. Escrow supports stage filtering. The radar and payment monitor clear stale details when their filters change.
+- Risk analytics compares stress settings with neutral assumptions using the same seed. The volume shock scales payment counts and CNY outflows. The daily inspector shows the simulated median and central interval. The trend compares the first seven projected daily medians with the trailing week. The selected horizon controls the end point. The separate FX holding period controls locked-book losses.
+- The rolling check fits ETS to earlier observations only, then compares the last seven one-day errors against using the previous week's corresponding day. MAE is measured in payments or percentage points. The fitted MAPE is descriptive. Neither test establishes real-world accuracy from a synthetic month. Live mode resamples simulations, it does not fetch market data.
+- The GTM calculator shows annual results at 80%, 100% and 120% of the chosen monthly volume. Other inputs stay fixed. Its radar volume excludes lost opportunities and platforms.
+
+Regression tests live in `source/tests/`. From `source/` with dependencies installed, run `npx tsx --test tests/*.test.ts`.
 
 ## Deploy on Vercel
 
@@ -93,6 +116,6 @@ The last menu item (`#gtm`, shortcut 8) is NexaPay's plan to grow in the Brazili
 
 ## Notes
 - The tutorial opens on every new visit; visitors can skip it.
-- Every page, section, console module and tutorial step has a **Listen** button (72 narrations, 216 recordings in `audio/<key>.<lang>.mp3`, xAI Text to Speech, voice "lumen", pt / en / zh). Each recording has the exact text of the on-screen explanation; `source/src/lib/audioIndex.ts` lists them with their length (regenerate with `python3 source/scripts/audio_index.py` after recording). If a file is ever missing, that button falls back to the Claude voice on claude.ai, else the device's voice.
+- Every page, section, console module and tutorial step has a **Listen** button (77 narrations, 231 recordings in `audio/<key>.<lang>.mp3`, xAI Text to Speech, voice "lumen", pt / en / zh). Each recording has the exact text of the on-screen explanation; `source/src/lib/audioIndex.ts` lists them with their length (regenerate with `python3 source/scripts/audio_index.py` after recording). If a file is ever missing, that button falls back to the Claude voice on claude.ai, else the device's voice.
 - While a narration plays, a player bar at the bottom of the screen shows the section, progress (tap to jump where the host allows it), time, speed (1×, 1.25×, 1.5×, 0.75×) and **subtitles**: the narration text line by line, in time with the voice, in three sizes. Subtitles are on by default; the choice, size and speed are remembered in the browser.
 - The GitHub Pages copy has no server function, so its AI parts work only with a visitor's own key (AI settings).

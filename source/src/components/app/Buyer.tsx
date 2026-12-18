@@ -297,8 +297,13 @@ function TrackScr() {
 function Stepper() {
   const { S } = useApp();
   const b = S.sess, mx = bMax();
+  const row = React.useRef<HTMLDivElement>(null);
+  React.useLayoutEffect(()=>{
+    const el = row.current, active = el?.querySelector<HTMLElement>('[aria-current="step"]');
+    if(el && active) el.scrollLeft += active.getBoundingClientRect().left - el.getBoundingClientRect().left - (el.clientWidth-active.offsetWidth)/2;
+  },[b.step]);
   return (
-    <div className="scroll-x no-sb -mx-4 px-4 sm:mx-0 sm:px-0">
+    <div ref={row} className="scroll-x -mx-4 px-4 sm:mx-0 sm:px-0">
       <div className="grid min-w-[800px] grid-cols-8 gap-1">
         <div className="col-span-2 mb-1 border-b-2 border-ink pb-1 text-[12.5px] font-medium text-ink2">{T("Uma vez por empresa", "Once per company", "每家公司一次")}</div>
         <div className="col-span-6 mb-1 border-b-2 border-brand pb-1 text-[12.5px] font-medium text-ink2">{T("A cada pagamento", "For each payment", "每笔付款")}</div>
@@ -330,8 +335,9 @@ export function SellerApp({ sid }: { sid: string }) {
 
 export default function Buyer() {
   const { S } = useApp();
-  const b = S.sess, c = sessCust(), st = BSTEPS[b.step - 1], lp = payBy(b.lastPay);
+  const b = S.sess, c = sessCust(), lp = payBy(b.lastPay);
   if (b.step > bMax()) b.step = bMax();
+  const st = BSTEPS[b.step-1];
   const [open, setOpen] = React.useState(false), sid = b.sup || "S-001";
   const head = <div className="flex items-center gap-2.5 px-4 pb-3 pt-1"><Logo /><div className="min-w-0 flex-1 leading-tight"><div className="truncate text-[14px] font-semibold">{c ? c.name : b.ob?.reg?.name || T("Nova empresa", "New company", "新企业")}</div><div className="text-[12px] text-ink3">{b.ob ? T("Cadastro", "Onboarding", "开户") : T("Passo " + b.step + " de 8", "Step " + b.step + " of 8", "第 " + b.step + " / 8 步")}</div></div><Bell className="h-5 w-5 text-ink2" /></div>;
   const u = c ? usage(c.id) : null, t = c ? tierOf(c) : null;
@@ -340,8 +346,12 @@ export default function Buyer() {
       <PageHead listen="p-buyer" title={T("Fase 1 · Pagar: o app do comprador", "Phase 1 · Pay: the buyer app", "阶段一 · 支付：买方应用")}
         sub={T("Oito passos, da verificação da empresa ao recibo. Tudo o que você faz aqui cai no console: KYB, aportes, pagamentos, limites, documentos e exceções.", "Eight steps, from business verification to receipt. Everything you do here lands in the console: KYB, funding, payments, limits, documents and exceptions.", "从企业验证到回单共八步。您在此的所有操作都会进入控制台：KYB、入金、付款、限额、文件与异常。")} />
       <BuyerInsights />
+      <div className="mb-3 flex items-center justify-between gap-2 text-[13px] md:hidden">
+        <b>{b.step}/8 · {TA(st[0])}</b>
+        <button type="button" className="nx-pill" onClick={()=>document.getElementById("s-sim")?.scrollIntoView({block:"start"})}>{T("Ir ao app","Go to app","前往应用")} ↓</button>
+      </div>
       <Stepper />
-      <div id="s-sim" className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)]">
+      <div id="s-sim" className="mt-6 scroll-mt-20 grid items-start gap-6 lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)]">
         <Phone top={head}><div className="h-1 bg-sunk"><div className="h-full bg-brand transition-all" style={{ width: (b.ob ? (b.ob.k / 9) * 100 : (b.step / 8) * 100) + "%" }} /></div><div key={b.step + (b.ob ? "ob" + b.ob.k : "")} className="flex flex-1 animate-rise flex-col gap-3 p-4">{<Screen />}</div></Phone>
         <div className="flex flex-col gap-4">
           <Panel>

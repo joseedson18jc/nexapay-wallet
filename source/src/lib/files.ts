@@ -21,7 +21,7 @@ export const canSave = () => !!dl || !inFrame;
 export async function saveFile(filename: string, data: string, mimeType: string) {
   if (dl) { await dl.save({ filename, data, mimeType }); return true; }
   if (inFrame) return false;
-  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([data], { type: mimeType })); a.download = filename; document.body.appendChild(a); a.click(); a.remove(); return true;
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([data], { type: mimeType })); a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 30000); return true;
 }
 /** Download with a toast; falls back to copying when the viewer blocks downloads. */
 export async function deliver(filename: string, data: string, mimeType: string) {
@@ -30,7 +30,14 @@ export async function deliver(filename: string, data: string, mimeType: string) 
     else copyText(data, T("Este visualizador bloqueia downloads: conteúdo copiado.", "This viewer blocks downloads: content copied instead.", "此查看器禁止下载：已改为复制内容。"));
   } catch { toast(T("Download cancelado ou bloqueado.", "Download cancelled or blocked.", "下载已取消或被阻止。"), true); }
 }
-export const csv = (rows: (string | number)[][]) => "﻿" + rows.map((r) => r.map((c) => { const s = String(c ?? ""); return /[",\n;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(",")).join("\n");
+/** Spreadsheet formula injection: a text cell that starts with = + - or @ runs as a formula in Excel.
+ *  Numbers stay numeric so a negative amount still sorts. Text gets a leading apostrophe inside quotes. */
+export const csv = (rows: (string | number)[][]) => "﻿" + rows.map((r) => r.map((c) => {
+  const s = String(c ?? "");
+  const formula = typeof c === "string" && /^\s*[=+\-@]/.test(s);
+  const body = formula ? "'" + s : s;
+  return /[",\n;]/.test(body) || formula ? '"' + body.replace(/"/g, '""') + '"' : body;
+}).join(",")).join("\n");
 
 const CSS = "body{font:14px/1.55 system-ui,-apple-system,'Segoe UI',sans-serif;color:#111;max-width:720px;margin:40px auto;padding:0 22px}h1{font-size:20px;margin:0 0 4px}.n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:7px;background:#111;color:#ffc414;font-weight:800;margin-right:8px;vertical-align:middle}table{border-collapse:collapse;width:100%;margin:12px 0}td,th{border-bottom:1px solid #eee;padding:7px 4px;text-align:left}td.r,th.r{text-align:right}.muted{color:#777;font-size:12px}.tot td{font-weight:700;border-top:2px solid #111}.demo{display:inline-block;border:1px solid #ccc;border-radius:99px;padding:0 8px;font-size:11px;color:#777}";
 export const htmlDoc = (title: string, body: string) => "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>" + esc(title) + "</title><style>" + CSS + "</style></head><body>" + body + "</body></html>";

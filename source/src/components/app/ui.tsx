@@ -3,7 +3,7 @@ import { Listen } from "./Listen";
 import { cn } from "@/lib/utils";
 import type { Tone } from "@/lib/domain";
 import { Check, Lock, Signal, Wifi, BatteryFull } from "lucide-react";
-import { T, loc, when, type L3 } from "@/lib/i18n";
+import { T, loc, safeHref, when, type L3 } from "@/lib/i18n";
 import { OPS, type Note } from "@/lib/data";
 
 type BtnV = "primary" | "outline" | "ghost" | "danger" | "brand" | "quiet";
@@ -15,6 +15,12 @@ const BV: Record<BtnV, string> = {
   brand: "bg-brand text-brand-ink border-brand hover:brightness-95",
   quiet: "bg-sunk text-ink2 border-transparent hover:text-ink",
 };
+/** External link that drops anything other than http(s), so citations stay links and scripts do not. */
+export function SafeLink({ href, className, children }: { href: string; className?: string; children: React.ReactNode }) {
+  const u = safeHref(href);
+  if (!u) return <span className={className}>{children}</span>;
+  return <a href={u} target="_blank" rel="noopener noreferrer" className={className}>{children}</a>;
+}
 export function Btn({ v = "outline", sm, className, children, ...p }: React.ButtonHTMLAttributes<HTMLButtonElement> & { v?: BtnV; sm?: boolean }) {
   return (
     <button type="button" {...p}

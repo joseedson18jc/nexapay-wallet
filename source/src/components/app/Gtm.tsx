@@ -467,6 +467,11 @@ function FlowRow() {
 // ---------- Economics ----------
 function Econ({ e, setE }: { e: Econ; setE: (p: Partial<Econ>) => void }) {
   const r = econ(e), rv = radarVolume();
+  const variants = [-20,0,20].map(delta=>{
+    const vol = e.vol * (1 + delta/100);
+    return {delta,vol,net:econ({...e,vol}).net};
+  });
+  const cap = Math.max(1,...variants.map(v=>Math.abs(v.net)));
   const parts = r.gross > 0 ? [Math.max(0, r.contrib) / r.gross, r.bank / r.gross, Math.min(r.nx, r.payout) / r.gross] : [0, 0, 0];
   return (
     <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]" data-testid="gtm-econ">
@@ -499,6 +504,14 @@ function Econ({ e, setE }: { e: Econ; setE: (p: Partial<Econ>) => void }) {
             <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: "#1b3fd6" }} />{T("Banco", "Bank", "银行")} {pct(parts[1] * 100, 0)}</span>
             <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-hot-fill" />{T("Custo na China", "China payout", "中国端成本")} {pct(parts[2] * 100, 0)}</span>
           </div>
+          {r.contrib < 0 && <p className="mt-2 text-[13px] text-hot">{T("Custo de repasse acima da parcela da NexaPay","Payout cost above NexaPay’s share","付款成本超出 NexaPay 分成")} · {brl(-r.contrib)}{yr()}</p>}
+          <h3 className="mt-5 text-[14px] font-semibold">{T("Resultado anual por volume mensal","Annual result by monthly volume","不同月交易量下的年度结果")}</h3>
+          <p className="mb-3 text-[12px] text-ink2">{T("Variação de volume com as demais premissas fixas.","Volume sensitivity with other assumptions held constant.","仅改变交易量，其他假设保持不变。")}</p>
+          {variants.map(({delta,vol,net})=><div key={delta} className="my-3 text-[12px]">
+            <div className="flex flex-wrap justify-between gap-1"><span>{delta>0?"+":""}{delta}% · {usdM(vol)}</span><b>{brl(net)}</b></div>
+            <div className="relative mt-1 h-2 rounded bg-sunk"><span className="absolute inset-y-0 left-1/2 border-l border-ink3"/>
+              <span className="absolute h-full rounded" style={{background:net<0?"var(--hot-fill)":"var(--ok-fill)",left:50+Math.min(0,net)/cap*50+"%",width:Math.abs(net)/cap*50+"%"}}/></div>
+          </div>)}
           <Formula label={T("Como calculamos", "How we calculate", "计算方法")} code={[
             T("spread por ano = volume × 12 × spread × USD/BRL (", "spread a year = volume × 12 × spread × USD/BRL (", "年点差 = 月量 × 12 × 点差 × 美元/雷亚尔（") + num(usdBrl(), 2) + T(")", ")", "）"),
             T("NexaPay = spread por ano × fatia − pagamentos × custo na China × USD/BRL", "NexaPay = spread a year × share − payments × China payout cost × USD/BRL", "NexaPay = 年点差 × 分成 − 笔数 × 中国端成本 × 美元/雷亚尔"),
