@@ -1,8 +1,9 @@
 import { useSyncExternalStore } from "react";
 import { H, T, TA, store, setLangRaw, ymd, type L3, type Lang } from "./i18n";
 import { MODS, OPS, PERMS, ROLES, rebase, seed, type AuditCat, type OpId, type Perm, type State } from "./data";
+import { FXI_MODS, UW_MODS } from "./menus";
 
-export type Page = "overview" | "case" | "buyer" | "console" | "risk" | "radar" | "phases" | "gtm";
+export type Page = "overview" | "fxintel" | "usdt" | "case" | "buyer" | "console" | "risk" | "radar" | "phases" | "gtm";
 export type Dlg = null | "assistant" | "brief" | "data" | "more" | "search" | "ai";
 export interface UIState {
   page: Page; mod: string; sel: Record<string, string | null>; tab: Record<string, string>; payF: string; audF: string; q: string;
@@ -101,10 +102,22 @@ export function nextId(k: string) {
 export function setOperator(op: OpId) { app.S.op = op; app.S.staff[op].last = Date.now(); commit(); const o = me(); toast(T("Agora operando como ", "Now operating as ", "当前操作身份：") + o.n + " · " + TA(ROLES[o.role])); }
 
 // ========== NAVIGATION (hash routing: #overview, #case, #pay, #console-kyb … #radar, #phases, #gtm) ==========
-const PAGE_HASH: Record<Page, string> = { overview: "overview", case: "case", buyer: "pay", console: "console", risk: "risk", radar: "radar", phases: "phases", gtm: "gtm" };
-export function hashFor(page: Page, mod?: string) { return page === "console" ? "console-" + (mod || app.UI.mod) : PAGE_HASH[page]; }
-export function parseHash(h: string): { page: Page; mod?: string } | null {
+const PAGE_HASH: Record<Page, string> = { overview: "overview", fxintel: "fx-intel", usdt: "usdt", case: "case", buyer: "pay", console: "console", risk: "risk", radar: "radar", phases: "phases", gtm: "gtm" };
+/** Pages with their own sub-menu; the open sub-page lives in app.UI.tab[page] and in the hash (#fx-intel-providers). */
+export const SUBNAV: Partial<Record<Page, readonly [string, L3][]>> = { fxintel: FXI_MODS, usdt: UW_MODS };
+export const subOf = (page: Page) => app.UI.tab[page] || SUBNAV[page]?.[0][0] || "";
+export function hashFor(page: Page, mod?: string) {
+  if (page === "console") return "console-" + (mod || app.UI.mod);
+  if (SUBNAV[page]) { const t = mod || app.UI.tab[page]; return PAGE_HASH[page] + (t ? "-" + t : ""); }
+  return PAGE_HASH[page];
+}
+export function parseHash(h: string): { page: Page; mod?: string; tab?: string } | null {
   h = h.replace(/^#/, "");
+  for (const pg of Object.keys(SUBNAV) as Page[]) {
+    const base = PAGE_HASH[pg];
+    if (h === base) return { page: pg };
+    if (h.startsWith(base + "-")) { const t = h.slice(base.length + 1); if (SUBNAV[pg]!.some(([k]) => k === t)) return { page: pg, tab: t }; }
+  }
   if (!h || h === "overview") return { page: "overview" };
   if (h === "pay") return { page: "buyer" };
   if (h === "phases") return { page: "phases" };
@@ -118,7 +131,7 @@ export function parseHash(h: string): { page: Page; mod?: string } | null {
   return null;
 }
 function writeHash(page: Page, mod?: string) {
-  const h = "#" + hashFor(page, mod);
+  const h = "#" + hashFor(page, page === "console" ? mod : undefined);
   try { if (location.hash !== h) history.pushState(null, "", h); } catch { /* sandboxed */ }
 }
 export interface GoTo { page?: Page; mod?: string; sel?: string; sec?: string; tab?: string }
@@ -150,6 +163,6 @@ export function go(d: GoTo) {
 }
 export function initHash() {
   const r = parseHash(location.hash);
-  if (r) { app.UI.page = r.page; if (r.mod) app.UI.mod = r.mod; }
-  addEventListener("hashchange", () => { const x = parseHash(location.hash); navigation++; if (x) setUI({ page: x.page, dlg:null, ...(x.mod ? { mod: x.mod } : {}) }); });
+  if (r) { app.UI.page = r.page; if (r.mod) app.UI.mod = r.mod; if (r.tab) app.UI.tab = { ...app.UI.tab, [r.page]: r.tab }; }
+  addEventListener("hashchange", () => { const x = parseHash(location.hash); navigation++; if (x) setUI({ page: x.page, dlg:null, ...(x.mod ? { mod: x.mod } : {}), ...(x.tab ? { tab: { ...app.UI.tab, [x.page]: x.tab } } : {}) }); });
 }

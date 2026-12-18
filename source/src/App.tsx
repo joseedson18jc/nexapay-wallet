@@ -5,7 +5,7 @@ import { NAV, TOOLS, openTool, LangSwitch } from "@/components/app/nav";
 import { cn } from "@/lib/utils";
 import { T, TA, getLang, when } from "@/lib/i18n";
 import { MODS, OPS, ROLES, type OpId } from "@/lib/data";
-import { app, go, hashFor, setOperator, setUI, useApp } from "@/lib/store";
+import { SUBNAV, app, go, hashFor, setOperator, setUI, subOf, useApp } from "@/lib/store";
 import { copyText } from "@/lib/files";
 import { actions, alertsOpen, apprGo, canApprove, goMod, modCounts, opName, pendingAppr } from "@/lib/domain";
 import { TooltipLayer } from "@/components/app/charts";
@@ -20,6 +20,8 @@ const Phases = React.lazy(() => import("@/components/app/Phases"));
 const RiskPage = React.lazy(() => import("@/components/app/RiskPage"));
 const Radar = React.lazy(() => import("@/components/app/Radar"));
 const Gtm = React.lazy(() => import("@/components/app/Gtm"));
+const FxIntel = React.lazy(() => import("@/components/app/FxIntel"));
+const UsdtWallet = React.lazy(() => import("@/components/app/UsdtWallet"));
 import { initAutopilot } from "@/lib/autopilot";
 import { areaGo } from "@/lib/domain";
 import { AssistantSheet, BriefDialog, DataDialog, SearchDialog } from "@/components/app/Tools";
@@ -66,6 +68,18 @@ function NavBody({ drawer }: { drawer?: boolean }) {
                           className={cn("flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px]", UI.mod === k ? "bg-brand-soft font-medium text-ink" : "text-ink2 hover:text-ink")}>
                           <span className="flex-1 truncate">{TA(l)}</span>
                           {cnt[k] ? <span className="text-[11.5px] font-semibold tabular-nums text-hot">{cnt[k]}</span> : null}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {SUBNAV[n.page] && on && (
+                  <ul className="mb-1 ml-[21px] mt-0.5 border-l border-line pl-2">
+                    {SUBNAV[n.page]!.map(([k, l]) => (
+                      <li key={k}>
+                        <button type="button" onClick={() => { go({ page: n.page, tab: k }); close(); }} aria-current={subOf(n.page) === k ? "location" : undefined}
+                          className={cn("flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px]", subOf(n.page) === k ? "bg-brand-soft font-medium text-ink" : "text-ink2 hover:text-ink")}>
+                          <span className="flex-1 truncate">{TA(l)}</span>
                         </button>
                       </li>
                     ))}
@@ -213,7 +227,7 @@ export default function App() {
       const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((ev.target as HTMLElement).tagName);
       if (typing || ev.ctrlKey || ev.metaKey || ev.altKey || app.UI.dlg || app.UI.deck || app.UI.tour >= 0) return;
       if (ev.key === "/") { ev.preventDefault(); setUI({ dlg: "assistant" }); }
-      else if (/^[1-8]$/.test(ev.key) && NAV[+ev.key - 1]) go({ page: NAV[+ev.key - 1].page });
+      else if (/^[0-9]$/.test(ev.key) && NAV[(+ev.key + 9) % 10]) go({ page: NAV[(+ev.key + 9) % 10].page });
     };
     addEventListener("keydown", onKey);
     return () => removeEventListener("keydown", onKey);
@@ -232,6 +246,8 @@ export default function App() {
         <main id="top" tabIndex={-1} data-page={UI.page} className="mx-auto max-w-[1280px] px-4 pb-16 pt-6 sm:px-6 lg:pt-8">
           {UI.page === "overview" && <Overview />}
           <React.Suspense fallback={<PageLoading />}>
+            {UI.page === "fxintel" && <FxIntel />}
+            {UI.page === "usdt" && <UsdtWallet />}
             {UI.page === "case" && <Case />}
             {UI.page === "buyer" && <Buyer />}
             {UI.page === "console" && <Console />}
