@@ -130,10 +130,14 @@ export function excRefund(id: string) {
 export function excRetry(id: string) {
   const e = excBy(id); if (!e || !need("exc")) return; const p = payBy(e.ref); if (!p) return;
   if (!e.notes.length) { toast(T("Registre na nota o que mudou (por ex. conta corrigida) antes de reenviar.", "Note what changed (e.g. corrected account) before retrying.", "重新付款前请在备注中写明变更（例如账户已更正）。"), true); return; }
-  const c = custBy(p.cust); if (!c || c.bal.USD < p.debit) { toast(T("Saldo em USD insuficiente para reenviar.", "Not enough USD balance to retry.", "USD 余额不足，无法重新付款。"), true); return; }
-  credit(c, "USD", -p.debit); p.status = "processing"; p.stage = 2; p.t[3] = 0; p.t[4] = 0; p.why = undefined;
+  const c = custBy(p.cust);
+  if (!c || c.bal[p.src] < p.debit) {
+    toast(T("Saldo em " + p.src + " insuficiente para reenviar.", "Not enough " + p.src + " balance to retry.", p.src + " 余额不足，无法重新付款。"), true);
+    return;
+  }
+  credit(c, p.src, -p.debit); p.status = "processing"; p.stage = 2; p.t[3] = 0; p.t[4] = 0; p.why = undefined;
   e.status = "handled"; e.by = S().op; e.out = ["Reenviado com dados corrigidos", "Retried with corrected details", "已用更正信息重新付款"];
-  addAct(p.cust, ["Reenvio " + p.id, "Retry " + p.id, "重新付款 " + p.id], "USD", -p.debit, p.id);
+  addAct(p.cust, ["Reenvio " + p.id, "Retry " + p.id, "重新付款 " + p.id], p.src, -p.debit, p.id);
   log("pay", ["Repasse reenviado", "Payout retried", "已重新付款"], p.id, { why: e.notes[e.notes.length - 1].txt }); commit();
 }
 export function excMismatch(id: string, how: "credit" | "return") {

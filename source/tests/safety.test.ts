@@ -9,6 +9,8 @@ import { PAGES } from "../src/lib/agent";
 import { importData } from "../src/lib/actions";
 import { app } from "../src/lib/store";
 import { clean, clientIp, originOk } from "../../api/guard.js";
+import { excRetry } from "../src/lib/actions";
+import { seed } from "../src/lib/data";
 
 const base = { model: "claude-opus-5-5", system: "You are the NexaPay assistant.", messages: [{ role: "user", content: "hello" }] };
 
@@ -17,6 +19,7 @@ test("csv keeps numbers and neutralises formula text", () => {
   assert.match(out, /"'=cmd\|'\/c calc'!A0",-12/);
   assert.match(out, /ok,3/);
   assert.equal(out.split("\n").some((line) => line.split(",").some((cell) => cell.startsWith("="))), false);
+  assert.match(csv([["name"], ["  =cmd"]]), /"'  =cmd"/);
 });
 
 test("links accept http(s) only and mailboxes stay a single address", () => {
@@ -44,6 +47,31 @@ test("a demo import with an unknown operator is refused and does not replace the
   const before = app.S.op + ":" + app.S.payments.length;
   assert.throws(() => importData({ v: 5, sess: { cust: "x" }, payments: [], kyb: [], op: "nope" }));
   assert.equal(app.S.op + ":" + app.S.payments.length, before);
+});
+
+test("retrying a BRL payment debits BRL instead of USD", () => {
+  const before = app.S;
+  app.S = seed();
+  app.S.op = "LN";
+  const c = app.S.custs.find((x) => x.id === "shz")!;
+  c.bal.USD = 0;
+  c.bal.BRL = 1000;
+  app.S.payments.push({
+    id: "PAY-BRL-RETRY", cust: c.id, to: c.name, chan: "pix", ccy: "BRL", amt: 95, src: "BRL",
+    prin: 95, fee: 5, debit: 100, rate: 1, mid: 1, margin: 0, order: "WD",
+    docs: [], status: "failed", stage: 2, t: [Date.now(), Date.now(), Date.now(), 0, 0], at: Date.now(),
+    refs: { quo: "QUO-1", led: "LED-1" }, mine: true,
+  });
+  app.S.exceptions.push({
+    id: "EX-BRL-RETRY", type: "failed", ref: "PAY-BRL-RETRY",
+    why: ["Falha no pix", "Pix failed", "Pix 失败"], amt: 100, ccy: "BRL",
+    status: "open", at: Date.now(), notes: [{ t: Date.now(), op: "LN", txt: "Conta corrigida" }],
+  });
+  excRetry("EX-BRL-RETRY");
+  assert.equal(app.S.payments[app.S.payments.length - 1].status, "processing");
+  assert.equal(c.bal.BRL, 900);
+  assert.equal(c.bal.USD, 0);
+  app.S = before;
 });
 
 test("the proxy keeps the caller IP and drops disallowed requests", () => {
