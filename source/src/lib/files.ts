@@ -34,7 +34,7 @@ export async function deliver(filename: string, data: string, mimeType: string) 
  *  Numbers stay numeric so a negative amount still sorts. Text gets a leading apostrophe inside quotes. */
 export const csv = (rows: (string | number)[][]) => "﻿" + rows.map((r) => r.map((c) => {
   const s = String(c ?? "");
-  const formula = typeof c === "string" && /^[=+\-@\t\r]/.test(s);
+  const formula = typeof c === "string" && /^\s*[=+\-@]/.test(s);
   const body = formula ? "'" + s : s;
   return /[",\n;]/.test(body) || formula ? '"' + body.replace(/"/g, '""') + '"' : body;
 }).join(",")).join("\n");
