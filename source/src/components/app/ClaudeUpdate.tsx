@@ -6,7 +6,7 @@ import { setUI, toast } from "@/lib/store";
 import { aiReady, modelName, useAi } from "@/lib/claude";
 import { copyText } from "@/lib/files";
 import {
-  anyRunning, applyRun, baseChanged, clearTr, discardRun, exportUpdates, hasTr, resetUpdate, runOf, savedOf, startUpdate, stopRun, stopTr, translate, trRunOf, useUpdates,
+  anyRunning, applyRun, baseChanged, clearTr, coveredTr, discardRun, exportUpdates, hasTr, resetUpdate, runOf, savedOf, startUpdate, stopRun, stopTr, translate, trRunOf, useUpdates,
   type Checked, type UpdSpec,
 } from "@/lib/claudeUpdate";
 import { Btn, Msg, SafeLink } from "./ui";
@@ -41,7 +41,7 @@ export function UpdateBar({ spec, tr, className, compact }: { spec: UpdSpec; tr?
           {s && <button type="button" onClick={() => setOpen(!open)} className="ml-2 inline-flex items-center gap-0.5 font-medium text-ink underline-offset-2 hover:underline">{T("ver", "see", "查看")}<ChevronDown className={cn("h-3.5 w-3.5 transition", open && "rotate-180")} /></button>}
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
-          {tr && lang !== "en" && (t ? <Btn sm v="quiet" onClick={() => stopTr(spec.id)}><Loader2 className="h-3.5 w-3.5 animate-spin" />{t.done}/{t.total}</Btn>
+          {tr && lang !== "en" && (t || hasTr(spec.id, tr.data) || !coveredTr(tr.data, tr.skip)) && (t ? <Btn sm v="quiet" onClick={() => stopTr(spec.id)}><Loader2 className="h-3.5 w-3.5 animate-spin" />{t.done}/{t.total}</Btn>
             : hasTr(spec.id, tr.data) ? <Btn sm v="ghost" onClick={() => clearTr(spec.id)} title={T("Voltar ao inglês original", "Back to the English original", "恢复英文原文")}><Languages className="h-3.5 w-3.5" />{T("Original", "Original", "原文")}</Btn>
               : <Btn sm v="outline" onClick={() => (aiReady(ai) ? void translate(spec.id, tr.data, tr.skip) : needAi())}><Languages className="h-3.5 w-3.5" />{T("Traduzir com Claude", "Translate with Claude", "用 Claude 翻译")}</Btn>)}
           {busy ? <Btn sm v="danger" onClick={() => stopRun(spec.id)}><Square className="h-3.5 w-3.5" />{T("Parar", "Stop", "停止")}</Btn>
