@@ -22,6 +22,7 @@ import { initAutopilot } from "@/lib/autopilot";
 import { areaGo } from "@/lib/domain";
 import { AssistantSheet, BriefDialog, DataDialog, SearchDialog } from "@/components/app/Tools";
 import { AiSettingsDialog } from "@/components/app/AiSettings";
+import { NowPlaying } from "./components/app/Listen";
 const Deck = React.lazy(() => import("@/components/app/Deck"));
 const Tour = React.lazy(() => import("@/components/app/Tour"));
 const tutorialSeen = () => { try { return sessionStorage.getItem("nxp-tutorial-done") === "1"; } catch { return true; } };
@@ -178,7 +179,7 @@ function Toast() {
   if (!UI.toast) return null;
   return (
     <div role="status" aria-live="polite" key={UI.toast.k}
-      className={cn("fixed bottom-6 left-1/2 z-[400] flex max-w-[min(540px,calc(100vw-24px))] -translate-x-1/2 animate-rise items-start gap-3 rounded-xl bg-[#111110] px-4 py-3 text-[13.5px] font-medium text-white shadow-pop", UI.toast.bad && "ring-2 ring-hot-fill")}>
+      className={cn("nx-toast fixed bottom-6 left-1/2 z-[400] flex max-w-[min(540px,calc(100vw-24px))] -translate-x-1/2 animate-rise items-start gap-3 rounded-xl bg-[#111110] px-4 py-3 text-[13.5px] font-medium text-white shadow-pop", UI.toast.bad && "ring-2 ring-hot-fill")}>
       <span className="flex-1">{UI.toast.msg}</span>
       <button type="button" aria-label={T("Fechar", "Close", "关闭")} onClick={() => setUI({ toast: null })} className="-mr-1 opacity-70 hover:opacity-100"><X className="h-4 w-4" /></button>
     </div>
@@ -235,6 +236,7 @@ export default function App() {
         {UI.deck && <Deck />}
         {UI.tour >= 0 && <Tour />}
       </React.Suspense>
+      <NowPlaying />
       <Toast />
       <TooltipLayer />
     </div>

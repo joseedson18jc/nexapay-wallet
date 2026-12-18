@@ -9,7 +9,7 @@ Brazil ⇄ China B2B payments demo: buyer app, 11-module operations console, ris
 | Path | What it is |
 |---|---|
 | `index.html` and `*.js` | The app: the overview is in `index.html`; the other pages and the AI library are the `*.js` files next to it, loaded on first visit. Publish them together |
-| `audio/` | Recorded voice-overs (xAI voice) for the Listen buttons and the tutorial, in pt / en / zh |
+| `audio/` | Recorded voice-overs (xAI Text to Speech, voice "lumen") for the Listen buttons and the tutorial, in pt / en / zh; subtitles come from the same texts |
 | `api/claude.js` | Server function that lets visitors use Claude without exposing your API key |
 | `source/` | React + TypeScript source (Tailwind, shadcn/ui). `pnpm install && NEXAPAY_AI_ENDPOINT=/api/claude ./build.sh` rebuilds `out/` (copy `out/NexaPay_Wallet_BR.html` as `index.html`, plus every `out/*.js`) |
 
@@ -93,5 +93,6 @@ The last menu item (`#gtm`, shortcut 8) is NexaPay's plan to grow in the Brazili
 
 ## Notes
 - The tutorial opens on every new visit; visitors can skip it.
-- Every Listen button and tutorial step has its own recording in `audio/<key>.<lang>.mp3` (pt, en, zh), with the exact text of the on-screen explanation. If a file is ever missing, that button falls back to the device's voice.
+- Every page, section, console module and tutorial step has a **Listen** button (72 narrations, 216 recordings in `audio/<key>.<lang>.mp3`, xAI Text to Speech, voice "lumen", pt / en / zh). Each recording has the exact text of the on-screen explanation; `source/src/lib/audioIndex.ts` lists them with their length (regenerate with `python3 source/scripts/audio_index.py` after recording). If a file is ever missing, that button falls back to the Claude voice on claude.ai, else the device's voice.
+- While a narration plays, a player bar at the bottom of the screen shows the section, progress (tap to jump where the host allows it), time, speed (1×, 1.25×, 1.5×, 0.75×) and **subtitles**: the narration text line by line, in time with the voice, in three sizes. Subtitles are on by default; the choice, size and speed are remembered in the browser.
 - The GitHub Pages copy has no server function, so its AI parts work only with a visitor's own key (AI settings).

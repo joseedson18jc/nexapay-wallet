@@ -108,7 +108,7 @@ export default function Gtm() {
       </nav>
 
       {/* ---------- Thesis ---------- */}
-      <Head id="g-thesis" sec="thesis" icon={Target} title={T("Tese e insights", "Thesis and insights", "核心论点与洞察")} note={T("Por que agora, e por onde entrar.", "Why now, and where to enter.", "为何是现在，从何切入。")} />
+      <Head id="g-thesis" sec="thesis" listen="g-thesis" icon={Target} title={T("Tese e insights", "Thesis and insights", "核心论点与洞察")} note={T("Por que agora, e por onde entrar.", "Why now, and where to enter.", "为何是现在，从何切入。")} />
       <div className="rounded-[14px] border border-brand bg-brand-soft p-4 text-[15px] font-semibold leading-snug sm:p-5" data-testid="gtm-reco"><Rocket className="mb-1 mr-1.5 inline h-4 w-4" />{TA(RECO)}</div>
       <div className="mt-3 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
         {INSIGHTS.map((x, i) => (
@@ -121,7 +121,7 @@ export default function Gtm() {
       </div>
 
       {/* ---------- Market (live from the radar) ---------- */}
-      <Head id="g-market" sec="market" icon={Users} title={T("Mercado e ICP, ao vivo do radar", "Market and ICP, live from the radar", "市场与 ICP（雷达实时数据）")} note={T("Os números mudam quando você mexe nas premissas do radar.", "The numbers move when you change the radar's assumptions.", "调整雷达假设后数字会随之变化。")} />
+      <Head id="g-market" sec="market" listen="g-market" icon={Users} title={T("Mercado e ICP, ao vivo do radar", "Market and ICP, live from the radar", "市场与 ICP（雷达实时数据）")} note={T("Os números mudam quando você mexe nas premissas do radar.", "The numbers move when you change the radar's assumptions.", "调整雷达假设后数字会随之变化。")} />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-5" data-testid="gtm-stats">
         <Box l={T("Importações da China, 2025", "Imports from China, 2025", "2025 年自华进口")} v={"US$ " + num(CHINA_IMPORTS_BN, 1) + T(" bi", "bn", "0 亿")} sub={<S src={{ s: CHINA_IMPORTS_SRC.t, u: CHINA_IMPORTS_SRC.url }} />} />
         <Box l={T("Empresas que importam da China", "Companies importing from China", "自华进口企业")} v="40.059" sub={<S src={{ s: "MDIC, 2024", u: SRC.mdic }} />} />
@@ -151,7 +151,7 @@ export default function Gtm() {
       </div>
 
       {/* ---------- Regulation ---------- */}
-      <Head id="g-reg" sec="reg" icon={Scale} title={T("Regulação: a nova regra do eFX", "Regulation: the new eFX rule", "监管：eFX 新规")} note={T("Resolução BCB nº 561, de 30/04/2026, que altera a Res. BCB 277/2022.", "Resolution BCB no. 561 of 30/04/2026, amending Res. BCB 277/2022.", "巴西央行 2026 年 4 月 30 日第 561 号决议，修订第 277/2022 号决议。")} />
+      <Head id="g-reg" sec="reg" listen="g-reg" icon={Scale} title={T("Regulação: a nova regra do eFX", "Regulation: the new eFX rule", "监管：eFX 新规")} note={T("Resolução BCB nº 561, de 30/04/2026, que altera a Res. BCB 277/2022.", "Resolution BCB no. 561 of 30/04/2026, amending Res. BCB 277/2022.", "巴西央行 2026 年 4 月 30 日第 561 号决议，修订第 277/2022 号决议。")} />
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {REG.map((r, i) => <Panel key={i}><div className="text-[12.5px] font-semibold uppercase tracking-wide text-ink3">{TA(r.t)}</div><p className="mt-1 text-[13.5px] leading-relaxed">{TA(r.d)}</p></Panel>)}
       </div>
@@ -313,7 +313,7 @@ export default function Gtm() {
       </div>
 
       {/* ---------- Partnership models ---------- */}
-      <Head id="g-models" sec="models" icon={Handshake} title={T("Como ampliar a parceria", "Extending the partnership", "深化合作的方式")} note={TA(MODEL_NOTE)} />
+      <Head id="g-models" sec="models" listen="g-models" icon={Handshake} title={T("Como ampliar a parceria", "Extending the partnership", "深化合作的方式")} note={TA(MODEL_NOTE)} />
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
         {MODELS.map((m) => (
           <Panel key={m.k} className={cn("flex flex-col", e.nx === m.split && "ring-2 ring-brand")}>
@@ -332,11 +332,11 @@ export default function Gtm() {
       <Msg tone="ok" className="mt-3">{TA(MODEL_RECO)}</Msg>
 
       {/* ---------- Economics ---------- */}
-      <Head id="g-econ" sec="econ" icon={Calculator} title={T("Calculadora da parceria", "Partnership calculator", "合作测算器")} note={T("Quanto a parceria rende por ano para a NexaPay e para o banco. Todas as entradas são hipóteses.", "What the partnership earns a year for NexaPay and for the bank. All inputs are assumptions.", "测算合作每年为 NexaPay 和银行带来的收入。所有输入均为假设。")} />
+      <Head id="g-econ" sec="econ" listen="g-econ" icon={Calculator} title={T("Calculadora da parceria", "Partnership calculator", "合作测算器")} note={T("Quanto a parceria rende por ano para a NexaPay e para o banco. Todas as entradas são hipóteses.", "What the partnership earns a year for NexaPay and for the bank. All inputs are assumptions.", "测算合作每年为 NexaPay 和银行带来的收入。所有输入均为假设。")} />
       <Econ e={e} setE={setE} />
 
       {/* ---------- Plan ---------- */}
-      <Head id="g-plan" sec="plan" icon={Rocket} title={T("Plano por fases", "Phased plan", "分阶段计划")} note={TA(PLAN_NOTE)} />
+      <Head id="g-plan" sec="plan" listen="g-plan" icon={Rocket} title={T("Plano por fases", "Phased plan", "分阶段计划")} note={TA(PLAN_NOTE)} />
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
         {PLAN.map((p, i) => (
           <Panel key={p.k} className={cn(i === 0 && "border-ink")}>
@@ -348,27 +348,27 @@ export default function Gtm() {
       </div>
 
       {/* ---------- Channels ---------- */}
-      <Head id="g-channels" sec="channels" icon={Megaphone} title={T("Canais de aquisição", "Acquisition channels", "获客渠道")} note={T("Onde estão os importadores e quem já fala com eles.", "Where the importers are and who already talks to them.", "进口商在哪里，谁已经在和他们打交道。")} />
+      <Head id="g-channels" sec="channels" listen="g-channels" icon={Megaphone} title={T("Canais de aquisição", "Acquisition channels", "获客渠道")} note={T("Onde estão os importadores e quem já fala com eles.", "Where the importers are and who already talks to them.", "进口商在哪里，谁已经在和他们打交道。")} />
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {CHANNELS.map((c, i) => <Panel key={i}><h3 className="text-[14px] font-bold leading-snug">{TA(c.t)}</h3><p className="mt-1 text-[13px] leading-snug text-ink2">{TA(c.d)}</p><Chip tone="mute" className="mt-2">{TA(c.how)}</Chip></Panel>)}
       </div>
 
       {/* ---------- Competition ---------- */}
-      <Head id="g-comp" sec="comp" icon={Swords} title={T("Concorrência", "Competition", "竞争")} note={T("Quem já atende o importador e como ganhamos.", "Who already serves the importer and how we win.", "谁已在服务进口商，我们如何胜出。")} />
+      <Head id="g-comp" sec="comp" listen="g-comp" icon={Swords} title={T("Concorrência", "Competition", "竞争")} note={T("Quem já atende o importador e como ganhamos.", "Who already serves the importer and how we win.", "谁已在服务进口商，我们如何胜出。")} />
       <Table>
         <thead><tr><th>{T("Quem", "Who", "对象")}</th><th>{T("O que é", "What it is", "定位")}</th><th>{T("Hoje", "Today", "现状")}</th><th>{T("Como ganhamos", "How we win", "我们的打法")}</th><th>{T("Fonte", "Source", "来源")}</th></tr></thead>
         <tbody>{COMP.map((c, i) => <tr key={i}><td className="font-semibold">{c.n}</td><td>{TA(c.t)}</td><td>{TA(c.d)}</td><td>{TA(c.us)}</td><td><Srcs list={c.src} /></td></tr>)}</tbody>
       </Table>
 
       {/* ---------- Risks ---------- */}
-      <Head id="g-risks" sec="risks" icon={TriangleAlert} title={T("Riscos e como reduzir", "Risks and how to reduce them", "风险与应对")} note={T("Probabilidade e impacto são julgamento nosso.", "Likelihood and impact are our judgement.", "可能性与影响为我方判断。")} />
+      <Head id="g-risks" sec="risks" listen="g-risks" icon={TriangleAlert} title={T("Riscos e como reduzir", "Risks and how to reduce them", "风险与应对")} note={T("Probabilidade e impacto são julgamento nosso.", "Likelihood and impact are our judgement.", "可能性与影响为我方判断。")} />
       <Table>
         <thead><tr><th>{T("Risco", "Risk", "风险")}</th><th>{T("Probab.", "Likelihood", "可能性")}</th><th>{T("Impacto", "Impact", "影响")}</th><th>{T("Como reduzir", "How to reduce it", "应对措施")}</th></tr></thead>
         <tbody>{RISKS.slice().sort((a, b) => b.p * b.i - a.p * a.i).map((r, i) => { const sc = r.p * r.i, tone = sc >= 6 ? "bad" : sc >= 3 ? "warn" : "ok"; return <tr key={i}><td className="font-medium">{TA(r.t)}</td><td><Chip tone={r.p === 3 ? "bad" : r.p === 2 ? "warn" : "mute"}>{TA(LVL[r.p])}</Chip></td><td><Chip tone={tone}>{TA(LVL[r.i])}</Chip></td><td className="text-ink2">{TA(r.m)}</td></tr>; })}</tbody>
       </Table>
 
       {/* ---------- KPIs ---------- */}
-      <Head id="g-kpis" sec="kpis" icon={Target} title={T("Metas e KPIs", "Targets and KPIs", "目标与 KPI")} note={T("Propostas para os gestores ajustarem no quadro.", "Proposals for managers to adjust on the board.", "供管理层在看板上调整的建议值。")} />
+      <Head id="g-kpis" sec="kpis" listen="g-kpis" icon={Target} title={T("Metas e KPIs", "Targets and KPIs", "目标与 KPI")} note={T("Propostas para os gestores ajustarem no quadro.", "Proposals for managers to adjust on the board.", "供管理层在看板上调整的建议值。")} />
       <Table>
         <thead><tr><th>{T("Indicador", "Metric", "指标")}</th><th>{T("Em 90 dias", "In 90 days", "90 天")}</th><th>{T("Em 12 meses", "In 12 months", "12 个月")}</th></tr></thead>
         <tbody>{KPIS.map((k, i) => <tr key={i}><td className="font-medium">{TA(k.k)}</td><td>{TA(k.q)}</td><td>{TA(k.y)}</td></tr>)}</tbody>

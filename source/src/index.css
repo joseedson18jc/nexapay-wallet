@@ -121,3 +121,7 @@
 @keyframes marquee { to { transform: translateX(calc(-50% - 4px)) } }
 .rd-marquee { animation: marquee 80s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .rd-sweep, .rd-ping, .rd-marquee { animation: none } .rd-sweep { opacity: 0 } }
+
+/* Narration player bar: keep the end of the page and toasts clear of it. */
+body[data-np] main { padding-bottom: 190px; }
+body[data-np] .nx-toast { bottom: 150px; }
