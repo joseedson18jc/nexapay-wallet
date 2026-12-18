@@ -1,6 +1,6 @@
 # NexaPay Trading Wallet
 
-Brazil ⇄ China B2B payments demo: buyer app, 11-module operations console, risk analytics with an AI forecast, a client radar, escrow and trade-finance preview, and a GTM Strategy page for growing in Brazil with Banco BS2, NexaPay's strategic investor and infrastructure partner. Opens in the visitor's browser language (Portuguese, English or Chinese; Portuguese otherwise; `?lang=pt|en|zh` forces one) with a short tutorial; light theme by default.
+Brazil ⇄ China B2B payments demo: an FX Intel report for the CEO, a USDT Wallet built on the new Pix → USDT flow, buyer app, 11-module operations console, risk analytics with an AI forecast, a client radar, escrow and trade-finance preview, and a GTM Strategy page for growing in Brazil with Banco BS2, NexaPay's strategic investor and infrastructure partner. Opens in the visitor's browser language (Portuguese, English or Chinese; Portuguese otherwise; `?lang=pt|en|zh` forces one) with a short tutorial; light theme by default.
 
 **All companies, amounts, rates and events in the wallet are demo data. No transaction is real.** The client radar and the GTM Strategy page are the exception: they use real companies and public facts, each with its source (see below).
 
@@ -13,6 +13,15 @@ Brazil ⇄ China B2B payments demo: buyer app, 11-module operations console, ris
 | `audio/` | Recorded voice-overs (xAI voice) for the Listen buttons and the tutorial, in pt / en / zh |
 | `api/claude.js` | Server function that lets visitors use Claude without exposing your API key |
 | `source/` | React + TypeScript source (Tailwind, shadcn/ui). `pnpm install && NEXAPAY_AI_ENDPOINT=/api/claude ./build.sh` rebuilds `out/` (copy `out/NexaPay_Wallet_BR.html` as `index.html`, plus every `out/*.js`) |
+
+## FX Intel and USDT Wallet
+
+Two menus sit right under Overview, each with its own sub-menu (in the sidebar and as pills at the top of the page; every sub-page has a link such as `#fx-intel-providers` or `#usdt-funds`).
+
+- **FX Intel**: the report for CEO Ms. Wei Duan on finding a reliable FX API provider with all major LatAm currencies (researched 17 Dec 2026). Sub-menus: summary and ranking (adjustable weights), charts, country risk, providers and people (profiles of each decision maker), compare criteria, flow and partners, 2026 Central Bank rules, questions to send, backup benches, live intel (Claude with web search), Wei's feedback (typed or dictated in Chinese, English or Portuguese, kept in the browser, sent by email or copy), codes and symbols, sources and method. José Edson's internal connections and his licence-risk call on Banco Genial are marked as such. Data: `source/src/lib/fxdata.ts`.
+- **USDT Wallet**: the new model (BRL account at GOWD → BRL to USDT → one USDT balance per merchant at NexaPay Fintech LLC → payout through OwlTing or the China rail) with overview, the 8-step merchant simulator, the nine console modules and phases 2 and 3. Operating data is demo data in the browser; switch operator at the top to test roles and the two-person rule. Model: `source/src/lib/usdt.ts`.
+
+**Update with Claude.** Every data section has an *Update with Opus 5.5* button (the model set in AI settings). Claude searches the web for what changed, then proposes edits as JSON patches. Each patch is checked before anyone sees it (the path exists, the type and shape match, ids are untouched, values are in range, there is an http(s) source) and only the ones you tick are applied. Applied updates stay in that browser, show who made them and when, can be reset, and can be copied as JSON to publish for everyone (paste into `fxdata.ts` / `usdt.ts`). Rates applied to the USDT Wallet move every quote on the page. In Portuguese and Chinese, *Translate with Claude* translates a section's English prose and caches it. *Update every section* runs them one after another. No API key is stored in the code: on GitHub Pages each visitor adds their own key in AI settings; on Vercel the page uses `/api/claude`.
 
 ## Working with the dashboards
 
