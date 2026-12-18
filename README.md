@@ -10,6 +10,7 @@ Brazil ⇄ China B2B payments demo: an FX Intel report for the CEO, a USDT Walle
 |---|---|
 | `index.html` and `*.js` | The app: the overview is in `index.html`; the other pages and the AI library are the `*.js` files next to it, loaded on first visit. Publish them together |
 | `jose-90-days.html` | José's first 90 days tracker (route, goals, director targets), shown by the "José's first 90 days" page (`#90-days`). Progress there is kept in the visitor's browser; the shared live board runs on claude.ai. Copy it from the claude.ai artifact when it changes |
+| `nexmagazine/` | NexMagazine News, NexaPay's company magazine (index.html and its photos), shown by the "NexMagazine News" page (`#nexmagazine`). It is a read-only copy; the live edition with editing and reactions runs on claude.ai. Copy it from the claude.ai artifact when it changes |
 | `audio/` | Recorded voice-overs (xAI voice) for the Listen buttons and the tutorial, in pt / en / zh |
 | `api/claude.js` | Server function that lets visitors use Claude without exposing your API key |
 | `source/` | React + TypeScript source (Tailwind, shadcn/ui). `pnpm install && NEXAPAY_AI_ENDPOINT=/api/claude ./build.sh` rebuilds `out/` (copy `out/NexaPay_Wallet_BR.html` as `index.html`, plus every `out/*.js`) |

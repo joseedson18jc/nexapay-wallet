@@ -1,5 +1,5 @@
 import React from "react";
-import { LayoutGrid, Smartphone, SlidersHorizontal, ShieldCheck, MessageSquare, FileText, Presentation, Database, CircleHelp, BookOpen, Activity, KeyRound, Radar, Target, Globe2, Wallet, Flag } from "lucide-react";
+import { LayoutGrid, Smartphone, SlidersHorizontal, ShieldCheck, MessageSquare, FileText, Presentation, Database, CircleHelp, BookOpen, Activity, KeyRound, Radar, Target, Globe2, Wallet, Flag, Newspaper } from "lucide-react";
 import { setLang, setUI, type Page } from "@/lib/store";
 import { getLang, type Lang } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -16,6 +16,7 @@ export const NAV: { page: Page; icon: React.ComponentType<{ className?: string }
   { page: "phases", icon: ShieldCheck, l: ["Fases 2 e 3", "Phases 2 and 3", "阶段二与三"], sub: ["Escrow e crédito", "Escrow and credit", "托管与融资"] },
   { page: "gtm", icon: Target, l: ["Estratégia GTM", "GTM Strategy", "GTM 策略"], sub: ["Entrada no Brasil e parceria BS2", "Brazil entry and BS2 partnership", "进入巴西与 BS2 合作"] },
   { page: "ninety", icon: Flag, l: ["Os 90 dias do José", "José’s first 90 days", "José 的前 90 天"], sub: ["Rota, metas e diretores", "Route, goals and director targets", "路线、目标与董事目标"] },
+  { page: "magazine", icon: Newspaper, l: ["NexMagazine News", "NexMagazine News", "NexMagazine News"], sub: ["A revista da NexaPay", "NexaPay's company magazine", "NexaPay 公司杂志"] },
 ];
 export const TOOLS = [
   { k: "assistant", icon: MessageSquare, l: ["Assistente", "Assistant", "助手"], kbd: "/" },

@@ -23,6 +23,7 @@ const Gtm = React.lazy(() => import("@/components/app/Gtm"));
 const FxIntel = React.lazy(() => import("@/components/app/FxIntel"));
 const UsdtWallet = React.lazy(() => import("@/components/app/UsdtWallet"));
 const Ninety = React.lazy(() => import("@/components/app/Ninety"));
+const Magazine = React.lazy(() => import("@/components/app/Magazine"));
 import { initAutopilot } from "@/lib/autopilot";
 import { areaGo } from "@/lib/domain";
 import { AssistantSheet, BriefDialog, DataDialog, SearchDialog } from "@/components/app/Tools";
@@ -257,6 +258,7 @@ export default function App() {
             {UI.page === "gtm" && <Gtm />}
             {UI.page === "phases" && <Phases />}
             {UI.page === "ninety" && <Ninety />}
+            {UI.page === "magazine" && <Magazine />}
           </React.Suspense>
           <footer className="mt-14 flex flex-wrap justify-between gap-x-6 gap-y-2 border-t border-line pt-5 text-[12.5px] leading-relaxed text-ink3">
             <span className="max-w-[78ch]"><b className="font-semibold text-ink2">NexaPay Trading Wallet</b> · {T("Baseado no vídeo da proposta (7 min 47 s), apresentado por Pedro Magalhães, e no material de estudo NexaPay. As telas do vídeo estão em chinês; este painel as traz em português, inglês e chinês.", "Based on the proposal video (7 min 47 s), presented by Pedro Magalhães, and the NexaPay study material. The video's screens are in Chinese; this panel brings them in Portuguese, English and Chinese.", "基于提案视频（7 分 47 秒，由 Pedro Magalhães 讲解）及 NexaPay 学习资料。视频界面为中文；本面板提供葡、英、中三语。")}</span>
