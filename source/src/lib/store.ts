@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 import { H, T, TA, store, setLangRaw, ymd, type L3, type Lang } from "./i18n";
 import { MODS, OPS, PERMS, ROLES, rebase, seed, type AuditCat, type OpId, type Perm, type State } from "./data";
 
-export type Page = "overview" | "case" | "buyer" | "console" | "risk" | "radar" | "phases" | "gtm" | "ninety";
+export type Page = "overview" | "case" | "buyer" | "console" | "risk" | "radar" | "phases" | "gtm" | "ninety" | "magazine";
 export type Dlg = null | "assistant" | "brief" | "data" | "more" | "search" | "ai";
 export interface UIState {
   page: Page; mod: string; sel: Record<string, string | null>; tab: Record<string, string>; payF: string; audF: string; q: string;
@@ -100,8 +100,8 @@ export function nextId(k: string) {
 }
 export function setOperator(op: OpId) { app.S.op = op; app.S.staff[op].last = Date.now(); commit(); const o = me(); toast(T("Agora operando como ", "Now operating as ", "当前操作身份：") + o.n + " · " + TA(ROLES[o.role])); }
 
-// ========== NAVIGATION (hash routing: #overview, #case, #pay, #console-kyb … #radar, #phases, #gtm, #90-days) ==========
-const PAGE_HASH: Record<Page, string> = { overview: "overview", case: "case", buyer: "pay", console: "console", risk: "risk", radar: "radar", phases: "phases", gtm: "gtm", ninety: "90-days" };
+// ========== NAVIGATION (hash routing: #overview, #case, #pay, #console-kyb … #radar, #phases, #gtm, #90-days, #nexmagazine) ==========
+const PAGE_HASH: Record<Page, string> = { overview: "overview", case: "case", buyer: "pay", console: "console", risk: "risk", radar: "radar", phases: "phases", gtm: "gtm", ninety: "90-days", magazine: "nexmagazine" };
 export function hashFor(page: Page, mod?: string) { return page === "console" ? "console-" + (mod || app.UI.mod) : PAGE_HASH[page]; }
 export function parseHash(h: string): { page: Page; mod?: string } | null {
   h = h.replace(/^#/, "");
@@ -113,6 +113,7 @@ export function parseHash(h: string): { page: Page; mod?: string } | null {
   if (h === "radar") return { page: "radar" };
   if (h === "gtm") return { page: "gtm" };
   if (h === "90-days") return { page: "ninety" };
+  if (h === "nexmagazine") return { page: "magazine" };
   if (h === "console") return { page: "console" };
   const m = /^console-([a-z]+)$/.exec(h);
   if (m && (m[1] === "all" || MODS.some(([id])=>id===m[1]))) return { page: "console", mod: m[1] };

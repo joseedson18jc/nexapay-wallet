@@ -240,6 +240,7 @@ export function search(q: string): Hit[] {
   page("efx 561 regulacao regulation resolucao 监管", ["Regra do eFX", "eFX rule", "eFX 新规"], ["Resolução BCB 561", "Resolution BCB 561", "巴西央行第 561 号决议"], { page: "gtm", sec: "g-reg" });
   page("calculadora calculator economia economics 测算", ["Calculadora da parceria", "Partnership calculator", "合作测算器"], ["Premissas em reais por ano", "Yearly assumptions in BRL", "按年的雷亚尔假设"], { page: "gtm", sec: "g-econ" });
   page("gtm estrategia strategy 策略", ["Estratégia GTM", "GTM Strategy", "GTM 策略"], ["Entrada no Brasil com o BS2", "Brazil entry with BS2", "与 BS2 进入巴西"], { page: "gtm", sec: "g-thesis" });
+  page("nexmagazine revista magazine news noticias time team equipe 杂志 新闻", ["NexMagazine News", "NexMagazine News", "NexMagazine News"], ["A revista da NexaPay", "NexaPay's company magazine", "NexaPay 公司杂志"], { page: "magazine" });
   st.custs.forEach((c) => { if (m(c.name, c.cnpj, c.id)) out.push({ k: T("Cliente", "Customer", "客户"), t: c.name, d: c.cnpj + " · " + tierName(c.tier), go: goMod("limits", c.id) }); });
   st.sups.forEach((x) => { if (m(x.id, x.en, x.zh)) out.push({ k: "Seller ID", t: x.id + " · " + supName(x), d: x.zh && getLang() !== "zh" ? x.zh : x.en, go: goMod("sup", x.id) }); });
   st.kyb.forEach((k) => { if (m(k.id, k.co, k.zh, k.reg)) out.push({ k: "KYB", t: k.id, d: k.co + " · " + kstTxt(k.status), go: goMod("kyb", k.id) }); });
