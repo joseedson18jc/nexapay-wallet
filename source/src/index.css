@@ -186,3 +186,7 @@ main h2:focus,main summary:focus {outline-offset:5px}
 }
 @media(max-width:385px){header.sticky strong{display:none}.nx-icon{min-width:32px;padding:0 6px}.nx-kpi .fig{font-size:18px}}
 @media print{aside,header.sticky,.nx-skip,.nx-icon{display:none!important}#root>div>div:has(>main){padding:0}main{max-width:none}}
+
+@keyframes nxppop { 0% { transform: scale(.6); opacity: 0 } 70% { transform: scale(1.08); opacity: 1 } 100% { transform: scale(1) } }
+.nxp-pop { animation: nxppop .6s cubic-bezier(.2,.7,.2,1) both; }
+@media (prefers-reduced-motion: reduce) { .nxp-pop { animation: none } }

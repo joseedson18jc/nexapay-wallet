@@ -1,11 +1,60 @@
 import React from "react";
 import { ExternalLink } from "lucide-react";
-import { T, getLang } from "@/lib/i18n";
+import { T, getLang, loc } from "@/lib/i18n";
 import { useApp } from "@/lib/store";
 
 /** José's first 90 days: the tracker page (jose-90-days.html, next to index.html) shown inside the app.
  *  Here progress stays in the visitor's browser; the live board with the directors' shared targets runs on claude.ai. */
 const LIVE = "https://claude.ai/artifact/RCisMw3VtFuFW8i6HGEcNJ";
+
+/** First day at NexaPay: 4 Jan 2027, the same date as START in jose-90-days.html. */
+const START_UTC = Date.UTC(2027, 0, 4);
+
+/** Whole days from today (São Paulo calendar) to the first day, so the count turns over at Brasília midnight. */
+function daysLeft(now = new Date()): number {
+  let y = now.getFullYear(), m = now.getMonth(), d = now.getDate();
+  try {
+    const p = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "numeric", day: "numeric" }).formatToParts(now);
+    const g = (t: string) => Number(p.find((x) => x.type === t)?.value);
+    if (g("year") && g("month") && g("day")) { y = g("year"); m = g("month") - 1; d = g("day"); }
+  } catch { /* no time-zone support: use the device's own date */ }
+  return Math.round((START_UTC - Date.UTC(y, m, d)) / 864e5);
+}
+
+/** "Just N days left until José takes office 🥳": recounted every minute and whenever the tab comes back. Hidden once the first day has passed. */
+function TakesOffice() {
+  const [n, setN] = React.useState(daysLeft);
+  React.useEffect(() => {
+    const tick = () => setN(daysLeft());
+    const id = window.setInterval(tick, 60_000);
+    const vis = () => { if (!document.hidden) tick(); };
+    document.addEventListener("visibilitychange", vis);
+    return () => { window.clearInterval(id); document.removeEventListener("visibilitychange", vis); };
+  }, []);
+  if (n < 0) return null;
+  const msg = n === 0
+    ? T("Hoje o José assume o cargo na NexaPay 🥳", "Today José takes office at NexaPay 🥳", "今天 José 正式在 NexaPay 上任 🥳")
+    : n === 1
+      ? T("Falta só 1 dia para o José assumir o cargo 🥳", "Just 1 day left until José takes office 🥳", "距离 José 上任仅剩 1 天 🥳")
+      : T(`Faltam só ${n} dias para o José assumir o cargo 🥳`, `Just ${n} days left until José takes office 🥳`, `距离 José 上任仅剩 ${n} 天 🥳`);
+  const when = new Date(START_UTC).toLocaleDateString(loc(), { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  return (
+    <div role="status" aria-live="polite" className="mb-5 flex items-center gap-4 rounded-2xl border-2 border-brand bg-brand-soft px-4 py-3.5 sm:px-5">
+      <div className="nxp-pop flex h-16 w-16 flex-none flex-col items-center justify-center rounded-xl bg-brand text-brand-ink sm:h-[72px] sm:w-[72px]">
+        {n === 0
+          ? <span className="text-[32px] leading-none">🥳</span>
+          : <>
+              <span className="font-display text-[30px] font-bold leading-none tabular-nums sm:text-[34px]">{n}</span>
+              <span className="mt-1 text-[11px] font-semibold uppercase tracking-wide">{n === 1 ? T("dia", "day", "天") : T("dias", "days", "天")}</span>
+            </>}
+      </div>
+      <div className="min-w-0">
+        <p className="font-display text-[18px] font-bold leading-snug text-ink sm:text-[21px]">{msg}</p>
+        <p className="mt-0.5 text-[13px] text-ink2">{T("Primeiro dia na NexaPay: ", "First day at NexaPay: ", "NexaPay 入职首日：")}{when} · {T("contagem atualizada todo dia", "count updates every day", "每日自动更新")}</p>
+      </div>
+    </div>
+  );
+}
 
 export default function Ninety() {
   useApp();
@@ -46,6 +95,7 @@ export default function Ninety() {
           {T("Quadro ao vivo (Claude)", "Live board (Claude)", "实时看板（Claude）")}<ExternalLink className="h-4 w-4 text-ink3" />
         </a>
       </div>
+      <TakesOffice />
       <iframe ref={ref} src={src} title={T("Os 90 dias do José", "José’s first 90 days", "José 的前 90 天")} loading="eager"
         className="block w-full overflow-hidden rounded-2xl border border-line bg-panel" style={{ height: h }} />
     </div>
