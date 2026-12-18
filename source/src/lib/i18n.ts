@@ -8,28 +8,20 @@ export const store = {
   set(k: string, v: string) { try { localStorage.setItem(k, v); } catch { /* storage unavailable */ } },
 };
 
-/** A language picked during the visit stays for that tab (sessionStorage).
- *  Otherwise the first supported browser language is used, then Portuguese.
- *  A link can still force one with ?lang=pt|en|zh. */
+/** The platform opens in Simplified Chinese by default, whatever the browser's language.
+ *  A language picked during the visit stays for that tab (sessionStorage), and a link can still force one with ?lang=pt|en|zh. */
 const sess = {
   get(k: string) { try { return sessionStorage.getItem(k); } catch { return null; } },
   set(k: string, v: string) { try { sessionStorage.setItem(k, v); } catch { /* storage unavailable */ } },
 };
 const ok = (q: string | null): q is Lang => q === "pt" || q === "en" || q === "zh";
+export const DEFAULT_LANG: Lang = "zh";
 function initLang(): Lang {
   let u: string | null = null; try { u = new URLSearchParams(location.search).get("lang"); } catch { /* no location */ }
   if (ok(u)) return u;
   const q = sess.get("nxp-lang");
   if (ok(q)) return q;
-  return browserLang() || "pt";
-}
-/** First of the visitor's browser languages that the app supports, if any. */
-function browserLang(): Lang | null {
-  try {
-    const ls = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language];
-    for (const l of ls) { const b = (l || "").toLowerCase().slice(0, 2); if (ok(b)) return b; }
-  } catch { /* no navigator */ }
-  return null;
+  return DEFAULT_LANG;
 }
 
 let LANG: Lang = initLang();

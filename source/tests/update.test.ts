@@ -84,3 +84,9 @@ test("update, translation and intel requests pass the site proxy's checks", asyn
   const tooMany = clean({ model: "claude-opus-5-5", max_tokens: 100, system: "NexaPay", messages: [{ role: "user", content: "x" }], tools: [{ type: "web_search_20260318", name: "web_search", max_uses: 8 }] });
   assert.equal(typeof tooMany, "string", "more than 6 searches is refused, so the page caps it at 6");
 });
+
+test("the platform opens in Chinese by default", async () => {
+  const { DEFAULT_LANG, getLang } = await import("../src/lib/i18n");
+  assert.equal(DEFAULT_LANG, "zh");
+  assert.ok(["zh", "pt", "en"].includes(getLang()));
+});

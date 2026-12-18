@@ -40,7 +40,7 @@ FONT_CSS = 'https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&
 fonts = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
          '<link rel="preload" as="style" href="' + FONT_CSS + '">')
 js = ('{const l=document.createElement("link");l.rel="stylesheet";l.href=' + repr(FONT_CSS).replace("'", '"') + ';document.head.appendChild(l);}\n') + js
-out = ('<!DOCTYPE html>\n<html lang="pt-BR">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+out = ('<!DOCTYPE html>\n<html lang="zh-CN">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
        '<title>NexaPay Trading - Brazil</title>\n' + meta + '\n' + open('theme_head.html', encoding='utf-8').read().rstrip('\n') + '\n' + fonts + '\n' + importmap + '<style>' + css + '</style>\n</head>\n<body>\n'
        '<div id="root"><p style="font:15px system-ui,sans-serif;padding:24px;color:#57564f">NexaPay Trading Wallet…</p></div>\n'
        '<script type="module">' + js + '</script>\n' + open('theme_body.html', encoding='utf-8').read().rstrip('\n') + '\n</body>\n</html>\n')
