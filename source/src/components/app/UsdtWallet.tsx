@@ -48,7 +48,7 @@ const riskL = (r: string) => (r === "high" ? T("alto", "high", "高") : r === "m
 const KST: Record<string, [L3, "" | "ok" | "warn" | "bad" | "info"]> = { pending: [["Na fila", "In queue", "排队中"], ""], second: [["Aguarda 2º revisor", "Awaiting 2nd reviewer", "待第二审核人"], "warn"], info: [["Informação pedida", "Info requested", "已要求补充"], "info"], approved: [["Aprovado", "Approved", "已批准"], "ok"], rejected: [["Rejeitado", "Rejected", "已拒绝"], "bad"] };
 const need = (p: UPerm) => { if (can(p)) return true; toast(T("Seu papel (", "Your role (", "您的角色（") + roleOf(getU().op) + T(") não tem a permissão “", ") lacks the “", "）没有“") + TA(UPERMS[p].l as unknown as L3) + T("”. Troque de operador no topo da página.", "” permission. Switch operator at the top of the page.", "”权限。请在页面顶部切换操作员。"), true); return false; };
 const goTab = (k: string) => go({ page: "usdt", tab: k });
-const ModHead = ({ title, note, spec }: { title: string; note?: React.ReactNode; spec?: UpdSpec }) => (<><SecHead className="mt-0" title={title} note={note} />{spec && <UpdateBar spec={spec} className="mb-5" />}</>);
+const ModHead = ({ title, note, spec }: { title: string; note?: React.ReactNode; spec?: UpdSpec }) => (<><SecHead className="mt-0" title={title} note={note} listen={"uw-" + subOf("usdt")} />{spec && <UpdateBar spec={spec} className="mb-5" />}</>);
 
 export default function UsdtWallet() {
   useApp(); useUpdates(); const S = useU();

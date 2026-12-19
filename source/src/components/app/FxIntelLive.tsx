@@ -59,7 +59,7 @@ export function LiveIntel({ all }: { all: (Named & { t?: string })[] }) {
   };
   return (
     <>
-      <SecHead className="mt-0" title={T("Pergunte ao Claude: inteligência ao vivo", "Ask Claude for live intel", "向 Claude 获取实时情报")} note={T("O Claude busca na web no momento da pergunta e responde com fatos datados e links das fontes. As respostas ficam só neste navegador.", "Claude searches the web at the moment you ask and answers with dated facts and links to its sources. Answers are kept in this browser only.", "Claude 在提问时联网搜索，并给出带日期的事实和来源链接。回答仅保存在本浏览器。")} />
+      <SecHead className="mt-0" listen="fx-intel" title={T("Pergunte ao Claude: inteligência ao vivo", "Ask Claude for live intel", "向 Claude 获取实时情报")} note={T("O Claude busca na web no momento da pergunta e responde com fatos datados e links das fontes. As respostas ficam só neste navegador.", "Claude searches the web at the moment you ask and answers with dated facts and links to its sources. Answers are kept in this browser only.", "Claude 在提问时联网搜索，并给出带日期的事实和来源链接。回答仅保存在本浏览器。")} />
       <Msg tone={aiFull() ? "ok" : hasBuiltIn() ? "warn" : "info"} className="mb-4">
         {aiFull() ? T("Busca na web ligada · ", "Live web search on · ", "联网搜索已开启 · ") + modelName(ai.model)
           : hasBuiltIn() ? T("Aqui não há busca na web: as respostas vêm do conhecimento do próprio Claude, sem fontes ao vivo.", "No web search here: answers come from Claude’s own knowledge, without live sources.", "此处无法联网：回答来自 Claude 自身知识，没有实时来源。")
@@ -150,7 +150,7 @@ export function WeiFeedback() {
   };
   return (
     <>
-      <SecHead className="mt-0" title={T("Sra. Wei Duan, sua opinião sobre este relatório", "Ms. Wei Duan, your opinion on this report", "Wei Duan 女士，请留下您对这份报告的意见")} note={<>{T("Responda em qualquer idioma, inclusive chinês, digitando ou falando.", "Answer in any language, Chinese included, by typing or by speaking.", "可以用任何语言回答，包括中文；可以打字，也可以语音输入。")}{!zh && <span className="block" lang="zh-CN">可以用任何语言回答，包括中文；可以打字，也可以语音输入。</span>}</>} />
+      <SecHead className="mt-0" listen="fx-feedback" title={T("Sra. Wei Duan, sua opinião sobre este relatório", "Ms. Wei Duan, your opinion on this report", "Wei Duan 女士，请留下您对这份报告的意见")} note={<>{T("Responda em qualquer idioma, inclusive chinês, digitando ou falando.", "Answer in any language, Chinese included, by typing or by speaking.", "可以用任何语言回答，包括中文；可以打字，也可以语音输入。")}{!zh && <span className="block" lang="zh-CN">可以用任何语言回答，包括中文；可以打字，也可以语音输入。</span>}</>} />
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <Panel>
           <div className="mb-4 flex flex-wrap items-end gap-3">

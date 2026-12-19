@@ -166,7 +166,7 @@ export default function FxIntel() {
 }
 const ModHead = ({ title, note, spec, tr }: { title: string; note?: React.ReactNode; spec?: UpdSpec; tr?: { data: unknown; skip?: (s: string[]) => boolean } }) => (
   <>
-    <SecHead title={title} note={note} className="mt-0" />
+    <SecHead title={title} note={note} className="mt-0" listen={"fx-" + subOf("fxintel")} />
     {spec && <UpdateBar spec={spec} tr={tr} className="mb-5" />}
   </>
 );

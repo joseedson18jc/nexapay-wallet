@@ -1,5 +1,5 @@
 import React from "react";
-import { Listen } from "./Listen";
+import { Listen, ListenPage } from "./Listen";
 import { AlertTriangle, ArrowRight, BadgeCheck, FileWarning, Landmark, MessagesSquare, Scale, ShieldAlert, TriangleAlert, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { T, TA, clock, fmtD, money, moneyShort, num } from "@/lib/i18n";
@@ -24,7 +24,7 @@ export function PageHead({ title, sub, right, listen }: { title: React.ReactNode
       <div className="min-w-0 max-w-[780px]">
         <h1 className="text-[clamp(26px,3.4vw,38px)] font-bold leading-[1.06] [text-wrap:balance]">{title}</h1>
         {sub && <div className="mt-2 text-[15px] leading-relaxed text-ink2">{sub}</div>}
-        {listen && <Listen k={listen} className="mt-3" />}
+        {listen && <div className="mt-3 flex flex-wrap items-center gap-2"><Listen k={listen} /><ListenPage /></div>}
       </div>
       {right}
     </div>

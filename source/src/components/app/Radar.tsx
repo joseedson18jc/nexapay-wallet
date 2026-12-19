@@ -18,6 +18,7 @@ import { addExtra, clearContact, contactOf, contactRows, extrasOf, hasHunter, hu
 import { outreach, type MLang } from "@/lib/outreach";
 import { PageHead } from "./Overview";
 import { Btn, Chip, Input, Msg, Notes, Panel, Pills, SafeLink, SecHead, Seg, Select } from "./ui";
+import { Listen } from "./Listen";
 
 const TIER_TONE: Record<TierK, "ok" | "info" | ""> = { core: "ok", strategic: "info", channel: "", platform: "info" };
 const DOT: Record<TierK, string> = { core: "var(--brand)", strategic: "var(--s7)", channel: "var(--ink2)", platform: "var(--info-fill)" };
@@ -370,7 +371,7 @@ function HowWeCalc({ live, totRev, totW, platRev, tail, grand }: { live: Prospec
   const Li = ({ k, children }: { k: string; children: React.ReactNode }) => <li className="flex gap-2"><b className="w-[92px] flex-none text-ink2">{k}</b><span>{children}</span></li>;
   return (
     <Panel className="mt-4" id="rd-how">
-      <div className="text-[13.5px] font-semibold">{T("Como calculamos a receita", "How we calculate revenue", "收入如何计算")}</div>
+      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[13.5px] font-semibold">{T("Como calculamos a receita", "How we calculate revenue", "收入如何计算")}<Listen k="rd-how" label={T("Como calculamos a receita", "How we calculate revenue", "收入如何计算")} /></div>
       <p className="mt-0.5 text-[12px] text-ink3">{T("Mesmos números dos controles acima: mude uma premissa e tudo aqui muda junto.", "Same numbers as the controls above: change an assumption and everything here moves with it.", "与上方控件同一组数字：调整假设，此处同步变化。")}</p>
       <div className="mt-3 grid gap-4 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)_minmax(0,0.9fr)]">
         <div>
@@ -498,7 +499,7 @@ function Detail({ p }: { p: Prospect }) {
         <div className="flex min-w-0 items-center gap-3">
           {LOGO_WIDE[p.id] ? <span className="grid h-12 flex-none place-items-center rounded-[10px] bg-white px-2" style={{ boxShadow: "inset 0 0 0 1px var(--line)" }}><img src={LOGO_WIDE[p.id]} alt={p.name} className="h-10 w-auto max-w-[170px] object-contain" /></span> : <Mono p={p} size={48} />}
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2"><h3 className="text-[21px] font-bold leading-tight">{p.name}</h3><Chip tone={TIER_TONE[p.tier]} icon={false}>{TA(TIERS[p.tier])}</Chip>{isExp(p) && <Chip tone="ok" icon={false}>{T("Exporta para a China", "Exports to China", "对华出口")}</Chip>}{p.ai && <Chip tone="info" icon={false}>✦ {T("achado pelo Claude · verificar", "found by Claude · verify", "Claude 发现 · 待核实")}</Chip>}</div>
+            <div className="flex flex-wrap items-center gap-2"><h3 className="text-[21px] font-bold leading-tight">{p.name}</h3><Listen k="rd-detail" label={p.name} /><Chip tone={TIER_TONE[p.tier]} icon={false}>{TA(TIERS[p.tier])}</Chip>{isExp(p) && <Chip tone="ok" icon={false}>{T("Exporta para a China", "Exports to China", "对华出口")}</Chip>}{p.ai && <Chip tone="info" icon={false}>✦ {T("achado pelo Claude · verificar", "found by Claude · verify", "Claude 发现 · 待核实")}</Chip>}</div>
             <div className="mt-1 text-[13px] text-ink2">{TA(sec.l)} · {place(p)} · {txt(p.buys)}</div>
           </div>
         </div>
