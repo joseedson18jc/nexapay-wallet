@@ -15,7 +15,7 @@ const BASIS: GoTo[] = [{ page: "gtm", sec: "g-plan" }, { page: "fxintel" }, { pa
 /** First day at NexaPay: 4 Jan 2027, the same date as START in jose-90-days.html. */
 const START_UTC = Date.UTC(2027, 0, 4);
 
-/** Whole days from today (São Paulo calendar) to the first day, so the count turns over at Brasília midnight. */
+/** Calendar days from today (São Paulo calendar) to the first day, so the count turns over at Brasília midnight: 16 on 19 Dec 2026. */
 function daysLeft(now = new Date()): number {
   let y = now.getFullYear(), m = now.getMonth(), d = now.getDate();
   try {
@@ -26,7 +26,9 @@ function daysLeft(now = new Date()): number {
   return Math.round((START_UTC - Date.UTC(y, m, d)) / 864e5);
 }
 
-/** "Just N days left until José takes office 🥳": recounted every minute and whenever the tab comes back. Hidden once the first day has passed. */
+/** "Just N days left until José takes office 🥳", N being the whole days still to go before the first day, today not counted
+ *  (15 on 19 Dec 2026: 20 Dec to 3 Jan). The day before says "tomorrow", the first day "today". Recounted every minute and
+ *  whenever the tab comes back; hidden once the first day has passed. */
 function TakesOffice() {
   const [n, setN] = React.useState(daysLeft);
   React.useEffect(() => {
@@ -37,20 +39,23 @@ function TakesOffice() {
     return () => { window.clearInterval(id); document.removeEventListener("visibilitychange", vis); };
   }, []);
   if (n < 0) return null;
+  const left = n - 1;
   const msg = n === 0
     ? T("Hoje o José assume o cargo na NexaPay 🥳", "Today José takes office at NexaPay 🥳", "今天 José 正式在 NexaPay 上任 🥳")
     : n === 1
-      ? T("Falta só 1 dia para o José assumir o cargo 🥳", "Just 1 day left until José takes office 🥳", "距离 José 上任仅剩 1 天 🥳")
-      : T(`Faltam só ${n} dias para o José assumir o cargo 🥳`, `Just ${n} days left until José takes office 🥳`, `距离 José 上任仅剩 ${n} 天 🥳`);
+      ? T("Amanhã o José assume o cargo na NexaPay 🥳", "Tomorrow José takes office at NexaPay 🥳", "明天 José 正式在 NexaPay 上任 🥳")
+      : left === 1
+        ? T("Falta só 1 dia para o José assumir o cargo 🥳", "Just 1 day left until José takes office 🥳", "距离 José 上任仅剩 1 天 🥳")
+        : T(`Faltam só ${left} dias para o José assumir o cargo 🥳`, `Just ${left} days left until José takes office 🥳`, `距离 José 上任仅剩 ${left} 天 🥳`);
   const when = new Date(START_UTC).toLocaleDateString(loc(), { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
   return (
     <div role="status" aria-live="polite" className="mb-5 flex items-center gap-4 rounded-2xl border-2 border-brand bg-brand-soft px-4 py-3.5 sm:px-5">
       <div className="nxp-pop flex h-16 w-16 flex-none flex-col items-center justify-center rounded-xl bg-brand text-brand-ink sm:h-[72px] sm:w-[72px]">
-        {n === 0
+        {n <= 1
           ? <span className="text-[32px] leading-none">🥳</span>
           : <>
-              <span className="font-display text-[30px] font-bold leading-none tabular-nums sm:text-[34px]">{n}</span>
-              <span className="mt-1 text-[11px] font-semibold uppercase tracking-wide">{n === 1 ? T("dia", "day", "天") : T("dias", "days", "天")}</span>
+              <span className="font-display text-[30px] font-bold leading-none tabular-nums sm:text-[34px]">{left}</span>
+              <span className="mt-1 text-[11px] font-semibold uppercase tracking-wide">{left === 1 ? T("dia", "day", "天") : T("dias", "days", "天")}</span>
             </>}
       </div>
       <div className="min-w-0">
