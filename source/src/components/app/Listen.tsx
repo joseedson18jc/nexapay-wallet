@@ -1,6 +1,7 @@
 import React from "react";
 import { createPortal } from "react-dom";
 import { Captions, ListMusic, Pause, Play, SkipBack, SkipForward, Square, X } from "lucide-react";
+import { capLines } from "@/lib/captions";
 import { cn } from "@/lib/utils";
 import { T, TA, getLang } from "@/lib/i18n";
 import { narr } from "@/lib/narration";
@@ -45,20 +46,6 @@ const SIZES = ["m", "l", "s"] as const;
 type Size = (typeof SIZES)[number];
 
 // ---------- subtitles: the narration split into short lines, timed by length ----------
-/** Split into sentences, then halve any line too long to read at a glance, at the punctuation nearest its middle. */
-export function capLines(text: string): string[] {
-  const out: string[] = [];
-  const cut = (s: string) => {
-    s = s.trim(); if (!s) return;
-    if (s.length <= 150) { out.push(s); return; }
-    const mid = s.length / 2; let best = -1;
-    for (let i = 0; i < s.length; i++) if (/[;:,，；：、]/.test(s[i]) && (best < 0 || Math.abs(i - mid) < Math.abs(best - mid))) best = i;
-    if (best < 20 || best > s.length - 20) { out.push(s); return; }
-    cut(s.slice(0, best + 1)); cut(s.slice(best + 1));
-  };
-  (text.match(/[^.!?。！？]+[.!?。！？]*/g) || [text]).forEach(cut);
-  return out.length ? out : [text];
-}
 /** Cumulative end point of each line as a share of the whole (a short pause counted after each). */
 const ends = (lines: string[]) => { const w = lines.map((l) => l.length + 8), tot = w.reduce((a, b) => a + b, 0); let a = 0; return w.map((x) => (a += x) / tot); };
 const idxAt = (e: number[], f: number) => { const i = e.findIndex((x) => f < x); return i < 0 ? e.length - 1 : i; };
@@ -101,7 +88,7 @@ function playEl(el: HTMLElement | undefined) {
   el.scrollIntoView({ block: "center", behavior: "smooth" });
   f(); return true;
 }
-/** The page's module menu (FX Intel, USDT Wallet, Console…) and the module open now. */
+/** The page's module menu (FX Intel, USDT Wallet) and the module open now. */
 function subMenu() {
   const nav = typeof document === "undefined" ? null : document.querySelector<HTMLElement>('main nav[aria-label="Sub-menu"]');
   const btns = nav ? Array.from(nav.querySelectorAll<HTMLElement>("button")) : [];
