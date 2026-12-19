@@ -113,7 +113,7 @@ export function AiForecast() {
           {/* Temperature + analyst */}
           <div className="mt-5 grid gap-5 lg:grid-cols-[260px_minmax(0,1fr)]">
             <div className="flex flex-col items-center rounded-xl border border-line p-4 text-center">
-              <div className="text-[12.5px] font-semibold text-ink3">{T("Temperatura de risco", "Risk temperature", "风险温度")}</div>
+              <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1.5 text-[12.5px] font-semibold text-ink3">{T("Temperatura de risco", "Risk temperature", "风险温度")}<Listen k="x-temp" label={T("Temperatura de risco", "Risk temperature", "风险温度")} /></div>
               <TempDial t={f.temp} />
               <Chip tone={band[0]}>{band[1]}</Chip>
               <p className="mt-2 text-[12px] leading-snug text-ink3">{T("Média das chances de cada evento ponderada pelo impacto (0 a 100).", "Average of each event's odds weighted by impact (0 to 100).", "各事件概率按影响加权的平均值（0 至 100）。")}</p>
@@ -131,7 +131,7 @@ export function AiForecast() {
           <ClaudePanel f={f} o={o} apply={(v, sh) => setStress(v, sh)} />
 
           {/* Trend cards */}
-          <h3 className="mb-3 mt-7 text-[16px] font-bold">{T("Tendências", "Trends", "趋势")} <span className="text-[12.5px] font-normal text-ink3">{T("· cartões com 14 dias de histórico e previsão de " + h + " dias", "· cards show 14 days of history and a " + h + "-day forecast", "· 卡片显示近 14 天与未来 " + h + " 天预测")}</span></h3>
+          <h3 className="mb-3 mt-7 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[16px] font-bold">{T("Tendências", "Trends", "趋势")}<Listen k="x-trends" label={T("Tendências", "Trends", "趋势")} /> <span className="text-[12.5px] font-normal text-ink3">{T("· cartões com 14 dias de histórico e previsão de " + h + " dias", "· cards show 14 days of history and a " + h + "-day forecast", "· 卡片显示近 14 天与未来 " + h + " 天预测")}</span></h3>
           <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
             {cards.map((c) => { const Ic = DIR[c.dir]; return (
               <button key={c.k} type="button" onClick={() => setSel(c.k)} aria-pressed={sel === c.k} className={cn("rounded-xl border bg-panel p-3 text-left transition hover:-translate-y-0.5", sel === c.k ? "border-ink shadow-pop" : "border-line hover:border-line2")}>
@@ -163,7 +163,7 @@ export function AiForecast() {
           </div>
 
           {/* Event gauges */}
-          <h3 className="mb-3 mt-7 text-[16px] font-bold">{T("Chances dos eventos", "Event odds", "事件概率")}</h3>
+          <h3 className="mb-3 mt-7 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[16px] font-bold">{T("Chances dos eventos", "Event odds", "事件概率")}<Listen k="x-odds" /></h3>
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-7">
             {f.events.map((e) => { const tn = pTone(e.p, e.good); return (
               <button key={e.k} type="button" onClick={() => go(e.go)} className="group flex flex-col items-center rounded-xl border border-line p-3 text-center transition hover:border-ink">
@@ -177,13 +177,13 @@ export function AiForecast() {
           {/* Odds over time + Monte Carlo */}
           <div className="mt-6 grid gap-5 lg:grid-cols-2">
             <div className="rounded-xl border border-line p-4">
-              <h4 className="text-[14.5px] font-bold">{T("Chance acumulada dia a dia", "Cumulative odds, day by day", "逐日累计概率")}</h4>
+              <h4 className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[14.5px] font-bold">{T("Chance acumulada dia a dia", "Cumulative odds, day by day", "逐日累计概率")}<Listen k="x-cum" label={T("Chance acumulada dia a dia", "Cumulative odds, day by day", "逐日累计概率")} /></h4>
               <p className="mb-2 text-[12.5px] text-ink3">{T("Probabilidade de o evento já ter acontecido até cada dia.", "Probability the event has happened by each day.", "截至每天事件已发生的概率。")}</p>
               <LineChart labels={f.fut} min={0} max={100} fmt={(v) => num(v, 0) + "%"} aria="cumulative odds" series={f.series.filter((x) => x.curve).map((x) => ({ name: TA(x.name), color: x.color, data: x.curve! }))} />
               <Legend items={f.series.filter((x) => x.curve).map((x) => [TA(x.name), x.color])} />
             </div>
             <div className="rounded-xl border border-line p-4">
-              <h4 className="text-[14.5px] font-bold">{T("Monte Carlo: carteira travada em CNY", "Monte Carlo: locked CNY book", "蒙特卡洛：锁定 CNY 头寸")}</h4>
+              <h4 className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[14.5px] font-bold">{T("Monte Carlo: carteira travada em CNY", "Monte Carlo: locked CNY book", "蒙特卡洛：锁定 CNY 头寸")}<Listen k="x-mc" label={T("Monte Carlo: carteira travada em CNY", "Monte Carlo: locked CNY book", "蒙特卡洛：锁定 CNY 头寸")} /></h4>
               <p className="mb-2 text-[12.5px] text-ink3">{T("Resultado em USD de 4.000 cenários do USD/CNY em " + Math.max(1, app.S.riskp.h) + " dia(s). Vermelho: perda; azul: ganho.", "USD result across 4,000 USD/CNY scenarios over " + Math.max(1, app.S.riskp.h) + " day(s). Red: loss; blue: gain.", "4,000 个 USD/CNY 情景在 " + Math.max(1, app.S.riskp.h) + " 天内的 USD 损益。红：亏损；蓝：盈利。")}</p>
               {f.fx.E > 0 ? <>
                 <Histogram values={f.fx.pnl} fmt={(v) => moneyShort(v, "USD")} marks={[{ v: -f.fx.VaR, label: "VaR " + cf + "%" }, { v: -f.fx.ES, label: "ES" }]} aria="P&L distribution" />
@@ -199,7 +199,7 @@ export function AiForecast() {
           {/* Liquidity */}
           <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
             <div className="rounded-xl border border-line p-4">
-              <h4 className="text-[14.5px] font-bold">{T("Parceiro na China: chance de cruzar a linha de segurança", "China partner: odds of crossing the safety line", "中国合作方：跌破安全线的概率")}</h4>
+              <h4 className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[14.5px] font-bold">{T("Parceiro na China: chance de cruzar a linha de segurança", "China partner: odds of crossing the safety line", "中国合作方：跌破安全线的概率")}<Listen k="x-liq" label={T("Parceiro na China: linha de segurança", "China partner: safety line", "中国合作方：安全线")} /></h4>
               <p className="mb-2 text-[12.5px] text-ink3">{T("Projeção de 12 h sem novo aporte. Saída de referência de " + moneyShort(f.liq.rate, "CNY") + "/h com volatilidade de " + pct(30*vol,1) + ".", "Next 12 hours without a top-up. Reference outflow of " + moneyShort(f.liq.rate, "CNY") + "/h with " + pct(30*vol,1) + " volatility.", "未来 12 小时，不补充资金；平均流出 " + moneyShort(f.liq.rate, "CNY") + "/小时，波动率 " + pct(30*vol,1) + "。")}</p>
               <LineChart area labels={f.liq.curve.map((_, i) => "+" + (i + 1) + "h")} series={[{ name: T("Chance acumulada", "Cumulative odds", "累计概率"), color: "var(--s8)", data: f.liq.curve }]} min={0} max={100} fmt={(v) => num(v, 0) + "%"} h={190} aria="liquidity odds" />
             </div>
@@ -211,7 +211,7 @@ export function AiForecast() {
           </div>
 
           {/* Scenarios */}
-          <h3 className="mb-3 mt-7 text-[16px] font-bold">{T("Cenários", "Scenarios", "情景")} <span className="text-[12.5px] font-normal text-ink3">{T("· estresse e alta são 1 em 10 (P10/P90)", "· stress and upside are 1 in 10 (P10/P90)", "· 压力与乐观情景各为十分之一（P10/P90）")}</span></h3>
+          <h3 className="mb-3 mt-7 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[16px] font-bold">{T("Cenários", "Scenarios", "情景")}<Listen k="x-scen" label={T("Cenários", "Scenarios", "情景")} /> <span className="text-[12.5px] font-normal text-ink3">{T("· estresse e alta são 1 em 10 (P10/P90)", "· stress and upside are 1 in 10 (P10/P90)", "· 压力与乐观情景各为十分之一（P10/P90）")}</span></h3>
           <Table><thead><tr><th>{T("Indicador", "Measure", "指标")}</th><th className="r"><span className="inline-flex items-center gap-1"><i className="h-2 w-2 rounded-full bg-s8" />{T("Estresse", "Stress", "压力")}</span></th><th className="r"><span className="inline-flex items-center gap-1"><i className="h-2 w-2 rounded-full bg-s1" />{T("Mais provável", "Most likely", "最可能")}</span></th><th className="r"><span className="inline-flex items-center gap-1"><i className="h-2 w-2 rounded-full bg-s3" />{T("Alta", "Upside", "乐观")}</span></th><th className="hidden md:table-cell">{T("Referência", "Reference", "参照")}</th></tr></thead>
             <tbody>{scen.map(([l, a, b, c, n]) => <tr key={l}><td><b>{l}</b></td><td className="r">{a}</td><td className="r"><b>{b}</b></td><td className="r">{c}</td><td className="hidden text-ink3 md:table-cell">{n}</td></tr>)}</tbody></Table>
 

@@ -224,6 +224,137 @@ export const NARR: Record<string, () => L3> = {
     "The risk review's verdict: the payment flow is sound, but the risk layer is thin. The bars give the reviewer's score for each control area in the v5 summary, from one to three. Payment flow and the operations console are strong; partner licensing, buyer KYB and fraud rules are partial; seller verification, trade-document tests and credit risk design are weak. That makes sixty-three percent coverage. On the right, what to keep, such as the limits by tier and a second reviewer for high-risk KYB, and what to fix, such as cross-checking the documents, building a risk score and checking the route against the Central Bank's 2026 rules.",
     "风险审查结论：支付流程稳健，但风险层薄弱。条形图显示审查人对 v5 摘要中每个控制领域的评分，从一到三。支付流程和运营控制台为强；合作方牌照、买方 KYB 和反欺诈规则为部分；卖方验证、贸易单据检验和信用风险设计为弱，覆盖度为百分之六十三。右侧列出应保留的内容，例如按等级设定的限额和高风险 KYB 的第二审核人；以及需要修正的内容，例如交叉核对单据、建立风险评分，并对照巴西央行 2026 年新规核查路由。"
   ),
+  // ---------- risk charts, one by one, in plain words ----------
+  "x-temp": () => L(
+    "Este mostrador é como um termômetro do risco. O ponteiro vai de zero a cem. À esquerda, o verde quer dizer calmo. Depois vem o amarelo, atenção, e o laranja, esquentando. Na ponta direita, o laranja mais forte quer dizer quente, perigo. O número junta todos os eventos de risco que aparecem logo abaixo: quanto mais provável é um evento, e quanto mais ele machucaria, mais ele empurra o ponteiro para a direita. Aqui, quanto mais baixo, melhor.",
+    "This dial is like a thermometer for risk. The needle goes from zero to one hundred. On the left, green means calm. Then comes yellow, pay attention, and orange, getting warm. At the far right, the strongest orange means hot, danger. The number puts together all the risky events shown below: the more likely an event is, and the more it would hurt, the more it pushes the needle to the right. Here, lower is better.",
+    "这个表盘就像风险的温度计。指针从零走到一百。左边绿色表示平静，接着黄色表示要注意，橙色表示开始升温，最右边最深的橙色表示很热、有危险。这个数字综合了下方所有风险事件：一个事件越可能发生、发生后伤害越大，就越把指针往右推。这里数字越低越好。"
+  ),
+  "x-trends": () => L(
+    "Cada cartãozinho é uma coisa que a gente acompanha, como os pagamentos ou os alertas. A linha da esquerda é o que já aconteceu. Depois ela continua para o futuro e vira um leque que vai abrindo. Por que abre? Porque quanto mais longe a gente olha, menos certeza tem, como adivinhar o tempo de amanhã é mais fácil do que o do mês que vem. A faixa escura do meio é onde a linha deve ficar em metade das vezes. A faixa clara é mais larga e pega quase todos os caminhos possíveis. A etiqueta com a porcentagem diz a chance de passar do limite. Toque num cartão ou numa aba para ver o leque grande logo abaixo; a linha marcada como limite é a que não queremos cruzar.",
+    "Each little card is one thing we keep an eye on, like payments or alerts. The line on the left is what already happened. Then it carries on into the future and turns into a fan that keeps opening. Why does it open? Because the further ahead we look, the less sure we are, just like guessing tomorrow's weather is easier than next month's. The dark middle band is where the line should be half of the time. The light band is wider and catches almost every possible path. The chip with the percentage tells the chance of going past the limit. Tap a card or a tab to see the big fan below; the line marked as the limit is the one we don't want to cross.",
+    "每张小卡片代表我们关注的一件事，比如付款或预警。左边的线是已经发生的事情。之后线条延伸到未来，变成一把越张越开的扇子。为什么会张开？因为看得越远，就越不确定，就像猜明天的天气比猜下个月的容易。中间深色的带子是线条一半时间会落在的地方；浅色的带子更宽，几乎包住了所有可能的走法。带百分比的标签表示超过限额的概率。点一张卡片或一个标签，就能在下面看到大扇形图；标为限额的那条线是我们不想越过的。"
+  ),
+  "x-odds": () => L(
+    "Cada medidor redondo é a chance de uma coisa acontecer nos próximos dias, de zero a cem por cento. Pense na chance de chover. Um anel cheio quer dizer que quase com certeza vai acontecer; um anel quase vazio quer dizer que provavelmente não. Para as coisas ruins, queremos o anel bem vazio; para as coisas boas, cheio é bom. Embaixo de cada medidor, o impacto de um a cinco diz o quanto doeria se acontecesse. Toque num medidor para ir até o lugar onde dá para resolver.",
+    "Each round gauge is the chance that one thing happens in the coming days, from zero to one hundred percent. Think of the chance of rain. A full ring means it will almost surely happen; a nearly empty ring means it probably won't. For bad things, we want the ring nearly empty; for good things, full is good. Under each gauge, the impact from one to five says how much it would hurt if it happened. Tap a gauge to go to the place where you can fix it.",
+    "每个圆形仪表表示一件事在未来几天发生的概率，从百分之零到百分之一百。可以想成下雨的概率。圆环满了，表示几乎一定会发生；圆环几乎是空的，表示大概不会发生。对坏事，我们希望圆环越空越好；对好事，越满越好。每个仪表下面的影响分数从一到五，说明真的发生时会有多痛。点一下仪表，就会跳到可以处理它的地方。"
+  ),
+  "x-cum": () => L(
+    "Este gráfico mostra como a chance cresce dia após dia. Cada linha colorida é um evento. No primeiro dia a chance é pequena. Cada dia novo dá ao evento mais uma oportunidade de acontecer, então a linha só fica reta ou sobe, nunca desce. É como jogar um dado todo dia esperando um seis: quanto mais dias você joga, mais provável é já ter tirado um seis pelo menos uma vez. Uma linha que sobe rápido é algo para vigiar de perto.",
+    "This chart shows how the chance grows day after day. Each colored line is one event. On the first day the chance is small. Every new day gives the event one more opportunity to happen, so the line only stays flat or goes up, never down. It's like rolling a die every day hoping for a six: the more days you roll, the more likely you have already rolled a six at least once. A line that climbs fast is something to watch closely.",
+    "这张图显示概率如何一天天增长。每条彩色线代表一个事件。第一天的概率很小。每多一天，事件就多一次发生的机会，所以线只会持平或上升，绝不会下降。就像每天掷一次骰子想掷出六：掷的天数越多，至少掷出一次六的可能就越大。上升得很快的线，就要特别留意。"
+  ),
+  "x-mc": () => L(
+    "Aqui o computador joga o futuro quatro mil vezes. Em cada jogo, a taxa do dólar para o yuan mexe um pouquinho diferente, e a gente vê se o dinheiro já prometido em yuan termina com ganho ou com perda. Cada barra conta quantos jogos terminaram naquele resultado. As barras azuis, à direita, são ganhos; as vermelhas, à esquerda, são perdas. A linha marcada VaR mostra um dia ruim, mas possível: só uma fatia pequena dos piores jogos perdeu mais do que isso. ES é a média desses piores jogos. Embaixo, a chance de perda diz quantos jogos em cada cem perderam dinheiro.",
+    "Here the computer plays out the future four thousand times. In each game, the dollar to yuan rate moves a little differently, and we see whether the money already promised in yuan ends with a gain or a loss. Each bar counts how many games ended at that result. The blue bars on the right are gains; the red bars on the left are losses. The line marked VaR shows a bad but possible day: only a small slice of the worst games lost more than that. ES is the average of those worst games. Below, the odds of a loss tell how many games out of a hundred lost money.",
+    "电脑在这里把未来演练四千次。每一次，美元兑人民币的汇率都会有一点不同的变化，我们看已经承诺的人民币付款最后是赚还是亏。每根柱子表示有多少次结果落在那个位置。右边的蓝色柱子是赚钱，左边的红色柱子是亏钱。标着 VaR 的线代表糟糕但有可能出现的一天：只有一小部分最坏的情况亏得比它更多。ES 是这些最坏情况的平均值。下面的亏损概率，表示每一百次里有几次亏了钱。"
+  ),
+  "x-liq": () => L(
+    "Nosso parceiro na China guarda dinheiro para pagar os fornecedores, como um cofrinho que esvazia a cada hora. Este gráfico pergunta: se ninguém colocar mais dinheiro, qual a chance de o cofrinho ficar abaixo da linha de segurança nas próximas doze horas? A linha começa baixa e sobe conforme as horas passam. Os três medidores ao lado dão essa chance depois de três, seis e doze horas. Se ficarem laranja, é hora de mandar mais dinheiro. O menor saldo provável diz até onde o dinheiro deve chegar.",
+    "Our partner in China keeps money to pay suppliers, like a piggy bank that empties a little every hour. This chart asks: if nobody adds money, what is the chance the piggy bank drops below the safety line in the next twelve hours? The line starts low and climbs as the hours go by. The three gauges next to it give that chance after three, six and twelve hours. If they turn orange, it's time to send a top-up. The likely lowest balance tells how low the money will probably get.",
+    "我们在中国的合作方存着钱用来付给供应商，就像一个每小时都在变少的存钱罐。这张图在问：如果没人再放钱进去，未来十二小时里存钱罐跌破安全线的概率是多少？线从低处开始，随着时间推移往上升。旁边三个仪表分别给出三小时、六小时和十二小时后的概率。如果变成橙色，就该补充资金了。可能最低余额说明钱大概会降到多低。"
+  ),
+  "x-scen": () => L(
+    "Esta tabela conta três histórias do futuro para cada indicador. Estresse é a história ruim, que acontece mais ou menos uma vez em cada dez. Mais provável é a história do meio, a que devemos esperar. Alta é a história boa, também uma vez em cada dez. A última coluna dá uma referência para comparar. Se até a história ruim parecer boa, dá para dormir tranquilo.",
+    "This table tells three stories about the future for each measure. Stress is the bad story, one that happens about one time in ten. Most likely is the middle story, the one to expect. Upside is the good story, also about one time in ten. The last column gives a reference to compare with. If even the bad story looks fine, we can sleep well.",
+    "这张表为每个指标讲了三个关于未来的故事。压力是坏故事，大约十次里会发生一次。最可能是中间的故事，也就是我们应该预期的情况。乐观是好故事，同样大约十次里一次。最后一栏给出可以对比的参考。如果连坏故事看起来都还好，就可以放心了。"
+  ),
+  "x-outlier": () => L(
+    "Cada pontinho é um pagamento do último dia. Indo para a direita, o pagamento usa mais do limite por pagamento daquele cliente. A faixa pintada na beirada direita, de noventa a cem por cento, é a zona de perigo: alguém pode estar quebrando um pagamento grande em pedaços logo abaixo do limite. Subindo, o pagamento é maior do que aquele cliente costuma pagar; esse é o número z. A linha atravessada é a altura do alarme. Pontos azuis são normais. Pontos laranja foram sinalizados: muito acima do costume ou muito perto do limite. Passe o dedo ou o mouse num ponto para ver qual pagamento é.",
+    "Each little dot is one payment from the last day. Going right, the payment uses more of that customer's limit per payment. The shaded strip at the right edge, from ninety to one hundred percent, is the danger zone: someone may be breaking a big payment into pieces just under the limit. Going up, the payment is bigger than that customer usually pays; that's the z number. The line across is the alarm height. Blue dots are normal. Orange dots were flagged: far above the usual, or too close to the limit. Touch or hover a dot to see which payment it is.",
+    "每个小点代表最近一天的一笔付款。越往右，这笔付款占用该客户单笔限额越多。右边缘涂色的窄带，从百分之九十到一百，是危险区：有人可能把一大笔钱拆成几笔，每笔都刚好低于限额。越往上，表示这笔付款比该客户平时付得多，这就是 z 值。横穿的那条线是报警高度。蓝点是正常的，橙色的点被标记了：比平时高出太多，或者太接近限额。点一下或把鼠标移到点上，就能看到是哪一笔付款。"
+  ),
+  "x-alert": () => L(
+    "Esta linha mostra, dia a dia, quantos pagamentos em cada cem fizeram soar um alerta. A linha reta marcada como tolerância é o máximo que aceitamos. Se a nossa linha fica embaixo dela, está tudo calmo. Se pula para cima, alarmes demais estão tocando e o time precisa ver o porquê. O último ponto usa os dados de hoje do painel; os dias anteriores são simulados para a demonstração.",
+    "This line shows, day by day, how many payments out of a hundred set off an alert. The straight line marked tolerance is the most we accept. If our line stays under it, everything is calm. If it jumps above it, too many alarms are ringing and the team needs to find out why. The last point uses today's panel data; the days before are simulated for the demo.",
+    "这条线逐日显示，每一百笔付款中有几笔触发了预警。标为容忍度的那条直线，是我们能接受的最高值。我们的线如果一直在它下面，就说明一切平静；如果跳到上面，就是警报响得太多，团队需要查明原因。最后一个点用的是面板今天的数据，之前的日子是为演示模拟的。"
+  ),
+  "x-payday": () => L(
+    "Cada coluna é um dia, e a altura dela é quantos pagamentos aconteceram naquele dia. Colunas altas são dias movimentados; baixas são dias calmos. A última coluna, destacada, é hoje. A gente olha esta junto com a linha de alertas: se os alertas sobem e os pagamentos não, alguma coisa estranha está acontecendo.",
+    "Each column is one day, and its height is how many payments happened that day. Tall columns are busy days; short ones are quiet days. The last, highlighted column is today. We look at this together with the alert line: if alerts go up but payments don't, something strange is going on.",
+    "每根柱子代表一天，高度就是那天发生了多少笔付款。高的柱子是忙碌的日子，矮的是清闲的日子。最后一根突出显示的柱子就是今天。我们会把它和预警线放在一起看：如果预警变多而付款没有变多，就说明有点不对劲。"
+  ),
+  "x-matrix": () => L(
+    "A matriz de risco é como um tabuleiro com cinco linhas e cinco colunas. Subindo, o risco fica mais provável de acontecer. Indo para a direita, ele machucaria mais se acontecesse. Multiplique os dois números e você tem a pontuação, de um a vinte e cinco. O canto de cima, à direita, é o mais perigoso: quinze ou mais é crítico. De oito a catorze é elevado. Abaixo de oito, a gente só fica de olho. Os números nas casinhas são os riscos da lista logo abaixo; toque numa casinha para ver quais são.",
+    "The risk matrix is like a game board with five rows and five columns. Going up, the risk is more likely to happen. Going right, it would hurt more if it happened. Multiply the two numbers and you get the score, from one to twenty-five. The top right corner is the most dangerous: fifteen or more is critical. Eight to fourteen is elevated. Below eight, we just keep an eye on it. The numbers in the squares are the risks from the list below; tap a square to see which ones they are.",
+    "风险矩阵就像一个五行五列的棋盘。越往上，风险越可能发生；越往右，发生时伤害越大。把两个数字相乘就是分数，从一到二十五。右上角最危险：十五分以上是严重，八到十四分是偏高，八分以下只需持续关注。格子里的数字是下方列表中的风险；点一个格子就能看到是哪些风险。"
+  ),
+  "x-kyb-score": () => L(
+    "Antes de uma empresa usar a NexaPay, a gente confere quem ela é, como um professor corrigindo a lição. Cada barra é uma pergunta: triagem de sanções, notícias negativas, quem são os donos, documentos pendentes, idade da empresa, setor e volume. Cada resposta dá pontos de risco; barra mais comprida quer dizer mais pontos. Somamos tudo e temos a pontuação de zero a cem, mostrada pela marca preta na faixa de cima. Abaixo de trinta é baixo, sinal verde. De trinta a cinquenta e quatro é médio. Cinquenta e cinco ou mais é alto, e aí uma segunda pessoa também precisa revisar.",
+    "Before a company can use NexaPay, we check who it is, like a teacher marking homework. Each bar is one question: sanctions screening, negative news, who owns the company, pending documents, company age, and sector and volume. Each answer gives risk points; a longer bar means more points. We add them all up to get the score from zero to one hundred, shown by the black mark on the strip on top. Below thirty is low, a green light. Thirty to fifty-four is medium. Fifty-five or more is high, and then a second person must review it too.",
+    "一家公司在使用 NexaPay 之前，我们要先查清它是谁，就像老师批改作业。每根条代表一个问题：制裁筛查、负面新闻、公司归谁所有、待补文件、成立年限，以及行业与规模。每个答案都会带来风险分，条越长分越多。把所有分数加起来，就得到从零到一百的总分，用上方色带上的黑色标记表示。三十分以下是低风险，绿灯；三十到五十四分是中等；五十五分以上是高风险，这时还需要第二个人再审核一遍。"
+  ),
+  "x-kyb-queue": () => L(
+    "Estas três barras contam as empresas esperando para serem conferidas, separadas pelo risco: alto, médio e baixo. Uma barra laranja comprida quer dizer muitas empresas arriscadas na fila, então o time deve começar por elas.",
+    "These three bars count the companies waiting to be checked, split by risk: high, medium and low. A long orange bar means many risky companies are waiting, so the team should start with those.",
+    "这三根条统计排队等待审核的公司，按风险分为高、中、低。橙色的条很长，就表示有很多高风险公司在排队，团队应该先处理它们。"
+  ),
+  "x-kyb-due": () => L(
+    "Cada barra é um caso aberto, e o comprimento mostra quantas horas faltam para o prazo. A linha marca vinte e quatro horas. Barra que fica laranja tem menos de um dia: é como a lição para amanhã, faça primeiro!",
+    "Each bar is one open case, and its length shows how many hours are left before its deadline. The line marks twenty-four hours. A bar that turns orange has less than a day left: like homework due tomorrow, do it first!",
+    "每根条代表一个未结案件，长度表示距离截止还剩几个小时。那条线标出二十四小时。变成橙色的条剩下不到一天：就像明天要交的作业，先做它！"
+  ),
+  "x-fx-sens": () => L(
+    "Quando um cliente paga em yuan, a gente promete uma taxa de câmbio para ele. A taxa de verdade pode mexer antes de pagarmos. Esta linha responde: e se a taxa do dólar para o yuan mexer? Indo para a direita, a taxa sobe alguns por cento; indo para a esquerda, ela cai. Para cima, ganhamos mais; para baixo, ganhamos menos. Onde a linha passa para baixo de zero, a margem que prometemos vira prejuízo. Uma linha deitada quer dizer que estamos seguros; uma linha bem inclinada quer dizer que um movimento pequeno já pode doer.",
+    "When a customer pays in yuan, we promise them an exchange rate. The real rate can move before we pay. This line answers: what if the dollar to yuan rate moves? Going right, the rate goes up a few percent; going left, it goes down. Up means we earn more; down means we earn less. Where the line drops below zero, the margin we promised turns into a loss. A flat line means we are safe; a steep line means even a small move can hurt.",
+    "客户用人民币付款时，我们会先承诺一个汇率。在我们实际付款之前，真实汇率可能会变。这条线回答的是：如果美元兑人民币汇率变了会怎样？往右是汇率上升几个百分点，往左是下降。往上表示赚得更多，往下表示赚得更少。线跌到零以下的地方，我们承诺的利润就变成了亏损。平平的线表示很安全；很陡的线表示一点小变动就可能造成损失。"
+  ),
+  "x-var": () => L(
+    "VaR quer dizer valor em risco. É uma pergunta simples: num dia ruim, quanto a gente pode perder? Para responder, a conta junta quanto dinheiro está exposto, o quanto a taxa costuma balançar, que é o sigma, por quantos dias ficamos expostos, e quanta certeza queremos, que é o alfa: noventa, noventa e cinco ou noventa e nove por cento. Com noventa e cinco por cento, por exemplo, só em cinco de cada cem dias a perda passaria desse valor. Mude os campos e veja o número mudar.",
+    "VaR means value at risk. It asks a simple question: on a bad day, how much could we lose? To answer, the formula puts together how much money is exposed, how much the rate usually wobbles, which is the sigma, how many days we stay exposed, and how sure we want to be, which is the alpha: ninety, ninety-five or ninety-nine percent. With ninety-five percent, for example, only on five days out of a hundred would the loss go past this amount. Change the fields and watch the number change.",
+    "VaR 的意思是风险价值。它问的是一个简单的问题：遇到糟糕的一天，我们可能亏多少？为了回答，公式把几件事放在一起：有多少钱处在风险中、汇率平常波动多大（也就是 sigma）、我们要承担风险几天，以及想要多大把握（也就是 alpha：百分之九十、九十五或九十九）。比如选百分之九十五，就表示一百天里只有五天的亏损会超过这个数。改一改这些栏位，看看数字怎么变。"
+  ),
+  "x-series": () => L(
+    "Estes dois gráficos mostram como duas taxas de câmbio andaram nos últimos trinta dias: o dólar contra o yuan, e o real contra o dólar. Linha que sobe e desce muito quer dizer uma taxa nervosa, que balança bastante; linha mais lisa quer dizer uma taxa calma. Quanto mais nervosa, maior o risco das nossas promessas de câmbio. Atenção: estas séries são simuladas para a demonstração, não são cotações reais de mercado.",
+    "These two charts show how two exchange rates moved over the last thirty days: the dollar against the yuan, and the real against the dollar. A line that jumps up and down a lot means a nervous rate that wobbles a lot; a smoother line means a calm rate. The more nervous it is, the bigger the risk in our exchange-rate promises. Note: these series are simulated for the demo, not real market quotes.",
+    "这两张图显示过去三十天两个汇率的走势：美元兑人民币，以及雷亚尔兑美元。上下跳得很厉害的线，表示汇率很紧张、波动大；比较平滑的线，表示汇率平静。越紧张，我们承诺的汇率风险就越大。请注意：这些序列是为演示模拟的，不是真实的市场报价。"
+  ),
+  "x-quote": () => L(
+    "Quando o cliente pede uma cotação para pagar por Pix, a gente segura o preço por alguns minutos. Este gráfico mostra o que pode acontecer nesse tempo. Indo para a direita, passam mais minutos. A área colorida mostra o quanto a taxa pode andar contra nós; ela cresce com o tempo, porque quanto mais esperamos, mais a taxa pode mexer. A linha reta é o spread, a nossa folga. Enquanto a área fica abaixo da linha, estamos protegidos. Onde ela cruza a linha, a cotação ficou aberta tempo demais.",
+    "When a customer asks for a quote to pay by Pix, we hold the price for a few minutes. This chart shows what can happen in that time. Going right, more minutes pass. The colored area shows how far the rate could move against us; it grows with time, because the longer we wait, the more the rate can move. The straight line is the spread, our cushion. While the area stays under the line, we are protected. Where it crosses the line, the quote has been open for too long.",
+    "客户要求报价、准备用 Pix 付款时，我们会把价格保留几分钟。这张图显示这段时间里可能发生什么。越往右，过去的分钟越多。彩色区域表示汇率可能朝对我们不利的方向走多远；它会随时间变大，因为等得越久，汇率能变动得越多。那条直线是点差，也就是我们的缓冲垫。只要彩色区域在线下面，我们就受到保护；一旦越过这条线，就表示报价保留得太久了。"
+  ),
+  "x-lim-day": () => L(
+    "Cada cliente tem um limite de quanto pode pagar por dia, como uma mesada. Cada barra mostra quanto da mesada de hoje ele já usou. Barra curta e azul: tranquilo. Quando passa da marca de setenta por cento, fica amarela: atenção. Passou de noventa por cento, fica laranja: quase acabando. Embaixo do nome aparecem o valor usado e o limite do dia.",
+    "Each customer has a limit on how much they can pay per day, like a daily allowance. Each bar shows how much of today's allowance they have already used. A short blue bar: all good. Past the seventy percent mark it turns yellow: pay attention. Past ninety percent it turns orange: almost used up. Under the name you see the amount used and the daily limit.",
+    "每个客户每天能付多少钱都有限额，就像每日零用钱。每根条显示今天的零用钱已经用了多少。蓝色的短条表示没问题；超过百分之七十的标记会变黄，要注意；超过百分之九十会变成橙色，几乎用完了。名字下方显示已用金额和每日限额。"
+  ),
+  "x-lim-tick": () => L(
+    "Aqui a pergunta é outra: qual foi o maior pagamento de cada cliente, comparado com o máximo permitido num pagamento só? Barra perto do fim, acima de noventa por cento, merece um olhar: às vezes alguém divide um pagamento grande em vários pedaços logo abaixo do limite, para não chamar atenção. Esses pagamentos alimentam a regra que vigia esse truque.",
+    "Here the question is different: what was each customer's biggest payment, compared with the most allowed in a single payment? A bar near the end, above ninety percent, deserves a look: sometimes someone splits a big payment into several pieces just under the limit so as not to draw attention. Those payments feed the rule that watches for that trick.",
+    "这里问的是另一个问题：每个客户最大的一笔付款，和单笔允许的最高金额相比是多少？接近尽头、超过百分之九十的条值得看一看：有时有人会把一大笔钱拆成几笔，每笔都刚好低于限额，以免引起注意。这些付款会交给专门盯这种手法的规则。"
+  ),
+  "x-lim-month": () => L(
+    "Esta é igual à do dia, só que para o mês inteiro: quanto do limite mensal cada cliente já usou. Ajuda a ver quem vai precisar de um limite maior antes do fim do mês, ou quem está gastando rápido demais.",
+    "This one is like the daily chart, but for the whole month: how much of the monthly limit each customer has already used. It helps you see who will need a bigger limit before the month ends, or who is spending too fast.",
+    "这张和每日的那张一样，只不过是整个月：每个客户已经用了多少月度限额。它能帮你看出谁在月底前会需要更高的限额，或者谁花得太快了。"
+  ),
+  "x-lim-tier": () => L(
+    "Agora os clientes ficam juntos por nível, como turmas de uma escola. O primeiro gráfico mostra quanto cada turma já usou dos limites de hoje, somando todos os clientes daquele nível. O segundo mostra o maior pagamento de hoje em cada nível, comparado com o máximo por pagamento. A marca de noventa por cento é a faixa onde ficamos de olho em quem divide pagamentos.",
+    "Now the customers are grouped by tier, like classes in a school. The first chart shows how much each class has used of today's limits, adding up all the customers in that tier. The second shows the biggest payment today in each tier, compared with the most allowed per payment. The ninety percent mark is the band where we watch for people splitting payments.",
+    "现在把客户按等级分组，就像学校里的班级。第一张图显示每个班级今天用了多少限额，把该等级所有客户加在一起。第二张图显示每个等级今天最大的一笔付款，和单笔上限相比。百分之九十的标记就是我们留意拆分付款的区间。"
+  ),
+  "x-exc-type": () => L(
+    "Exceções são pagamentos que deram algum problema. Cada grupo de colunas é um dia, com três cores: falhas, pagamentos travados e documentos que faltam. Colunas altas mostram dias com muitos problemas. Se uma cor cresce dia após dia, sabemos exatamente onde mexer. A conta de cima diz quantos pagamentos em cada cem tiveram problema nos últimos trinta dias.",
+    "Exceptions are payments that ran into a problem. Each group of columns is one day, with three colors: failures, stuck payments and missing documents. Tall columns show days with lots of problems. If one color keeps growing day after day, we know exactly what to fix. The formula on top says how many payments out of a hundred had a problem over the last thirty days.",
+    "异常是指出了问题的付款。每组柱子代表一天，有三种颜色：失败、卡住的付款，以及缺少的文件。柱子高，表示那天问题多。如果某种颜色一天比一天多，我们就知道该修哪里。上方的公式说明过去三十天里，每一百笔付款有几笔出了问题。"
+  ),
+  "x-exc-age": () => L(
+    "Estas barras mostram há quanto tempo os problemas abertos estão esperando: até quatro horas, de quatro a vinte e quatro horas, e mais de vinte e quatro horas. Problema velho é como louça suja na pia: quanto mais espera, pior fica. Por isso a barra de mais de um dia fica laranja quando tem algum caso. Embaixo, a idade média diz quanto tempo, em média, cada problema está aberto.",
+    "These bars show how long the open problems have been waiting: up to four hours, four to twenty-four hours, and over twenty-four hours. An old problem is like dirty dishes in the sink: the longer it waits, the worse it gets. That's why the over-a-day bar turns orange whenever it has a case. Below, the mean age tells how long, on average, each problem has been open.",
+    "这些条显示未处理的问题已经等了多久：四小时以内、四到二十四小时，以及超过二十四小时。老问题就像水槽里的脏碗，放得越久越糟。所以只要超过一天的那一栏有案件，它就会变成橙色。下面的平均时长说明每个问题平均已经开着多久。"
+  ),
+  "x-cover": () => L(
+    "Para pagar os fornecedores, a gente deixa dinheiro guardado antes com cada parceiro, em cada moeda. Esta barra compara esse dinheiro guardado com tudo o que ainda falta pagar. Um vezes quer dizer que o dinheiro dá exatamente; dois vezes quer dizer que dá duas vezes. Abaixo da marca de um vezes, não dá para pagar tudo o que está a caminho, e a barra fica laranja: é hora de mandar mais dinheiro.",
+    "To pay suppliers, we leave money ahead of time with each partner, in each currency. This bar compares that money with everything still waiting to be paid. One times means the money is just enough; two times means it covers it twice. Below the one-times mark, there isn't enough to pay everything on its way, and the bar turns orange: time to send more money.",
+    "为了给供应商付款，我们会提前把钱存在每个合作方那里，每种货币各一份。这根条把这笔钱和所有还没付的款项做比较。一倍表示钱刚好够，两倍表示够付两次。低于一倍的标记，就不够支付所有在途的款项，条会变成橙色：该补钱了。"
+  ),
+  "x-break": () => L(
+    "Conciliar é conferir se o nosso caderno de contas bate com o extrato do banco ou do parceiro, como conferir o troco. Cada barra mostra a diferença entre os dois, em cada moeda. Zero é perfeito, e a barra fica azul. Se aparece uma barra laranja, os números não batem, e alguém precisa descobrir para onde foi a diferença.",
+    "Reconciling means checking that our own account book matches the bank's or partner's statement, like counting your change. Each bar shows the difference between the two, in each currency. Zero is perfect, and the bar stays blue. If an orange bar shows up, the numbers don't match, and someone needs to find out where the difference went.",
+    "对账就是核对我们自己的账本和银行或合作方的对账单是否一致，就像数找回的零钱。每根条显示两者在每种货币上的差额。零是最完美的，条保持蓝色。如果出现橙色的条，就说明数字对不上，需要有人查清差额去了哪里。"
+  ),
   // ---------- risk page ----------
   "r-ai": () => L(
     "A previsão com IA mostra para onde cada indicador vai. Escolha o horizonte, a confiança e o estresse no topo. Os cartões de tendência mostram a direção; os medidores mostram a chance de cada evento; o leque mostra a faixa provável. Na leitura do Claude, uma segunda opinião com ações sugeridas. Toque em Simular de novo para refazer o cálculo.",

@@ -187,10 +187,10 @@ export function Table({ children, className, maxH, minW }: { children: React.Rea
   return <div className={cn("scroll-x rounded-xl border border-line bg-panel", className)} style={maxH ? { maxHeight: maxH, overflowY: "auto" } : undefined}><table className="tbl" style={minW ? { minWidth: minW } : undefined}>{children}</table></div>;
 }
 
-export function Formula({ label, code, note }: { label: string; code: string; note?: string }) {
+export function Formula({ label, code, note, listen }: { label: string; code: string; note?: string; listen?: string }) {
   return (
     <div className="mb-3">
-      <div className="mb-1 text-[13px] font-semibold text-ink">{label}</div>
+      <div className={cn("mb-1 text-[13px] font-semibold text-ink", listen && "flex flex-wrap items-center gap-x-2.5 gap-y-1.5")}>{label}{listen && <Listen k={listen} label={label} />}</div>
       <code className="fml-code" dangerouslySetInnerHTML={{ __html: code }} />
       {note && <p className="mt-1.5 text-[12.5px] leading-snug text-ink2" dangerouslySetInnerHTML={{ __html: note }} />}
     </div>
