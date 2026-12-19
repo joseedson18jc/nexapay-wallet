@@ -1,12 +1,16 @@
 import React from "react";
 import { ExternalLink } from "lucide-react";
-import { T, getLang, loc } from "@/lib/i18n";
-import { useApp } from "@/lib/store";
+import { T, TA, getLang, loc } from "@/lib/i18n";
+import { go, useApp, type GoTo } from "@/lib/store";
 import { Listen } from "./Listen";
+import { NAV } from "./nav";
 
 /** José's first 90 days: the tracker page (jose-90-days.html, next to index.html) shown inside the app.
  *  Here progress stays in the visitor's browser; the live board with the directors' shared targets runs on claude.ai. */
 const LIVE = "https://claude.ai/artifact/RCisMw3VtFuFW8i6HGEcNJ";
+
+/** The pages the plan is built on: its goals come from the GTM plan with BS2, FX Intel, the USDT flow, the radar and the risk charts. */
+const BASIS: GoTo[] = [{ page: "gtm", sec: "g-plan" }, { page: "fxintel" }, { page: "usdt" }, { page: "radar" }, { page: "risk" }];
 
 /** First day at NexaPay: 4 Jan 2027, the same date as START in jose-90-days.html. */
 const START_UTC = Date.UTC(2027, 0, 4);
@@ -88,10 +92,24 @@ export default function Ninety() {
         <div className="min-w-0">
           <h1 className="font-display text-[28px] font-bold leading-tight sm:text-[32px]">{T("Os 90 dias do José", "José’s first 90 days", "José 的前 90 天")}</h1>
           <p className="mt-1 max-w-[72ch] text-[14px] text-ink2">{T(
-            "Plano de 30-60-90 dias com rota, metas e metas dos diretores. Aqui o progresso fica salvo neste navegador; o quadro ao vivo no Claude é o que os diretores compartilham.",
-            "30-60-90 day plan with the route, goals and director targets. Progress here is saved in this browser; the live board on Claude is the one the directors share.",
-            "30-60-90 天计划：路线、目标与董事目标。此处的进度仅保存在本浏览器；董事共享的是 Claude 上的实时看板。")}</p>
+            "Plano de 30-60-90 dias alinhado à Estratégia GTM (plano conjunto com o BS2), ao FX Intel e ao Radar de clientes. Aqui o progresso fica salvo neste navegador; o quadro ao vivo no Claude é o que os diretores compartilham.",
+            "30-60-90 day plan in step with the GTM Strategy (the joint plan with BS2), FX Intel and the Prospect radar. Progress here is saved in this browser; the live board on Claude is the one the directors share.",
+            "30-60-90 天计划，与“GTM 策略”（与 BS2 的联合计划）、“外汇情报”和“客户雷达”保持一致。此处的进度仅保存在本浏览器；董事共享的是 Claude 上的实时看板。")}</p>
           <Listen k="p-90" className="mt-3" />
+          <nav aria-label={T("Páginas em que o plano se baseia", "Pages the plan is built on", "本计划依据的页面")} className="mt-3 flex flex-wrap items-center gap-2 text-[13px]">
+            <span className="text-ink3">{T("Baseado em:", "Built on:", "依据：")}</span>
+            {BASIS.map((b) => {
+              const n = NAV.find((x) => x.page === b.page);
+              if (!n) return null;
+              const I = n.icon;
+              return (
+                <button key={b.page} type="button" onClick={() => go(b)}
+                  className="inline-flex h-8 items-center gap-1.5 rounded-full border border-line2 bg-panel px-3 font-medium text-ink hover:border-ink">
+                  <I className="h-3.5 w-3.5 text-ink3" />{TA(n.l)}
+                </button>
+              );
+            })}
+          </nav>
         </div>
         <a href={LIVE} target="_blank" rel="noopener" className="inline-flex h-10 flex-none items-center gap-2 rounded-lg border border-line2 bg-panel px-3.5 text-[13.5px] font-medium text-ink hover:border-ink">
           {T("Quadro ao vivo (Claude)", "Live board (Claude)", "实时看板（Claude）")}<ExternalLink className="h-4 w-4 text-ink3" />
