@@ -462,7 +462,7 @@ function status(i){
 }
 
 /* geometric route: a curved path through the four stages; the J marker follows progress, the ring marks today */
-const LIVE='https://claude.ai/artifact/RCisMw3VtFuFW8i6HGEcNJ';
+const LIVE='https://claude.ai/artifact/CM5sz7QvmaZ2Hp5ZtUxEgK';
 const PATH={},pbox=$('path'),psvg=$('pathSvg');let progAnim=0;
 const SHAPES=[[.07,.2,'tri',1,15],[.2,.86,'hex',2,13],[.33,.13,'sq',3,10],[.5,.88,'cir',0,9],[.61,.16,'tri',2,13],[.77,.86,'hex',0,15],[.9,.2,'sq',1,11],[.43,.5,'cir',3,5],[.84,.5,'tri',3,8]];
 function poly(n,x,y,r,rot){let d='';for(let k=0;k<n;k++){const a=rot+k*2*Math.PI/n;d+=(k?'L':'M')+(x+r*Math.cos(a)).toFixed(1)+','+(y+r*Math.sin(a)).toFixed(1)}return d+'Z'}
