@@ -30,7 +30,7 @@ The rest of this repository (the files on `main`, the source and the git history
 
 ## Hosted on Cloudflare (Workers)
 
-The locked site on `gh-pages` is also served by a Cloudflare Worker named `nexapay-wallet`, which Cloudflare rebuilds from every push to `gh-pages` (Workers Builds), so access-manager changes reach it in a minute or two as well.
+Address: **https://nexapay-wallet.trustio.workers.dev**. The locked site on `gh-pages` is also served by a Cloudflare Worker named `nexapay-wallet`, which Cloudflare rebuilds from every push to `gh-pages` (Workers Builds), so access-manager changes reach it in a minute or two as well.
 
 - **Files.** `scripts/lock_site.mjs` writes the Cloudflare files into the site from `source/cloudflare/`: `wrangler.jsonc`, `.assetsignore`, `_headers` and `_cf/worker.js`, plus `_cf/guard.js` copied from `api/guard.js`. GitHub Pages ignores them, and Cloudflare does not publish them.
 - **Worker.** Only the login page (`/`) and `/api/claude` run the Worker; every other file is a static asset, free and unmetered. `/api/claude` is the Vercel proxy ported to Workers, with the same request checks and rate limit.
