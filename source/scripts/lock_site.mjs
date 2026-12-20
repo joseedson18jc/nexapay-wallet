@@ -208,7 +208,17 @@ async function main() {
   writeFileSync(join(site, "index.html"), shell);
   writeFileSync(join(site, "robots.txt"), "User-agent: *\nDisallow: /\n");
   writeFileSync(join(site, ".nojekyll"), "");
-  const size = (d) => readdirSync(join(site, d)).reduce((s, f) => s + statSync(join(site, d, f)).size, 0);
+
+  // 4. Cloudflare Workers: the same files, plus the Worker for the login page and the Claude proxy.
+  //    Cloudflare builds every push to gh-pages (Workers Builds); GitHub Pages ignores these files.
+  const cf = join(here, "../cloudflare");
+  mkdirSync(join(site, "_cf"), { recursive: true });
+  copyFileSync(join(cf, "wrangler.jsonc"), join(site, "wrangler.jsonc"));
+  copyFileSync(join(cf, "assetsignore"), join(site, ".assetsignore"));
+  copyFileSync(join(cf, "_headers"), join(site, "_headers"));
+  copyFileSync(join(cf, "worker.js"), join(site, "_cf/worker.js"));
+  copyFileSync(join(a.repo, "api/guard.js"), join(site, "_cf/guard.js"));
+  const size =(d) => readdirSync(join(site, d)).reduce((s, f) => s + statSync(join(site, d, f)).size, 0);
   console.log(`site in ${site}: ${Object.keys(files).length} files locked (${fresh} new, ${reused} reused), app ${(size("app") / 1e6).toFixed(1)} MB, media ${(size("media") / 1e6).toFixed(1)} MB, ${Object.keys(keyring.users).length} login(s)`);
 }
 

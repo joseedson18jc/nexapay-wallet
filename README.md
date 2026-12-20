@@ -28,6 +28,15 @@ Since 20 Dec 2026 the GitHub Pages site (branch `gh-pages`) is closed: it shows 
 
 The rest of this repository (the files on `main`, the source and the git history) is not encrypted, and the claude.ai copy of the app is controlled by its own sharing setting on claude.ai.
 
+## Hosted on Cloudflare (Workers)
+
+The locked site on `gh-pages` is also served by a Cloudflare Worker named `nexapay-wallet`, which Cloudflare rebuilds from every push to `gh-pages` (Workers Builds), so access-manager changes reach it in a minute or two as well.
+
+- **Files.** `scripts/lock_site.mjs` writes the Cloudflare files into the site from `source/cloudflare/`: `wrangler.jsonc`, `.assetsignore`, `_headers` and `_cf/worker.js`, plus `_cf/guard.js` copied from `api/guard.js`. GitHub Pages ignores them, and Cloudflare does not publish them.
+- **Worker.** Only the login page (`/`) and `/api/claude` run the Worker; every other file is a static asset, free and unmetered. `/api/claude` is the Vercel proxy ported to Workers, with the same request checks and rate limit.
+- **Shared AI key (optional).** Cloudflare → Workers & Pages → `nexapay-wallet` → Settings → Variables and Secrets → add the secret `ANTHROPIC_API_KEY`. The login page then names `/api/claude`, so people need no key of their own. The proxy cannot see who is signed in, so anyone who finds the address could use it within the rate limit (`AI_RATE_LIMIT`, default 60 per address per 10 minutes): set a spend limit for that key in the Anthropic Console. Without the secret nothing changes: each person adds their own key in AI settings.
+- **Private repository.** Cloudflare builds from private repositories, so this repository can be made private once the Cloudflare address works. GitHub Pages on a free account then stops serving it.
+
 ## FX Intel and USDT Wallet
 
 Two menus sit right under Overview, each with its own sub-menu (in the sidebar and as pills at the top of the page; every sub-page has a link such as `#fx-intel-providers` or `#usdt-funds`).
