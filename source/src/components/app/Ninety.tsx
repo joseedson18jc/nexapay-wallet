@@ -7,7 +7,7 @@ import { NAV } from "./nav";
 
 /** José's first 90 days: the tracker page (jose-90-days.html, next to index.html) shown inside the app.
  *  Here progress stays in the visitor's browser; the live board with the directors' shared targets runs on claude.ai. */
-const LIVE = "https://claude.ai/artifact/RCisMw3VtFuFW8i6HGEcNJ";
+const LIVE = "https://claude.ai/artifact/CM5sz7QvmaZ2Hp5ZtUxEgK";
 
 /** The pages the plan is built on: its goals come from the GTM plan with BS2, FX Intel, the USDT flow, the radar and the risk charts. */
 const BASIS: GoTo[] = [{ page: "gtm", sec: "g-plan" }, { page: "fxintel" }, { page: "usdt" }, { page: "radar" }, { page: "risk" }];
