@@ -4,6 +4,7 @@ import { T, TA, getLang, loc } from "@/lib/i18n";
 import { go, useApp, type GoTo } from "@/lib/store";
 import { Listen } from "./Listen";
 import { NAV } from "./nav";
+import { nx } from "@/lib/locked";
 
 /** José's first 90 days: the tracker page (jose-90-days.html, next to index.html) shown inside the app.
  *  Here progress stays in the visitor's browser; the live board with the directors' shared targets runs on claude.ai. */
@@ -71,7 +72,9 @@ export default function Ninety() {
   const ref = React.useRef<HTMLIFrameElement>(null);
   const [h, setH] = React.useState(1700);
   // The tracker follows the app's language and theme by itself once loaded; this only picks the first language.
-  const src = React.useMemo(() => "./jose-90-days.html#" + getLang(), []);
+  // On the closed site the tracker is decrypted into a same-origin copy first.
+  const [src, setSrc] = React.useState(() => (nx() ? "" : "./jose-90-days.html#" + getLang()));
+  React.useEffect(() => { const n = nx(); if (n) n.url("jose-90-days.html").then((u) => setSrc(u + "#" + getLang())).catch(() => {}); }, []);
   React.useEffect(() => {
     const f = ref.current;
     if (!f) return;
@@ -121,7 +124,7 @@ export default function Ninety() {
         </a>
       </div>
       <TakesOffice />
-      <iframe ref={ref} src={src} title={T("Os 90 dias do José", "José’s first 90 days", "José 的前 90 天")} loading="eager"
+      <iframe ref={ref} src={src || undefined} title={T("Os 90 dias do José", "José’s first 90 days", "José 的前 90 天")} loading="eager"
         className="block w-full overflow-hidden rounded-2xl border border-line bg-panel" style={{ height: h }} />
     </div>
   );

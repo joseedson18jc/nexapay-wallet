@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { T, TA, getLang } from "@/lib/i18n";
 import { narr } from "@/lib/narration";
 import { AUDIO } from "@/lib/audioIndex";
+import { assetUrl } from "@/lib/locked";
 
 /**
  * Section narration. Every "Listen" button plays the recorded voice-over for its section
@@ -178,7 +179,12 @@ async function startNarr(k: string, id: string, title: string, onStop: () => voi
   const list = onPage(), at = list.findIndex((e) => e.dataset.lid === id), sm = subMenu();
   now = { id, k, title, state: "playing", lines, idx: 0, t: 0, dur: recLen(k) || est, src: "file", pos: at >= 0 ? [at + 1, list.length] : null,
     mod: sm.i >= 0 ? [sm.i + 1, sm.btns.length] : null, modNext: sm.i >= 0 && sm.i < sm.btns.length - 1, auto }; emit();
-  if (recLen(k) && await playFile("audio/" + k + "." + getLang() + ".mp3")) return;
+  if (recLen(k)) {
+    // On the closed site the recording is decrypted first; elsewhere it is the file next to the page.
+    const u = await assetUrl("audio/" + k + "." + getLang() + ".mp3").catch(() => "");
+    if (now?.id !== id) return;
+    if (u && await playFile(u)) return;
+  }
   if (now?.id !== id) return;
   now = { ...now, dur: est, t: 0 }; emit();
   if (tts) {

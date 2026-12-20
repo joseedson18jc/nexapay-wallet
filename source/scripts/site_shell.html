@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NexaPay Trading Wallet · Acesso</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<!--AI_META-->
+<!--THEME_HEAD-->
+<!--FONTS-->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&family=Schibsted+Grotesk:wght@600;700;800&display=swap">
+<style>
+/* The login screen. The app's own styles arrive, encrypted, after a login. */
+:root{--bg:#fff;--panel:#fff;--sunk:#f6f6f3;--line:#ebeae5;--ink:#111110}
+:root[data-theme=dark]{--bg:#0b1220;--panel:#121e31;--sunk:#1a2a42;--line:#263752;--ink:#f2f6ff}
+#nx-login{--navy:#0b1220;--navy2:#13213a;--gold:#ffc414;--paper:#fff;--ink:#12213b;--ink2:#46556c;--edge:#c5cfdd;--bad:#bb4609;--bad-soft:#fff0e6;
+  position:fixed;inset:0;z-index:10;overflow:auto;background:var(--navy);color:#f2f6ff;font:16px/1.5 Geist,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+:root[data-theme=dark] #nx-login{--paper:#121e31;--ink:#f2f6ff;--ink2:#c7d2e4;--edge:#3e5372;--bad:#ff8a4c;--bad-soft:#2b170b}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #nx-login{--paper:#121e31;--ink:#f2f6ff;--ink2:#c7d2e4;--edge:#3e5372;--bad:#ff8a4c;--bad-soft:#2b170b}}
+#nx-login *{box-sizing:border-box;min-width:0}
+.nx-wrap{min-height:100%;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:32px;max-width:1180px;margin:0 auto;padding:28px 24px}
+.nx-top{grid-column:1/-1;display:flex;align-items:center;gap:10px;justify-content:space-between}
+.nx-mark{display:flex;align-items:center;gap:10px;font:800 17px/1 "Schibsted Grotesk",Geist,sans-serif;color:#fff}
+.nx-mark i{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:#0d1424;color:var(--gold);font-style:normal;font-size:18px;box-shadow:0 0 0 1px #ffffff1f}
+.nx-tools{display:flex;align-items:center;gap:6px}
+.nx-langs{display:flex;gap:2px;border:1px solid #ffffff2e;border-radius:10px;padding:2px}
+.nx-langs button{height:32px;min-width:44px;padding:0 10px;border:0;border-radius:8px;background:none;color:#c7d2e4;font:600 13px/1 Geist,sans-serif;cursor:pointer}
+.nx-langs button[aria-pressed=true]{background:var(--gold);color:#0b0b0b}
+.nx-tools #nxp-theme{--line:#ffffff2e;--panel:transparent;--ink:#f2f6ff;--sunk:#ffffff14}
+.nx-hero h1{margin:0;font:800 clamp(34px,5vw,52px)/1.05 "Schibsted Grotesk",Geist,sans-serif;letter-spacing:-.01em;color:#fff}
+.nx-hero p{margin:14px 0 0;max-width:44ch;color:#c7d2e4;font-size:17px}
+.nx-route{display:block;width:100%;max-width:560px;height:auto;margin-top:26px}
+.nx-route text{font:600 13px Geist,sans-serif;fill:#c7d2e4}
+.nx-card{background:var(--paper);color:var(--ink);border-radius:18px;padding:28px;box-shadow:0 24px 60px #0000005c;max-width:440px;width:100%;justify-self:end}
+.nx-card h2{margin:0;font:800 28px/1.1 "Schibsted Grotesk",Geist,sans-serif}
+.nx-card .nx-sub{margin:6px 0 20px;color:var(--ink2);font-size:15px}
+.nx-card label{display:block;margin:0 0 6px;font-weight:600;font-size:14px}
+.nx-field{position:relative;margin-bottom:16px}
+.nx-card input[type=text],.nx-card input[type=password]{width:100%;height:48px;border:1px solid var(--edge);border-radius:11px;padding:0 14px;background:transparent;color:var(--ink);font:16px Geist,sans-serif}
+.nx-card input:focus-visible,.nx-card button:focus-visible,.nx-langs button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.nx-pass input{padding-right:84px}
+.nx-show{position:absolute;right:6px;bottom:6px;height:36px;padding:0 10px;border:0;border-radius:8px;background:none;color:var(--ink2);font:600 13px Geist,sans-serif;cursor:pointer}
+.nx-keep{display:flex!important;align-items:center;gap:10px;font-weight:500!important;color:var(--ink2);min-height:44px;cursor:pointer}
+.nx-keep input{width:20px;height:20px;accent-color:#0b1220}
+.nx-go{width:100%;height:50px;margin-top:8px;border:0;border-radius:12px;background:var(--gold);color:#0b0b0b;font:700 16px Geist,sans-serif;cursor:pointer}
+.nx-go[disabled]{opacity:.7;cursor:progress}
+.nx-msg{margin:14px 0 0;padding:10px 12px;border-radius:10px;background:var(--bad-soft);color:var(--bad);font-size:14px;font-weight:600}
+.nx-msg:empty{display:none}
+.nx-help{margin:16px 0 0;color:var(--ink2);font-size:13.5px}
+.nx-opening{position:fixed;inset:0;z-index:11;display:none;place-items:center;background:var(--navy,#0b1220);color:#f2f6ff;font:600 16px Geist,sans-serif}
+.nx-opening.on{display:grid}
+@media (max-width:820px){.nx-wrap{grid-template-columns:minmax(0,1fr);gap:22px;padding:18px 16px 28px}.nx-card{justify-self:stretch;max-width:none;padding:22px}.nx-route{display:none}.nx-hero p{font-size:16px}}
+@media (prefers-reduced-motion:no-preference){.nx-dot{animation:nxp 2.4s ease-in-out infinite}@keyframes nxp{50%{opacity:.35}}}
+</style>
+</head>
+<body>
+<div id="nx-login">
+  <div class="nx-wrap">
+    <div class="nx-top">
+      <span class="nx-mark"><i>N</i>NexaPay</span>
+      <span class="nx-tools">
+        <span class="nx-langs" role="group" aria-label="Idioma · Language · 语言">
+          <button type="button" data-l="pt" aria-pressed="false">PT</button><button type="button" data-l="en" aria-pressed="false">EN</button><button type="button" data-l="zh" aria-pressed="false">中文</button>
+        </span>
+        <span class="nx-theme-slot"></span>
+      </span>
+    </div>
+    <div class="nx-hero">
+      <h1>NexaPay Trading Wallet</h1>
+      <p data-t="hero"></p>
+      <svg class="nx-route" viewBox="0 0 560 220" role="img" aria-label="Brasil ⇄ China">
+        <path d="M70 170 C 190 20, 370 20, 490 120" fill="none" stroke="#ffc414" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"/>
+        <path d="M70 170 C 210 70, 360 70, 490 120" fill="none" stroke="#ffffff38" stroke-width="2"/>
+        <circle cx="70" cy="170" r="9" fill="#ffc414"/><circle class="nx-dot" cx="70" cy="170" r="18" fill="#ffc41433"/>
+        <circle cx="490" cy="120" r="9" fill="#ffc414"/><circle class="nx-dot" cx="490" cy="120" r="18" fill="#ffc41433"/>
+        <text x="70" y="206" text-anchor="middle" data-t="br"></text><text x="490" y="156" text-anchor="middle" data-t="cn"></text>
+      </svg>
+    </div>
+    <form class="nx-card" id="nx-form" novalidate>
+      <h2 data-t="title"></h2>
+      <p class="nx-sub" data-t="sub"></p>
+      <div class="nx-field"><label for="nx-user" data-t="user"></label><input id="nx-user" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>
+      <div class="nx-field nx-pass"><label for="nx-pass" data-t="pass"></label><input id="nx-pass" name="password" type="password" autocomplete="current-password" required><button type="button" class="nx-show" id="nx-show" data-t="show" aria-controls="nx-pass"></button></div>
+      <label class="nx-keep"><input type="checkbox" id="nx-keep"><span data-t="keep"></span></label>
+      <button type="submit" class="nx-go" id="nx-go" data-t="go"></button>
+      <p class="nx-msg" id="nx-msg" role="alert" aria-live="assertive"></p>
+      <p class="nx-help" data-t="help"></p>
+    </form>
+  </div>
+</div>
+<div class="nx-opening" id="nx-opening" role="status" aria-live="polite"></div>
+<div id="root"></div>
+<script>
+/* NexaPay login and loader. Everything else in this site is encrypted (scripts/lock_site.mjs): a login's
+ * password opens its copy of the site's private key, which opens each file's own key. */
+(function () {
+  "use strict";
+  var KR = "access/keyring.json", BUILD = "app/build.json", RSA = { name: "RSA-OAEP", hash: "SHA-256" };
+  var S = window.crypto && window.crypto.subtle, enc = new TextEncoder(), R = document.documentElement;
+  var $ = function (id) { return document.getElementById(id); };
+  var TX = {
+    hero: ["Plataforma de pagamentos B2B Brasil ⇄ China.", "Brazil ⇄ China B2B payments platform.", "巴西 ⇄ 中国 B2B 支付平台。"],
+    br: ["Brasil", "Brazil", "巴西"], cn: ["China", "China", "中国"],
+    title: ["Entrar", "Sign in", "登录"],
+    sub: ["Área restrita à equipe NexaPay.", "For the NexaPay team only.", "仅限 NexaPay 团队。"],
+    user: ["Nome de acesso", "Login name", "登录名"], pass: ["Senha", "Password", "密码"],
+    show: ["Mostrar", "Show", "显示"], hide: ["Ocultar", "Hide", "隐藏"],
+    keep: ["Manter conectado neste aparelho (30 dias)", "Keep me signed in on this device (30 days)", "在此设备上保持登录（30 天）"],
+    go: ["Entrar", "Sign in", "登录"], busy: ["Verificando…", "Checking…", "正在验证…"],
+    help: ["Sem acesso ou esqueceu a senha? Peça ao José.", "No access, or forgot your password? Ask José.", "没有账号或忘记密码？请联系 José。"],
+    wrong: ["Nome ou senha incorretos.", "Wrong name or password.", "登录名或密码不正确。"],
+    empty: ["Escreva seu nome de acesso e sua senha.", "Enter your login name and password.", "请输入登录名和密码。"],
+    ended: ["Sua sessão terminou: a senha mudou ou o acesso foi removido. Entre de novo.", "Your session ended: the password changed or access was removed. Sign in again.", "您的会话已结束：密码已更改或访问已被移除。请重新登录。"],
+    net: ["Não foi possível carregar. Verifique a internet e tente de novo.", "Couldn't load. Check your connection and try again.", "无法加载。请检查网络后重试。"],
+    old: ["Este navegador não abre a plataforma. Use Chrome, Edge, Safari ou Firefox atualizados.", "This browser can't open the platform. Use an up-to-date Chrome, Edge, Safari or Firefox.", "此浏览器无法打开平台。请使用最新版 Chrome、Edge、Safari 或 Firefox。"],
+    opening: ["Abrindo a plataforma…", "Opening the platform…", "正在打开平台…"],
+    broken: ["A plataforma não abriu. Recarregue a página.", "The platform didn't open. Reload the page.", "平台未能打开。请刷新页面。"]
+  };
+  function initLang() {
+    var ok = function (l) { return l === "pt" || l === "en" || l === "zh"; }, q = null;
+    try { q = new URLSearchParams(location.search).get("lang"); } catch (e) {}
+    if (ok(q)) return q;
+    try { q = sessionStorage.getItem("nxp-lang"); } catch (e) {}
+    if (ok(q)) return q;
+    var ls = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language];
+    for (var i = 0; i < ls.length; i++) { var b = String(ls[i] || "").toLowerCase().slice(0, 2); if (ok(b)) return b; }
+    return "pt";
+  }
+  var lang = initLang();
+  var t = function (k) { return TX[k][{ pt: 0, en: 1, zh: 2 }[lang]]; };
+  function draw() {
+    R.lang = lang === "pt" ? "pt-BR" : lang === "en" ? "en" : "zh-CN";
+    document.querySelectorAll("[data-t]").forEach(function (el) { el.textContent = t(el.getAttribute("data-t")); });
+    document.querySelectorAll(".nx-langs button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-l") === lang)); });
+    var p = $("nx-pass"); $("nx-show").textContent = t(p.type === "password" ? "show" : "hide");
+    var m = $("nx-msg"); if (m.dataset.k) m.textContent = t(m.dataset.k);
+    $("nx-opening").textContent = t("opening");
+  }
+  function say(k) { var m = $("nx-msg"); m.dataset.k = k || ""; m.textContent = k ? t(k) : ""; }
+  document.querySelectorAll(".nx-langs button").forEach(function (b) {
+    b.onclick = function () { lang = b.getAttribute("data-l"); try { sessionStorage.setItem("nxp-lang", lang); } catch (e) {} draw(); };
+  });
+  $("nx-show").onclick = function () { var p = $("nx-pass"); p.type = p.type === "password" ? "text" : "password"; draw(); p.focus(); };
+
+  var b64 = function (s) { var r = atob(s), u = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) u[i] = r.charCodeAt(i); return u; };
+  var hex = function (buf) { return Array.prototype.map.call(new Uint8Array(buf), function (x) { return (x < 16 ? "0" : "") + x.toString(16); }).join(""); };
+  var sha = function (s) { return S.digest("SHA-256", enc.encode(s)).then(hex); };
+  var normUser = function (u) { return String(u).normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase(); };
+  var normPass = function (p) { return String(p).replace(/[\s-]/g, ""); };
+  var getJSON = function (u) { return fetch(u + "?t=" + Date.now(), { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); }); };
+
+  /* The session: this login's private key, kept in IndexedDB as a key that can't be read back out. */
+  var DBN = "nexapay-access";
+  function idb(mode, fn) {
+    return new Promise(function (res) {
+      try {
+        var o = indexedDB.open(DBN, 1);
+        o.onupgradeneeded = function () { o.result.createObjectStore("s"); };
+        o.onerror = function () { res(null); };
+        o.onsuccess = function () {
+          try { var tx = o.result.transaction("s", mode), st = tx.objectStore("s"), q = fn(st); tx.oncomplete = function () { res(q && "result" in q ? q.result : true); o.result.close(); }; tx.onerror = function () { res(null); }; }
+          catch (e) { res(null); }
+        };
+      } catch (e) { res(null); }
+    });
+  }
+  var sessGet = function () { return idb("readonly", function (s) { return s.get("me"); }); };
+  var sessPut = function (v) { return idb("readwrite", function (s) { return s.put(v, "me"); }); };
+  var sessDel = function () { try { sessionStorage.removeItem("nx-sess"); } catch (e) {} return idb("readwrite", function (s) { return s.delete("me"); }); };
+
+  var ring = null, priv = null, files = {}, types = {}, got = {}, urls = {};
+  async function entryTag(e) { return (await sha(e.k)).slice(0, 16); }
+  async function unlock(name, pass) {
+    var id = (await sha("nexpl|" + normUser(name))).slice(0, 32), e = ring.users[id];
+    var base = await S.importKey("raw", enc.encode(normPass(pass)), "PBKDF2", false, ["deriveKey"]);
+    var kek = await S.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: e ? b64(e.s) : new Uint8Array(16), iterations: ring.kdf.iter }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    if (!e) return null;
+    try {
+      var o = JSON.parse(new TextDecoder().decode(await S.decrypt({ name: "AES-GCM", iv: b64(e.iv) }, kek, b64(e.k))));
+      var key = await S.importKey("pkcs8", b64(o.p), RSA, false, ["decrypt"]);
+      return { id: id, name: normUser(name), admin: !!o.a, tag: await entryTag(e), key: key };
+    } catch (err) { return null; }
+  }
+  async function openBin(path) {
+    var r = await fetch(path); if (!r.ok) throw new Error("http " + r.status + " " + path);
+    var u = new Uint8Array(await r.arrayBuffer());
+    if (String.fromCharCode(u[0], u[1], u[2], u[3]) !== "NXL1") throw new Error("bad file " + path);
+    var n = (u[5] << 8) | u[6];
+    var fk = await S.decrypt(RSA, priv, u.subarray(7, 7 + n));
+    var k = await S.importKey("raw", fk, "AES-GCM", false, ["decrypt"]);
+    var out = await S.decrypt({ name: "AES-GCM", iv: u.subarray(7 + n, 19 + n) }, k, u.subarray(19 + n));
+    if (!(u[4] & 1)) return new Uint8Array(out);
+    return new Uint8Array(await new Response(new Blob([out]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
+  }
+  function file(name) {
+    if (!files[name]) return Promise.reject(new Error("no such file: " + name));
+    return got[name] || (got[name] = openBin(files[name]).catch(function (e) { delete got[name]; throw e; }));
+  }
+  function runCode(code, label) {
+    var s = document.createElement("script");
+    s.textContent = '(function(){"use strict";\n' + code + "\n})();\n//# sourceURL=nexapay/" + label;
+    document.head.appendChild(s); s.remove();
+  }
+  var running = {};
+  function run(name) {
+    return running[name] || (running[name] = file(name).then(function (b) { runCode(new TextDecoder().decode(b), name); }));
+  }
+  function url(name) {
+    return urls[name] || (urls[name] = file(name).then(function (b) {
+      var ty = types[name] || (/\.html$/.test(name) ? "text/html;charset=utf-8" : "application/octet-stream");
+      return URL.createObjectURL(new Blob([b], { type: ty }));
+    }).catch(function (e) { delete urls[name]; throw e; }));
+  }
+
+  async function boot(me) {
+    priv = me.key;
+    $("nx-opening").classList.add("on");
+    var b = await getJSON(BUILD);
+    files = { main: b.main };
+    var main = JSON.parse(new TextDecoder().decode(await file("main")));
+    files = main.files; types = main.types || {}; got = { main: got.main };
+    window.__nx = {
+      user: me.name, id: me.id, admin: me.admin, ringPath: KR,
+      site: location.origin + location.pathname.replace(/index\.html$/, ""),
+      file: file, url: url, run: run,
+      text: function (n) { return file(n).then(function (u) { return new TextDecoder().decode(u); }); },
+      keyring: function () { return getJSON(KR); },
+      logout: function () { return sessDel().then(function () { location.replace(location.pathname + location.search); }); }
+    };
+    var st = document.createElement("style"); st.textContent = main.css; document.head.appendChild(st);
+    var tb = $("nxp-theme"); if (tb) document.body.appendChild(tb);
+    $("nx-login").remove();
+    try { runCode(main.js, "app.js"); } catch (e) { console.error(e); }
+    setTimeout(function () { var o = $("nx-opening"); if (o) o.remove(); }, 60);
+    setTimeout(function () { if (!$("root").children.length) { document.body.textContent = t("broken"); } }, 15000);
+  }
+
+  async function start() {
+    draw();
+    if (!S || typeof DecompressionStream === "undefined") { say("old"); $("nx-go").disabled = true; return; }
+    try { ring = await getJSON(KR); } catch (e) { say("net"); $("nx-go").onclick = function () { location.reload(); }; return; }
+    var me = await sessGet();
+    if (me && me.id && me.key) {
+      var e = ring.users[me.id], mark = null;
+      try { mark = sessionStorage.getItem("nx-sess"); } catch (x) {}
+      var fresh = me.exp > Date.now() && (!me.sess || me.sess === mark);
+      if (fresh && e && (await entryTag(e)) === me.tag) {
+        try { await boot(me); return; } catch (x) { console.error(x); $("nx-opening").classList.remove("on"); say("net"); return; }
+      }
+      await sessDel();
+      if (fresh) say("ended");
+    }
+    $("nx-user").focus();
+  }
+
+  $("nx-form").addEventListener("submit", async function (ev) {
+    ev.preventDefault();
+    var u = $("nx-user").value, p = $("nx-pass").value, go = $("nx-go");
+    if (!normUser(u) || !normPass(p)) { say("empty"); return; }
+    if (!ring) return;
+    go.disabled = true; go.textContent = t("busy"); say("");
+    var me = null;
+    try { me = await unlock(u, p); } catch (e) { console.error(e); }
+    go.disabled = false; draw();
+    if (!me) { say("wrong"); $("nx-pass").select(); return; }
+    var keep = $("nx-keep").checked;
+    me.exp = Date.now() + (keep ? 30 * 864e5 : 12 * 36e5);
+    if (!keep) { me.sess = hex(crypto.getRandomValues(new Uint8Array(12))); try { sessionStorage.setItem("nx-sess", me.sess); } catch (e) {} }
+    await sessPut(me);
+    $("nx-pass").value = "";
+    try { await boot(me); } catch (e) { console.error(e); $("nx-opening").classList.remove("on"); say("net"); }
+  });
+
+  start();
+})();
+</script>
+<!--THEME_BODY-->
+</body>
+</html>

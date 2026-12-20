@@ -4,11 +4,13 @@ import { T } from "@/lib/i18n";
 import { useApp } from "@/lib/store";
 import { Listen } from "./Listen";
 import { canUnlock, forgetKey, loadLocked, openMagazine, recallKey, rememberKey, unlockKey, type Locked } from "@/lib/maglock";
+import { nx } from "@/lib/locked";
 
 /** NexMagazine News: NexaPay's company magazine shown inside the app, for the team only.
  *  Its photos and stories are real people's, so the app carries it encrypted (nexmagazine/locked.json on
  *  GitHub Pages, the nexmag documents in claude.ai's database) and opens it after a name and password
- *  (scripts/lock_magazine.mjs makes both). The live edition, with editing and reactions, runs on claude.ai. */
+ *  (scripts/lock_magazine.mjs makes both). On the closed site (GitHub Pages) the platform login already opens it:
+ *  the magazine is one of the site's encrypted files. The live edition, with editing and reactions, runs on claude.ai. */
 const LIVE = "https://claude.ai/artifact/Xg6aZRUy6WySzKZi5eUzGt";
 
 type Err = "" | "wrong" | "signin" | "missing" | "browser";
@@ -33,8 +35,10 @@ export default function Magazine() {
     setErr(m === "signin" ? "signin" : "missing");
   };
 
-  /* Already signed in this tab: open straight away. */
+  const site = nx();
+  /* Already signed in (to the closed site, or to the magazine in this tab): open straight away. */
   React.useEffect(() => {
+    if (site) { setBusy(true); site.text("nexmagazine.html").then(setHtml).catch(() => setErr("missing")).finally(() => setBusy(false)); return; }
     if (!canUnlock()) { setErr("browser"); return; }
     const raw = recallKey();
     if (!raw) { load().catch(() => {}); return; }
@@ -77,13 +81,13 @@ export default function Magazine() {
         <div className="min-w-0">
           <h1 className="font-display text-[28px] font-bold leading-tight sm:text-[32px]">{title}</h1>
           <p className="mt-1 max-w-[72ch] text-[14px] text-ink2">{T(
-            "A revista da NexaPay: o time, a nossa história e o Brasil em números. Só para o time: entre com o seu nome e senha para virar as páginas.",
-            "NexaPay's company magazine: the team, our story and Brazil in numbers. Team only: sign in with your name and password to flip through it.",
-            "NexaPay 公司杂志：团队、我们的故事与巴西数据。仅限团队阅读：请用你的用户名和密码登录后翻阅。")}</p>
+            "A revista da NexaPay: o time, a nossa história e o Brasil em números. Só para o time" + (site ? "." : ": entre com o seu nome e senha para virar as páginas."),
+            "NexaPay's company magazine: the team, our story and Brazil in numbers. Team only" + (site ? "." : ": sign in with your name and password to flip through it."),
+            "NexaPay 公司杂志：团队、我们的故事与巴西数据。仅限团队阅读" + (site ? "。" : "：请用你的用户名和密码登录后翻阅。"))}</p>
           <Listen k="p-mag" className="mt-3" />
         </div>
         <div className="flex flex-none flex-wrap gap-2">
-          {html && (
+          {html && !site && (
             <button type="button" onClick={signOut} className="inline-flex h-10 items-center gap-2 rounded-lg border border-line2 bg-panel px-3.5 text-[13.5px] font-medium text-ink hover:border-ink">
               <LogOut className="h-4 w-4 text-ink3" />{T("Sair", "Sign out", "退出")}
             </button>
@@ -97,6 +101,10 @@ export default function Magazine() {
       {html ? (
         <iframe srcDoc={html} title={title} loading="eager" data-magazine="open"
           className="block w-full overflow-hidden rounded-2xl border border-line bg-[#0b0b0b]" style={{ height: "max(640px, calc(100vh - 170px))" }} />
+      ) : site ? (
+        <section className="grid place-items-center rounded-2xl border border-line bg-panel px-4 py-12 text-[14.5px] text-ink2" style={{ minHeight: "min(640px, calc(100vh - 170px))" }} data-magazine="loading">
+          <p role={err ? "alert" : "status"}>{err ? msg.missing : T("Abrindo a revista…", "Opening the magazine…", "正在打开杂志…")}</p>
+        </section>
       ) : (
         <section aria-labelledby="mag-login-h" className="grid place-items-center rounded-2xl border border-line bg-panel px-4 py-12 sm:py-16" style={{ minHeight: "min(640px, calc(100vh - 170px))" }}>
           <form onSubmit={submit} className="w-full max-w-[380px]" data-magazine="login">

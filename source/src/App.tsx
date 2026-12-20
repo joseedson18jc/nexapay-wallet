@@ -29,6 +29,7 @@ import { areaGo } from "@/lib/domain";
 import { AssistantSheet, BriefDialog, DataDialog, SearchDialog } from "@/components/app/Tools";
 import { AiSettingsDialog } from "@/components/app/AiSettings";
 import { NowPlaying } from "./components/app/Listen";
+import { Account } from "./components/app/Account";
 const Deck = React.lazy(() => import("@/components/app/Deck"));
 const Tour = React.lazy(() => import("@/components/app/Tour"));
 const tutorialSeen = () => { try { return sessionStorage.getItem("nxp-tutorial-done") === "1"; } catch { return true; } };
@@ -183,6 +184,7 @@ function Topbar() {
           <span className="nx-theme-slot" ref={(el)=>{const b=document.getElementById("nxp-theme"); if (b && el && b.parentNode!==el) el.appendChild(b);}} />
           <Bellbox />
           <OperatorSelect />
+          <Account />
           {["claude-people","claude-comment","claude-share"].map(tag=>React.createElement(tag,{key:tag}))}
         </div>
       </div>
