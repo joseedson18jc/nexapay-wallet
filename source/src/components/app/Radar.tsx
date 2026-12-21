@@ -19,6 +19,8 @@ import { outreach, type MLang } from "@/lib/outreach";
 import { PageHead } from "./Overview";
 import { Btn, Chip, Input, Msg, Notes, Panel, Pills, SafeLink, SecHead, Seg, Select } from "./ui";
 import { Listen } from "./Listen";
+/** The 100 verified leads from Phase 4, in their own chunk so the radar opens as fast as before. */
+const Leads100 = React.lazy(() => import("./Leads100"));
 
 const TIER_TONE: Record<TierK, "ok" | "info" | ""> = { core: "ok", strategic: "info", channel: "", platform: "info" };
 const DOT: Record<TierK, string> = { core: "var(--brand)", strategic: "var(--s7)", channel: "var(--ink2)", platform: "var(--info-fill)" };
@@ -599,6 +601,7 @@ export default function Radar() {
       <PageHead listen="p-radar" title={T("Radar de clientes", "Client radar", "客户雷达")}
         sub={T("Quem compra da China, ou vende para ela, e mais se parece com o nosso cliente ideal, por que agora e quanto cada empresa pode render por ano. Fontes públicas em cada conta.", "Who buys from China, or sells to it, and looks most like our ideal customer, why now, and how much each company could earn us a year. Public sources on every account.", "谁从中国采购或向中国销售、最像我们的理想客户、为何是现在，以及每家企业每年能带来多少收入。每个客户均附公开来源。")}
         right={<div className="flex flex-wrap items-center gap-2">
+          <Btn sm onClick={() => document.getElementById("leads-100")?.scrollIntoView({ block: "start", behavior: "smooth" })}><Star className="h-3.5 w-3.5" />{T("100 leads verificados", "100 verified leads", "100 个已核实线索")}</Btn>
           <Btn sm onClick={exportCsv}><Download className="h-3.5 w-3.5" />CSV</Btn>
           {aiOff(ai) ? <Chip tone="mute" icon={false}>{NOT_CONFIGURED()}</Chip> : !full ? <Btn sm onClick={() => setUI({ dlg: "ai" })}><KeyRound className="h-3.5 w-3.5" />{T("Configurar IA", "Set up AI", "设置 AI")}</Btn>
             : ps.busy && ps.kind === "radar" ? <Btn sm onClick={stopRun}><Square className="h-3.5 w-3.5" />{T("Parar busca", "Stop search", "停止搜索")}</Btn>
@@ -727,6 +730,8 @@ export default function Radar() {
       </div>
 
       <div id="rd-detail" className="mt-4 scroll-mt-20">{cur && <Detail key={cur.id} p={cur} />}</div>
+
+      <React.Suspense fallback={<p className="mt-12 text-center text-[13px] text-ink3">{T("Carregando os 100 leads verificados…", "Loading the 100 verified leads…", "正在加载 100 个已核实线索…")}</p>}><Leads100 /></React.Suspense>
     </div>
   );
 }
