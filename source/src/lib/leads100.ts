@@ -1,16 +1,16 @@
-// The 100 verified leads from NexaPay Commander, Phase 4 (research of 20 Dec 2026, document "NexaPay: primeiros leads verificados").
+// The verified leads from NexaPay Commander: Phase 4 rounds 1–3 (20 Dec 2026) and round 4 (21 Dec 2026), document "NexaPay: primeiros leads verificados".
 // Generated from that document; text is in Portuguese as in the source. Facts keep their source and confidence; score and fit are hypotheses.
 // Logos and share images are the addresses on each company's own site (trademarks of their owners, for identification only). Nobody was contacted.
 export interface Lead { id: string; rank: number; name: string; round: number; grp: string; sub: string; icp: "A" | "B"; entity: string; cnpj: string[]; city: string; uf: string;
   ev: string; fit: string; score: number | null; tier: string | null; pri: string | null; conf: string; scoreNote: string; dec: string;
   wave: string | null; who: string | null; channel: string | null; hook: string | null; check: { reg: string; note: string; src: string } | null;
   tpl: { head: string; text: string }[]; radar: string | null; logo: string | null; img: string | null; site: string | null; warn: string | null }
-export const GROUPS: { k: string; l: [string, string, string]; color: string }[] = [{"k": "mkt", "l": ["Marcas asiáticas e marketplaces", "Asian brands and marketplaces", "亚洲品牌与电商平台"], "color": "#ffc414"}, {"k": "ele", "l": ["Eletrônicos", "Electronics", "电子"], "color": "#ff9f1c"}, {"k": "luz", "l": ["Elétrico e iluminação", "Electrical and lighting", "电气与照明"], "color": "#ffd25e"}, {"k": "sol", "l": ["Solar e baterias", "Solar and batteries", "光伏与储能"], "color": "#f9b233"}, {"k": "moto", "l": ["Motos e mobilidade", "Motorcycles and mobility", "摩托与出行"], "color": "#ff6a13"}, {"k": "auto", "l": ["Autopeças e pneus", "Auto parts and tyres", "汽配与轮胎"], "color": "#ff8a4c"}, {"k": "casa", "l": ["Casa, brinquedos e pet", "Home, toys and pets", "家居、玩具与宠物"], "color": "#ffe08a"}, {"k": "fit", "l": ["Fitness e máquinas", "Fitness and machines", "健身与机械"], "color": "#f47230"}];
-export const LEADS_META = {"total": 100, "tierS": 4, "cnpj": 37, "dec": 60, "wave1": 12, "radar": 16, "noimg": 41, "nologo": 22};
+export const GROUPS: { k: string; l: [string, string, string]; color: string }[] = [{"k": "mkt", "l": ["Marcas asiáticas e marketplaces", "Asian brands and marketplaces", "亚洲品牌与电商平台"], "color": "#ffc414"}, {"k": "ele", "l": ["Eletrônicos", "Electronics", "电子"], "color": "#ff9f1c"}, {"k": "luz", "l": ["Elétrico e iluminação", "Electrical and lighting", "电气与照明"], "color": "#ffd25e"}, {"k": "sol", "l": ["Solar e baterias", "Solar and batteries", "光伏与储能"], "color": "#f9b233"}, {"k": "moto", "l": ["Motos e mobilidade", "Motorcycles and mobility", "摩托与出行"], "color": "#ff6a13"}, {"k": "auto", "l": ["Autopeças e pneus", "Auto parts and tyres", "汽配与轮胎"], "color": "#ff8a4c"}, {"k": "casa", "l": ["Casa, brinquedos e pet", "Home, toys and pets", "家居、玩具与宠物"], "color": "#ffe08a"}, {"k": "fit", "l": ["Fitness e máquinas", "Fitness and machines", "健身与机械"], "color": "#f47230"}, {"k": "moda", "l": ["Moda, têxtil e beleza", "Fashion, textiles and beauty", "时尚、纺织与美妆"], "color": "#ffb347"}, {"k": "ind", "l": ["Ferramentas, EPI e embalagens", "Tools, PPE and packaging", "工具、劳保与包装"], "color": "#e8590c"}];
+export const LEADS_META = {"total": 135, "tierS": 5, "cnpj": 65, "dec": 94, "wave1": 13, "radar": 16, "noimg": 73, "nologo": 41, "r4": 35, "rounds": [1, 2, 3, 4]};
 export const LEADS: Lead[] = [
 {
 "id": "baseus",
-"rank": 19,
+"rank": 33,
 "name": "Baseus",
 "round": 1,
 "grp": "mkt",
@@ -47,7 +47,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "ugreen",
-"rank": 13,
+"rank": 19,
 "name": "UGREEN",
 "round": 1,
 "grp": "mkt",
@@ -86,7 +86,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "realme",
-"rank": 21,
+"rank": 37,
 "name": "realme",
 "round": 1,
 "grp": "mkt",
@@ -129,7 +129,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "anker",
-"rank": 26,
+"rank": 50,
 "name": "Anker",
 "round": 1,
 "grp": "mkt",
@@ -172,7 +172,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "haylou-via-haylou-brasil",
-"rank": 53,
+"rank": 84,
 "name": "Haylou (via Haylou Brasil)",
 "round": 1,
 "grp": "mkt",
@@ -209,7 +209,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "dl-xiaomi-e-honor",
-"rank": 3,
+"rank": 4,
 "name": "DL (Xiaomi e Honor)",
 "round": 1,
 "grp": "ele",
@@ -252,7 +252,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "grupo-multi-multilaser",
-"rank": 8,
+"rank": 9,
 "name": "Grupo Multi (Multilaser)",
 "round": 1,
 "grp": "ele",
@@ -289,7 +289,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "i2go-controlada-pela-vivo",
-"rank": 55,
+"rank": 87,
 "name": "i2GO (controlada pela Vivo)",
 "round": 1,
 "grp": "ele",
@@ -326,7 +326,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "neo-importadora",
-"rank": 58,
+"rank": 91,
 "name": "Neo Importadora",
 "round": 1,
 "grp": "ele",
@@ -363,7 +363,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "blumenau-iluminacao",
-"rank": 4,
+"rank": 5,
 "name": "Blumenau Iluminação",
 "round": 1,
 "grp": "luz",
@@ -406,7 +406,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "ourolux-e-ourolux-solar",
-"rank": 9,
+"rank": 10,
 "name": "Ourolux (e Ourolux Solar)",
 "round": 1,
 "grp": "luz",
@@ -447,7 +447,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "intelbras",
-"rank": 15,
+"rank": 26,
 "name": "Intelbras",
 "round": 1,
 "grp": "luz",
@@ -529,7 +529,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "edeltec",
-"rank": 18,
+"rank": 31,
 "name": "Edeltec",
 "round": 1,
 "grp": "sol",
@@ -572,7 +572,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "sou-energy",
-"rank": 16,
+"rank": 27,
 "name": "SOU Energy",
 "round": 1,
 "grp": "sol",
@@ -615,7 +615,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "belenergy-grupo-belenus",
-"rank": 17,
+"rank": 28,
 "name": "BelEnergy (Grupo Belenus)",
 "round": 1,
 "grp": "sol",
@@ -658,7 +658,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "sungrow-do-brasil",
-"rank": 27,
+"rank": 51,
 "name": "Sungrow do Brasil",
 "round": 1,
 "grp": "sol",
@@ -695,7 +695,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "growatt-brasil",
-"rank": 56,
+"rank": 88,
 "name": "Growatt Brasil",
 "round": 1,
 "grp": "sol",
@@ -732,7 +732,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "huawei-digital-power-brasil",
-"rank": 57,
+"rank": 90,
 "name": "Huawei Digital Power Brasil",
 "round": 1,
 "grp": "sol",
@@ -812,7 +812,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "grupo-unique-cfmoto-brasil-e-fun-motors",
-"rank": 5,
+"rank": 6,
 "name": "Grupo Unique (CFMoto Brasil e Fun Motors)",
 "round": 1,
 "grp": "moto",
@@ -856,7 +856,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "mxf-motors",
-"rank": 10,
+"rank": 11,
 "name": "MXF Motors",
 "round": 1,
 "grp": "moto",
@@ -899,7 +899,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "avelloz-motos",
-"rank": 11,
+"rank": 12,
 "name": "Avelloz Motos",
 "round": 1,
 "grp": "moto",
@@ -942,7 +942,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "jtz-motos-grupo-j-toledo",
-"rank": 51,
+"rank": 78,
 "name": "JTZ Motos (Grupo J. Toledo)",
 "round": 1,
 "grp": "moto",
@@ -985,7 +985,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "watts-controlada-pela-multilaser",
-"rank": 92,
+"rank": 127,
 "name": "Watts (controlada pela Multilaser)",
 "round": 1,
 "grp": "moto",
@@ -1026,7 +1026,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "voge-brasil-loncin-com-grupo-vacas-carus",
-"rank": 22,
+"rank": 41,
 "name": "Voge Brasil (Loncin com Grupo Vacas & Caruso)",
 "round": 1,
 "grp": "moto",
@@ -1063,7 +1063,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "moto-morini-grupo-chines-zhongneng",
-"rank": 24,
+"rank": 46,
 "name": "Moto Morini (grupo chinês Zhongneng)",
 "round": 1,
 "grp": "moto",
@@ -1100,7 +1100,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "aima",
-"rank": 25,
+"rank": 47,
 "name": "Aima",
 "round": 1,
 "grp": "moto",
@@ -1137,7 +1137,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "yadea",
-"rank": 59,
+"rank": 93,
 "name": "Yadea",
 "round": 1,
 "grp": "moto",
@@ -1174,7 +1174,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "mibro",
-"rank": 28,
+"rank": 52,
 "name": "Mibro",
 "round": 2,
 "grp": "mkt",
@@ -1208,7 +1208,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "qcy",
-"rank": 60,
+"rank": 94,
 "name": "QCY",
 "round": 2,
 "grp": "mkt",
@@ -1242,7 +1242,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "wanbo",
-"rank": 61,
+"rank": 95,
 "name": "Wanbo",
 "round": 2,
 "grp": "mkt",
@@ -1274,7 +1274,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "insta360",
-"rank": 62,
+"rank": 96,
 "name": "Insta360",
 "round": 2,
 "grp": "mkt",
@@ -1306,7 +1306,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "dreame",
-"rank": 63,
+"rank": 97,
 "name": "Dreame",
 "round": 2,
 "grp": "mkt",
@@ -1338,7 +1338,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "tecno-mobile-transsion",
-"rank": 93,
+"rank": 128,
 "name": "TECNO Mobile (Transsion)",
 "round": 2,
 "grp": "mkt",
@@ -1370,7 +1370,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "redmagic-nubia",
-"rank": 64,
+"rank": 98,
 "name": "REDMAGIC (Nubia)",
 "round": 2,
 "grp": "mkt",
@@ -1402,7 +1402,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "hmaston",
-"rank": 29,
+"rank": 53,
 "name": "H’Maston",
 "round": 2,
 "grp": "ele",
@@ -1434,7 +1434,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "mdx-telecom",
-"rank": 30,
+"rank": 54,
 "name": "MDX Telecom",
 "round": 2,
 "grp": "ele",
@@ -1468,7 +1468,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "redragon-brasil",
-"rank": 65,
+"rank": 99,
 "name": "Redragon Brasil",
 "round": 2,
 "grp": "ele",
@@ -1502,7 +1502,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "proparts",
-"rank": 94,
+"rank": 129,
 "name": "Proparts",
 "round": 2,
 "grp": "ele",
@@ -1536,7 +1536,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "exbom-tradings-next-trading-e-capital-tr",
-"rank": 95,
+"rank": 130,
 "name": "Exbom (tradings Next Trading e Capital Trade)",
 "round": 2,
 "grp": "ele",
@@ -1568,7 +1568,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "laquila-pecas",
-"rank": 31,
+"rank": 55,
 "name": "Laquila Peças",
 "round": 2,
 "grp": "moto",
@@ -1600,7 +1600,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "motochefe",
-"rank": 32,
+"rank": 56,
 "name": "MotoChefe",
 "round": 2,
 "grp": "moto",
@@ -1632,7 +1632,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "br-motorsport-capacetes-ls2",
-"rank": 66,
+"rank": 100,
 "name": "BR Motorsport (capacetes LS2)",
 "round": 2,
 "grp": "moto",
@@ -1666,7 +1666,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "dn-imports",
-"rank": 33,
+"rank": 57,
 "name": "DN Imports",
 "round": 2,
 "grp": "moto",
@@ -1698,7 +1698,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "smart-mobilidade-urbana",
-"rank": 67,
+"rank": 101,
 "name": "Smart Mobilidade Urbana",
 "round": 2,
 "grp": "moto",
@@ -1730,7 +1730,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "daisa-imports",
-"rank": 68,
+"rank": 102,
 "name": "Daisa Imports",
 "round": 2,
 "grp": "moto",
@@ -1762,7 +1762,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "yema-motos-eletricas",
-"rank": 96,
+"rank": 131,
 "name": "Yema Motos Elétricas",
 "round": 2,
 "grp": "moto",
@@ -1794,7 +1794,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "takao-e-volda-mesmo-grupo",
-"rank": 34,
+"rank": 58,
 "name": "Takao e Volda (mesmo grupo)",
 "round": 2,
 "grp": "auto",
@@ -1829,7 +1829,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "cantustore",
-"rank": 69,
+"rank": 103,
 "name": "CantuStore",
 "round": 2,
 "grp": "auto",
@@ -1861,7 +1861,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "intervalue",
-"rank": 70,
+"rank": 104,
 "name": "Intervalue",
 "round": 2,
 "grp": "auto",
@@ -1893,7 +1893,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "xbri-pneus",
-"rank": 71,
+"rank": 105,
 "name": "XBRI Pneus",
 "round": 2,
 "grp": "auto",
@@ -1925,7 +1925,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "blue-latam",
-"rank": 72,
+"rank": 106,
 "name": "Blue Latam",
 "round": 2,
 "grp": "auto",
@@ -1957,7 +1957,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "grupo-torq",
-"rank": 73,
+"rank": 107,
 "name": "Grupo TORQ",
 "round": 2,
 "grp": "auto",
@@ -1989,7 +1989,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "odex-distribuidora",
-"rank": 35,
+"rank": 59,
 "name": "Odex Distribuidora",
 "round": 2,
 "grp": "sol",
@@ -2021,7 +2021,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "oiw",
-"rank": 36,
+"rank": 60,
 "name": "OIW",
 "round": 2,
 "grp": "sol",
@@ -2053,7 +2053,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "gt-solar-grupo-ibyte",
-"rank": 74,
+"rank": 108,
 "name": "GT Solar (grupo ibyte)",
 "round": 2,
 "grp": "sol",
@@ -2085,7 +2085,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "fotus-energia-solar",
-"rank": 37,
+"rank": 61,
 "name": "Fotus Energia Solar",
 "round": 2,
 "grp": "sol",
@@ -2119,7 +2119,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "foco-energia",
-"rank": 75,
+"rank": 109,
 "name": "Foco Energia",
 "round": 2,
 "grp": "sol",
@@ -2151,7 +2151,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "ten-brasil",
-"rank": 76,
+"rank": 110,
 "name": "Ten Brasil",
 "round": 2,
 "grp": "sol",
@@ -2183,7 +2183,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "bold-energy",
-"rank": 38,
+"rank": 62,
 "name": "Bold Energy",
 "round": 2,
 "grp": "sol",
@@ -2217,7 +2217,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "solfacil",
-"rank": 77,
+"rank": 111,
 "name": "Solfácil",
 "round": 2,
 "grp": "sol",
@@ -2249,7 +2249,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "mtr",
-"rank": 78,
+"rank": 112,
 "name": "MTR",
 "round": 2,
 "grp": "sol",
@@ -2281,7 +2281,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "sol-distribuidora",
-"rank": 97,
+"rank": 132,
 "name": "SOL+ Distribuidora",
 "round": 2,
 "grp": "sol",
@@ -2313,7 +2313,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "empalux",
-"rank": 39,
+"rank": 63,
 "name": "Empalux",
 "round": 2,
 "grp": "luz",
@@ -2345,7 +2345,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "jng-materiais-eletricos",
-"rank": 79,
+"rank": 113,
 "name": "JNG Materiais Elétricos",
 "round": 2,
 "grp": "luz",
@@ -2377,7 +2377,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "ilumimport-grupo-ilumisol",
-"rank": 40,
+"rank": 64,
 "name": "Ilumimport (grupo Ilumisol)",
 "round": 2,
 "grp": "luz",
@@ -2411,7 +2411,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "opacote",
-"rank": 41,
+"rank": 65,
 "name": "Opacote",
 "round": 2,
 "grp": "casa",
@@ -2445,7 +2445,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "lojas-daju",
-"rank": 42,
+"rank": 66,
 "name": "Lojas Daju",
 "round": 2,
 "grp": "casa",
@@ -2477,7 +2477,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "supermercados-asun",
-"rank": 43,
+"rank": 67,
 "name": "Supermercados Asun",
 "round": 2,
 "grp": "casa",
@@ -2509,7 +2509,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "importadora-cascavel",
-"rank": 80,
+"rank": 114,
 "name": "Importadora Cascavel",
 "round": 2,
 "grp": "casa",
@@ -2541,7 +2541,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "grupo-aliba",
-"rank": 81,
+"rank": 115,
 "name": "Grupo Aliba",
 "round": 2,
 "grp": "casa",
@@ -2573,7 +2573,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "m-cruz-diversoes",
-"rank": 82,
+"rank": 116,
 "name": "M.Cruz Diversões",
 "round": 2,
 "grp": "casa",
@@ -2607,7 +2607,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "royal-toys",
-"rank": 83,
+"rank": 117,
 "name": "Royal Toys",
 "round": 2,
 "grp": "casa",
@@ -2639,7 +2639,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "rojemac-wolff-lyor-cameba",
-"rank": 44,
+"rank": 68,
 "name": "Rojemac (Wolff, Lyor, Cameba)",
 "round": 2,
 "grp": "casa",
@@ -2671,7 +2671,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "amour-pet",
-"rank": 45,
+"rank": 69,
 "name": "Amour Pet",
 "round": 2,
 "grp": "casa",
@@ -2703,7 +2703,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "utility-pet",
-"rank": 46,
+"rank": 70,
 "name": "Utility Pet",
 "round": 2,
 "grp": "casa",
@@ -2735,7 +2735,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "elo-imports",
-"rank": 84,
+"rank": 118,
 "name": "Elo Imports",
 "round": 2,
 "grp": "casa",
@@ -2769,7 +2769,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "bom-amigo-pet",
-"rank": 98,
+"rank": 133,
 "name": "Bom Amigo Pet",
 "round": 2,
 "grp": "casa",
@@ -2801,7 +2801,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "xeryus",
-"rank": 85,
+"rank": 119,
 "name": "Xeryus",
 "round": 2,
 "grp": "casa",
@@ -2833,7 +2833,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "nytron-internacional",
-"rank": 86,
+"rank": 120,
 "name": "Nytron Internacional",
 "round": 2,
 "grp": "casa",
@@ -2865,7 +2865,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "goal-comercial-world-bags",
-"rank": 87,
+"rank": 121,
 "name": "Goal Comercial (World Bags)",
 "round": 2,
 "grp": "casa",
@@ -2897,7 +2897,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "ark-brasil",
-"rank": 99,
+"rank": 134,
 "name": "Ark Brasil",
 "round": 2,
 "grp": "casa",
@@ -2929,7 +2929,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "lojasmel",
-"rank": 100,
+"rank": 135,
 "name": "Lojasmel",
 "round": 2,
 "grp": "casa",
@@ -2961,7 +2961,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "heli-brasil-grupo-kmr",
-"rank": 47,
+"rank": 71,
 "name": "Heli Brasil (Grupo KMR)",
 "round": 2,
 "grp": "fit",
@@ -2995,7 +2995,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "kikos-fitness",
-"rank": 48,
+"rank": 72,
 "name": "Kikos Fitness",
 "round": 2,
 "grp": "fit",
@@ -3029,7 +3029,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "wtm-fitness-imports",
-"rank": 49,
+"rank": 73,
 "name": "WTM Fitness Imports",
 "round": 2,
 "grp": "fit",
@@ -3063,7 +3063,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "goper-trendx",
-"rank": 88,
+"rank": 122,
 "name": "Goper / Trendx",
 "round": 2,
 "grp": "fit",
@@ -3095,7 +3095,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "buckler-fit",
-"rank": 89,
+"rank": 123,
 "name": "Buckler Fit",
 "round": 2,
 "grp": "fit",
@@ -3127,7 +3127,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "fenix-company-shopping-das-academias",
-"rank": 90,
+"rank": 124,
 "name": "Fênix Company (Shopping das Academias)",
 "round": 2,
 "grp": "fit",
@@ -3159,7 +3159,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "grupo-vellore-foxlux-e-famastil",
-"rank": 6,
+"rank": 7,
 "name": "Grupo Vellore (Foxlux e Famastil)",
 "round": 3,
 "grp": "luz",
@@ -3198,7 +3198,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "ecori-energia-solar",
-"rank": 7,
+"rank": 8,
 "name": "Ecori Energia Solar",
 "round": 3,
 "grp": "sol",
@@ -3235,7 +3235,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "elgin",
-"rank": 12,
+"rank": 15,
 "name": "Elgin",
 "round": 3,
 "grp": "ele",
@@ -3272,7 +3272,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "fortlev-solar",
-"rank": 14,
+"rank": 20,
 "name": "Fortlev Solar",
 "round": 3,
 "grp": "sol",
@@ -3311,7 +3311,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "candide",
-"rank": 20,
+"rank": 34,
 "name": "Candide",
 "round": 3,
 "grp": "casa",
@@ -3350,7 +3350,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "edifier-brasil",
-"rank": 23,
+"rank": 42,
 "name": "Edifier Brasil",
 "round": 3,
 "grp": "ele",
@@ -3389,7 +3389,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "taschibra",
-"rank": 50,
+"rank": 74,
 "name": "Taschibra",
 "round": 3,
 "grp": "luz",
@@ -3428,7 +3428,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "sunmi-brasil",
-"rank": 52,
+"rank": 79,
 "name": "Sunmi Brasil",
 "round": 3,
 "grp": "ele",
@@ -3465,7 +3465,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "hoymiles-brasil",
-"rank": 54,
+"rank": 85,
 "name": "Hoymiles Brasil",
 "round": 3,
 "grp": "sol",
@@ -3502,7 +3502,7 @@ export const LEADS: Lead[] = [
 },
 {
 "id": "traxx",
-"rank": 91,
+"rank": 125,
 "name": "Traxx",
 "round": 3,
 "grp": "moto",
@@ -3538,5 +3538,1358 @@ export const LEADS: Lead[] = [
 "img": null,
 "site": null,
 "warn": null
+},
+{
+"id": "toyama-do-brasil",
+"name": "Toyama do Brasil",
+"round": 4,
+"grp": "ind",
+"sub": "Ferramentas e máquinas leves (geradores, motores, motobombas)",
+"icp": "A",
+"entity": "Toyama do Brasil Máquinas Ltda, Curitiba/PR",
+"cnpj": [
+"03.817.469/0001-06"
+],
+"city": "Curitiba",
+"uf": "PR",
+"ev": "Dados de comércio exterior agregados pelo 52wmb mostram 2.693 transações com origem na China (87,75% do total), com fornecedores como Loncin Motor, SDS Power e Jiangsu Shark Power ([fonte](https://en.52wmb.com/company/c674729), dados até out/2025); a apresentação institucional diz que a empresa foi pioneira na importação de motores e geradores desde 1999 ([fonte](https://toyama.com.br//boletins/Apresentacao-Institucional_2024.pdf), 2024).",
+"fit": "Volume alto e recorrente de compras na China (centenas de transações por mês em 2025); a Trading Wallet pode atender pagamentos a fornecedores chineses em USD/CNY fora de uma eventual estrutura própria em Hong Kong.",
+"score": 72,
+"tier": "A",
+"pri": null,
+"conf": "Alta",
+"scoreNote": "China 30/30 · porte 20/25 · encaixe 13/25 · acesso 9/20 · grau de verdade: múltiplas fontes. Fontes: [en.52wmb.com](https://en.52wmb.com/company/c674729) · [toyama.com.br](https://toyama.com.br//boletins/Apresentacao-Institucional_2024.pdf) · [reclameaqui.com.br](https://www.reclameaqui.com.br/empresa/toyama-do-brasil-maquinas-ltda/sobre/) · [linkedin.com](https://linkedin.com/in/fernando-quiroga-nunes-3a933538)",
+"dec": "Fernando Quiroga Nunes, gerente nacional de vendas ([fonte](https://linkedin.com/in/fernando-quiroga-nunes-3a933538), dez/2026)",
+"wave": "2",
+"who": "Diretoria financeira ou de comércio exterior (supply chain); o gerente de vendas serve só como ponte",
+"channel": "LinkedIn",
+"hook": "Mais de 450 produtos e 5.000 pontos de venda; 25 anos de mercado completados em 2024",
+"check": null,
+"tpl": [
+{
+"head": "Toyama do Brasil · Fernando Quiroga Nunes, gerente nacional de vendas",
+"text": "Nota: Olá Fernando, sou o \\[nome\\], da NexaPay. Vi uma informação pública sobre Toyama do Brasil: mais de 450 produtos e 5.000 pontos de venda; 25 anos de mercado completados em 2024. Trabalho com importadores que pagam fornecedores na China e gostaria de me conectar.\n\nMensagem: obrigado pela conexão. Para quem compra da China com frequência, o pagamento ao fornecedor costuma ser uma rotina grande: câmbio, prazos e conferência de cada remessa. A NexaPay está desenhando com importadores uma forma de pagar fornecedores chineses com mais controle e previsibilidade. Queria entender como vocês fazem isso hoje. Teria 20 minutos numa conversa por vídeo?"
+}
+],
+"radar": null,
+"logo": "https://toyama.com.br/wp-content/uploads/2020/09/logo_3D_toyama.svg",
+"img": null,
+"site": "https://toyama.com.br",
+"warn": "Empresa grande; o 52wmb lista 'Toyama Hong Kong Ltd.' entre os fornecedores, o que sugere estrutura própria em Hong Kong para pagar fornecedores. Mesmo endereço cadastral da Nordtech (Tekna) em Curitiba; possível vínculo de grupo não verificado. Nenhum decisor financeiro identificado.",
+"rank": 43
+},
+{
+"id": "grupo-unita",
+"name": "Grupo Unità (Lepono, Dongyin, LPN)",
+"round": 4,
+"grp": "casa",
+"sub": "Ferramentas e máquinas leves (motobombas)",
+"icp": "A",
+"entity": "CF & CO Ltda (Grupo Unità), Jundiaí/SP",
+"cnpj": [
+"40.284.011/0001-65"
+],
+"city": "Jundiaí",
+"uf": "SP",
+"ev": "O CEO afirma que o grupo trabalha com algumas das principais marcas chinesas de motobombas e faz testes e verificação de fornecedores chineses ([fonte](https://www.grupounita.com.br/noticia/produtos-chineses-ganham-espa%C3%A7o-no-brasil-com-foco-em-qualidade-inova%C3%A7%C3%A3o-e-sustentabilidade), ago/2025); o site diz que é distribuidor exclusivo das marcas Lepono e Dongyin no Brasil ([fonte](https://www.grupounita.com.br/quem-somos), dez/2026).",
+"fit": "Distribuidor exclusivo de marcas chinesas, com mais de 120 colaboradores e unidades em Itajaí, Jundiaí, Recife e Uruguai: compra recorrente em USD de fabricantes chineses, perfil médio que paga diretamente.",
+"score": 78,
+"tier": "A",
+"pri": null,
+"conf": "Alta",
+"scoreNote": "China 26/30 · porte 14/25 · encaixe 22/25 · acesso 16/20 · grau de verdade: declarada pela empresa. Fontes: [grupounita.com.br](https://www.grupounita.com.br/noticia/produtos-chineses-ganham-espa%C3%A7o-no-brasil-com-foco-em-qualidade-inova%C3%A7%C3%A3o-e-sustentabilidade) · [grupounita.com.br](https://www.grupounita.com.br/quem-somos) · [grupounita.com.br](https://www.grupounita.com.br/bdbombas-quem-somos) · [reclameaqui.com.br](https://www.reclameaqui.com.br/empresa/lepono-do-brasil/sobre/)",
+"dec": "Claudinei Lange, CEO ([fonte](https://www.grupounita.com.br/noticia/produtos-chineses-ganham-espa%C3%A7o-no-brasil-com-foco-em-qualidade-inova%C3%A7%C3%A3o-e-sustentabilidade), ago/2025)",
+"wave": "2",
+"who": "Claudinei Lange (CEO) e a área financeira/comex da matriz logística em Itajaí",
+"channel": "LinkedIn",
+"hook": "Distribuidor exclusivo das chinesas Lepono e Dongyin, com 4 unidades (Itajaí, Jundiaí, Recife e Uruguai)",
+"check": null,
+"tpl": [
+{
+"head": "Grupo Unità · Claudinei Lange, CEO",
+"text": "Nota: Olá Claudinei, sou o \\[nome\\], da NexaPay. Vi uma informação pública sobre Grupo Unità: distribuidor exclusivo das chinesas Lepono e Dongyin, com 4 unidades (Itajaí, Jundiaí, Recife e Uruguai). Trabalho com importadores que pagam fornecedores na China e gostaria de me conectar.\n\nMensagem: obrigado pela conexão. Para quem compra da China com frequência, o pagamento ao fornecedor costuma ser uma rotina grande: câmbio, prazos e conferência de cada remessa. A NexaPay está desenhando com importadores uma forma de pagar fornecedores chineses com mais controle e previsibilidade. Queria entender como vocês fazem isso hoje. Teria 20 minutos numa conversa por vídeo?"
+}
+],
+"radar": null,
+"logo": "https://static.wixstatic.com/media/cba909_be14ee4186d84a69bc0bd09719c6b4f9~mv2.png/v1/fill/w_155,h_75,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/GRUPO-UNITA_LOGO.png",
+"img": "https://static.wixstatic.com/media/b594c4_975c91f80e374d5895773baa7ed90e00%7Emv2.jpg/v1/fit/w_2500,h_1330,al_c/b594c4_975c91f80e374d5895773baa7ed90e00%7Emv2.jpg",
+"site": "https://grupounita.com.br",
+"warn": "Tem filial no Uruguai (Zonamerica), que pode concentrar parte das compras. Volume de importação não publicado.",
+"rank": 29
+},
+{
+"id": "knakasaki",
+"name": "KNAKASAKI",
+"round": 4,
+"grp": "ind",
+"sub": "Ferramentas, utilidades domésticas e esporte (importação direta)",
+"icp": "A",
+"entity": "Nakan Import Comércio de Ferramentas Ltda, Belo Horizonte/MG",
+"cnpj": [
+"54.040.288/0001-57"
+],
+"city": "Belo Horizonte",
+"uf": "MG",
+"ev": "O site oficial diz que a empresa constrói relações comerciais na China desde 2003, tem relacionamento direto com fornecedores chineses e time próprio na China operando a partir de galpões logísticos ([fonte](https://knakasaki.com/), consultado em dez/2026).",
+"fit": "Importa ferramentas, utilidades e artigos de esporte com marcas próprias e também presta importação B2B: pode usar a Trading Wallet para pagar fornecedores e ainda indicar clientes.",
+"score": 67,
+"tier": "B",
+"pri": null,
+"conf": "Média",
+"scoreNote": "China 24/30 · porte 11/25 · encaixe 20/25 · acesso 12/20 · grau de verdade: declarada pela empresa. Fontes: [knakasaki.com](https://knakasaki.com/) · [brandwiki.miravia.es](https://brandwiki.miravia.es/brand/knakasaki/) · [opendados.com](https://opendados.com/cnpj/54040288000157-nakan-import-comercio-de-ferramentas-ltda) · [monitorcnpj.com.br](https://monitorcnpj.com.br/cnpj/54040288000157/)",
+"dec": "Bruno Daniel Alves Pereira, administrador (quadro societário da Receita via [fonte](https://opendados.com/cnpj/54040288000157-nakan-import-comercio-de-ferramentas-ltda), 2026)",
+"wave": null,
+"who": "Administrador e área comercial (comercial@knakasaki.com, divulgado no site)",
+"channel": "LinkedIn",
+"hook": "Diz ter time próprio e galpões na China e 22 anos de importação direta",
+"check": null,
+"tpl": [
+{
+"head": "KNAKASAKI · Bruno Daniel Alves Pereira, administrador (quadro societário da Receita via [fonte](https://opendados.com/cnpj/54040288000157-nakan-import-comercio-de-ferramentas-ltda), 2026)",
+"text": "Nota: Olá Bruno, sou o \\[nome\\], da NexaPay. Vi uma informação pública sobre KNAKASAKI: diz ter time próprio e galpões na China e 22 anos de importação direta. Trabalho com importadores que pagam fornecedores na China e gostaria de me conectar.\n\nMensagem: obrigado pela conexão. Para quem compra da China com frequência, o pagamento ao fornecedor costuma ser uma rotina grande: câmbio, prazos e conferência de cada remessa. A NexaPay está desenhando com importadores uma forma de pagar fornecedores chineses com mais controle e previsibilidade. Queria entender como vocês fazem isso hoje. Teria 20 minutos numa conversa por vídeo?"
+}
+],
+"radar": null,
+"logo": null,
+"img": null,
+"site": "https://knakasaki.com",
+"warn": "O CNPJ atual foi aberto em 02/2024, embora a marca diga atuar desde 2003. Toda a informação sobre a China vem da própria empresa. Também é prestadora de serviço de importação, então pode ser parceira ou canal, além de cliente.",
+"rank": 82
+},
+{
+"id": "fox-do-brasil",
+"name": "Fox do Brasil",
+"round": 4,
+"grp": "casa",
+"sub": "Ferramentas e máquinas leves (jardinagem: roçadeiras, motosserras)",
+"icp": "A",
+"entity": "Paulo Lopes/SC",
+"cnpj": [],
+"city": "Paulo Lopes",
+"uf": "SC",
+"ev": "O site diz que a empresa nasceu da produção de máquinas e equipamentos na China e da importação para o Brasil ([fonte](https://www.foximport.com.br/), consultado em dez/2026); o fundador afirma liderar importações da China ([fonte](https://linkedin.com/in/guilherme-seixas-979b4263), nov/2026).",
+"fit": "Pequena importadora com produção própria na China e marca própria: o próprio dono negocia e paga os fornecedores, perfil ideal para piloto simples.",
+"score": 70,
+"tier": "A",
+"pri": null,
+"conf": "Média",
+"scoreNote": "China 26/30 · porte 6/25 · encaixe 22/25 · acesso 16/20 · grau de verdade: declarada pela empresa. Fontes: [foximport.com.br](https://www.foximport.com.br/) · [foximport.com.br](https://www.foximport.com.br/catalago-online) · [linkedin.com](https://linkedin.com/in/guilherme-seixas-979b4263)",
+"dec": "Guilherme Seixas, sócio-proprietário ([fonte](https://linkedin.com/in/guilherme-seixas-979b4263), nov/2026)",
+"wave": "2",
+"who": "Guilherme Seixas (fundador)",
+"channel": "LinkedIn",
+"hook": "Marca própria de roçadeiras e motosserras produzida na China, com sede em Paulo Lopes (SC)",
+"check": null,
+"tpl": [
+{
+"head": "Fox do Brasil · Guilherme Seixas, sócio-proprietário",
+"text": "Nota: Olá Guilherme, sou o \\[nome\\], da NexaPay. Vi uma informação pública sobre Fox do Brasil: marca própria de roçadeiras e motosserras produzida na China, com sede em Paulo Lopes (SC). Trabalho com importadores que pagam fornecedores na China e gostaria de me conectar.\n\nMensagem: obrigado pela conexão. Para quem compra da China com frequência, o pagamento ao fornecedor costuma ser uma rotina grande: câmbio, prazos e conferência de cada remessa. A NexaPay está desenhando com importadores uma forma de pagar fornecedores chineses com mais controle e previsibilidade. Queria entender como vocês fazem isso hoje. Teria 20 minutos numa conversa por vídeo?"
+}
+],
+"radar": null,
+"logo": "https://www.foximport.com.br/media/logo.webp",
+"img": null,
+"site": "https://foximport.com.br",
+"warn": "Porte pequeno (pouco mais de 20 colaboradores, segundo o site). CNPJ não confirmado. Não confundir com a Fox Import de Londrina (Ponto das Festas).",
+"rank": 75
+},
+{
+"id": "kalipso-epi",
+"name": "Kalipso EPI",
+"round": 4,
+"grp": "ind",
+"sub": "EPIs (luvas, óculos de proteção)",
+"icp": "A",
+"entity": "Kalipso Equipamentos Individuais de Proteção Ltda, São Paulo/SP",
+"cnpj": [
+"00.204.589/0001-40"
+],
+"city": "São Paulo",
+"uf": "SP",
+"ev": "O Tradesparq registra 207 operações de importação (US$ 3,03 milhões), das quais 158 com origem na China continental, principalmente luvas revestidas e óculos de proteção ([fonte](https://www.tradesparq.com/sitemap/company/buyer/kalipso-equipamentos-individuais-de-protecao-ltda/), dados de out/2025 a fev/2026, atualizados em out/2026).",
+"fit": "Importadora média de EPIs com compras concentradas na China: paga fornecedores chineses diretamente e com frequência, bom encaixe para câmbio e pagamento em USD.",
+"score": 79,
+"tier": "A",
+"pri": null,
+"conf": "Alta",
+"scoreNote": "China 28/30 · porte 15/25 · encaixe 22/25 · acesso 14/20 · grau de verdade: múltiplas fontes. Fontes: [tradesparq.com](https://www.tradesparq.com/sitemap/company/buyer/kalipso-equipamentos-individuais-de-protecao-ltda/) · [toreva.com.br](https://toreva.com.br/consulta-cnpj/00204589000140-kalipso-equipamentos-individuais-de-protecao-ltda) · [cnpjweb.com.br](https://cnpjweb.com.br/consulta/00204589000140-kalipso-equipamentos-individuais-de-protecao-ltda)",
+"dec": "David Pereira Junior e Newton Sergio da Costa Freitas, sócios-administradores (quadro societário da Receita via [fonte](https://toreva.com.br/consulta-cnpj/00204589000140-kalipso-equipamentos-individuais-de-protecao-ltda), nov/2026)",
+"wave": "2",
+"who": "Sócios-administradores; financeiro e comex da filial de Extrema (MG), que aparece como importadora",
+"channel": "LinkedIn",
+"hook": "Atua com EPIs desde 1994; 158 embarques da China registrados entre out/2025 e fev/2026",
+"check": null,
+"tpl": [
+{
+"head": "Kalipso EPI · David Pereira Junior e Newton Sergio da Costa Freitas, sócios-administradores (quadro societário da Receita via [fonte](https://toreva.com.br/consulta-cnpj/00204589000140-kalipso-equipamentos-individuais-de-protecao-ltda), nov/2026)",
+"text": "Nota: Olá David, sou o \\[nome\\], da NexaPay. Vi uma informação pública sobre Kalipso EPI: atua com EPIs desde 1994; 158 embarques da China registrados entre out/2025 e fev/2026. Trabalho com importadores que pagam fornecedores na China e gostaria de me conectar.\n\nMensagem: obrigado pela conexão. Para quem compra da China com frequência, o pagamento ao fornecedor costuma ser uma rotina grande: câmbio, prazos e conferência de cada remessa. A NexaPay está desenhando com importadores uma forma de pagar fornecedores chineses com mais controle e previsibilidade. Queria entender como vocês fazem isso hoje. Teria 20 minutos numa conversa por vídeo?"
+}
+],
+"radar": null,
+"logo": null,
+"img": null,
+"site": null,
+"warn": "Também importa do Paquistão e de Taiwan. O site oficial não foi confirmado.",
+"rank": 21
+},
+{
+"id": "sunny-brinquedos",
+"name": "Sunny Brinquedos",
+"round": 4,
+"grp": "casa",
+"sub": "Brinquedos",
+"icp": "A",
+"entity": "Sunny Brinquedos - Importação e Exportação Ltda, São Paulo/SP",
+"cnpj": [
+"61.727.285/0001-51"
+],
+"city": "São Paulo",
+"uf": "SP",
+"ev": "A empresa informou que os produtos de marcas próprias, produzidos na China, respondiam por 20% do faturamento ([fonte](https://www.meioemensagem.com.br/marketing/sunny-aposta-em-licenciamentos), abr/2015); em 2021 disse que a maior parte dos produtos é fabricada no exterior e importada pronta ([fonte](https://revistapegn.globo.com/Banco-de-ideias/Diversao-e-turismo/noticia/2021/11/geeks-harry-potter-aposta-da-sunny-brinquedos-para-crescer.html), nov/2021).",
+"fit": "Importadora de brinquedos com marcas próprias feitas na China e capital social de R$ 68 milhões: pagamentos recorrentes a fábricas chinesas.",
+"score": 66,
+"tier": "B",
+"pri": null,
+"conf": "Média",
+"scoreNote": "China 18/30 · porte 18/25 · encaixe 16/25 · acesso 14/20 · grau de verdade: declarada pela empresa. Fontes: [meioemensagem.com.br](https://www.meioemensagem.com.br/marketing/sunny-aposta-em-licenciamentos) · [revistapegn.globo.com](https://revistapegn.globo.com/Banco-de-ideias/Diversao-e-turismo/noticia/2021/11/geeks-harry-potter-aposta-da-sunny-brinquedos-para-crescer.html) · [atlaspublico.com.br](https://atlaspublico.com.br/empresa/61727285000151)",
+"dec": "Sharon Czitrom, fundadora e diretora de marketing ([fonte](https://revistapegn.globo.com/Banco-de-ideias/Diversao-e-turismo/noticia/2021/11/geeks-harry-potter-aposta-da-sunny-brinquedos-para-crescer.html), nov/2021); sócios-administradores Gabriel Candi, Ricky Candi e Zeki Candi Ajami ([fonte](https://atlaspublico.com.br/empresa/61727285000151), nov/2026)",
+"wave": null,
+"who": "Sócios-administradores da família Candi e o financeiro",
+"channel": "LinkedIn",
+"hook": "Importadora oficial do Playmobil no Brasil, com marcas próprias como Ki-massa",
+"check": null,
+"tpl": [
+{
+"head": "Sunny Brinquedos · Sharon Czitrom, fundadora e diretora de marketing",
+"text": "Nota: Olá Sharon, sou o \\[nome\\], da NexaPay. Vi uma informação pública sobre Sunny Brinquedos: importadora oficial do Playmobil no Brasil, com marcas próprias como Ki-massa. Trabalho com importadores que pagam fornecedores na China e gostaria de me conectar.\n\nMensagem: obrigado pela conexão. Para quem compra da China com frequência, o pagamento ao fornecedor costuma ser uma rotina grande: câmbio, prazos e conferência de cada remessa. A NexaPay está desenhando com importadores uma forma de pagar fornecedores chineses com mais controle e previsibilidade. Queria entender como vocês fazem isso hoje. Teria 20 minutos numa conversa por vídeo?"
+}
+],
+"radar": null,
+"logo": null,
+"img": null,
+"site": null,
+"warn": "A prova de compra na China é antiga (2015). Parte relevante do portfólio é de marcas licenciadas estrangeiras (Playmobil, Spin Master), cujo pagamento pode não ir para a China. O sobrenome Candi também aparece na diretoria do Grupo Rojemac (já descartado); vínculo familiar não verificado.",
+"rank": 86
+},
+{
+"id": "spider-import",
+"name": "Spider Import",
+"round": 4,
+"grp": "casa",
+"sub": "Brinquedos, decoração e utilidades domésticas",
+"icp": "A",
+"entity": "Spider Import Comércio Importação e Exportação Ltda, São Paulo/SP",
+"cnpj": [
+"03.684.324/0001-84"
+],
+"city": "São Paulo",
+"uf": "SP",
+"ev": "A empresa se apresenta como importadora com 25 anos de experiência conectando lojistas de todo o país aos melhores produtos da China, com as marcas Dony Toys e Domo Design ([fonte](https://linkedin.com/company/spider-import), consultado em dez/2026).",
+"fit": "Importadora tradicional da região da Santa Ifigênia, com filial em Itajaí (SC): compra na China e revende no atacado B2B, perfil médio que paga diretamente os fornecedores.",
+"score": 70,
+"tier": "A",
+"pri": null,
+"conf": "Média",
+"scoreNote": "China 22/30 · porte 12/25 · encaixe 22/25 · acesso 14/20 · grau de verdade: declarada pela empresa. Fontes: [linkedin.com](https://linkedin.com/company/spider-import) · [maiscnpj.com.br](https://maiscnpj.com.br/cnpj/03684324000184-spider-import-comercio-importacao-e-exportacao-ltda) · [grafo.sh](https://grafo.sh/empresa/sao-paulo/sao-paulo/03684324000184-spider-import)",
+"dec": "Fernando Elias Rubinowicz, sócio-administrador (quadro societário da Receita via [fonte](https://maiscnpj.com.br/cnpj/03684324000184-spider-import-comercio-importacao-e-exportacao-ltda), nov/2026); Juan Zabotinsky, diretor ([fonte](https://linkedin.com/company/spider-import), dez/2026)",
+"wave": "2",
+"who": "Sócios Rubinowicz e o diretor Juan Zabotinsky",
+"channel": "LinkedIn",
+"hook": "Marcas próprias Dony Toys e Domo Design; filial em Itajaí (SC) aberta junto à porta de entrada portuária",
+"check": null,
+"tpl": [
+{
+"head": "Spider Import · Fernando Elias Rubinowicz, sócio-administrador (quadro societário da Receita via [fonte](https://maiscnpj.com.br/cnpj/03684324000184-spider-import-comercio-importacao-e-exportacao-ltda), nov/2026); Juan Zabotinsky, diretor",
+"text": "Nota: Olá Fernando, sou o \\[nome\\], da NexaPay. Vi uma informação pública sobre Spider Import: marcas próprias Dony Toys e Domo Design; filial em Itajaí (SC) aberta junto à porta de entrada portuária. Trabalho com importadores que pagam fornecedores na China e gostaria de me conectar.\n\nMensagem: obrigado pela conexão. Para quem compra da China com frequência, o pagamento ao fornecedor costuma ser uma rotina grande: câmbio, prazos e conferência de cada remessa. A NexaPay está desenhando com importadores uma forma de pagar fornecedores chineses com mais controle e previsibilidade. Queria entender como vocês fazem isso hoje. Teria 20 minutos numa conversa por vídeo?"
+}
+],
+"radar": null,
+"logo": "https://spiderimport.agilecdn.com.br/imgs/logo-1751893588.png",
+"img": null,
+"site": "https://spiderimport.com.br",
+"warn": "O perfil fala em 'mais de 300 colaboradores', mas o LinkedIn mostra só 12 perfis; porte não confirmado. O administrador também aparece em outra importadora (Fullimport).",
+"rank": 76
+},
+{
+"id": "na-web-utilidades",
+"name": "Na Web Utilidades",
+"round": 4,
+"grp": "casa",
+"sub": "Utilidades domésticas e brinquedos (e-commerce)",
+"icp": "A",
+"entity": "Na Web Group de Marcas Licenciadas Ltda, Arujá/SP",
+"cnpj": [
+"39.269.114/0001-77"
+],
+"city": "Arujá",
+"uf": "SP",
+"ev": "Reportagem informa que os produtos da loja vêm da China e que a empresa importaria mais de 100 contêineres em 2023, com previsão de passar de 140 em 2024; faturamento de R$ 36 milhões por ano ([fonte](https://www.estadao.com.br/pme/casal-comecou-com-capa-de-celular-e-hoje-fatura-r-36-milhoes-com-utilidades-domesticas-e-brinquedos/), out/2023).",
+"fit": "Vendedora de marketplace que importa por conta própria da China com volume crescente: encaixe direto com a Trading Wallet (pagamento a fornecedores e câmbio frequente).",
+"score": 80,
+"tier": "A",
+"pri": null,
+"conf": "Alta",
+"scoreNote": "China 26/30 · porte 14/25 · encaixe 24/25 · acesso 16/20 · grau de verdade: declarada pela empresa. Fontes: [estadao.com.br](https://www.estadao.com.br/pme/casal-comecou-com-capa-de-celular-e-hoje-fatura-r-36-milhoes-com-utilidades-domesticas-e-brinquedos/) · [econodata.com.br](https://www.econodata.com.br/consulta-empresa/39269114000177-NA-WEB-GROUP-DE-MARCAS-LICENCIADAS-LTDA) · [magazineluiza.com.br](https://www.magazineluiza.com.br/lojista/nawebutilidade/)",
+"dec": "Igor Savoia, sócio responsável pela importação, e Sabrina Fernandes, sócia ([fonte](https://www.estadao.com.br/pme/casal-comecou-com-capa-de-celular-e-hoje-fatura-r-36-milhoes-com-utilidades-domesticas-e-brinquedos/), out/2023)",
+"wave": "2",
+"who": "Igor Savoia (importação e parte tributária)",
+"channel": "LinkedIn",
+"hook": "Mais de 100 contêineres da China em 2023 e meta de 140 em 2024, segundo o Estadão",
+"check": null,
+"tpl": [
+{
+"head": "Na Web Utilidades · Igor Savoia, sócio responsável pela importação, e Sabrina Fernandes, sócia",
+"text": "Nota: Olá Igor, sou o \\[nome\\], da NexaPay. Vi uma informação pública sobre Na Web Utilidades: mais de 100 contêineres da China em 2023 e meta de 140 em 2024, segundo o Estadão. Trabalho com importadores que pagam fornecedores na China e gostaria de me conectar.\n\nMensagem: obrigado pela conexão. Para quem compra da China com frequência, o pagamento ao fornecedor costuma ser uma rotina grande: câmbio, prazos e conferência de cada remessa. A NexaPay está desenhando com importadores uma forma de pagar fornecedores chineses com mais controle e previsibilidade. Queria entender como vocês fazem isso hoje. Teria 20 minutos numa conversa por vídeo?"
+}
+],
+"radar": null,
+"logo": null,
+"img": null,
+"site": null,
+"warn": "No quadro societário da Receita consta apenas Sabrina Pereira Fernandes. Números de 2023; volume atual não verificado.",
+"rank": 16
+},
+{
+"id": "nautika",
+"name": "Nautika",
+"round": 4,
+"grp": "fit",
+"sub": "Artigos esportivos e camping",
+"icp": "A",
+"entity": "Nautika Comercial de Artigos para Lazer Ltda, Guarulhos/SP",
+"cnpj": [
+"08.712.193/0001-15"
+],
+"city": "Guarulhos",
+"uf": "SP",
+"ev": "A diretora conta que a empresa passou a produzir na China, encerrou a fabricação local em 2007 e desde então importa 100% do que vende, com fábricas parceiras há até 25 anos ([fonte](https://geartips.club/blog/nautika-referencia-no-mercado-outdoor/), ago/2024).",
+"fit": "Marca de camping e lazer (linha própria NTK) com produção 100% terceirizada na China e capital social de R$ 42,9 milhões: pagamentos grandes e recorrentes a fábricas chinesas.",
+"score": 79,
+"tier": "A",
+"pri": null,
+"conf": "Alta",
+"scoreNote": "China 28/30 · porte 18/25 · encaixe 19/25 · acesso 14/20 · grau de verdade: declarada pela empresa. Fontes: [geartips.club](https://geartips.club/blog/nautika-referencia-no-mercado-outdoor/) · [cnpja.com](https://cnpja.com/office/08712193000115) · [fuiacampar.com.br](https://fuiacampar.com.br/a-polemica-dos-produtos-de-camping-made-in-china/)",
+"dec": "Gabriela Assunção, diretora do Grupo Nautika ([fonte](https://geartips.club/blog/nautika-referencia-no-mercado-outdoor/), ago/2024); Renato Frade Borriello de Andrade, administrador ([fonte](https://cnpja.com/office/08712193000115), nov/2026)",
+"wave": "2",
+"who": "Diretoria e administrador; verificar quem decide após a entrada da nova sócia",
+"channel": "LinkedIn",
+"hook": "Importa 100% do portfólio desde 2007 e distribui 18 marcas, como Deuter, CamelBak e Guepardo",
+"check": null,
+"tpl": [
+{
+"head": "Nautika · Gabriela Assunção, diretora do Grupo Nautika",
+"text": "Nota: Olá Gabriela, sou o \\[nome\\], da NexaPay. Vi uma informação pública sobre Nautika: importa 100% do portfólio desde 2007 e distribui 18 marcas, como Deuter, CamelBak e Guepardo. Trabalho com importadores que pagam fornecedores na China e gostaria de me conectar.\n\nMensagem: obrigado pela conexão. Para quem compra da China com frequência, o pagamento ao fornecedor costuma ser uma rotina grande: câmbio, prazos e conferência de cada remessa. A NexaPay está desenhando com importadores uma forma de pagar fornecedores chineses com mais controle e previsibilidade. Queria entender como vocês fazem isso hoje. Teria 20 minutos numa conversa por vídeo?"
+}
+],
+"radar": null,
+"logo": null,
+"img": null,
+"site": null,
+"warn": "Desde 15/04/2026 a sócia é a MIMO Importação e Exportação Ltda (CNPJ 05.330.305/0001-85): mudança de controle; a decisão de pagamentos pode estar no grupo comprador. Parte do portfólio é de marcas estrangeiras distribuídas.",
+"rank": 22
+},
+{
+"id": "odin-fit",
+"name": "Odin Fit",
+"round": 4,
+"grp": "fit",
+"sub": "Artigos esportivos (acessórios de fitness)",
+"icp": "A",
+"entity": "Odin Comércio e Importação Ltda, Joinville/SC",
+"cnpj": [
+"26.353.815/0001-48"
+],
+"city": "Joinville",
+"uf": "SC",
+"ev": "O sócio informou que a empresa tem trading company própria na China (ProSourcing, em Qingdao) para comprar com competitividade ([fonte](https://pt.linkedin.com/posts/marcos-zanolla-b621a7a6_bom-dia-a-todos-somos-uma-empresa-importadora-activity-6632591813112926208-48cN), fev/2020); o perfil da empresa lista escritório em Qingdao ([fonte](https://linkedin.com/company/odin-fit-ltda), dez/2026).",
+"fit": "Importadora e e-commerce de acessórios de fitness que compra na China; a Trading Wallet pode pagar fornecedores e a própria trading de Qingdao em USD/CNY.",
+"score": 69,
+"tier": "B",
+"pri": null,
+"conf": "Alta",
+"scoreNote": "China 26/30 · porte 9/25 · encaixe 16/25 · acesso 18/20 · grau de verdade: declarada pela empresa. Fontes: [pt.linkedin.com](https://pt.linkedin.com/posts/marcos-zanolla-b621a7a6_bom-dia-a-todos-somos-uma-empresa-importadora-activity-6632591813112926208-48cN) · [linkedin.com](https://linkedin.com/company/odin-fit-ltda) · [linkedin.com](https://linkedin.com/in/marcos-zanolla-b621a7a6) · [cnpjaberto.com.br](https://cnpjaberto.com.br/cnpj/26353815000148)",
+"dec": "Marcos Raimundo Zanolla e Yuri Roberto Meinert, sócios-administradores ([fonte](https://cnpjaberto.com.br/cnpj/26353815000148), out/2026)",
+"wave": null,
+"who": "Marcos Zanolla (vive entre Joinville e Qingdao, tem experiência em compras na China)",
+"channel": "LinkedIn",
+"hook": "Tem trading própria em Qingdao e CD em São Paulo; capital social de R$ 5,5 milhões",
+"check": null,
+"tpl": [
+{
+"head": "Odin Fit · Marcos Raimundo Zanolla e Yuri Roberto Meinert, sócios-administradores",
+"text": "Nota: Olá Marcos, sou o \\[nome\\], da NexaPay. Vi uma informação pública sobre Odin Fit: tem trading própria em Qingdao e CD em São Paulo; capital social de R$ 5,5 milhões. Trabalho com importadores que pagam fornecedores na China e gostaria de me conectar.\n\nMensagem: obrigado pela conexão. Para quem compra da China com frequência, o pagamento ao fornecedor costuma ser uma rotina grande: câmbio, prazos e conferência de cada remessa. A NexaPay está desenhando com importadores uma forma de pagar fornecedores chineses com mais controle e previsibilidade. Queria entender como vocês fazem isso hoje. Teria 20 minutos numa conversa por vídeo?"
+}
+],
+"radar": null,
+"logo": "https://images.tcdn.com.br/img/img_prod/664262/1628461718_favicon.ico?6b292a2c727eb",
+"img": "https://images.tcdn.com.br/img/img_prod/664262/1626204140_350x200px_2.jpg",
+"site": "https://odinfit.com.br",
+"warn": "Por ter trading própria na China, os pagamentos podem já ser feitos pela estrutura chinesa; o encaixe depende de como a trading é paga hoje.",
+"rank": 77
+},
+{
+"id": "julio-ando-cia",
+"name": "Julio Andó & Cia",
+"round": 4,
+"grp": "casa",
+"sub": "Bicicletas e peças (não motorizadas)",
+"icp": "A",
+"entity": "Julio Ando & Cia Ltda, Maringá/PR",
+"cnpj": [
+"79.133.583/0001-89"
+],
+"city": "Maringá",
+"uf": "PR",
+"ev": "O sócio informa que a empresa importa da China, Sri Lanka, Taiwan, Vietnã e Índia, com marcas próprias GTA, Xplore, Paco e Sunrun ([fonte](https://linkedin.com/in/williamando01), out/2026); o CEO relata visitas a fornecedores em Xangai, Tianjin e Suzhou em 2018 e 2019 ([fonte](https://linkedin.com/in/tiago-sakamoto), dez/2026).",
+"fit": "Distribuidora nacional de peças de bicicleta com marcas próprias, que importa diretamente e tem filial em Navegantes (SC): pagamentos recorrentes em USD a fabricantes asiáticos.",
+"score": 76,
+"tier": "A",
+"pri": null,
+"conf": "Alta",
+"scoreNote": "China 24/30 · porte 12/25 · encaixe 22/25 · acesso 18/20 · grau de verdade: declarada pela empresa. Fontes: [linkedin.com](https://linkedin.com/in/williamando01) · [linkedin.com](https://linkedin.com/in/tiago-sakamoto) · [linkedin.com](https://linkedin.com/company/julio-and%C3%B3-&-cia) · [procuracnpj.com.br](https://procuracnpj.com.br/cnpj/79133583000189/julio-ando-e-cia-ltda)",
+"dec": "Tiago Ferreira Sakamoto, CEO ([fonte](https://linkedin.com/in/tiago-sakamoto), dez/2026; administrador no quadro da Receita via [fonte](https://procuracnpj.com.br/cnpj/79133583000189/julio-ando-e-cia-ltda), dez/2026)",
+"wave": "2",
+"who": "Tiago Sakamoto (CEO, ex-gestor de compras e importação)",
+"channel": "LinkedIn",
+"hook": "Fundada em 1969 em Maringá; marcas próprias GTA, Xplore, Paco e Sunrun",
+"check": null,
+"tpl": [
+{
+"head": "Julio Andó & Cia · Tiago Ferreira Sakamoto, CEO",
+"text": "Nota: Olá Tiago, sou o \\[nome\\], da NexaPay. Vi uma informação pública sobre Julio Andó & Cia: fundada em 1969 em Maringá; marcas próprias GTA, Xplore, Paco e Sunrun. Trabalho com importadores que pagam fornecedores na China e gostaria de me conectar.\n\nMensagem: obrigado pela conexão. Para quem compra da China com frequência, o pagamento ao fornecedor costuma ser uma rotina grande: câmbio, prazos e conferência de cada remessa. A NexaPay está desenhando com importadores uma forma de pagar fornecedores chineses com mais controle e previsibilidade. Queria entender como vocês fazem isso hoje. Teria 20 minutos numa conversa por vídeo?"
+}
+],
+"radar": null,
+"logo": null,
+"img": null,
+"site": null,
+"warn": "Também compra de Taiwan, Vietnã, Sri Lanka e Índia; peso da China no total não divulgado.",
+"rank": 35
+},
+{
+"id": "jr-bicicletas",
+"name": "JR Bicicletas",
+"round": 4,
+"grp": "fit",
+"sub": "Bicicletas e peças (não motorizadas)",
+"icp": "A",
+"entity": "JR Comércio de Bicicletas e Acessórios Ltda, Porto Alegre/RS",
+"cnpj": [
+"00.411.301/0001-08"
+],
+"city": "Porto Alegre",
+"uf": "RS",
+"ev": "Reportagem informa que as importações, especialmente da Ásia, alavancaram a empresa e que o fundador visita a China todo ano ([fonte](https://digital.jornaldocomercio.com/jcomercio/2025/06/09/181114/pdf/09-JEN008-DIG.pdf), jun/2025).",
+"fit": "Uma das principais importadoras e distribuidoras de peças de bicicleta, com mais de 5 mil clientes e marcas próprias que somam metade do faturamento: compra direta e recorrente na China.",
+"score": 74,
+"tier": "A",
+"pri": null,
+"conf": "Alta",
+"scoreNote": "China 22/30 · porte 12/25 · encaixe 22/25 · acesso 18/20 · grau de verdade: declarada pela empresa. Fontes: [digital.jornaldocomercio.com](https://digital.jornaldocomercio.com/jcomercio/2025/06/09/181114/pdf/09-JEN008-DIG.pdf) · [cnpj-api.com](https://cnpj-api.com/en/cnpj/00411301000108)",
+"dec": "Jean Laub, sócio-fundador ([fonte](https://digital.jornaldocomercio.com/jcomercio/2025/06/09/181114/pdf/09-JEN008-DIG.pdf), jun/2025)",
+"wave": "2",
+"who": "Jean Laub ou o sócio Ricardo Heineberg",
+"channel": "LinkedIn",
+"hook": "30 anos em 2025, 2 mil itens e marcas próprias Elleven e Veloforce (50% do faturamento)",
+"check": null,
+"tpl": [
+{
+"head": "JR Bicicletas · Jean Laub, sócio-fundador",
+"text": "Nota: Olá Jean, sou o \\[nome\\], da NexaPay. Vi uma informação pública sobre JR Bicicletas: 30 anos em 2025, 2 mil itens e marcas próprias Elleven e Veloforce (50% do faturamento). Trabalho com importadores que pagam fornecedores na China e gostaria de me conectar.\n\nMensagem: obrigado pela conexão. Para quem compra da China com frequência, o pagamento ao fornecedor costuma ser uma rotina grande: câmbio, prazos e conferência de cada remessa. A NexaPay está desenhando com importadores uma forma de pagar fornecedores chineses com mais controle e previsibilidade. Queria entender como vocês fazem isso hoje. Teria 20 minutos numa conversa por vídeo?"
+}
+],
+"radar": null,
+"logo": null,
+"img": null,
+"site": null,
+"warn": "A reportagem fala em importações da Ásia de forma geral; a China é citada nas visitas anuais. Centro de distribuição em Santa Catarina.",
+"rank": 38
+},
+{
+"id": "popper",
+"name": "Popper",
+"round": 4,
+"grp": "casa",
+"sub": "Artigos para festas",
+"icp": "A",
+"entity": "Festa Show Importação e Distribuição Ltda, Curitiba/PR",
+"cnpj": [
+"09.400.210/0001-41"
+],
+"city": "Curitiba",
+"uf": "PR",
+"ev": "O fundador informa mais de 500 contêineres importados da China, Índia, Coreia do Sul, Europa e EUA, somando mais de R$ 300 milhões em importações próprias ([fonte](https://linkedin.com/in/eduardo-kubitski-importacaonapratica), nov/2026).",
+"fit": "Importadora média de artigos para festas, com mais de 50 colaboradores e 3 mil pontos de venda: pagamentos recorrentes a fornecedores chineses feitos pela própria empresa.",
+"score": 78,
+"tier": "A",
+"pri": null,
+"conf": "Média",
+"scoreNote": "China 24/30 · porte 16/25 · encaixe 20/25 · acesso 18/20 · grau de verdade: declarada pela empresa. Fontes: [linkedin.com](https://linkedin.com/in/eduardo-kubitski-importacaonapratica) · [linkedin.com](https://linkedin.com/company/popper) · [popper.com.br](https://popper.com.br)",
+"dec": "Eduardo Kubitski, fundador e proprietário ([fonte](https://linkedin.com/in/eduardo-kubitski-importacaonapratica), nov/2026)",
+"wave": "2",
+"who": "Eduardo Kubitski (também autor do curso e livro 'Importação na Prática')",
+"channel": "LinkedIn",
+"hook": "Mais de 500 contêineres importados e R$ 300 milhões em importações próprias desde 2007",
+"check": null,
+"tpl": [
+{
+"head": "Popper · Eduardo Kubitski, fundador e proprietário",
+"text": "Nota: Olá Eduardo, sou o \\[nome\\], da NexaPay. Vi uma informação pública sobre Popper: mais de 500 contêineres importados e R$ 300 milhões em importações próprias desde 2007. Trabalho com importadores que pagam fornecedores na China e gostaria de me conectar.\n\nMensagem: obrigado pela conexão. Para quem compra da China com frequência, o pagamento ao fornecedor costuma ser uma rotina grande: câmbio, prazos e conferência de cada remessa. A NexaPay está desenhando com importadores uma forma de pagar fornecedores chineses com mais controle e previsibilidade. Queria entender como vocês fazem isso hoje. Teria 20 minutos numa conversa por vídeo?"
+}
+],
+"radar": null,
+"logo": "https://www.popper.com.br/assets/template/img/logo/logo.svg",
+"img": null,
+"site": "https://popper.com.br",
+"warn": "O perfil da empresa no LinkedIn lista o nome alternativo 'Popper Pay AB' (Suécia) e um cofundador ligado a pagamentos: possível iniciativa própria de pagamentos; verificar se é concorrente antes de abordar. A China não é citada separadamente das demais origens.",
+"rank": 30
+},
+{
+"id": "artes-zu",
+"name": "Artes Zu",
+"round": 4,
+"grp": "casa",
+"sub": "Decoração e presentes",
+"icp": "A",
+"entity": "Artes Zu Comércio e Artesanatos Ltda, Porto Alegre/RS",
+"cnpj": [
+"00.208.356/0001-15"
+],
+"city": "Porto Alegre",
+"uf": "RS",
+"ev": "A linha do tempo do site registra a primeira viagem à China em jan/2005 e o primeiro contêiner de importação própria direto da China em out/2005, quando a empresa se tornou importadora ([fonte](https://www.arteszu.com.br/sobre), consultado em dez/2026).",
+"fit": "Pequena importadora familiar de decoração e presentes que compra direto na China há 20 anos: piloto simples com quem decide e paga.",
+"score": 65,
+"tier": "B",
+"pri": null,
+"conf": "Média",
+"scoreNote": "China 22/30 · porte 5/25 · encaixe 20/25 · acesso 18/20 · grau de verdade: declarada pela empresa. Fontes: [arteszu.com.br](https://www.arteszu.com.br/sobre)",
+"dec": "Luís Zortéa e Pedro Zortéa, compras e diretoria ([fonte](https://www.arteszu.com.br/sobre), dez/2026)",
+"wave": null,
+"who": "Luís Zortéa ou Pedro Zortéa (compras e diretoria)",
+"channel": "LinkedIn",
+"hook": "Importa da China desde 2005; expositora da Gift Fair em São Paulo desde 2004",
+"check": null,
+"tpl": [
+{
+"head": "Artes Zu · Luís Zortéa e Pedro Zortéa, compras e diretoria",
+"text": "Nota: Olá Luís, sou o \\[nome\\], da NexaPay. Vi uma informação pública sobre Artes Zu: importa da China desde 2005; expositora da Gift Fair em São Paulo desde 2004. Trabalho com importadores que pagam fornecedores na China e gostaria de me conectar.\n\nMensagem: obrigado pela conexão. Para quem compra da China com frequência, o pagamento ao fornecedor costuma ser uma rotina grande: câmbio, prazos e conferência de cada remessa. A NexaPay está desenhando com importadores uma forma de pagar fornecedores chineses com mais controle e previsibilidade. Queria entender como vocês fazem isso hoje. Teria 20 minutos numa conversa por vídeo?"
+}
+],
+"radar": null,
+"logo": "https://arteszu.com.br/images/logo.png",
+"img": null,
+"site": "https://arteszu.com.br",
+"warn": "Porte pequeno. Em 2006 usava uma trading para fechar pedidos com as fábricas; pode ainda comprar via intermediário.",
+"rank": 89
+},
+{
+"id": "ativa-atacado-ativa-luzes",
+"name": "Ativa Atacado / Ativa Luzes",
+"round": 4,
+"grp": "casa",
+"sub": "Bazar, decoração e decoração natalina",
+"icp": "A",
+"entity": "Ativa Luzes e Decoração, Comércio, Importação e Exportação de Produtos de Decoração Ltda, Londrina/PR",
+"cnpj": [
+"17.063.632/0001-05"
+],
+"city": "Londrina",
+"uf": "PR",
+"ev": "O dono diz que desde 2011 a empresa vai uma vez por ano à China prospectar negócios e mantém uma importadora que vende para todo o país ([fonte](https://acil.com.br/noticias/ativa-atacado-reinventar-o-negocio-com-as-regras-do-jogo/), ago/2021).",
+"fit": "Atacarejo e importadora de decoração com lojas em Londrina e Maringá e vendas a órgãos públicos: compras sazonais na China que pedem câmbio e pagamento a fornecedores.",
+"score": 67,
+"tier": "B",
+"pri": null,
+"conf": "Média",
+"scoreNote": "China 20/30 · porte 9/25 · encaixe 22/25 · acesso 16/20 · grau de verdade: declarada pela empresa. Fontes: [acil.com.br](https://acil.com.br/noticias/ativa-atacado-reinventar-o-negocio-com-as-regras-do-jogo/) · [portaldatransparencia.gov.br](https://portaldatransparencia.gov.br/licitacoes/397565623/pessoa-juridica/17063632000105) · [portaldatransparencia.gov.br](https://portaldatransparencia.gov.br/licitacoes/24423717/pessoa-juridica/17063632000105)",
+"dec": "Marcelo Paulino de Oliveira, sócio-administrador ([fonte](https://portaldatransparencia.gov.br/licitacoes/397565623/pessoa-juridica/17063632000105), consultado em dez/2026; [fonte](https://acil.com.br/noticias/ativa-atacado-reinventar-o-negocio-com-as-regras-do-jogo/), ago/2021)",
+"wave": null,
+"who": "Marcelo Paulino (responsável pela importadora)",
+"channel": "LinkedIn",
+"hook": "Fez a grande árvore de Natal do Lago Igapó, em Londrina; vai à China todo ano desde 2011",
+"check": null,
+"tpl": [
+{
+"head": "Ativa Atacado · Marcelo Paulino de Oliveira, sócio-administrador",
+"text": "Nota: Olá Marcelo, sou o \\[nome\\], da NexaPay. Vi uma informação pública sobre Ativa Atacado: fez a grande árvore de Natal do Lago Igapó, em Londrina; vai à China todo ano desde 2011. Trabalho com importadores que pagam fornecedores na China e gostaria de me conectar.\n\nMensagem: obrigado pela conexão. Para quem compra da China com frequência, o pagamento ao fornecedor costuma ser uma rotina grande: câmbio, prazos e conferência de cada remessa. A NexaPay está desenhando com importadores uma forma de pagar fornecedores chineses com mais controle e previsibilidade. Queria entender como vocês fazem isso hoje. Teria 20 minutos numa conversa por vídeo?"
+}
+],
+"radar": null,
+"logo": null,
+"img": null,
+"site": null,
+"warn": "A prova é de 2021 e na pandemia a empresa passou a importar também da Índia. O CNPJ trocou de nome (antes 'A.A. Distribuição e Importação de Artigos de Decoração'); confirmar se é a mesma operação importadora citada.",
+"rank": 83
+},
+{
+"id": "evol-eletrodomesticos",
+"name": "Evol Eletrodomésticos",
+"round": 4,
+"grp": "ele",
+"sub": "Eletroportáteis e eletrodomésticos para espaço gourmet",
+"icp": "A",
+"entity": "Evol Eletrodomésticos do Brasil Ltda, São Bernardo do Campo/SP",
+"cnpj": [
+"05.913.120/0001-01"
+],
+"city": "São Bernardo do Campo",
+"uf": "SP",
+"ev": "Reportagem conta que o fundador encontrou na China a fábrica das churrasqueiras a gás e que a empresa tem escritório em Santo André e em Xangai ([fonte](https://www.justmi.jor.br/artigos/evol-conquista-mercado-com-eletrodomesticos-de-luxo-para-espaco-gourmet), set/2021); o perfil da empresa lista escritório em Pudong, Xangai ([fonte](https://linkedin.com/company/evol-br), dez/2026).",
+"fit": "Marca média de eletrodomésticos premium fabricados sob encomenda na China: pagamentos em USD a fábricas chinesas decididos pelo próprio dono.",
+"score": 74,
+"tier": "A",
+"pri": null,
+"conf": "Alta",
+"scoreNote": "China 24/30 · porte 10/25 · encaixe 22/25 · acesso 18/20 · grau de verdade: múltiplas fontes. Fontes: [justmi.jor.br](https://www.justmi.jor.br/artigos/evol-conquista-mercado-com-eletrodomesticos-de-luxo-para-espaco-gourmet) · [linkedin.com](https://linkedin.com/company/evol-br) · [procuracnpj.com.br](https://procuracnpj.com.br/cnpj/05913120000101/evol-eletrodomesticos-do-brasil-ltda) · [econodata.com.br](https://www.econodata.com.br/consulta-empresa/05913120000101-evol-eletrodomesticos-do-brasil-ltda)",
+"dec": "Adelfo Rodrigues Cidi Junior, presidente e sócio-administrador ([fonte](https://procuracnpj.com.br/cnpj/05913120000101/evol-eletrodomesticos-do-brasil-ltda), set/2026; [fonte](https://linkedin.com/company/evol-br), dez/2026)",
+"wave": "2",
+"who": "Adelfo Cidi Jr. (fundador)",
+"channel": "LinkedIn",
+"hook": "Churrasqueiras a gás de embutir em inox; presente em 200 lojas de eletro de luxo em 18 estados",
+"check": null,
+"tpl": [
+{
+"head": "Evol Eletrodomésticos · Adelfo Rodrigues Cidi Junior, presidente e sócio-administrador",
+"text": "Nota: Olá Adelfo, sou o \\[nome\\], da NexaPay. Vi uma informação pública sobre Evol Eletrodomésticos: churrasqueiras a gás de embutir em inox; presente em 200 lojas de eletro de luxo em 18 estados. Trabalho com importadores que pagam fornecedores na China e gostaria de me conectar.\n\nMensagem: obrigado pela conexão. Para quem compra da China com frequência, o pagamento ao fornecedor costuma ser uma rotina grande: câmbio, prazos e conferência de cada remessa. A NexaPay está desenhando com importadores uma forma de pagar fornecedores chineses com mais controle e previsibilidade. Queria entender como vocês fazem isso hoje. Teria 20 minutos numa conversa por vídeo?"
+}
+],
+"radar": null,
+"logo": "https://evol.com.br/wp-content/uploads/2024/08/evol_aplicacao_secundaria-1024x437.png",
+"img": null,
+"site": "https://evol.com.br",
+"warn": "O outro sócio mora no exterior; parte das compras pode passar pelo escritório de Xangai.",
+"rank": 39
+},
+{
+"id": "mallory",
+"name": "Mallory",
+"round": 4,
+"grp": "ele",
+"sub": "Eletroportáteis",
+"icp": "A",
+"entity": "Cesde Indústria e Comércio de Eletrodomésticos Ltda, Maranguape/CE",
+"cnpj": [
+"00.153.282/0001-67"
+],
+"city": "Maranguape",
+"uf": "CE",
+"ev": "Texto de divulgação da empresa diz que ela voltou a receber insumos da China para retomar a fabricação e que conta com escritórios na Europa e na China ([fonte](https://liviarosasantana.blogspot.com/2020/11/impactada-pelos-efeitos-nacionais-e.html), nov/2020).",
+"fit": "Fabricante de eletroportáteis que importa insumos da China; encaixe para pagamentos de componentes, se as compras não forem centralizadas pelo grupo estrangeiro.",
+"score": 57,
+"tier": "B",
+"pri": null,
+"conf": "Média",
+"scoreNote": "China 18/30 · porte 18/25 · encaixe 9/25 · acesso 12/20 · grau de verdade: declarada pela empresa. Fontes: [liviarosasantana.blogspot.com](https://liviarosasantana.blogspot.com/2020/11/impactada-pelos-efeitos-nacionais-e.html) · [mallory.com.br](https://www.mallory.com.br/institucional/politica-de-privacidade) · [consultecnpj.com](https://www.consultecnpj.com/consulta-cnpj/00153282000400-cesde-industria-e-comercio-de-eletrodomesticos-ltda) · [linkedin.com](https://linkedin.com/company/malloryeletroportateis)",
+"dec": "Marcelo Perin, diretor comercial ([fonte](https://linkedin.com/company/malloryeletroportateis), dez/2026); Alberto Betrian Blasco, sócio-administrador ([fonte](https://www.consultecnpj.com/consulta-cnpj/00153282000400-cesde-industria-e-comercio-de-eletrodomesticos-ltda), 2026)",
+"wave": null,
+"who": "Gerência financeira (Rodrigo Rios, segundo o LinkedIn) ou suprimentos",
+"channel": "LinkedIn",
+"hook": "50 anos de marca, com licenças Disney e MasterChef e fábrica em Maranguape (CE)",
+"check": null,
+"tpl": [
+{
+"head": "Mallory · Marcelo Perin, diretor comercial",
+"text": "Nota: Olá Marcelo, sou o \\[nome\\], da NexaPay. Vi uma informação pública sobre Mallory: 50 anos de marca, com licenças Disney e MasterChef e fábrica em Maranguape (CE). Trabalho com importadores que pagam fornecedores na China e gostaria de me conectar.\n\nMensagem: obrigado pela conexão. Para quem compra da China com frequência, o pagamento ao fornecedor costuma ser uma rotina grande: câmbio, prazos e conferência de cada remessa. A NexaPay está desenhando com importadores uma forma de pagar fornecedores chineses com mais controle e previsibilidade. Queria entender como vocês fazem isso hoje. Teria 20 minutos numa conversa por vídeo?"
+}
+],
+"radar": null,
+"logo": null,
+"img": null,
+"site": "https://mallory.com.br",
+"warn": "Desde 2019 tem como sócia a CIA. Española Electroportátiles S.L. (Espanha); as compras podem ser centralizadas no exterior. A prova sobre a China é de 2020 e vem de republicação em blog.",
+"rank": 126
+},
+{
+"id": "chilli-beans",
+"name": "Chilli Beans",
+"round": 4,
+"grp": "moda",
+"sub": "Óculos e acessórios",
+"icp": "A",
+"entity": "Chilli Beans Comércio de Produtos Ltda (confirmar qual entidade do grupo importa), São Paulo/SP",
+"cnpj": [
+"02.266.135/0001-29"
+],
+"city": "São Paulo",
+"uf": "SP",
+"ev": "A produção é \"praticamente toda concentrada na China\", segundo o CEO ([fonte](https://www.bloomberglinea.com.br/2022/04/05/chilli-beans-bate-ray-ban-no-brasil-e-quer-mais-espaco-no-exterior/), abr/2022); em 2025 a empresa passou a pagar fornecedores chineses em yuan, abandonando o dólar ([fonte](https://bpmoney.com.br/negocios/empresas/chilli-beans-corta-dolar-de-negociacoes-com-a-china-diz-ceo/), ago/2025).",
+"fit": "Trading Wallet com liquidação direta em CNY: a empresa já decidiu pagar a China em yuan e busca ganho de câmbio; NexaPay pode competir por parte do volume ou por fornecedores menores.",
+"score": 82,
+"tier": "A",
+"pri": null,
+"conf": "Alta",
+"scoreNote": "China 30/30 · porte 22/25 · encaixe 15/25 · acesso 15/20 · grau de verdade: múltiplas fontes. Fontes: [bloomberglinea.com.br](https://www.bloomberglinea.com.br/2022/04/05/chilli-beans-bate-ray-ban-no-brasil-e-quer-mais-espaco-no-exterior/) · [bpmoney.com.br](https://bpmoney.com.br/negocios/empresas/chilli-beans-corta-dolar-de-negociacoes-com-a-china-diz-ceo/) · [en.wikipedia.org](https://en.wikipedia.org/wiki/Chilli_Beans) · [econodata.com.br](https://www.econodata.com.br/consulta-empresa/02266135000129-CHILLI-BEANS-COMERCIO-DE-PRODUTOS-LTDA) · [cnpj-api.com](https://cnpj-api.com/en/cnpj/11230693000125)",
+"dec": "Caito Maia, fundador e CEO ([fonte](https://bpmoney.com.br/negocios/empresas/chilli-beans-corta-dolar-de-negociacoes-com-a-china-diz-ceo/), ago/2025)",
+"wave": "2",
+"who": "Diretoria financeira/tesouraria e área de importação; Caito Maia como patrocinador.",
+"channel": "LinkedIn",
+"hook": "Em ago/2025 o CEO disse que a Chilli Beans passou a pagar fornecedores chineses em yuan, sem dólar",
+"check": null,
+"tpl": [
+{
+"head": "Chilli Beans · Caito Maia, fundador e CEO",
+"text": "Nota: Olá Caito, sou o \\[nome\\], da NexaPay. Vi uma informação pública sobre Chilli Beans: em ago/2025 o CEO disse que a Chilli Beans passou a pagar fornecedores chineses em yuan, sem dólar. Trabalho com importadores que pagam fornecedores na China e gostaria de me conectar.\n\nMensagem: obrigado pela conexão. Para quem compra da China com frequência, o pagamento ao fornecedor costuma ser uma rotina grande: câmbio, prazos e conferência de cada remessa. A NexaPay está desenhando com importadores uma forma de pagar fornecedores chineses com mais controle e previsibilidade. Queria entender como vocês fazem isso hoje. Teria 20 minutos numa conversa por vídeo?"
+}
+],
+"radar": null,
+"logo": "https://loja.chillibeans.com.br/arquivos/chillibeans2020-favicon.ico?v=637299839858700000",
+"img": null,
+"site": "https://www.chillibeans.com.br/",
+"warn": "Empresa grande (receita citada de ~R$ 1,4 bi em ago/2025), provavelmente já com banco de câmbio em CNY. Há várias entidades com o nome (franquias); a matriz antiga 11.230.693/0001-25 está baixada.",
+"rank": 13
+},
+{
+"id": "ruby-rose",
+"name": "Ruby Rose",
+"round": 4,
+"grp": "moda",
+"sub": "Cosméticos / maquiagem",
+"icp": "A",
+"entity": "Ruby Rose (razão social informada no Reclame Aqui), São Paulo/SP",
+"cnpj": [
+"34.547.433/0001-83",
+"34.547.433/0002-64"
+],
+"city": "São Paulo",
+"uf": "SP",
+"ev": "A marca afirma que \"a fábrica principal fica na China e pertence à própria família que fundou a RR. 90% do que vendemos vêm de lá\" ([fonte](https://elle.com.br/beleza/um-fenomeno-chamado-ruby-rose), ago/2020).",
+"fit": "Trading Wallet para pagar a fábrica na China (parte relacionada) em USD/CNY; a marca também vende em grandes varejistas e marketplaces.",
+"score": 72,
+"tier": "A",
+"pri": null,
+"conf": "Alta",
+"scoreNote": "China 28/30 · porte 17/25 · encaixe 18/25 · acesso 9/20 · grau de verdade: declarada pela empresa. Fontes: [elle.com.br](https://elle.com.br/beleza/um-fenomeno-chamado-ruby-rose) · [reclameaqui.com.br](https://www.reclameaqui.com.br/empresa/ruby-rose/sobre/) · [modaatualizada.com.br](https://modaatualizada.com.br/fornecedores-de-maquiagem-para-revenda-onde-comprar-com-seguranca/)",
+"dec": "Cleide Sales, diretora de marketing no Brasil ([fonte](https://elle.com.br/beleza/um-fenomeno-chamado-ruby-rose), ago/2020)",
+"wave": "2",
+"who": "Diretoria financeira e de importação (nome não público); usar a diretora de marketing só como porta de entrada.",
+"channel": "LinkedIn",
+"hook": "A marca diz que 90% do que vende vem da fábrica própria na China (Elle, 2020)",
+"check": null,
+"tpl": [
+{
+"head": "Ruby Rose · Cleide Sales, diretora de marketing no Brasil",
+"text": "Nota: Olá Cleide, sou o \\[nome\\], da NexaPay. Vi uma informação pública sobre Ruby Rose: a marca diz que 90% do que vende vem da fábrica própria na China (Elle, 2020). Trabalho com importadores que pagam fornecedores na China e gostaria de me conectar.\n\nMensagem: obrigado pela conexão. Para quem compra da China com frequência, o pagamento ao fornecedor costuma ser uma rotina grande: câmbio, prazos e conferência de cada remessa. A NexaPay está desenhando com importadores uma forma de pagar fornecedores chineses com mais controle e previsibilidade. Queria entender como vocês fazem isso hoje. Teria 20 minutos numa conversa por vídeo?"
+}
+],
+"radar": null,
+"logo": "https://rubyrose.com.br/assets/images/LOGO%20ROSA.png",
+"img": null,
+"site": "https://rubyrose.com.br",
+"warn": "Fonte de 2020. Pagamento a fábrica do próprio grupo pode seguir estrutura intragrupo já definida. CNPJ 0002-64 vem do perfil verificado no Reclame Aqui; o 0001-83 vem de site secundário e deve ser conferido.",
+"rank": 44
+},
+{
+"id": "dafu",
+"name": "Dafu (Dafu Nails)",
+"round": 4,
+"grp": "mkt",
+"sub": "Vendedor chinês: unhas, beleza e eletrônicos",
+"icp": "A",
+"entity": "São Paulo/SP",
+"cnpj": [],
+"city": "São Paulo",
+"uf": "SP",
+"ev": "Fundada pelo chinês Yonghui Chen (Erick Rui), começou na Feira da Madrugada e na Rua 25 de Março; diz oscilar entre 1º e 2º lugar em eletrônicos na Shopee, no Mercado Livre e na Shein, e o dono vai à China a cada 2 ou 3 meses para mandar produzir ([fonte](https://negociosdebeleza.beautyfair.com.br/dafu-nails-os-desafios-de-criar-uma-marca-chinesa-forte-no-brasil/), jun/2024, atualizado abr/2026).",
+"fit": "Encaixe duplo: Trading Wallet para pagar fábricas chinesas e recebimento das vendas em BRL de marketplaces.",
+"score": 79,
+"tier": "A",
+"pri": null,
+"conf": "Média",
+"scoreNote": "China 28/30 · porte 15/25 · encaixe 22/25 · acesso 14/20 · grau de verdade: declarada pela empresa. Fontes: [negociosdebeleza.beautyfair.com.br](https://negociosdebeleza.beautyfair.com.br/dafu-nails-os-desafios-de-criar-uma-marca-chinesa-forte-no-brasil/)",
+"dec": "Yonghui Chen (Erick Rui), proprietário; Daniel Kuo, braço direito nas operações ([fonte](https://negociosdebeleza.beautyfair.com.br/dafu-nails-os-desafios-de-criar-uma-marca-chinesa-forte-no-brasil/), jun/2024)",
+"wave": "3",
+"who": "Erick Rui (dono) via Daniel Kuo; abordagem em mandarim pelo time chinês da NexaPay.",
+"channel": "Time chinês da NexaPay, em português ou mandarim",
+"hook": "A Dafu diz ter reduzido de um ano para dois meses o tempo entre um sucesso na China e o lançamento no Brasil",
+"check": null,
+"tpl": [
+{
+"head": "Dafu · Yonghui Chen (Erick Rui), proprietário; Daniel Kuo, braço direito nas operações",
+"text": "Nota: Olá Yonghui, sou o \\[nome\\], da NexaPay. Vi uma informação pública sobre Dafu: a Dafu diz ter reduzido de um ano para dois meses o tempo entre um sucesso na China e o lançamento no Brasil. Trabalho com importadores que pagam fornecedores na China e gostaria de me conectar.\n\nMensagem: obrigado pela conexão. Para quem compra da China com frequência, o pagamento ao fornecedor costuma ser uma rotina grande: câmbio, prazos e conferência de cada remessa. A NexaPay está desenhando com importadores uma forma de pagar fornecedores chineses com mais controle e previsibilidade. Queria entender como vocês fazem isso hoje. Teria 20 minutos numa conversa por vídeo?"
+}
+],
+"radar": null,
+"logo": null,
+"img": null,
+"site": null,
+"warn": "CNPJ não identificado (há várias empresas com \"Dafu\" no nome). Rankings em marketplaces são declarações da própria empresa. Checar conformidade fiscal antes de abordar.",
+"rank": 23
+},
+{
+"id": "oraimo",
+"name": "Oraimo",
+"round": 4,
+"grp": "mkt",
+"sub": "Marca chinesa cross-border: acessórios",
+"icp": "B",
+"entity": "Não identificada (loja \"Oraimo Brasil\" no Mercado Livre)",
+"cnpj": [],
+"city": "",
+"uf": "",
+"ev": "Marca de acessórios da chinesa Transsion que estreou no Brasil vendendo apenas no Mercado Livre, na Shopee e no TikTok Shop, com cerca de 50 produtos e time local de ~10 pessoas ([fonte](https://economicnewsbrasil.com.br/2026/09/24/oraimo-no-brasil-mercado-acessorios/), set/2026).",
+"fit": "Recebimento de marketplace: vendas em BRL em três marketplaces e necessidade de remeter ao grupo na China; Trading Wallet se houver importação local.",
+"score": 77,
+"tier": "A",
+"pri": null,
+"conf": "Média",
+"scoreNote": "China 27/30 · porte 14/25 · encaixe 22/25 · acesso 14/20 · grau de verdade: declarada pela empresa. Fontes: [economicnewsbrasil.com.br](https://economicnewsbrasil.com.br/2026/09/24/oraimo-no-brasil-mercado-acessorios/)",
+"dec": "Walter Neto, responsável pela operação no Brasil ([fonte](https://economicnewsbrasil.com.br/2026/09/24/oraimo-no-brasil-mercado-acessorios/), set/2026)",
+"wave": "3",
+"who": "Walter Neto e o financeiro regional da Transsion.",
+"channel": "Time chinês da NexaPay, em português ou mandarim",
+"hook": "A Oraimo estreou no Brasil em set/2026 só em marketplaces, mirando 20% do mercado de acessórios",
+"check": null,
+"tpl": [
+{
+"head": "Oraimo · Walter Neto, responsável pela operação no Brasil",
+"text": "Nota: Olá Walter, sou o \\[nome\\], da NexaPay. Acompanho a chegada da marca Oraimo ao e-commerce brasileiro (a Oraimo estreou no Brasil em set/2026 só em marketplaces, mirando 20% do mercado de acessórios). Trabalho com marcas asiáticas que vendem nos marketplaces do Brasil e gostaria de me conectar.\n\nMensagem: obrigado pela conexão. A NexaPay atende marcas asiáticas que vendem no Mercado Livre, na Shopee e no TikTok Shop, com recebimento local em reais e envio dos recursos ao exterior. Queria entender como a operação brasileira da marca Oraimo recebe hoje as vendas. Se não for com você, pode me indicar quem cuida disso?"
+}
+],
+"radar": null,
+"logo": null,
+"img": null,
+"site": null,
+"warn": "Mesma controladora da TECNO (já na lista): alinhar abordagem conjunta. Entidade local e fluxo de recebimento não confirmados.",
+"rank": 32
+},
+{
+"id": "lizze",
+"name": "Lizze",
+"round": 4,
+"grp": "moda",
+"sub": "Equipamentos de beleza (chapinhas, secadores)",
+"icp": "A",
+"entity": "S. R dos Santos Equipamentos Ltda, Campo Mourão/PR",
+"cnpj": [
+"09.356.580/0001-29"
+],
+"city": "Campo Mourão",
+"uf": "PR",
+"ev": "O sócio afirma: \"Produzimos os equipamentos na China, mas todo o projeto e desenvolvimento é nosso\" ([fonte](https://www.parana.pr.gov.br/aen/Noticia/Campo-Mourao-concentra-polo-de-fabricacao-de-equipamentos-medicos), nov/2020); também diz importar produtos da China ([fonte](https://www.tribunadointerior.com.br/campo-mourao/lizze-cresceu-87-durante-a-pandemia/), fev/2021).",
+"fit": "Trading Wallet: média empresa que paga fabricantes chineses diretamente e ainda exporta para a América Latina.",
+"score": 80,
+"tier": "A",
+"pri": null,
+"conf": "Alta",
+"scoreNote": "China 27/30 · porte 15/25 · encaixe 23/25 · acesso 15/20 · grau de verdade: múltiplas fontes. Fontes: [parana.pr.gov.br](https://www.parana.pr.gov.br/aen/Noticia/Campo-Mourao-concentra-polo-de-fabricacao-de-equipamentos-medicos) · [tribunadointerior.com.br](https://www.tribunadointerior.com.br/campo-mourao/lizze-cresceu-87-durante-a-pandemia/) · [econodata.com.br](https://www.econodata.com.br/consulta-empresa/09356580000129-s-r-dos-santos-equipamentos-ltda)",
+"dec": "Sidmar Rocha dos Santos, sócio-proprietário ([fonte](https://www.parana.pr.gov.br/aen/Noticia/Campo-Mourao-concentra-polo-de-fabricacao-de-equipamentos-medicos), nov/2020)",
+"wave": "2",
+"who": "Sidmar Rocha dos Santos e o financeiro.",
+"channel": "LinkedIn",
+"hook": "A Lizze dizia vender cerca de 20 mil chapinhas por mês, produzidas na China (AEN, 2020)",
+"check": null,
+"tpl": [
+{
+"head": "Lizze · Sidmar Rocha dos Santos, sócio-proprietário",
+"text": "Nota: Olá Sidmar, sou o \\[nome\\], da NexaPay. Vi uma informação pública sobre Lizze: a Lizze dizia vender cerca de 20 mil chapinhas por mês, produzidas na China (AEN, 2020). Trabalho com importadores que pagam fornecedores na China e gostaria de me conectar.\n\nMensagem: obrigado pela conexão. Para quem compra da China com frequência, o pagamento ao fornecedor costuma ser uma rotina grande: câmbio, prazos e conferência de cada remessa. A NexaPay está desenhando com importadores uma forma de pagar fornecedores chineses com mais controle e previsibilidade. Queria entender como vocês fazem isso hoje. Teria 20 minutos numa conversa por vídeo?"
+}
+],
+"radar": null,
+"logo": "https://www.lizze.com.br/img/logo.png",
+"img": null,
+"site": "https://www.lizze.com.br/",
+"warn": "Dados de faturamento de 2020 (esperava R$ 70 mi); atualizar.",
+"rank": 17
+},
+{
+"id": "perfect-automotive",
+"name": "Perfect Automotive",
+"round": 4,
+"grp": "auto",
+"sub": "Autopeças de reposição",
+"icp": "A",
+"entity": "Itaquaquecetuba/SP",
+"cnpj": [],
+"city": "Itaquaquecetuba",
+"uf": "SP",
+"ev": "Fabrica só cilindros de roda; as demais peças do portfólio de 5,6 mil itens são importadas, principalmente da China e da Índia ([fonte](https://www.autodata.com.br/noticias/2025/04/25/perfect-automotive-pretende-unificar-fabrica-e-centro-de-distribuicao-em-aruja/87331/), abr/2025). Em 2005 a empresa já tinha escritório em Xangai ([fonte](https://www.dgabc.com.br/Noticia/234239/perfect-mostra-negocio-da-china-na-automec), jun/2005).",
+"fit": "Trading Wallet: importadora média de aftermarket que paga fornecedores asiáticos e cresce acima de 27% ao ano.",
+"score": 79,
+"tier": "A",
+"pri": null,
+"conf": "Alta",
+"scoreNote": "China 26/30 · porte 15/25 · encaixe 23/25 · acesso 15/20 · grau de verdade: múltiplas fontes. Fontes: [autodata.com.br](https://www.autodata.com.br/noticias/2025/04/25/perfect-automotive-pretende-unificar-fabrica-e-centro-de-distribuicao-em-aruja/87331/) · [dgabc.com.br](https://www.dgabc.com.br/Noticia/234239/perfect-mostra-negocio-da-china-na-automec)",
+"dec": "Gérson Coronado, CEO ([fonte](https://www.autodata.com.br/noticias/2025/04/25/perfect-automotive-pretende-unificar-fabrica-e-centro-de-distribuicao-em-aruja/87331/), abr/2025)",
+"wave": "2",
+"who": "Gérson Coronado e o diretor financeiro.",
+"channel": "LinkedIn",
+"hook": "Comprou terreno de 64 mil m² em Arujá e quer financiar via BNDES a unificação de fábrica e CD",
+"check": null,
+"tpl": [
+{
+"head": "Perfect Automotive · Gérson Coronado, CEO",
+"text": "Nota: Olá Gérson, sou o \\[nome\\], da NexaPay. Vi uma informação pública sobre Perfect Automotive: comprou terreno de 64 mil m² em Arujá e quer financiar via BNDES a unificação de fábrica e CD. Trabalho com importadores que pagam fornecedores na China e gostaria de me conectar.\n\nMensagem: obrigado pela conexão. Para quem compra da China com frequência, o pagamento ao fornecedor costuma ser uma rotina grande: câmbio, prazos e conferência de cada remessa. A NexaPay está desenhando com importadores uma forma de pagar fornecedores chineses com mais controle e previsibilidade. Queria entender como vocês fazem isso hoje. Teria 20 minutos numa conversa por vídeo?"
+}
+],
+"radar": null,
+"logo": null,
+"img": null,
+"site": null,
+"warn": "Escritório em Xangai é dado de 2005; confirmar se segue ativo. Parte das compras vem da Índia (INR/USD). CNPJ não confirmado.",
+"rank": 24
+},
+{
+"id": "wir-automotiva",
+"name": "WIR Automotiva",
+"round": 4,
+"grp": "auto",
+"sub": "Autopeças de motor (comando de válvulas)",
+"icp": "A",
+"entity": "Não identificada (incorporada ao Grupo Carrera em nov/2023), Rio do Sul/SC",
+"cnpj": [],
+"city": "Rio do Sul",
+"uf": "SC",
+"ev": "\"A produção, porém, vem toda da China\", com fábricas homologadas seguindo a receita da empresa ([fonte](https://www.autodata.com.br/noticias/2023/11/01/grupo-carrera-adquire-wir-automotiva/64149/), nov/2023).",
+"fit": "Trading Wallet para pagar as fábricas chinesas homologadas; operação enxuta e em expansão.",
+"score": 68,
+"tier": "B",
+"pri": null,
+"conf": "Média",
+"scoreNote": "China 27/30 · porte 10/25 · encaixe 18/25 · acesso 13/20 · grau de verdade: declarada pela empresa. Fontes: [autodata.com.br](https://www.autodata.com.br/noticias/2023/11/01/grupo-carrera-adquire-wir-automotiva/64149/)",
+"dec": "Cassiano Braccialli, diretor comercial e de marketing ([fonte](https://www.autodata.com.br/noticias/2023/11/01/grupo-carrera-adquire-wir-automotiva/64149/), nov/2023)",
+"wave": null,
+"who": "Financeiro do Grupo Carrera e Cassiano Braccialli.",
+"channel": "LinkedIn",
+"hook": "O CD em Itajaí passou de 1 mil para 3 mil m² entre 2022 e o fim de 2023",
+"check": null,
+"tpl": [
+{
+"head": "WIR Automotiva · Cassiano Braccialli, diretor comercial e de marketing",
+"text": "Nota: Olá Cassiano, sou o \\[nome\\], da NexaPay. Vi uma informação pública sobre WIR Automotiva: o CD em Itajaí passou de 1 mil para 3 mil m² entre 2022 e o fim de 2023. Trabalho com importadores que pagam fornecedores na China e gostaria de me conectar.\n\nMensagem: obrigado pela conexão. Para quem compra da China com frequência, o pagamento ao fornecedor costuma ser uma rotina grande: câmbio, prazos e conferência de cada remessa. A NexaPay está desenhando com importadores uma forma de pagar fornecedores chineses com mais controle e previsibilidade. Queria entender como vocês fazem isso hoje. Teria 20 minutos numa conversa por vídeo?"
+}
+],
+"radar": null,
+"logo": null,
+"img": null,
+"site": null,
+"warn": "Fonte de 2023. Após a incorporação, o câmbio pode ser decidido pelo Grupo Carrera (concessionárias). CNPJ não confirmado.",
+"rank": 80
+},
+{
+"id": "logigo",
+"name": "LogiGo",
+"round": 4,
+"grp": "auto",
+"sub": "Som e multimídia automotiva",
+"icp": "A",
+"entity": "Logigo Connected Mobility Ltda, São Paulo/SP",
+"cnpj": [
+"14.748.489/0001-99"
+],
+"city": "São Paulo",
+"uf": "SP",
+"ev": "Faz pré-montagem das centrais multimídia na China com um parceiro e montagem final em São Bernardo do Campo ([fonte](https://www.infomoney.com.br/business/brasileira-logigo-desafia-gigantes-e-espera-faturar-r-100-mil-com-telas-para-carros/), mar/2026); começou importando centrais feitas sob medida por empresas chinesas e tem contratos de exclusividade com marcas chinesas ([fonte](https://www.bloomberglinea.com.br/negocios/esta-fornecedora-brasileira-automotiva-disputa-com-marcas-globais-e-agora-vai-aos-eua/), nov/2025).",
+"fit": "Trading Wallet: média empresa em forte crescimento que paga parceiro industrial na China.",
+"score": 80,
+"tier": "A",
+"pri": null,
+"conf": "Alta",
+"scoreNote": "China 27/30 · porte 14/25 · encaixe 23/25 · acesso 16/20 · grau de verdade: múltiplas fontes. Fontes: [infomoney.com.br](https://www.infomoney.com.br/business/brasileira-logigo-desafia-gigantes-e-espera-faturar-r-100-mil-com-telas-para-carros/) · [bloomberglinea.com.br](https://www.bloomberglinea.com.br/negocios/esta-fornecedora-brasileira-automotiva-disputa-com-marcas-globais-e-agora-vai-aos-eua/) · [econodata.com.br](https://www.econodata.com.br/consulta-empresa/14748489000199-logigo-connected-mobility-ltda)",
+"dec": "Antonio Azevedo, fundador e CEO ([fonte](https://www.infomoney.com.br/business/brasileira-logigo-desafia-gigantes-e-espera-faturar-r-100-mil-com-telas-para-carros/), mar/2026)",
+"wave": "2",
+"who": "Antonio Azevedo e o financeiro.",
+"channel": "LinkedIn",
+"hook": "Faturou R$ 40 mi em 2025 e projeta R$ 60 mi em 2026, com montagem final em São Bernardo",
+"check": null,
+"tpl": [
+{
+"head": "LogiGo · Antonio Azevedo, fundador e CEO",
+"text": "Nota: Olá Antonio, sou o \\[nome\\], da NexaPay. Vi uma informação pública sobre LogiGo: faturou R$ 40 mi em 2025 e projeta R$ 60 mi em 2026, com montagem final em São Bernardo. Trabalho com importadores que pagam fornecedores na China e gostaria de me conectar.\n\nMensagem: obrigado pela conexão. Para quem compra da China com frequência, o pagamento ao fornecedor costuma ser uma rotina grande: câmbio, prazos e conferência de cada remessa. A NexaPay está desenhando com importadores uma forma de pagar fornecedores chineses com mais controle e previsibilidade. Queria entender como vocês fazem isso hoje. Teria 20 minutos numa conversa por vídeo?"
+}
+],
+"radar": null,
+"logo": null,
+"img": null,
+"site": null,
+"warn": "Fornece para montadoras (OEM); pode já ter linhas de câmbio bancárias.",
+"rank": 18
+},
+{
+"id": "ponteiras-rodrigues",
+"name": "Ponteiras Rodrigues",
+"round": 4,
+"grp": "auto",
+"sub": "Autopeças de lataria e iluminação automotiva",
+"icp": "A",
+"entity": "Ponteiras Rodrigues Indústria de Auto Peças Ltda, Joinville/SC",
+"cnpj": [
+"75.843.599/0001-24"
+],
+"city": "Joinville",
+"uf": "SC",
+"ev": "Importa 200 contêineres por ano de componentes de lataria e de iluminação (faróis e lanternas), a maioria do continente asiático; o CEO comenta os fretes da rota China–Brasil ([fonte](https://vimagazine.com.br/?p=13844), mai/2024).",
+"fit": "Trading Wallet com volume relevante e recorrente de contêineres vindos da Ásia.",
+"score": 76,
+"tier": "A",
+"pri": null,
+"conf": "Média",
+"scoreNote": "China 22/30 · porte 17/25 · encaixe 22/25 · acesso 15/20 · grau de verdade: declarada pela empresa. Fontes: [vimagazine.com.br](https://vimagazine.com.br/?p=13844) · [cnpj.biz](https://cnpj.biz/75843599000124)",
+"dec": "Fábio Rosa Rodrigues, CEO ([fonte](https://vimagazine.com.br/?p=13844), mai/2024)",
+"wave": "2",
+"who": "Fábio Rosa Rodrigues e o setor de comércio exterior.",
+"channel": "LinkedIn",
+"hook": "Importa cerca de 200 contêineres por ano de lataria e faróis, a maioria da Ásia (mai/2024)",
+"check": null,
+"tpl": [
+{
+"head": "Ponteiras Rodrigues · Fábio Rosa Rodrigues, CEO",
+"text": "Nota: Olá Fábio, sou o \\[nome\\], da NexaPay. Vi uma informação pública sobre Ponteiras Rodrigues: importa cerca de 200 contêineres por ano de lataria e faróis, a maioria da Ásia (mai/2024). Trabalho com importadores que pagam fornecedores na China e gostaria de me conectar.\n\nMensagem: obrigado pela conexão. Para quem compra da China com frequência, o pagamento ao fornecedor costuma ser uma rotina grande: câmbio, prazos e conferência de cada remessa. A NexaPay está desenhando com importadores uma forma de pagar fornecedores chineses com mais controle e previsibilidade. Queria entender como vocês fazem isso hoje. Teria 20 minutos numa conversa por vídeo?"
+}
+],
+"radar": null,
+"logo": null,
+"img": null,
+"site": null,
+"warn": "A fonte diz \"continente asiático\", sem confirmar quanto vem da China. A participação de 70% no mercado é declaração da empresa.",
+"rank": 36
+},
+{
+"id": "luxcel",
+"name": "Luxcel (Grupo Luxcel / MaxLog)",
+"round": 4,
+"grp": "moda",
+"sub": "Mochilas, malas e bolsas",
+"icp": "A",
+"entity": "Brasília/DF",
+"cnpj": [],
+"city": "Brasília",
+"uf": "DF",
+"ev": "O grupo (marcas Up4you, Polo King, Gash, Adventeam) diz ter \"escritórios no Brasil e na China que atuam de forma integrada\" ([fonte](https://www.up4you.com.br/pages/quem-somos), visto dez/2026); um ex-diretor comercial descreve a empresa como \"multinacional chinesa, com sede no Brasil\" ([fonte](https://linkedin.com/in/pablo-carvalho-82903166), perfil visto dez/2026).",
+"fit": "Trading Wallet para compras de fábricas chinesas; hoje a importação passa por trading em Santa Catarina, o que abre espaço para oferta de pagamento direto.",
+"score": 72,
+"tier": "A",
+"pri": null,
+"conf": "Alta",
+"scoreNote": "China 26/30 · porte 16/25 · encaixe 16/25 · acesso 14/20 · grau de verdade: declarada pela empresa. Fontes: [up4you.com.br](https://www.up4you.com.br/pages/quem-somos) · [linkedin.com](https://linkedin.com/company/luxcel) · [linkedin.com](https://linkedin.com/in/pablo-carvalho-82903166) · [linkedin.com](https://linkedin.com/in/claudio-blanco-9392711)",
+"dec": "Pablo Carvalho, diretor comercial; Claudio Blanco, diretor de operações e logística ([fonte](https://linkedin.com/in/claudio-blanco-9392711), perfis vistos dez/2026)",
+"wave": "2",
+"who": "CEO (nome não público) via Claudio Blanco, que cuida da importação.",
+"channel": "LinkedIn",
+"hook": "O grupo diz ter escritórios no Brasil e na China e cerca de 300 representantes no país",
+"check": null,
+"tpl": [
+{
+"head": "Luxcel · Pablo Carvalho, diretor comercial; Claudio Blanco, diretor de operações e logística",
+"text": "Nota: Olá Pablo, sou o \\[nome\\], da NexaPay. Vi uma informação pública sobre Luxcel: o grupo diz ter escritórios no Brasil e na China e cerca de 300 representantes no país. Trabalho com importadores que pagam fornecedores na China e gostaria de me conectar.\n\nMensagem: obrigado pela conexão. Para quem compra da China com frequência, o pagamento ao fornecedor costuma ser uma rotina grande: câmbio, prazos e conferência de cada remessa. A NexaPay está desenhando com importadores uma forma de pagar fornecedores chineses com mais controle e previsibilidade. Queria entender como vocês fazem isso hoje. Teria 20 minutos numa conversa por vídeo?"
+}
+],
+"radar": null,
+"logo": "https://www.up4you.com.br/cdn/shop/files/up4you.svg?v=1715650650",
+"img": null,
+"site": "https://up4you.com.br",
+"warn": "Importação via trading company em SC (perfil de Claudio Blanco); o pagamento ao fornecedor pode estar com a trading. CNPJ não confirmado (\"Luxcel do Brasil\" 05.645.704/0001-35 está baixada e não é esta empresa).",
+"rank": 45
+},
+{
+"id": "kidy-calcados",
+"name": "Kidy Calçados",
+"round": 4,
+"grp": "moda",
+"sub": "Calçados infantis",
+"icp": "A",
+"entity": "Kidy Birigui Calçados Indústria e Comércio Ltda, Birigui/SP",
+"cnpj": [
+"96.261.607/0001-02"
+],
+"city": "Birigui",
+"uf": "SP",
+"ev": "Tem joint venture na China com a Hiersun (2 mil pares por dia lá), o CEO viaja ao país há 28 anos e parte dos modelos é produzida na China e no Vietnã ([fonte](https://brazileconomy.com.br/empresas/2025/05/com-sotaque-chines-e-pegada-brasileiras-kidy-calcados-visa-dobrar-presenca-internacional/), mai/2025).",
+"fit": "Trading Wallet para pagamentos à JV e a fornecedores asiáticos; também possível recebimento de vendas no exterior.",
+"score": 71,
+"tier": "A",
+"pri": null,
+"conf": "Alta",
+"scoreNote": "China 24/30 · porte 16/25 · encaixe 15/25 · acesso 16/20 · grau de verdade: declarada pela empresa. Fontes: [brazileconomy.com.br](https://brazileconomy.com.br/empresas/2025/05/com-sotaque-chines-e-pegada-brasileiras-kidy-calcados-visa-dobrar-presenca-internacional/) · [cnpj.biz](https://cnpj.biz/96261607000102)",
+"dec": "Ricardo Gracia, CEO ([fonte](https://brazileconomy.com.br/empresas/2025/05/com-sotaque-chines-e-pegada-brasileiras-kidy-calcados-visa-dobrar-presenca-internacional/), mai/2025)",
+"wave": "2",
+"who": "Ricardo Gracia (fala mandarim) e o financeiro.",
+"channel": "LinkedIn",
+"hook": "O CEO fala mandarim e mantém JV com a Hiersun na China desde 2018",
+"check": null,
+"tpl": [
+{
+"head": "Kidy Calçados · Ricardo Gracia, CEO",
+"text": "Nota: Olá Ricardo, sou o \\[nome\\], da NexaPay. Vi uma informação pública sobre Kidy Calçados: o CEO fala mandarim e mantém JV com a Hiersun na China desde 2018. Trabalho com importadores que pagam fornecedores na China e gostaria de me conectar.\n\nMensagem: obrigado pela conexão. Para quem compra da China com frequência, o pagamento ao fornecedor costuma ser uma rotina grande: câmbio, prazos e conferência de cada remessa. A NexaPay está desenhando com importadores uma forma de pagar fornecedores chineses com mais controle e previsibilidade. Queria entender como vocês fazem isso hoje. Teria 20 minutos numa conversa por vídeo?"
+}
+],
+"radar": null,
+"logo": "https://www.kidy.com.br/cdn/shop/files/logo_global.svg?v=1754922673&width=600",
+"img": null,
+"site": "https://www.kidy.com.br/",
+"warn": "É fabricante com plantas próprias em Birigui e Três Lagoas; o volume pago à China pode ser menor que o de importadoras puras. Faturamento de R$ 160 mi em 2024.",
+"rank": 48
+},
+{
+"id": "jbg-sourcing",
+"name": "JBG Sourcing",
+"round": 4,
+"grp": "moda",
+"sub": "Trading têxtil (cama, mesa e banho, tecidos, vestuário)",
+"icp": "A",
+"entity": "Jbg Sourcing Importação, Exportação e Representações Ltda, Blumenau/SC",
+"cnpj": [
+"09.466.377/0001-05"
+],
+"city": "Blumenau",
+"uf": "SC",
+"ev": "Tem escritórios próprios em Shanghai e Shaoxing (China), movimenta mais de 1.500 contêineres por ano e diz ser 1ª no ranking nacional de importação de cama, mesa e banho ([fonte](https://jbgsourcing.com/noticias/jbg-sourcing-celebra-18-anos-como-potencia-em-trading-textil-no-brasil), ago/2026).",
+"fit": "Trading Wallet em alto volume: a trading paga fornecedores chineses em nome de marcas do varejo; também pode virar canal de distribuição.",
+"score": 89,
+"tier": "S",
+"pri": null,
+"conf": "Alta",
+"scoreNote": "China 29/30 · porte 20/25 · encaixe 22/25 · acesso 18/20 · grau de verdade: declarada pela empresa. Fontes: [jbgsourcing.com](https://jbgsourcing.com/noticias/jbg-sourcing-celebra-18-anos-como-potencia-em-trading-textil-no-brasil) · [econodata.com.br](https://www.econodata.com.br/consulta-empresa/09466377000105-jbg-sourcing-importacao-exportacao-e-representacoes-ltda)",
+"dec": "Juliano Santos, CEO; Bruno Boehm, CFO ([fonte](https://jbgsourcing.com/noticias/jbg-sourcing-celebra-18-anos-como-potencia-em-trading-textil-no-brasil), ago/2026)",
+"wave": "1",
+"who": "Bruno Boehm (CFO) para câmbio; Juliano Santos para parceria.",
+"channel": "LinkedIn",
+"hook": "Movimenta mais de 1.500 contêineres por ano e tem escritórios em Shanghai e Shaoxing",
+"check": null,
+"tpl": [
+{
+"head": "JBG Sourcing · Juliano Santos, CEO; Bruno Boehm, CFO",
+"text": "Nota: Olá Juliano, sou o \\[nome\\], da NexaPay. Vi uma informação pública sobre JBG Sourcing: movimenta mais de 1.500 contêineres por ano e tem escritórios em Shanghai e Shaoxing. Trabalho com importadores que pagam fornecedores na China e gostaria de me conectar.\n\nMensagem: obrigado pela conexão. Para quem compra da China com frequência, o pagamento ao fornecedor costuma ser uma rotina grande: câmbio, prazos e conferência de cada remessa. A NexaPay está desenhando com importadores uma forma de pagar fornecedores chineses com mais controle e previsibilidade. Queria entender como vocês fazem isso hoje. Teria 20 minutos numa conversa por vídeo?"
+}
+],
+"radar": null,
+"logo": "https://jbgsourcing.com/assets/img/logo.svg",
+"img": null,
+"site": "https://jbgsourcing.com",
+"warn": "Trading com escala: provavelmente já tem bancos e linhas de câmbio; abordar com proposta de custo e prazo. Pode ser concorrente de canal se atender os mesmos importadores.",
+"rank": 3
+},
+{
+"id": "ativa-trading",
+"name": "Ativa Trading",
+"round": 4,
+"grp": "moda",
+"sub": "Importadora chinesa de tecidos",
+"icp": "A",
+"entity": "Ativa Trading Ltda, Brusque/SC",
+"cnpj": [
+"26.766.610/0002-75",
+"26.766.610/0001-94"
+],
+"city": "Brusque",
+"uf": "SC",
+"ev": "Descrita como \"importadora chinesa Ativa\", com CEO Samson Ou; transferiu a base do Espírito Santo para Brusque e mostra coleções de tecidos à indústria local ([fonte](https://omunicipio.com.br/economia/prefeitura-de-brusque-e-importadora-chinesa-firmam-parceria-para-impulsionar-setor-textil-local-entenda/), ago/2025).",
+"fit": "Trading Wallet para pagar tecelagens chinesas; controle chinês facilita a abordagem pelo time chinês da NexaPay.",
+"score": 74,
+"tier": "A",
+"pri": null,
+"conf": "Média",
+"scoreNote": "China 24/30 · porte 12/25 · encaixe 22/25 · acesso 16/20 · grau de verdade: declarada pela empresa. Fontes: [omunicipio.com.br](https://omunicipio.com.br/economia/prefeitura-de-brusque-e-importadora-chinesa-firmam-parceria-para-impulsionar-setor-textil-local-entenda/) · [econodata.com.br](https://www.econodata.com.br/consulta-empresa/26766610000275-ativa-trading-ltda) · [cnpj.biz](https://cnpj.biz/26766610000194)",
+"dec": "Samson Ou, CEO; Leandro Rocha, gerente-geral ([fonte](https://omunicipio.com.br/economia/prefeitura-de-brusque-e-importadora-chinesa-firmam-parceria-para-impulsionar-setor-textil-local-entenda/), ago/2025)",
+"wave": "3",
+"who": "Samson Ou (em mandarim) e Leandro Rocha.",
+"channel": "Time chinês da NexaPay, em português ou mandarim",
+"hook": "Mudou a base do Espírito Santo para Brusque para ficar perto do polo têxtil (ago/2025)",
+"check": null,
+"tpl": [
+{
+"head": "Ativa Trading · Samson Ou, CEO; Leandro Rocha, gerente-geral",
+"text": "Nota: Olá Samson, sou o \\[nome\\], da NexaPay. Vi uma informação pública sobre Ativa Trading: mudou a base do Espírito Santo para Brusque para ficar perto do polo têxtil (ago/2025). Trabalho com importadores que pagam fornecedores na China e gostaria de me conectar.\n\nMensagem: obrigado pela conexão. Para quem compra da China com frequência, o pagamento ao fornecedor costuma ser uma rotina grande: câmbio, prazos e conferência de cada remessa. A NexaPay está desenhando com importadores uma forma de pagar fornecedores chineses com mais controle e previsibilidade. Queria entender como vocês fazem isso hoje. Teria 20 minutos numa conversa por vídeo?"
+}
+],
+"radar": null,
+"logo": null,
+"img": null,
+"site": null,
+"warn": "A fonte não detalha a origem dos tecidos; a ligação com a China vem da descrição como importadora chinesa. Porte não publicado. Matriz em Serra (ES).",
+"rank": 40
+},
+{
+"id": "company-textil",
+"name": "Company Têxtil",
+"round": 4,
+"grp": "moda",
+"sub": "Tecidos importados",
+"icp": "A",
+"entity": "Company Têxtil Ltda",
+"cnpj": [
+"46.988.905/0002-01"
+],
+"city": "",
+"uf": "",
+"ev": "A empresa importa tecidos e afirma que \"visitamos fornecedores estratégicos na China\" ([fonte](https://companytextil.com.br/institucional/), visto dez/2026).",
+"fit": "Trading Wallet: importadora jovem e em crescimento que paga fornecedores chineses diretamente.",
+"score": 68,
+"tier": "B",
+"pri": null,
+"conf": "Média",
+"scoreNote": "China 22/30 · porte 9/25 · encaixe 22/25 · acesso 15/20 · grau de verdade: declarada pela empresa. Fontes: [companytextil.com.br](https://companytextil.com.br/institucional/)",
+"dec": "Cristiano Lins, fundador e CEO ([fonte](https://companytextil.com.br/institucional/), visto dez/2026)",
+"wave": null,
+"who": "Cristiano Lins.",
+"channel": "LinkedIn",
+"hook": "Fundada em 2022, já tem CDs em Santa Catarina e em Santa Cruz do Capibaribe (PE)",
+"check": null,
+"tpl": [
+{
+"head": "Company Têxtil · Cristiano Lins, fundador e CEO",
+"text": "Nota: Olá Cristiano, sou o \\[nome\\], da NexaPay. Vi uma informação pública sobre Company Têxtil: fundada em 2022, já tem CDs em Santa Catarina e em Santa Cruz do Capibaribe (PE). Trabalho com importadores que pagam fornecedores na China e gostaria de me conectar.\n\nMensagem: obrigado pela conexão. Para quem compra da China com frequência, o pagamento ao fornecedor costuma ser uma rotina grande: câmbio, prazos e conferência de cada remessa. A NexaPay está desenhando com importadores uma forma de pagar fornecedores chineses com mais controle e previsibilidade. Queria entender como vocês fazem isso hoje. Teria 20 minutos numa conversa por vídeo?"
+}
+],
+"radar": null,
+"logo": "https://companytextil.com.br/wp-content/uploads/2025/08/1-company-textil-1024x1024.webp",
+"img": null,
+"site": "https://companytextil.com.br",
+"warn": "Porte não publicado. O CNPJ do site é de filial; matriz e cidade não confirmadas (CDs em SC e em Santa Cruz do Capibaribe, PE).",
+"rank": 81
+},
+{
+"id": "elements",
+"name": "Elements",
+"round": 4,
+"grp": "casa",
+"sub": "Cadeiras ergonômicas e móveis de escritório",
+"icp": "A",
+"entity": "Florianópolis/SC",
+"cnpj": [],
+"city": "Florianópolis",
+"uf": "SC",
+"ev": "As cadeiras \"são fabricadas na China e na Coreia do Sul\", com projeto interno e 45 a 60 dias até chegar ao Brasil ([fonte](https://exame.com/negocios/catarinense-mira-r-32-milhoes-na-black-friday-com-cadeiras-que-aliviam-suas-dores/), nov/2024).",
+"fit": "Trading Wallet para pagar fábricas na China (e Coreia); vendas fortes online podem incluir marketplaces.",
+"score": 79,
+"tier": "A",
+"pri": null,
+"conf": "Alta",
+"scoreNote": "China 24/30 · porte 16/25 · encaixe 22/25 · acesso 17/20 · grau de verdade: múltiplas fontes. Fontes: [exame.com](https://exame.com/negocios/catarinense-mira-r-32-milhoes-na-black-friday-com-cadeiras-que-aliviam-suas-dores/) · [exame.com](https://exame.com/revista-exame/para-nao-sentar-no-problema/) · [linkedin.com](https://linkedin.com/in/rafael-seifert-dutra)",
+"dec": "Rafael Dutra, fundador e presidente ([fonte](https://exame.com/negocios/catarinense-mira-r-32-milhoes-na-black-friday-com-cadeiras-que-aliviam-suas-dores/), nov/2024); Bruna Dias, sócia-fundadora ([fonte](https://exame.com/revista-exame/para-nao-sentar-no-problema/), mar/2025)",
+"wave": "2",
+"who": "Rafael Dutra ou Bruna Dias.",
+"channel": "LinkedIn",
+"hook": "Mirava R$ 32 mi só na Black Friday de 2024 com cadeiras fabricadas na China e na Coreia",
+"check": null,
+"tpl": [
+{
+"head": "Elements · Rafael Dutra, fundador e presidente",
+"text": "Nota: Olá Rafael, sou o \\[nome\\], da NexaPay. Vi uma informação pública sobre Elements: mirava R$ 32 mi só na Black Friday de 2024 com cadeiras fabricadas na China e na Coreia. Trabalho com importadores que pagam fornecedores na China e gostaria de me conectar.\n\nMensagem: obrigado pela conexão. Para quem compra da China com frequência, o pagamento ao fornecedor costuma ser uma rotina grande: câmbio, prazos e conferência de cada remessa. A NexaPay está desenhando com importadores uma forma de pagar fornecedores chineses com mais controle e previsibilidade. Queria entender como vocês fazem isso hoje. Teria 20 minutos numa conversa por vídeo?"
+}
+],
+"radar": null,
+"logo": null,
+"img": null,
+"site": null,
+"warn": "Parte da produção é na Coreia do Sul (KRW/USD). Faturamento de R$ 36 mi em 2023 e projeção de R$ 90 mi em 2024 (Exame); CNPJ não confirmado.",
+"rank": 25
+},
+{
+"id": "estrela10",
+"name": "Estrela10",
+"round": 4,
+"grp": "mkt",
+"sub": "E-commerce de marcas próprias (móveis de escritório, fitness)",
+"icp": "A",
+"entity": "Estrela 10 Comércio Eletrônico Ltda, Itajaí/SC",
+"cnpj": [
+"10.368.118/0001-20"
+],
+"city": "Itajaí",
+"uf": "SC",
+"ev": "Importou R$ 40 mi em produtos da China em 2020 e previa R$ 100 mi em 2021 para marcas próprias como Trevalla e Fitt10, com escritório parceiro na China desde 2015 ([fonte](https://exame.com/pme/de-marechal-rondon-para-a-europa-estrela10-quer-conquistar-o-mundo/), abr/2021).",
+"fit": "Trading Wallet para as importações de marcas próprias; 80% das vendas em marketplaces (dado de 2020).",
+"score": 81,
+"tier": "A",
+"pri": null,
+"conf": "Média",
+"scoreNote": "China 26/30 · porte 19/25 · encaixe 22/25 · acesso 14/20 · grau de verdade: declarada pela empresa. Fontes: [exame.com](https://exame.com/pme/de-marechal-rondon-para-a-europa-estrela10-quer-conquistar-o-mundo/) · [econodata.com.br](https://www.econodata.com.br/consulta-empresa/10368118000120-estrela-10-comercio-eletronico-ltda)",
+"dec": "Marcelo Dantas, CEO ([fonte](https://exame.com/pme/de-marechal-rondon-para-a-europa-estrela10-quer-conquistar-o-mundo/), abr/2021)",
+"wave": "2",
+"who": "CEO e diretor de importação.",
+"channel": "LinkedIn",
+"hook": "Previa importar R$ 100 mi da China em 2021 para marcas como Trevalla e Fitt10",
+"check": null,
+"tpl": [
+{
+"head": "Estrela10 · Marcelo Dantas, CEO",
+"text": "Nota: Olá Marcelo, sou o \\[nome\\], da NexaPay. Vi uma informação pública sobre Estrela10: previa importar R$ 100 mi da China em 2021 para marcas como Trevalla e Fitt10. Trabalho com importadores que pagam fornecedores na China e gostaria de me conectar.\n\nMensagem: obrigado pela conexão. Para quem compra da China com frequência, o pagamento ao fornecedor costuma ser uma rotina grande: câmbio, prazos e conferência de cada remessa. A NexaPay está desenhando com importadores uma forma de pagar fornecedores chineses com mais controle e previsibilidade. Queria entender como vocês fazem isso hoje. Teria 20 minutos numa conversa por vídeo?"
+}
+],
+"radar": null,
+"logo": null,
+"img": null,
+"site": null,
+"warn": "Dados de 2021; confirmar CEO atual e volumes. Nasceu em Marechal Cândido Rondon (PR); a matriz no CNPJ aparece em Itajaí (SC).",
+"rank": 14
+},
+{
+"id": "embavidro",
+"name": "Embavidro",
+"round": 4,
+"grp": "ind",
+"sub": "Embalagens de vidro",
+"icp": "A",
+"entity": "Embavidro Embalagens Ltda, São Paulo/SP",
+"cnpj": [
+"71.526.768/0001-41"
+],
+"city": "São Paulo",
+"uf": "SP",
+"ev": "Diretores foram à China homologar parceiros em 2017 e a empresa fez as primeiras importações de frascos e garrafas da China em 2018 ([fonte](https://embavidro.com.br/sobre-nos/nossa-historia/), visto dez/2026).",
+"fit": "Trading Wallet: distribuidora média de embalagens com importação recorrente de frascos chineses.",
+"score": 71,
+"tier": "A",
+"pri": null,
+"conf": "Alta",
+"scoreNote": "China 22/30 · porte 13/25 · encaixe 22/25 · acesso 14/20 · grau de verdade: declarada pela empresa. Fontes: [embavidro.com.br](https://embavidro.com.br/sobre-nos/nossa-historia/) · [cnpj.biz](https://cnpj.biz/71526768000141)",
+"dec": "André Melchiades, diretor comercial ([fonte](https://embavidro.com.br/sobre-nos/nossa-historia/), desde 2023)",
+"wave": "2",
+"who": "Sócios da família (Cristiano, Gustavo e Fernanda) e o diretor comercial.",
+"channel": "LinkedIn",
+"hook": "Importa frascos da China desde 2018 e lançou a Embavidro Design de garrafas exclusivas",
+"check": null,
+"tpl": [
+{
+"head": "Embavidro · André Melchiades, diretor comercial",
+"text": "Nota: Olá André, sou o \\[nome\\], da NexaPay. Vi uma informação pública sobre Embavidro: importa frascos da China desde 2018 e lançou a Embavidro Design de garrafas exclusivas. Trabalho com importadores que pagam fornecedores na China e gostaria de me conectar.\n\nMensagem: obrigado pela conexão. Para quem compra da China com frequência, o pagamento ao fornecedor costuma ser uma rotina grande: câmbio, prazos e conferência de cada remessa. A NexaPay está desenhando com importadores uma forma de pagar fornecedores chineses com mais controle e previsibilidade. Queria entender como vocês fazem isso hoje. Teria 20 minutos numa conversa por vídeo?"
+}
+],
+"radar": null,
+"logo": "https://embavidro.com.br/wp-content/uploads/2024/08/Embavidro_Logotipo.svg",
+"img": "https://embavidro.com.br/wp-content/uploads/2025/01/Home_featured-image.jpg",
+"site": "https://embavidro.com.br",
+"warn": "Porte e volume de importação não publicados; parte do negócio é distribuição de vidro nacional.",
+"rank": 49
+},
+{
+"id": "leadpak",
+"name": "LeadPak",
+"round": 4,
+"grp": "ind",
+"sub": "Embalagens (válvulas e pulverizadores)",
+"icp": "A",
+"entity": "Leadpak Soluções de Fornecimento Ltda, Itajaí/SC",
+"cnpj": [
+"27.774.583/0001-64"
+],
+"city": "Itajaí",
+"uf": "SC",
+"ev": "Apresenta-se como \"empresa de origem chinesa com atuação no Brasil\", com suporte da Lead International, sediada na China e parte do mesmo grupo ([fonte](https://linkedin.com/company/leadpakembalagens), visto dez/2026).",
+"fit": "Trading Wallet para compras intragrupo da China; controle chinês favorece a abordagem em mandarim.",
+"score": 63,
+"tier": "B",
+"pri": null,
+"conf": "Média",
+"scoreNote": "China 24/30 · porte 11/25 · encaixe 20/25 · acesso 8/20 · grau de verdade: declarada pela empresa. Fontes: [linkedin.com](https://linkedin.com/company/leadpakembalagens) · [econodata.com.br](https://www.econodata.com.br/consulta-empresa/27774583000164-LEADPAK-EMBALAGENS-LTDA)",
+"dec": "",
+"wave": "3",
+"who": "Gerente-geral (sobrenome não público) e a matriz Lead International.",
+"channel": "Time chinês da NexaPay, em português ou mandarim",
+"hook": "Diz ter atendido cerca de 500 clientes em 2019 com válvulas para cosméticos e farma",
+"check": null,
+"tpl": [
+{
+"head": "LeadPak · Gerente-geral (sobrenome não público) e a matriz Lead International.",
+"text": "Nota: Olá [nome], sou o \\[nome\\], da NexaPay. Vi uma informação pública sobre LeadPak: diz ter atendido cerca de 500 clientes em 2019 com válvulas para cosméticos e farma. Trabalho com importadores que pagam fornecedores na China e gostaria de me conectar.\n\nMensagem: obrigado pela conexão. Para quem compra da China com frequência, o pagamento ao fornecedor costuma ser uma rotina grande: câmbio, prazos e conferência de cada remessa. A NexaPay está desenhando com importadores uma forma de pagar fornecedores chineses com mais controle e previsibilidade. Queria entender como vocês fazem isso hoje. Teria 20 minutos numa conversa por vídeo?"
+}
+],
+"radar": null,
+"logo": null,
+"img": null,
+"site": "https://leadpak.com.br",
+"warn": "CNPJ registrado em Itajaí (SC); o LinkedIn indica sede em Guaratinguetá (SP). Pagamentos intragrupo podem já ter estrutura própria.",
+"rank": 92
 }
 ];
