@@ -206,7 +206,7 @@ async function main() {
     .replace("<!--AI_META-->", page.aiMeta).replace("<!--THEME_HEAD-->", page.themeHead.trim()).replace("<!--FONTS-->", page.fonts.trim())
     .replace("<!--THEME_BODY-->", page.bodyTail.trim());
   writeFileSync(join(site, "index.html"), shell);
-  writeFileSync(join(site, "robots.txt"), "User-agent: *\nDisallow: /\n");
+  writeFileSync(join(site, "robots.txt"), "User-agent: *\nAllow: /$\nDisallow: /\n");
   writeFileSync(join(site, ".nojekyll"), "");
 
   // 4. Cloudflare Workers: the same files, plus the Worker for the login page and the Claude proxy.
