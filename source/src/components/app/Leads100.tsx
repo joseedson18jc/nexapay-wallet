@@ -13,9 +13,6 @@ import { LOGOS } from "@/lib/logos";
 import { GROUPS, LEADS, LEADS_META, type Lead } from "@/lib/leads100";
 import { Btn, Chip, Input, Msg, Panel, Pills, SafeLink, SecHead, Select } from "./ui";
 
-const PRI_RANK: Record<string, number> = { Alta: 3, "Média": 2, Baixa: 1 };
-const TIER_TONE: Record<string, "ok" | "info" | "warn" | ""> = { S: "ok", A: "info", B: "warn", C: "" };
-const rankOf = (l: Lead) => (l.score != null ? l.score : 40 + (PRI_RANK[l.pri || ""] || 0) * 10);
 const place = (l: Lead) => [l.city, l.uf].filter(Boolean).join("/") || T("Local não informado", "Location not given", "地点未注明");
 const groupOf = (k: string) => GROUPS.find((g) => g.k === k);
 const norm = (v: string) => v.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
