@@ -37,6 +37,20 @@ Address: **https://nexapay-wallet.trustio.workers.dev**. The locked site on `gh-
 - **Shared AI key (optional).** Cloudflare → Workers & Pages → `nexapay-wallet` → Settings → Variables and Secrets → add the secret `ANTHROPIC_API_KEY`. The login page then names `/api/claude`, so people need no key of their own. The proxy cannot see who is signed in, so anyone who finds the address could use it within the rate limit (`AI_RATE_LIMIT`, default 60 per address per 10 minutes): set a spend limit for that key in the Anthropic Console. Without the secret nothing changes: each person adds their own key in AI settings.
 - **Private repository.** Cloudflare builds from private repositories, so this repository can be made private once the Cloudflare address works. GitHub Pages on a free account then stops serving it.
 
+## Cloudflare Access in front of the site (planned, Dec 2026)
+
+The Cloudflare address can get a second lock in front of the encrypted login: Cloudflare Access (Zero Trust, free for up to 50 people). Visitors type their e-mail and receive a one-time code, so there is no password to forget or reset; the access list is managed in Cloudflare. The encrypted login above stays as a second layer.
+
+1. Make this repository private first (GitHub → Settings → General → Danger Zone → Change visibility). Cloudflare keeps building from it; the GitHub Pages copy stops being served on a free account.
+2. Cloudflare dashboard → Zero Trust: create the team (free plan) the first time.
+3. Workers & Pages → `nexapay-wallet` → Settings → Domains & Routes → `workers.dev` → turn on Cloudflare Access. Do the same for Preview URLs.
+4. Zero Trust → Access → Applications → the new `nexapay-wallet` app → policy: Allow, rule "Emails" with the addresses of the people who may enter (or "Emails ending in" for a company domain). Login method: One-time PIN.
+5. Test in a private window: the address should ask for an e-mail before the login screen.
+
+## 100 verified leads (Phase 4)
+
+The client radar page ends with "100 leads verificados (Fase 4)": the companies from NexaPay Commander's Phase 4 research (20 Dec 2026), each with logo, a picture from the company's own site when it has one, segment, location, CNPJ when found (and the registry check where one was done), public proof of trade with China with links, public decision makers, fit (a hypothesis), score or priority with the data's confidence, the suggested outreach wave, channel and hook, and the draft opening messages. Data: `source/src/lib/leads100.ts`; page: `source/src/components/app/Leads100.tsx`, loaded on its own when the radar opens. Sixteen of the leads are also radar accounts and open them; the radar's 74 accounts are unchanged. Logos and pictures load from each company's site (trademarks of their owners, for identification only); where none loads, the card shows initials or a brand panel. Nobody was contacted.
+
 ## FX Intel and USDT Wallet
 
 Two menus sit right under Overview, each with its own sub-menu (in the sidebar and as pills at the top of the page; every sub-page has a link such as `#fx-intel-providers` or `#usdt-funds`).
