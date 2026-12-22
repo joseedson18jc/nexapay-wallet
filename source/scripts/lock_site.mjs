@@ -192,7 +192,7 @@ async function main() {
   for (const f of readdirSync(a.app).filter((f) => f.endsWith(".js")).sort()) await put(f, Buffer.from(viaLoader(readFileSync(join(a.app, f), "utf8"))), "app", true);
   await put("jose-90-days.html", readFileSync(join(a.repo, "jose-90-days.html")), "app", true);
   await put("nexmagazine.html", Buffer.from(inlinePhotos(readFileSync(join(a.mag, "index.html"), "utf8"), a.mag)), "app", true);
-  for (const d of ["audio", "video"]) for (const f of readdirSync(join(a.repo, d)).sort()) {
+  for (const d of ["audio", "video", "events"]) for (const f of readdirSync(join(a.repo, d)).sort()) {
     if (!MEDIA[extname(f)]) continue;
     await put(`${d}/${f}`, readFileSync(join(a.repo, d, f)), "media", false);
   }
