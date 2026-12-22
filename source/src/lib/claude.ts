@@ -281,7 +281,7 @@ export function snapshot(f?: Forecast) {
       riskTemperature: f.temp, modelMeanErrorPct: Math.round(f.mape * 10) / 10,
       events: f.events.map((e) => ({ k: e.k, event: TA(e.l), when: TA(e.sub), probability: Math.round(e.p * 1000) / 1000, impact: e.impact, positive: !!e.good })),
       series: f.series.map((s) => ({ k: s.k, name: TA(s.name), last30: s.hist.map((v) => Math.round(v * 100) / 100), now: s.now, medianAtHorizon: Math.round(s.end * 100) / 100, low: Math.round(s.lo * 100) / 100, high: Math.round(s.hi * 100) / 100, changePct: Math.round(s.chg * 10) / 10, threshold: s.thr ? { value: s.thr.v, breachIf: s.thr.dir } : null, breachProbability: s.pBreach })),
-      fx: { mid: f.fx.mid, dailyVolPct: Math.round(f.fx.vol * 1000) / 1000, lossProbability: f.fx.pLoss, VaR: f.fx.VaR, ES: f.fx.ES },
+      fx: { mid: f.fx.mid, dailyVolPct: Math.round(f.fx.vol * 1000) / 1000, lossProbability: f.fx.pLoss, VaR: f.fx.VaR, ES: f.fx.ES, confidencePct: f.fx.conf, horizonDays: f.fx.h },
       liquidity: { p3h: f.liq.p3, p6h: f.liq.p6, p12h: f.liq.p12, lowestBalanceP50: Math.round(f.liq.minQ[50]) },
     } : undefined,
   };

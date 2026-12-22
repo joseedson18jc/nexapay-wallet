@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { H, T, TA, store, setLangRaw, ymd, type L3, type Lang } from "./i18n";
 import { MODS, OPS, PERMS, ROLES, rebase, seed, type AuditCat, type OpId, type Perm, type State } from "./data";
+import { FX_REF } from "./fxref";
 import { FXI_MODS, UW_MODS } from "./menus";
 
 export type Page = "overview" | "fxintel" | "usdt" | "case" | "buyer" | "console" | "risk" | "radar" | "phases" | "gtm" | "ninety" | "magazine";
@@ -11,6 +12,12 @@ export interface UIState {
   toast: { msg: string; bad: boolean; k: number } | null;
 }
 
+/** Scenarios saved on earlier default volatilities move to the current market reference; values someone chose stay. */
+export function upgradeRisk(s: State) {
+  const p = s.riskp;
+  if (p && FX_REF.past.some(([c, b]) => p.volCny === c && p.volBrl === b)) { p.volCny = FX_REF.cny.vol; p.volBrl = FX_REF.brl.vol; }
+}
+
 function load(): State {
   try {
     const raw = store.get("nxp-state-v5");
@@ -19,6 +26,7 @@ function load(): State {
       if (o && o.v === 5 && o.sess && Array.isArray(o.payments) && Array.isArray(o.kyb) && OPS.some((op) => op.id === o.op)) {
         const last = o.savedAt || o.anchor, delta = Date.now() - last;
         if (last && delta > H) rebase(o, delta);
+        upgradeRisk(o);
         return o;
       }
     }

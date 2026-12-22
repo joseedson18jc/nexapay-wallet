@@ -4,8 +4,9 @@ import { cn } from "@/lib/utils";
 import { H, T, TA, money, num, pct } from "@/lib/i18n";
 import { type Kyb } from "@/lib/data";
 import { app, can, go, useApp } from "@/lib/store";
-import { TIER_HIGH, TIER_MED, ZC, bandOf, coverage, custName, excOpen, fxBook, fxHist, hist, kybOpen, kybScore, last30, monPts, perTxCap, realVol, riskReg, tierOf, usage } from "@/lib/domain";
+import { TIER_HIGH, TIER_MED, ZC, bandOf, coverage, custName, excOpen, fxBook, fxHist, hist, kybOpen, kybScore, last30, monPts, perTxCap, riskReg, straightThrough, structuringAlerts, tierOf, usage, usdOf } from "@/lib/domain";
 import { TIER_L } from "@/lib/data";
+import { FX_REF } from "@/lib/fxref";
 import * as A from "@/lib/actions";
 import { Btn, Chip, FigNote, Field, Formula, NumIn, Table } from "./ui";
 import { Listen } from "./Listen";
@@ -47,7 +48,7 @@ export function RiskKyb({ sel }: { sel?: Kyb }) {
     <RB title={T("Modelo de risco do KYB", "KYB risk model", "KYB 风险模型")} sub={T("Pesos ilustrativos · caso selecionado: ", "Illustrative weights · selected case: ", "示意权重 · 所选案件：") + sel.id}>
       <Grid2>
         <div>
-          <Formula label={T("Pontuação de risco", "Risk score", "风险评分")} listen="x-kyb-score" code="S = min(100, Σ p<sub>i</sub>)" note={T("Baixo: S &lt; " + TIER_MED + " · Médio: " + TIER_MED + " a " + (TIER_HIGH - 1) + " · Alto: S ≥ " + TIER_HIGH + " (exige segundo revisor)", "Low: S &lt; " + TIER_MED + " · Medium: " + TIER_MED + " to " + (TIER_HIGH - 1) + " · High: S ≥ " + TIER_HIGH + " (needs a second reviewer)", "低：S &lt; " + TIER_MED + " · 中：" + TIER_MED + " 至 " + (TIER_HIGH - 1) + " · 高：S ≥ " + TIER_HIGH + "（需第二位审核人）")} />
+          <Formula label={T("Pontuação de risco", "Risk score", "风险评分")} listen="x-kyb-score" code="S = min(100, Σ p<sub>i</sub>)" note={T("Baixo: S &lt; " + TIER_MED + " · Médio: " + TIER_MED + " a " + (TIER_HIGH - 1) + " · Alto: S ≥ " + TIER_HIGH + " (exige segundo revisor). Possível correspondência em sanções: sempre Alto.", "Low: S &lt; " + TIER_MED + " · Medium: " + TIER_MED + " to " + (TIER_HIGH - 1) + " · High: S ≥ " + TIER_HIGH + " (needs a second reviewer). A potential sanctions match is always High.", "低：S &lt; " + TIER_MED + " · 中：" + TIER_MED + " 至 " + (TIER_HIGH - 1) + " · 高：S ≥ " + TIER_HIGH + "（需第二位审核人）。疑似命中制裁名单一律为高。")} />
           <Meter total={sc.total} med={TIER_MED} high={TIER_HIGH} ttl={tt(sel.co, "S = " + sc.total)} />
           <HBars rows={sc.f.map((x) => ({ l: TA(x.l), sub: TA(x.v), v: x.p, txt: x.p + " / " + x.max, color: x.p ? tc[sc.tier] : "var(--s1)" }))} max={35} />
         </div>
@@ -65,7 +66,7 @@ export function RiskKyb({ sel }: { sel?: Kyb }) {
 // ----- Limits -----
 export function RiskLimits() {
   const { S } = useApp();
-  const rows = S.custs.map((c) => { const t = tierOf(c), u = usage(c.id), mx = S.payments.filter((p) => p.cust === c.id && p.chan !== "pix" && Date.now() - p.at < 24 * H && ["failed", "refunded", "cancelled"].indexOf(p.status) < 0).reduce((a, p) => Math.max(a, p.src === "USD" ? p.prin : 0), 0); return { c, t, u, mx, ud: (u.day / t.daily) * 100, um: (u.month / t.monthly) * 100, tk: (mx / perTxCap(t)) * 100 }; });
+  const rows = S.custs.map((c) => { const t = tierOf(c), u = usage(c.id), mx = S.payments.filter((p) => p.cust === c.id && p.chan !== "pix" && Date.now() - p.at < 24 * H && ["failed", "refunded", "cancelled"].indexOf(p.status) < 0).reduce((a, p) => Math.max(a, usdOf(p)), 0); return { c, t, u, mx, ud: (u.day / t.daily) * 100, um: (u.month / t.monthly) * 100, tk: (mx / perTxCap(t)) * 100 }; });
   const col = (v: number) => (v >= 90 ? "var(--hot-fill)" : v >= 70 ? "var(--warn-fill)" : "var(--s1)");
   const TCOL: Record<string, string> = { std: "var(--s1)", adv: "var(--s7)", key: "var(--s3)" };
   const tiers = S.tiers.map((t) => { const cs = rows.filter((r) => r.c.tier === t.k), day = cs.reduce((a, r) => a + r.u.day, 0), mx = cs.reduce((a, r) => Math.max(a, r.mx), 0); return { t, n: cs.length, day, mx, u: (day / (t.daily * Math.max(1, cs.length))) * 100, r: (mx / perTxCap(t)) * 100 }; });
@@ -125,19 +126,24 @@ export function RiskFx() {
         <div>
           <Formula label="Value at Risk" listen="x-var" code="VaR<sub>α,h</sub> = z<sub>α</sub> · σ<sub>d</sub> · √h · E<sub>USD</sub>" note={"z<sub>" + rp.conf + "%</sub> = " + num(bk.z, 3) + " · σ<sub>d</sub> = " + pct(rp.volCny, 2) + " · h = " + rp.h + " · E<sub>USD</sub> = " + money(bk.Eusd, "USD") + " → <b>" + money(bk.VaR, "USD") + "</b>"} />
           <div className="my-3 flex flex-wrap gap-3">
-            <Field label="σ USD/CNY %"><NumIn value={rp.volCny} min={0.01} step={0.05} disabled={dis} className="w-24" onCommit={(v) => setRp("volCny", v)} /></Field>
-            <Field label="σ BRL/USD %"><NumIn value={rp.volBrl} min={0.01} step={0.05} disabled={dis} className="w-24" onCommit={(v) => setRp("volBrl", v)} /></Field>
+            <Field label="σ USD/CNY %"><NumIn value={rp.volCny} min={0.01} step={0.01} disabled={dis} className="w-24" onCommit={(v) => setRp("volCny", v)} /></Field>
+            <Field label="σ USD/BRL %"><NumIn value={rp.volBrl} min={0.01} step={0.01} disabled={dis} className="w-24" onCommit={(v) => setRp("volBrl", v)} /></Field>
             <Field label="α"><select disabled={dis} value={rp.conf} onChange={(e) => setRp("conf", +e.target.value)} className="h-10 rounded-lg border border-line2 bg-panel px-3 text-[16px] sm:text-sm disabled:opacity-50">{[90, 95, 99].map((c) => <option key={c} value={c}>{c}%</option>)}</select></Field>
             <Field label={"h (" + T("dias", "days", "天") + ")"}><NumIn value={rp.h} min={1} max={30} disabled={dis} className="w-20" onCommit={(v) => setRp("h", v)} /></Field>
           </div>
-          <FigNote>{T("σ realizada nas séries de 30 dias abaixo: USD/CNY ", "Realised σ in the 30-day series below: USD/CNY ", "下方 30 日序列的已实现 σ：USD/CNY ") + pct(realVol(hc), 2) + " · BRL/USD " + pct(realVol(hb), 2)}</FigNote>
+          <FigNote>
+            {T("Referência de mercado em " + FX_REF.asOf + ": σ de 30 dias úteis de ", "Market reference at " + FX_REF.asOf + ": 30-trading-day σ of ", "市场参考（" + FX_REF.asOf + "）：30 个交易日 σ ")}
+            <b>{pct(FX_REF.cny.vol, 2)}</b> USD/CNY ({num(FX_REF.cny.last, 4)}) · <b>{pct(FX_REF.brl.vol, 2)}</b> USD/BRL ({num(FX_REF.brl.last, 4)}).{" "}
+            {T("Fonte: Federal Reserve H.10, ", "Source: Federal Reserve H.10, ", "来源：美联储 H.10，")}<a className="underline" href={FX_REF.cny.src} target="_blank" rel="noopener noreferrer">DEXCHUS</a>, <a className="underline" href={FX_REF.brl.src} target="_blank" rel="noopener noreferrer">DEXBZUS</a>.{" "}
+            {T("As taxas médias do painel (", "The panel's mid rates (", "面板中间价（") + num(mid, 4) + " · " + num(S.routes["BRL-USD"].mid, 4) + T(") são de demonstração.", ") are demo values.", "）为演示值。")}
+          </FigNote>
         </div>
       </Grid2>
       <Grid2 className="mt-7">
         <div><Sub listen="x-series" label={T("Câmbio nos últimos 30 dias", "Exchange rates over 30 days", "近 30 天汇率")}>USD/CNY · {T("30 dias", "30 days", "30 天")}</Sub><LineChart labels={labs} series={[{ name: "USD/CNY", color: "var(--s1)", data: hc }]} min={Math.min(...hc) * 0.998} max={Math.max(...hc) * 1.002} fmt={(v) => num(v, 3)} h={170} aria="USD/CNY" /></div>
-        <div><Sub>BRL/USD · {T("30 dias", "30 days", "30 天")}</Sub><LineChart labels={labs} series={[{ name: "BRL/USD", color: "var(--s1)", data: hb }]} min={Math.min(...hb) * 0.998} max={Math.max(...hb) * 1.002} fmt={(v) => num(v, 3)} h={170} aria="BRL/USD" /></div>
+        <div><Sub>USD/BRL · {T("30 dias", "30 days", "30 天")}</Sub><LineChart labels={labs} series={[{ name: "USD/BRL", color: "var(--s1)", data: hb }]} min={Math.min(...hb) * 0.998} max={Math.max(...hb) * 1.002} fmt={(v) => num(v, 3)} h={170} aria="USD/BRL" /></div>
       </Grid2>
-      <FigNote>{T("Séries simuladas para a demonstração, ancoradas nas taxas médias atuais do painel; não são cotações de mercado.", "Simulated series for the demo, anchored on the panel's current mid rates; they are not market quotes.", "演示用模拟序列，以面板当前中间价为锚；并非市场报价。")}</FigNote>
+      <FigNote>{T("Séries simuladas para a demonstração: terminam nas taxas médias do painel e usam as σ escolhidas acima; não são cotações de mercado.", "Simulated series for the demo: they end at the panel's mid rates and use the σ set above; they are not market quotes.", "演示用模拟序列：终点为面板中间价，并采用上方设定的 σ；并非市场报价。")}</FigNote>
       <Grid2 className="mt-7">
         <div>
           <Formula label={T("Risco na janela de validade da cotação Pix", "Risk inside the Pix quote validity window", "Pix 报价有效期内的风险")} listen="x-quote" code="M(T) = z<sub>α</sub> · σ<sub>d</sub> · √(T ÷ 1440)" note={T("T = validade da cotação + janela do Pix. Coberta enquanto M(T) ≤ spread. Máximo coberto: ", "T = quote validity + Pix window. Covered while M(T) ≤ spread. Longest covered: ", "T = 报价有效期 + Pix 时限。M(T) ≤ 点差时即被覆盖。可覆盖最长：") + "T* = (spread ÷ (z<sub>α</sub> · σ<sub>d</sub>))² · 1440 = <b>" + num(maxV, 0) + " min</b> · " + T("atual: ", "now: ", "当前：") + num(rB.valid, 0) + " min"} />
@@ -202,16 +208,17 @@ export function RiskFunds({ lines }: { lines: { k: [string, string, string?]; cc
 // ----- Compliance -----
 export function RiskComp() {
   const { S } = useApp();
-  const hs = hist(), rp = S.riskp, pts = monPts(), fl = pts.filter((x) => x.flag), sum = (a: number[]) => a.reduce((x, y) => x + y, 0), n = hs.lab.length;
-  const ar = (sum(hs.al) / Math.max(1, sum(hs.pay))) * 100, exs = hs.fail.map((v, i) => v + hs.stuck[i] + hs.doc[i]), er = (sum(exs) / Math.max(1, sum(hs.pay))) * 100, stp = sum(hs.stp) / n, reg = riskReg(), top = reg[0], dis = !can("comp");
+  const hs = hist(), rp = S.riskp, pts = monPts(), fl = pts.filter((x) => x.flag), sum = (a: number[]) => a.reduce((x, y) => x + y, 0);
+  const ar = (sum(hs.al) / Math.max(1, sum(hs.pay))) * 100, exs = hs.fail.map((v, i) => v + hs.stuck[i] + hs.doc[i]), er = (sum(exs) / Math.max(1, sum(hs.pay))) * 100, stp = straightThrough(hs), reg = riskReg(), top = reg[0], dis = !can("comp");
   const setRp = (k: "z" | "tol", v: number) => A.setParam("comp", () => { S.riskp[k] = v; }, ["Parâmetro de risco alterado: " + k + " = " + v, "Risk parameter changed: " + k + " = " + v, "风险参数已修改：" + k + " = " + v], k);
   const al = (f: (a: (typeof S.alerts)[number]) => boolean) => S.alerts.filter((a) => (a.status === "open" || a.status === "pending2") && f(a)).length;
+  const rv = (k: string) => S.rules.find((r) => r.k === k)!.v;
   const RULES: [[string, string, string], string, number][] = [
     [["Valor atípico", "Amount outlier", "金额异常"], "z = (x − μ<sub>c</sub>) ÷ σ<sub>c</sub> &gt; " + num(rp.z, 1), pts.filter((x) => x.z > rp.z).length],
-    [["Vários perto do limite em 24 h", "Several near the limit in 24 h", "24 小时内多笔接近限额"], T("≥ 3 entradas em [0,9 · teto, teto) em 24 h", "≥ 3 inflows in [0.9 · cap, cap) within 24 h", "24 小时内 ≥ 3 笔落在 [0.9 · 上限, 上限)"), al((a) => a.risk === "high")],
-    [["R1 · mesmo favorecido", "R1 · same payee", "R1 · 同一收款方"], T("&gt; 5 pagamentos ao mesmo favorecido em 24 h", "&gt; 5 payments to the same payee in 24 h", "24 小时内同一收款方 &gt; 5 笔"), S.payments.filter((p) => p.why && p.why[1].startsWith("Rule R1")).length],
-    [["R2 · favorecido novo", "R2 · new payee", "R2 · 新收款方"], T("1º pagamento &gt; USD 30.000", "1st payment &gt; USD 30,000", "首笔 &gt; USD 30,000"), S.payments.filter((p) => p.why && p.why[1].startsWith("Rule R2")).length + al((a) => /new payee/i.test(a.rule[1]))],
-    [["R3 · aporte diário", "R3 · daily funding", "R3 · 单日入金"], T("&gt; BRL 500.000 por pagador em um dia", "&gt; BRL 500,000 per payer in a day", "单一付款方单日 &gt; BRL 500,000"), al((a) => /500,000/.test(a.rule[1]))],
+    [["Vários perto do limite em 24 h", "Several near the limit in 24 h", "24 小时内多笔接近限额"], T("≥ 3 entradas Pix entre 90% e 100% de BRL 10.000 em 24 h", "≥ 3 Pix inflows between 90% and 100% of BRL 10,000 within 24 h", "24 小时内 ≥ 3 笔 Pix 入金处于 BRL 10,000 的 90% 至 100%"), structuringAlerts().length],
+    [["R1 · mesmo favorecido", "R1 · same payee", "R1 · 同一收款方"], T("&gt; " + rv("r1") + " pagamentos ao mesmo favorecido em 24 h", "&gt; " + rv("r1") + " payments to the same payee in 24 h", "24 小时内同一收款方 &gt; " + rv("r1") + " 笔"), S.payments.filter((p) => p.why && p.why[1].startsWith("Rule R1")).length],
+    [["R2 · favorecido novo", "R2 · new payee", "R2 · 新收款方"], T("1º pagamento &gt; ", "1st payment &gt; ", "首笔 &gt; ") + money(rv("r2"), "USD"), S.payments.filter((p) => p.why && p.why[1].startsWith("Rule R2")).length + al((a) => /new payee/i.test(a.rule[1]) && a.ccy === "USD" && a.amt > rv("r2"))],
+    [["R3 · aporte diário", "R3 · daily funding", "R3 · 单日入金"], "&gt; " + money(rv("r3"), "BRL") + T(" por pagador em um dia", " per payer in a day", "（单一付款方单日）"), al((a) => /^One payer funds/.test(a.rule[1]))],
     [["Sanções", "Sanctions", "制裁"], T("similaridade de nome ≥ 0,85", "name similarity ≥ 0.85", "名称相似度 ≥ 0.85"), al((a) => a.kind === "sanc")],
     [["Uso do teto por pagamento", "Per-payment cap usage", "单笔上限占用"], "x ÷ " + T("teto", "cap", "上限") + "<sub>c</sub> ≥ 90%", pts.filter((x) => x.cap >= 90).length],
   ];
@@ -226,7 +233,7 @@ export function RiskComp() {
       ]} />
       <Grid2>
         <div>
-          <Formula label={T("Valor atípico por cliente", "Outlier per customer", "按客户的异常值")} listen="x-outlier" code="z = (x − μ<sub>c</sub>) ÷ σ<sub>c</sub>" note={T("Sinaliza quando z &gt; z* ou quando o tíquete usa ≥ 90% do teto por transação. μ<sub>c</sub> e σ<sub>c</sub>: média e desvio do histórico do cliente na moeda.", "Flags when z &gt; z* or when the ticket uses ≥ 90% of the per-transaction cap. μ<sub>c</sub> and σ<sub>c</sub>: mean and deviation of the customer's history in that currency.", "当 z &gt; z* 或单笔金额占用单笔上限 ≥ 90% 时标记。μ<sub>c</sub> 和 σ<sub>c</sub>：该客户该币种历史的均值与标准差。")} />
+          <Formula label={T("Valor atípico por cliente", "Outlier per customer", "按客户的异常值")} listen="x-outlier" code="z = (x − μ<sub>c</sub>) ÷ σ<sub>c</sub>" note={T("Sinaliza quando z &gt; z* ou quando o tíquete usa ≥ 90% do teto por transação. μ<sub>c</sub> e σ<sub>c</sub>: média e desvio dos pagamentos do cliente, em USD.", "Flags when z &gt; z* or when the ticket uses ≥ 90% of the per-transaction cap. μ<sub>c</sub> and σ<sub>c</sub>: mean and deviation of the customer's payments, in USD.", "当 z &gt; z* 或单笔金额占用单笔上限 ≥ 90% 时标记。μ<sub>c</sub> 和 σ<sub>c</sub>：该客户历史付款（折合 USD）的均值与标准差。")} />
           <div className="my-3 flex flex-wrap gap-3">
             <Field label="z*"><NumIn value={rp.z} min={0.5} max={6} step={0.1} disabled={dis} className="w-24" onCommit={(v) => setRp("z", v)} /></Field>
             <Field label={T("Tolerância de alertas %", "Alert-rate tolerance %", "预警率容忍度 %")}><NumIn value={rp.tol} min={0.5} max={50} step={0.5} disabled={dis} className="w-24" onCommit={(v) => setRp("tol", v)} /></Field>
