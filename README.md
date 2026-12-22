@@ -1,4 +1,4 @@
-# NexaPay Trading Wallet
+# NexaPay Intel System
 
 Brazil ⇄ China B2B payments demo: an FX Intel report for the CEO, a USDT Wallet built on the new Pix → USDT flow, buyer app, 11-module operations console, risk analytics with an AI forecast, a client radar, escrow and trade-finance preview, and a GTM Strategy page for growing in Brazil with Banco BS2, NexaPay's strategic investor and infrastructure partner. Opens in the visitor's browser language (Portuguese, English or Chinese; Portuguese otherwise; `?lang=pt|en|zh` forces one) with a short tutorial; light theme by default.
 
