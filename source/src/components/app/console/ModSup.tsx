@@ -6,6 +6,7 @@ import { type Sup, type Thread } from "@/lib/data";
 import { can, go, setSel, setTab, useApp } from "@/lib/store";
 import { custName, kybOpen, opName, shortId, supBy } from "@/lib/domain";
 import * as A from "@/lib/actions";
+import { DictArea } from "../Dictation";
 import { Avatar, Btn, Chip, Empty, Input, Msg, Pills, Rows, Table } from "../ui";
 import { Detail, NoteTxt, Split, pickAndShow, rowKey } from "./shared";
 
@@ -97,7 +98,7 @@ function MsgDetail({ t }: { t: Thread }) {
           <div className={cn("max-w-[85%] rounded-2xl px-3 py-2 text-[13.5px] leading-snug", mine ? "rounded-tr-md bg-ink text-bg" : "rounded-tl-md bg-sunk")}><div className={cn("mb-0.5 text-[11.5px]", mine ? "opacity-70" : "text-ink3")}>{mine ? opName(m.from) : t.who} · {ago(m.t)}</div>{TA(m.txt)}</div></li>); })}</ul>
       {t.st === "open" && <div className="mt-4 border-t border-line pt-3">
         <div className="mb-2 flex flex-wrap gap-1.5">{TPL.map((x, i) => <button key={i} type="button" disabled={dis} onClick={() => setTxt(TA(x))} className="max-w-full truncate rounded-full border border-line2 px-2.5 py-1 text-[12px] text-ink2 hover:border-ink disabled:opacity-40">{TA(x).slice(0, 44)}…</button>)}</div>
-        <div className="flex items-end gap-2"><textarea rows={2} value={txt} disabled={dis} onChange={(e) => setTxt(e.target.value)} placeholder={T("Responder ao cliente", "Reply to the customer", "回复客户")} aria-label={T("Resposta", "Reply", "回复")} className="min-h-[44px] flex-1 resize-y rounded-lg border border-line2 bg-panel px-3 py-2 text-[16px] outline-none focus:border-ink disabled:opacity-50 sm:text-sm" />
+        <div className="flex items-end gap-2"><DictArea key={t.id} panelTop wrap="flex-1" rows={2} value={txt} disabled={dis} onText={setTxt} placeholder={T("Responder ao cliente", "Reply to the customer", "回复客户")} aria-label={T("Resposta", "Reply", "回复")} className="min-h-[44px] resize-y rounded-lg border border-line2 bg-panel px-3 py-2 text-[16px] outline-none focus:border-ink disabled:opacity-50 sm:text-sm" />
           <Btn v="primary" disabled={dis || !txt.trim()} onClick={() => { if (A.msgReply(t.id, txt)) setTxt(""); }}><Send className="h-4 w-4" />{T("Enviar", "Send", "发送")}</Btn></div>
       </div>}
       <div className="mt-3 flex flex-wrap gap-2">

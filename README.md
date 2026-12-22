@@ -98,6 +98,10 @@ Requests use adaptive thinking, prompt caching and server-side refusal fallbacks
 
 **Inside claude.ai** (the published artifact) the page has no internet access of its own, so neither an API key nor `/api/claude` can be reached there. The page then uses claude.ai's built-in Claude instead: the visitor taps **Allow use of Claude** once and it runs on their own claude.ai account. The assistant, account briefs, "Find more with Claude" and "Review now" work there with the app's tools; web search and the scheduled autopilot need the GitHub Pages or Vercel site. Companies Claude suggests on claude.ai are marked "without web search: check before reaching out".
 
+## Dictation
+
+The assistant, the console's customer messages, the GTM notes (new, edit, reply) and Wei's feedback accept speech: `source/src/lib/dictation.ts` (logic, tested in `tests/dictation.test.ts`) and `source/src/components/app/Dictation.tsx` (button and panel). It uses the browser's own speech recognition (Chrome, Edge, Safari), which may send the audio to the browser maker's speech service. Nothing is sent until the person presses Send, Add or Save.
+
 ## Client radar
 
 **ICP:** a Brazilian company that imports US$2M–100M a year from China, pays dozens of Chinese suppliers every month in USD or CNY, and has no FX desk of its own. Also: an exporter that sells US$5M–300M a year to China (ores, stone, meat, grains, coffee, fruit) and gets paid in USD or CNY. The page lists the must-haves, what earns extra points, and who is out (individuals, companies in court-supervised restructuring, giant commodity exporters, Chinese subsidiaries that pay their parent).

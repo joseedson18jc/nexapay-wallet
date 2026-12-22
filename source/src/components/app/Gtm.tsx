@@ -14,6 +14,7 @@ import {
   KINDS, STATUSES, addNote, author, canChange, canWrite, countFor, exportJSON, exportMD, importJSON, initialsOf, isShared, localCount, moveLocalToShared, notes, removeNote, repliesOf, setBoardUI, startBoard, updateNote, useBoard,
   type GNote, type Kind, type Status,
 } from "@/lib/gtmboard";
+import { DictArea } from "./Dictation";
 import { NextLink, PageHead } from "./Overview";
 import { Btn, Chip, Formula, Input, Logo, Msg, Panel, SecHead, Seg, Select, Table } from "./ui";
 
@@ -610,10 +611,10 @@ function Board() {
           <Select value={b.ui.compSec} onChange={(ev) => setBoardUI({ compSec: ev.target.value })} aria-label={T("Seção", "Section", "部分")} disabled={dis}>{SECS.map((x) => <option key={x.k} value={x.k}>{TA(x.l)}</option>)}</Select>
           <Seg size="sm" value={kind} onChange={setKind} options={KINDS.map((k) => { const Ic = KIND_IC[k]; return [k, <span key={k} className="inline-flex items-center gap-1"><Ic className="h-3.5 w-3.5" />{kindTxt(k)}</span>]; })} />
         </div>
-        <textarea value={text} onChange={(ev) => setText(ev.target.value)} rows={3} maxLength={4000} disabled={dis} data-testid="gtm-note-input"
+        <DictArea wrap="mt-2" value={text} onText={setText} rows={3} maxLength={4000} disabled={dis} data-testid="gtm-note-input"
           onKeyDown={(ev) => { if (ev.key === "Enter" && (ev.metaKey || ev.ctrlKey)) { ev.preventDefault(); void add(); } }}
           placeholder={T("Escreva uma nota, comentário, decisão, pergunta, ação ou risco…", "Write a note, comment, decision, question, action or risk…", "写下备注、评论、决定、问题、行动或风险…")} aria-label={T("Nova nota", "New note", "新备注")}
-          className="mt-2 w-full resize-y rounded-lg border border-line2 bg-panel px-3 py-2 text-[16px] outline-none focus:border-ink disabled:opacity-50 sm:text-sm" />
+          className="resize-y rounded-lg border border-line2 bg-panel px-3 py-2 text-[16px] outline-none focus:border-ink disabled:opacity-50 sm:text-sm" />
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
           <span className="text-[12px] text-ink3">{isShared() ? T("Assinado com o seu nome no claude.ai.", "Signed with your claude.ai name.", "以你的 claude.ai 名称署名。") : T("Assinado por ", "Signed by ", "署名：") + author("op:" + S.op)}</span>
           <Btn v="primary" sm disabled={dis || busy || !text.trim()} onClick={add} data-testid="gtm-note-add">{T("Adicionar", "Add", "添加")} · {kindTxt(kind)}</Btn>
@@ -675,7 +676,7 @@ function NoteCard({ n }: { n: GNote }) {
       </div>
       {edit != null ? (
         <div className="mt-2">
-          <textarea value={edit} onChange={(ev) => setEdit(ev.target.value)} rows={3} maxLength={4000} aria-label={T("Editar nota", "Edit note", "编辑备注")} className="w-full resize-y rounded-lg border border-line2 bg-panel px-3 py-2 text-[16px] outline-none focus:border-ink sm:text-sm" />
+          <DictArea value={edit} onText={setEdit} rows={3} maxLength={4000} aria-label={T("Editar nota", "Edit note", "编辑备注")} className="w-full resize-y rounded-lg border border-line2 bg-panel px-3 py-2 text-[16px] outline-none focus:border-ink sm:text-sm" />
           <div className="mt-1.5 flex gap-2"><Btn sm v="primary" disabled={busy || !edit.trim()} onClick={async () => { if (await act(() => updateNote(n.id, { text: edit }))) setEdit(null); }}>{T("Salvar", "Save", "保存")}</Btn><Btn sm v="ghost" onClick={() => setEdit(null)}>{T("Cancelar", "Cancel", "取消")}</Btn></div>
         </div>
       ) : <p className="mt-2 whitespace-pre-wrap text-[14px] leading-relaxed [overflow-wrap:anywhere]">{n.text}</p>}
@@ -692,8 +693,8 @@ function NoteCard({ n }: { n: GNote }) {
           {reps.map((r) => <ReplyRow key={r.id} r={r} />)}
           {reply != null && (
             <div className="flex items-end gap-2">
-              <textarea value={reply} onChange={(ev) => setReply(ev.target.value)} rows={2} maxLength={4000} autoFocus aria-label={T("Resposta", "Reply", "回复")} placeholder={T("Escreva uma resposta", "Write a reply", "写下回复")}
-                className="min-h-[40px] flex-1 resize-y rounded-lg border border-line2 bg-panel px-3 py-2 text-[16px] outline-none focus:border-ink sm:text-sm" />
+              <DictArea panelTop wrap="flex-1" value={reply} onText={setReply} rows={2} maxLength={4000} autoFocus aria-label={T("Resposta", "Reply", "回复")} placeholder={T("Escreva uma resposta", "Write a reply", "写下回复")}
+                className="min-h-[40px] resize-y rounded-lg border border-line2 bg-panel px-3 py-2 text-[16px] outline-none focus:border-ink sm:text-sm" />
               <Btn sm disabled={busy || !reply.trim()} onClick={async () => { if (await act(() => addNote({ sec: n.sec, kind: "note", text: reply, parent: n.id }))) setReply(null); }}>{T("Enviar", "Send", "发送")}</Btn>
             </div>
           )}

@@ -8,6 +8,7 @@ import { runAgent, type Cite } from "@/lib/agent";
 import { CONTEXT } from "@/lib/claudeUpdate";
 import { copyText } from "@/lib/files";
 import type { BetaToolUnion } from "@anthropic-ai/sdk/resources/beta/messages/messages";
+import { DictationPanel, useDictation } from "./Dictation";
 import { Btn, Msg, Panel, SafeLink, SecHead, inputCls } from "./ui";
 
 const host = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return u; } };
@@ -107,32 +108,28 @@ const QS: [string, string, string][] = [
   ["O que deve ser melhorado?", "What should be improved?", "哪些地方需要改进？"],
   ["Quais devem ser os próximos passos?", "What should the next steps be?", "您认为下一步应该做什么？"],
 ];
-type SR = { lang: string; continuous: boolean; interimResults: boolean; start: () => void; stop: () => void; onresult: ((e: { resultIndex: number; results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }> }) => void) | null; onend: (() => void) | null; onerror: ((e: { error: string }) => void) | null };
-const SRC = (): (new () => SR) | null => { const w = window as unknown as { SpeechRecognition?: new () => SR; webkitSpeechRecognition?: new () => SR }; return w.SpeechRecognition || w.webkitSpeechRecognition || null; };
+/** One question with its answer, typed or dictated in the language chosen for the form. */
+function Answer({ i, value, onText, lang }: { i: number; value: string; onText: (t: string) => void; lang: string }) {
+  const d = useDictation({ value, onText, lang }), live = d.phase !== "idle", zh = getLang() === "zh", q = QS[i];
+  return (
+    <div className="mb-4">
+      <div className="mb-1.5 flex items-end justify-between gap-2"><label htmlFor={"fb" + i} className="text-[14px] font-semibold leading-snug">{i + 1}. {T(...q)}<span className="block text-[12.5px] font-normal text-ink3" lang={zh ? "en" : "zh-CN"}>{zh ? q[1] : q[2]}</span></label>
+        <Btn sm v={live ? "danger" : "outline"} onClick={d.toggle} aria-pressed={live}>{live ? <MicOff className="h-3.5 w-3.5" /> : <Mic className="h-3.5 w-3.5" />}{live ? T("Parar · 停止", "Stop · 停止", "停止") : T("Falar · 语音", "Speak · 语音", "语音")}</Btn></div>
+      <textarea id={"fb" + i} rows={4} value={value} onChange={(e) => d.typed(e.target.value)} className={cn(inputCls, "h-auto py-2", live && "border-hot-fill")} />
+      <DictationPanel d={d} pickLang={false} className="mt-1.5" />
+    </div>
+  );
+}
 
 export function WeiFeedback() {
   const ai = useAi();
   const [name, setName] = React.useState("Wei Duan");
   const [a, setA] = React.useState<[string, string, string]>(["", "", ""]);
   const [lang, setLang] = React.useState(getLang() === "pt" ? "pt-BR" : "zh-CN");
-  const [rec, setRec] = React.useState(-1);
   const [list, setList] = React.useState<Fb[]>(() => { try { return JSON.parse(store.get(FKEY) || "[]"); } catch { return []; } });
   const [trBusy, setTrBusy] = React.useState("");
-  const sr = React.useRef<SR | null>(null);
   const persist = (l: Fb[]) => { setList(l); store.set(FKEY, JSON.stringify(l.slice(0, 30))); };
   const zh = getLang() === "zh";
-  const second = (q: [string, string, string]) => (zh ? q[1] : q[2]);
-  const speak = (i: number) => {
-    if (rec === i) { sr.current?.stop(); return; }
-    sr.current?.stop();
-    const C = SRC(); if (!C) { toast(T("Este navegador não tem ditado. Use o microfone do teclado.", "This browser has no dictation. Use your keyboard’s microphone.", "此浏览器不支持听写，请使用键盘自带的麦克风。"), true); return; }
-    const r = new C(); r.lang = lang; r.continuous = true; r.interimResults = false;
-    r.onresult = (e) => { let s = ""; for (let k = e.resultIndex; k < e.results.length; k++) if (e.results[k].isFinal) s += e.results[k][0].transcript; if (s) setA((x) => x.map((v, j) => (j === i ? (v ? v + (lang.startsWith("zh") ? "" : " ") : "") + s.trim() : v)) as [string, string, string]); };
-    r.onend = () => setRec(-1);
-    r.onerror = (e) => { setRec(-1); if (e.error === "not-allowed" || e.error === "service-not-allowed") toast(T("O microfone foi bloqueado. Permita o microfone para este site ou use o do teclado.", "The microphone was blocked. Allow it for this site or use your keyboard’s microphone.", "麦克风被阻止。请允许本网站使用麦克风，或使用键盘自带的麦克风。"), true); };
-    sr.current = r; setRec(i); try { r.start(); } catch { setRec(-1); }
-  };
-  React.useEffect(() => () => sr.current?.stop(), []);
   const asText = (f: Fb) => QS.map((q, i) => q[1] + " / " + q[2] + "\n" + (f.a[i] || "—")).join("\n\n") + (f.tr ? "\n\n— Translation —\n" + f.tr : "");
   const submit = () => {
     if (!a.some((x) => x.trim())) { toast(T("Escreva ou dite ao menos uma resposta.", "Type or dictate at least one answer.", "请至少输入或口述一个回答。"), true); return; }
@@ -157,12 +154,7 @@ export function WeiFeedback() {
             <label className="flex flex-col gap-1 text-[13px] font-medium text-ink2">{T("Seu nome", "Your name", "您的姓名")}<input value={name} onChange={(e) => setName(e.target.value)} className={cn(inputCls, "w-48")} /></label>
             <label className="flex flex-col gap-1 text-[13px] font-medium text-ink2">{T("Idioma do ditado", "Dictation language", "语音输入语言")}<select value={lang} onChange={(e) => setLang(e.target.value)} className={cn(inputCls, "w-40")}><option value="zh-CN">中文（普通话）</option><option value="en-US">English</option><option value="pt-BR">Português</option></select></label>
           </div>
-          {QS.map((q, i) => (
-            <div key={i} className="mb-4">
-              <div className="mb-1.5 flex items-end justify-between gap-2"><label htmlFor={"fb" + i} className="text-[14px] font-semibold leading-snug">{i + 1}. {T(...q)}<span className="block text-[12.5px] font-normal text-ink3" lang={zh ? "en" : "zh-CN"}>{second(q)}</span></label>
-                <Btn sm v={rec === i ? "danger" : "outline"} onClick={() => speak(i)} aria-pressed={rec === i}>{rec === i ? <MicOff className="h-3.5 w-3.5" /> : <Mic className="h-3.5 w-3.5" />}{rec === i ? T("Parar · 停止", "Stop · 停止", "停止") : T("Falar · 语音", "Speak · 语音", "语音")}</Btn></div>
-              <textarea id={"fb" + i} rows={4} value={a[i]} onChange={(e) => setA(a.map((v, j) => (j === i ? e.target.value : v)) as [string, string, string])} className={cn(inputCls, "h-auto py-2", rec === i && "border-hot-fill")} />
-            </div>))}
+          {QS.map((_, i) => <Answer key={i} i={i} value={a[i]} lang={lang} onText={(t) => setA((x) => x.map((v, j) => (j === i ? t : v)) as [string, string, string])} />)}
           <div className="flex flex-wrap gap-2"><Btn v="brand" onClick={submit}><Save className="h-4 w-4" />{T("Salvar respostas · 保存", "Save answers · 保存", "保存回答")}</Btn></div>
           <p className="mt-3 text-[12px] text-ink3">{T("No celular, toque no microfone do teclado para falar em chinês. Se as palavras saírem no idioma errado, troque o idioma do ditado acima.", "On a phone, tap the microphone on your keyboard to speak in Chinese. If the words come out in the wrong language, change the dictation language above.", "在手机上，点击键盘上的麦克风即可用中文语音输入。如识别语言不对，请在上方切换语音输入语言。")}</p>
         </Panel>

@@ -14,6 +14,7 @@ import { canSave, copyText, deliver, inFrame, saveFile } from "@/lib/files";
 import * as A from "@/lib/actions";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { DictArea } from "./Dictation";
 import { Btn, KV, Msg, SafeLink } from "./ui";
 import { LangSwitch, TOOLS, openTool } from "./nav";
 export { copyText };
@@ -104,7 +105,7 @@ export function AssistantSheet() {
           <div ref={end} /></div></div>
         <form className="flex items-end gap-2 border-t border-line px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3" onSubmit={(e) => { e.preventDefault(); ask(q); }}>
           <button type="button" onClick={reset} className="grid h-10 w-10 flex-none place-items-center rounded-full text-ink3 hover:bg-sunk hover:text-ink" aria-label={T("Limpar conversa", "Clear conversation", "清空对话")}><RotateCcw className="h-4 w-4" /></button>
-          <textarea rows={1} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask(q); } }} placeholder={T("Pergunte…", "Ask…", "请提问…")} className="max-h-28 min-h-10 flex-1 resize-none rounded-xl border border-line2 bg-panel px-3 py-2 text-[16px] outline-none focus:border-ink sm:text-sm" aria-label={T("Pergunta", "Question", "问题")} />
+          <DictArea panelTop wrap="flex-1" rows={1} value={q} onText={setQ} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask(q); } }} placeholder={T("Pergunte…", "Ask…", "请提问…")} className="max-h-28 min-h-10 resize-none rounded-xl border border-line2 bg-panel px-3 py-2 text-[16px] outline-none focus:border-ink sm:text-sm" aria-label={T("Pergunta", "Question", "问题")} />
           {busy && full ? <button type="button" onClick={() => ctl.current?.abort()} className="grid h-10 w-10 flex-none place-items-center rounded-full bg-ink text-bg" aria-label={T("Parar", "Stop", "停止")}><Square className="h-3.5 w-3.5" /></button>
             : <button type="submit" disabled={!q.trim() || busy} className="grid h-10 w-10 flex-none place-items-center rounded-full bg-ink text-bg disabled:opacity-40" aria-label={T("Enviar", "Send", "发送")}><ArrowUp className="h-4 w-4" /></button>}
         </form>
