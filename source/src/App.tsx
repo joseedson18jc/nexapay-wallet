@@ -39,7 +39,7 @@ const Brand = ({ compact }: { compact?: boolean }) => (
     <Logo />
     <span className="min-w-0 leading-tight">
       <strong className="block font-display text-[16px] font-bold">NexaPay</strong>
-      {!compact && <span className="block truncate text-[12px] text-ink3">Trading Wallet · {T("Brasil ⇄ China", "Brazil ⇄ China", "巴西 ⇄ 中国")}</span>}
+      {!compact && <span className="block truncate text-[12px] text-ink3">Intel System · {T("Brasil ⇄ China", "Brazil ⇄ China", "巴西 ⇄ 中国")}</span>}
     </span>
   </button>
 );
@@ -264,7 +264,7 @@ export default function App() {
             {UI.page === "magazine" && <Magazine />}
           </React.Suspense>
           <footer className="mt-14 flex flex-wrap justify-between gap-x-6 gap-y-2 border-t border-line pt-5 text-[12.5px] leading-relaxed text-ink3">
-            <span className="max-w-[78ch]"><b className="font-semibold text-ink2">NexaPay Trading Wallet</b> · {T("Baseado no vídeo da proposta (7 min 47 s), apresentado por Pedro Magalhães, e no material de estudo NexaPay. As telas do vídeo estão em chinês; este painel as traz em português, inglês e chinês.", "Based on the proposal video (7 min 47 s), presented by Pedro Magalhães, and the NexaPay study material. The video's screens are in Chinese; this panel brings them in Portuguese, English and Chinese.", "基于提案视频（7 分 47 秒，由 Pedro Magalhães 讲解）及 NexaPay 学习资料。视频界面为中文；本面板提供葡、英、中三语。")}</span>
+            <span className="max-w-[78ch]"><b className="font-semibold text-ink2">NexaPay Intel System</b> · {T("Baseado no vídeo da proposta (7 min 47 s), apresentado por Pedro Magalhães, e no material de estudo NexaPay. As telas do vídeo estão em chinês; este painel as traz em português, inglês e chinês.", "Based on the proposal video (7 min 47 s), presented by Pedro Magalhães, and the NexaPay study material. The video's screens are in Chinese; this panel brings them in Portuguese, English and Chinese.", "基于提案视频（7 分 47 秒，由 Pedro Magalhães 讲解）及 NexaPay 学习资料。视频界面为中文；本面板提供葡、英、中三语。")}</span>
             <span>{T("Empresas, valores, taxas e eventos são dados de demonstração.", "Companies, amounts, rates and events are demo data.", "公司、金额、汇率和事件均为演示数据。")}</span>
           </footer>
         </main>
