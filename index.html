@@ -21,20 +21,23 @@
 :root[data-theme=dark] #nx-login{--paper:#121e31;--ink:#f2f6ff;--ink2:#c7d2e4;--edge:#3e5372;--bad:#ff8a4c;--bad-soft:#2b170b}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) #nx-login{--paper:#121e31;--ink:#f2f6ff;--ink2:#c7d2e4;--edge:#3e5372;--bad:#ff8a4c;--bad-soft:#2b170b}}
 #nx-login *{box-sizing:border-box;min-width:0}
-.nx-wrap{min-height:100%;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:32px;max-width:1180px;margin:0 auto;padding:28px 24px}
+.nx-wrap{min-height:100%;display:grid;grid-template-rows:auto 1fr;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:32px;max-width:1500px;margin:0 auto;padding:clamp(24px,4vh,56px) 6vw 6vh}
 .nx-top{grid-column:1/-1;display:flex;align-items:center;gap:10px;justify-content:space-between}
-.nx-mark{display:flex;align-items:center;gap:10px;font:800 17px/1 "Schibsted Grotesk",Geist,sans-serif;color:#fff}
-.nx-mark i{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:#0d1424;color:var(--gold);font-style:normal;font-size:18px;box-shadow:0 0 0 1px #ffffff1f}
+.nx-mark{display:grid;width:clamp(238px,24vw,306px);container-type:inline-size;color:#fff}
+.nx-word{display:flex;align-items:center;gap:3cqw;font:800 15.7cqw/1 "Schibsted Grotesk",Geist,sans-serif;letter-spacing:-.045em}
+.nx-word svg{width:23%;height:auto}
+.nx-word b{font-weight:inherit;color:var(--gold)}
+.nx-mark small{color:var(--gold);font:600 3.46cqw/1.4 Geist,Arial,sans-serif;letter-spacing:.065em;margin-top:1.3cqw;white-space:nowrap}
 .nx-tools{display:flex;align-items:center;gap:6px}
 .nx-langs{display:flex;gap:2px;border:1px solid #ffffff2e;border-radius:10px;padding:2px}
 .nx-langs button{height:32px;min-width:44px;padding:0 10px;border:0;border-radius:8px;background:none;color:#c7d2e4;font:600 13px/1 Geist,sans-serif;cursor:pointer}
 .nx-langs button[aria-pressed=true]{background:var(--gold);color:#0b0b0b}
 .nx-tools #nxp-theme{--line:#ffffff2e;--panel:transparent;--ink:#f2f6ff;--sunk:#ffffff14}
-.nx-hero h1{margin:0;font:800 clamp(34px,5vw,52px)/1.05 "Schibsted Grotesk",Geist,sans-serif;letter-spacing:-.01em;color:#fff}
+.nx-hero h1{margin:0;font:800 clamp(34px,4.55vw,68px)/1.08 "Schibsted Grotesk",Geist,sans-serif;letter-spacing:-.01em;color:#fff}
 .nx-hero p{margin:14px 0 0;max-width:44ch;color:#c7d2e4;font-size:17px}
-.nx-route{display:block;width:100%;max-width:560px;height:auto;margin-top:26px}
+.nx-route{display:block;width:100%;max-width:660px;height:auto;margin-top:20px}
 .nx-route text{font:600 13px Geist,sans-serif;fill:#c7d2e4}
-.nx-card{background:var(--paper);color:var(--ink);border-radius:18px;padding:28px;box-shadow:0 24px 60px #0000005c;max-width:440px;width:100%;justify-self:end}
+.nx-card{background:var(--paper);color:var(--ink);border-radius:18px;padding:28px;box-shadow:0 24px 60px #0000005c;max-width:560px;width:91%;justify-self:end}
 .nx-card h2{margin:0;font:800 28px/1.1 "Schibsted Grotesk",Geist,sans-serif}
 .nx-card .nx-sub{margin:6px 0 20px;color:var(--ink2);font-size:15px}
 .nx-card label{display:block;margin:0 0 6px;font-weight:600;font-size:14px}
@@ -52,6 +55,29 @@
 .nx-help{margin:16px 0 0;color:var(--ink2);font-size:13.5px}
 .nx-opening{position:fixed;inset:0;z-index:11;display:none;place-items:center;background:var(--navy,#0b1220);color:#f2f6ff;font:600 16px Geist,sans-serif}
 .nx-opening.on{display:grid}
+.nx-hero h1 span{display:block}
+.nx-help{text-align:center}
+.nx-card .nx-pass input{padding-right:56px}
+.nx-show{font-size:0;width:40px}
+.nx-show::before{content:"";display:block;box-sizing:border-box;width:17px;height:17px;border:1.6px solid;border-radius:75% 10%;transform:rotate(45deg);background:radial-gradient(circle,currentColor 3px,transparent 3.5px);margin:auto}
+.nx-pass input[type=text]+.nx-show::after{content:"";position:absolute;inset:17px 7px auto;height:2px;background:currentColor;transform:rotate(45deg)}
+@media(min-width:1200px){
+ .nx-card{padding:clamp(28px,2.45vw,40px)}
+ .nx-card h2{font-size:clamp(30px,2.7vw,40px)}
+ .nx-hero p{font-size:clamp(18px,1.55vw,24px)}
+ .nx-card .nx-sub,.nx-go{font-size:18px}
+ .nx-card label,.nx-help{font-size:16px}
+ .nx-card input[type=text],.nx-card input[type=password],.nx-go{height:clamp(50px,4vw,62px)}
+ .nx-show{bottom:calc((clamp(50px,4vw,62px) - 36px)/2)}
+}
+@media(max-width:820px){
+ .nx-wrap{grid-template-rows:auto auto 1fr;align-items:start;align-content:start;max-width:570px;min-height:auto}
+ .nx-card{width:100%}
+ .nx-top{flex-wrap:wrap;row-gap:16px}
+ .nx-tools{margin-left:auto}
+ .nx-hero h1 span{display:inline}
+ .nx-hero h1{font-size:clamp(23px,6.8vw,34px)}
+}
 @media (max-width:820px){.nx-wrap{grid-template-columns:minmax(0,1fr);gap:22px;padding:18px 16px 28px}.nx-card{justify-self:stretch;max-width:none;padding:22px}.nx-route{display:none}.nx-hero p{font-size:16px}}
 @media (prefers-reduced-motion:no-preference){.nx-dot{animation:nxp 2.4s ease-in-out infinite}@keyframes nxp{50%{opacity:.35}}}
 </style>
@@ -60,7 +86,16 @@
 <div id="nx-login">
   <div class="nx-wrap">
     <div class="nx-top">
-      <span class="nx-mark"><i>N</i>NexaPay</span>
+      <span class="nx-mark">
+        <span class="nx-word"><svg viewBox="0 0 90 84" aria-hidden="true">
+          <path fill="#cf8802" d="M1 42v15l23 12V51zM89 42V27L66 15v18z"/>
+          <path fill="#ffbf08" d="M1 57V37q0-4 4-6L41 13V0l33 18v19L53 27 5 52q-4 2-4 5Z"/>
+          <path fill="#ffd033" d="M41 0v13l33 17V18Z"/>
+          <path fill="#ffc414" d="M89 27v20q0 4-4 6L49 71v13L16 66V47l21 10 48-25q4-2 4-5Z"/>
+          <path fill="#ffda54" d="M16 47v12l21 10V57Z"/>
+        </svg><span>Nexa<b>Pay</b></span></span>
+        <small>LOCALIZED PAYMENT FOR LATAM-ASIA TRADE</small>
+      </span>
       <span class="nx-tools">
         <span class="nx-langs" role="group" aria-label="Idioma · Language · 语言">
           <button type="button" data-l="pt" aria-pressed="false">PT</button><button type="button" data-l="en" aria-pressed="false">EN</button><button type="button" data-l="zh" aria-pressed="false">中文</button>
@@ -69,14 +104,21 @@
       </span>
     </div>
     <div class="nx-hero">
-      <h1>NexaPay Intel System</h1>
+      <h1>NexaPay <span>Intel System</span></h1>
       <p data-t="hero"></p>
-      <svg class="nx-route" viewBox="0 0 560 220" role="img" aria-label="Brasil ⇄ China">
-        <path d="M70 170 C 190 20, 370 20, 490 120" fill="none" stroke="#ffc414" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"/>
-        <path d="M70 170 C 210 70, 360 70, 490 120" fill="none" stroke="#ffffff38" stroke-width="2"/>
-        <circle cx="70" cy="170" r="9" fill="#ffc414"/><circle class="nx-dot" cx="70" cy="170" r="18" fill="#ffc41433"/>
-        <circle cx="490" cy="120" r="9" fill="#ffc414"/><circle class="nx-dot" cx="490" cy="120" r="18" fill="#ffc41433"/>
-        <text x="70" y="206" text-anchor="middle" data-t="br"></text><text x="490" y="156" text-anchor="middle" data-t="cn"></text>
+      <svg class="nx-route" viewBox="0 0 560 268" role="img" aria-label="Brasil ⇄ China">
+        <defs><pattern id="nx-land" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.15" fill="#425673"/></pattern></defs>
+        <g fill="url(#nx-land)">
+          <path d="M5 49L29 37 53 39 68 29 99 32 121 43 143 38 151 55 143 61 154 74 170 79 145 89 132 106 130 118 124 108 110 110 108 122 120 121 125 135 138 144 129 147 116 135 99 131 85 114 73 93 65 71 47 57 29 63 12 76 18 60 4 61Z M65 23L92 11 122 18 130 33 112 35 99 27Z M120 10L160 7 171 19 144 28Z M161 12L202 3 241 5 225 26 207 33 189 54 176 47 175 29Z M135 121L158 126 159 130 137 126Z"/>
+          <path d="M135 141L152 136 176 144 183 154 205 163 198 188 184 195 171 219 157 234 156 255 163 262 148 258 143 239 147 202 142 188 130 177 122 161Z"/>
+          <path d="M230 52L242 48 249 54 235 57Z M250 76L257 61 263 75 256 82 244 80Z M263 61L283 38 302 35 312 48 298 54 288 71 280 67 284 53 269 66Z M246 100L247 87 260 86 267 76 286 73 300 60 315 57 329 42 358 40 376 31 401 35 413 23 438 25 456 39 482 34 506 43 543 44 554 53 526 65 508 87 503 70 488 80 484 102 468 112 458 104 461 126 451 136 433 138 441 154 429 166 422 151 415 144 407 150 400 138 386 148 376 171 365 152 360 135 345 129 334 120 327 124 339 142 317 153 300 124 306 114 322 115 315 105 303 105 295 112 284 98 279 102 285 112 269 98 258 103Z"/>
+          <path d="M246 112L267 108 277 116 300 118 311 143 324 156 339 154 331 170 317 182 316 204 295 230 283 231 271 200 274 181 264 164 241 166 225 153 226 134Z M331 195L339 188 336 210 326 216Z M490 101L499 88 496 107 479 118Z M453 145L464 151 468 169 459 164Z M408 165L431 187 449 192 430 193Z M438 172L452 166 451 182 439 185Z M461 175L475 185 461 189Z M481 181L506 185 515 196 494 193Z M447 216L471 204 484 196 496 207 505 198 519 225 503 245 486 231 471 231 449 238Z M536 250L548 232 551 243 532 261Z"/>
+        </g>
+        <path d="M159 169C191 45 371 24 447 111" fill="none" stroke="#ffc414" stroke-width="2.6" stroke-dasharray="8 7"/>
+        <g fill="#ffc414"><circle cx="159" cy="169" r="9"/><circle cx="447" cy="111" r="9"/>
+          <g class="nx-dot" fill-opacity=".22"><circle cx="159" cy="169" r="19"/><circle cx="447" cy="111" r="19"/></g>
+        </g>
+        <g text-anchor="middle" stroke="#0b1220" stroke-width="4" paint-order="stroke"><text x="159" y="204" data-t="br"></text><text x="447" y="146" data-t="cn"></text></g>
       </svg>
     </div>
     <form class="nx-card" id="nx-form" novalidate>
