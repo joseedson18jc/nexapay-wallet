@@ -55,7 +55,7 @@ export const FX_SPECS: Record<keyof FxBase, UpdSpec> = {
     brief: "For each country: currency controls, sanctions, stablecoin and crypto rules, central bank actions, with dates. Move a country between tiers only on strong evidence.",
     rules: "t is [pt, en, zh]: rewrite all three. To move a country, remove it from one tier and add it to another." },
   rules: { id: "fx-rules", title: "Central Bank of Brazil rules for the route", base: FX_BASE.rules, maxSearch: 6,
-    brief: "Resolutions BCB 519, 520 and 521 (virtual asset providers, stablecoin payments as FX, US$100,000 limit), BCB 561 (eFX) and BCB 575 (foreign-currency accounts): status, deadlines, amendments, enforcement. Also who may hold USDT in custody for Brazilian companies.",
+    brief: "Resolutions BCB 519, 520 and 521 (virtual asset providers, stablecoin payments as FX, US$100,000 limit), BCB 589 (ban on unauthorised providers since 6 Nov 2026), BCB 561 (eFX) and BCB 575 (foreign-currency accounts): status, deadlines, amendments, enforcement. Also who may hold USDT in custody for Brazilian companies.",
     rules: "when, text and so are [pt, en, zh]: rewrite all three languages. Keep each rule's code." },
   bench: { id: "fx-bench", title: "Backup benches: bank FX routes, BaaS providers, software houses", base: FX_BASE.bench,
     brief: "For each company: licence status with the Central Bank, API documentation, pricing signals, notable changes since 9 Dec 2026.",
