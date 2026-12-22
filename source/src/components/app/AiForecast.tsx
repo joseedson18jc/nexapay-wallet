@@ -6,7 +6,7 @@ import { H, T, TA, ago, clock, money, moneyShort, num, pct, signed } from "@/lib
 import { app, go, setUI, useVersion } from "@/lib/store";
 import { NOT_CONFIGURED, aiErr, aiOff, aiReady, aiSource, claudeForecast, getAi, lastView, modelName, useAi, type ClaudeView } from "@/lib/claude";
 import { ops, setStress } from "@/lib/aiops";
-import { validateWeek, CONF_Q, pTone, runForecast, tempBand, type Forecast, type Opts, type SeriesFc } from "@/lib/forecast";
+import { validateWeek, CONF_Q, EXC_TOL, STP_MIN, pTone, runForecast, tempBand, type Forecast, type Opts, type SeriesFc } from "@/lib/forecast";
 import { Btn, Chip, Panel, Seg, Table } from "./ui";
 import { LineChart, Legend } from "./charts";
 import { Count, FanChart, Gauge, Histogram, MiniFan, TempDial, Typewriter } from "./aiviz";
@@ -20,15 +20,18 @@ export function useForecast(o: Opts) {
   return React.useMemo(() => runForecast(o), [v, o.h, o.conf, o.vol, o.shift, o.seed]); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
+/** Odds in whole percent; a small but real chance reads "<1%", not "0%". */
+const odds = (p: number) => (p > 0 && p < 0.005 ? "<1%" : Math.round(p * 100) + "%");
+
 function narrative(f: Forecast, o: Opts): string[] {
   const s = (k: string) => f.series.find((x) => x.k === k)!, pay = s("pay"), al = s("alert"), ex = s("exc"), band = tempBand(f.temp);
   const risky = f.events.filter((e) => !e.good).sort((a, b) => b.p * b.impact - a.p * a.impact), top = risky[0];
   const dirW = (d: string) => (d === "up" ? T("em alta", "trending up", "呈上升趋势") : d === "down" ? T("em queda", "trending down", "呈下降趋势") : T("estáveis", "holding steady", "保持平稳"));
   return [
-    T("Temperatura de risco " + f.temp + "/100 (" + band[1] + "). O cenário mais provável de problema: " + TA(top.l).toLowerCase() + ", com " + Math.round(top.p * 100) + "% de chance " + TA(top.sub) + ".", "Risk temperature " + f.temp + "/100 (" + band[1] + "). Most likely issue: " + TA(top.l).toLowerCase() + ", " + Math.round(top.p * 100) + "% odds " + TA(top.sub) + ".", "风险温度 " + f.temp + "/100（" + band[1] + "）。最可能出现的问题：" + TA(top.l) + "，概率 " + Math.round(top.p * 100) + "%（" + TA(top.sub) + "）。"),
+    T("Temperatura de risco " + f.temp + "/100 (" + band[1] + "). Maior risco agora, por chance e impacto: " + TA(top.l) + ", com " + Math.round(top.p * 100) + "% de chance " + TA(top.sub) + ".", "Risk temperature " + f.temp + "/100 (" + band[1] + "). Top risk now, by odds and impact: " + TA(top.l) + ", " + Math.round(top.p * 100) + "% odds " + TA(top.sub) + ".", "风险温度 " + f.temp + "/100（" + band[1] + "）。当前首要风险（概率 × 影响）：" + TA(top.l) + "，概率 " + Math.round(top.p * 100) + "%（" + TA(top.sub) + "）。"),
     T("Pagamentos " + dirW(pay.dir) + ": " + signed(pay.chg) + " na média diária dos próximos " + Math.min(7, o.h) + " dias; faixa de " + o.conf + "% no dia " + o.h + ": " + num(pay.lo, 0) + " a " + num(pay.hi, 0) + ". Chance de uma semana mais movimentada que a anterior: " + Math.round(f.growth.p * 100) + "%.", "Payments are " + dirW(pay.dir) + ": " + signed(pay.chg) + " in the daily average over the next " + Math.min(7, o.h) + " days; " + o.conf + "% range on day " + o.h + ": " + num(pay.lo, 0) + " to " + num(pay.hi, 0) + ". Odds of a busier week than the last: " + Math.round(f.growth.p * 100) + "%.", "付款" + dirW(pay.dir) + "：未来 " + Math.min(7, o.h) + " 天日均 " + signed(pay.chg) + "；第 " + o.h + " 天 " + o.conf + "% 区间：" + num(pay.lo, 0) + " 至 " + num(pay.hi, 0) + "。下周比上周更忙的概率：" + Math.round(f.growth.p * 100) + "%。"),
-    T("Alertas: mediana de " + pct(al.end, 1) + " no dia " + o.h + " contra tolerância de " + pct(app.S.riskp.tol, 0) + "; " + Math.round((al.pBreach || 0) * 100) + "% de chance de estourar. Exceções: " + Math.round((ex.pBreach || 0) * 100) + "% de chance de passar de 6%.", "Alerts: median " + pct(al.end, 1) + " on day " + o.h + " against a " + pct(app.S.riskp.tol, 0) + " tolerance; " + Math.round((al.pBreach || 0) * 100) + "% odds of a breach. Exceptions: " + Math.round((ex.pBreach || 0) * 100) + "% odds of going above 6%.", "预警：第 " + o.h + " 天中位数 " + pct(al.end, 1) + "，容忍度 " + pct(app.S.riskp.tol, 0) + "；超限概率 " + Math.round((al.pBreach || 0) * 100) + "%。异常：超过 6% 的概率 " + Math.round((ex.pBreach || 0) * 100) + "%。"),
-    T("Câmbio: volatilidade diária de " + pct(f.fx.vol, 2) + "; " + Math.round(f.fx.pLoss * 100) + "% de chance de a carteira travada perder dinheiro; VaR " + o.conf + "% de " + money(f.fx.VaR, "USD") + " (perda média na cauda " + money(f.fx.ES, "USD") + ").", "FX: daily volatility " + pct(f.fx.vol, 2) + "; " + Math.round(f.fx.pLoss * 100) + "% odds the locked book loses money; " + o.conf + "% VaR " + money(f.fx.VaR, "USD") + " (average tail loss " + money(f.fx.ES, "USD") + ").", "汇率：日波动率 " + pct(f.fx.vol, 2) + "；锁定头寸亏损概率 " + Math.round(f.fx.pLoss * 100) + "%；" + o.conf + "% VaR " + money(f.fx.VaR, "USD") + "（尾部平均损失 " + money(f.fx.ES, "USD") + "）。"),
+    T("Alertas: mediana de " + pct(al.end, 1) + " no dia " + o.h + " contra tolerância de " + pct(app.S.riskp.tol, 0) + "; " + Math.round((al.pBreach || 0) * 100) + "% de chance de estourar. Exceções: " + Math.round((ex.pBreach || 0) * 100) + "% de chance de passar de " + EXC_TOL + "%.", "Alerts: median " + pct(al.end, 1) + " on day " + o.h + " against a tolerance of " + pct(app.S.riskp.tol, 0) + "; " + Math.round((al.pBreach || 0) * 100) + "% odds of a breach. Exceptions: " + Math.round((ex.pBreach || 0) * 100) + "% odds of going above " + EXC_TOL + "%.", "预警：第 " + o.h + " 天中位数 " + pct(al.end, 1) + "，容忍度 " + pct(app.S.riskp.tol, 0) + "；超限概率 " + Math.round((al.pBreach || 0) * 100) + "%。异常：超过 " + EXC_TOL + "% 的概率 " + Math.round((ex.pBreach || 0) * 100) + "%。"),
+    T("Câmbio: volatilidade diária de " + pct(f.fx.vol, 2) + "; " + odds(f.fx.pLoss) + " de chance de a carteira travada perder dinheiro; VaR " + f.fx.conf + "% em " + f.fx.h + " dia(s) de " + money(f.fx.VaR, "USD") + " (perda média na cauda " + money(f.fx.ES, "USD") + ").", "FX: daily volatility " + pct(f.fx.vol, 2) + "; " + odds(f.fx.pLoss) + " odds the locked book loses money; " + f.fx.h + "-day " + f.fx.conf + "% VaR " + money(f.fx.VaR, "USD") + " (average tail loss " + money(f.fx.ES, "USD") + ").", "汇率：日波动率 " + pct(f.fx.vol, 2) + "；锁定头寸亏损概率 " + odds(f.fx.pLoss) + "；" + f.fx.conf + "% VaR " + money(f.fx.VaR, "USD") + "（尾部平均损失 " + money(f.fx.ES, "USD") + "）。"),
     T("Liquidez: " + Math.round(f.liq.p6 * 100) + "% de chance de o parceiro na China cruzar a linha de segurança em 6 h sem nova transferência" + (f.liq.hrs < 12 ? ", por volta das " + clock(Date.now() + f.liq.hrs * H) : "") + ".", "Liquidity: " + Math.round(f.liq.p6 * 100) + "% odds the China partner crosses its safety line within 6 h without a top-up" + (f.liq.hrs < 12 ? ", around " + clock(Date.now() + f.liq.hrs * H) : "") + ".", "流动性：若不补充资金，中国合作方 6 小时内跌破安全线的概率为 " + Math.round(f.liq.p6 * 100) + "%" + (f.liq.hrs < 12 ? "，约在 " + clock(Date.now() + f.liq.hrs * H) : "") + "。"),
   ];
 }
@@ -65,8 +68,8 @@ export function AiForecast() {
     return [
       row(T("Pagamentos nos próximos 7 dias", "Payments over the next 7 days", "未来 7 天付款笔数"), f.growth.next7[10], f.growth.next7[50], f.growth.next7[90], (v) => num(v, 0), false, T("últimos 7: ", "last 7: ", "过去 7 天：") + num(f.growth.last7, 0)),
       row(T("Taxa de alertas no dia ", "Alert rate on day ", "第 ") + h + T("", "", " 天预警率"), at(g("alert"), 10), at(g("alert"), 50), at(g("alert"), 90), (v) => pct(v, 1), true, T("tolerância ", "tolerance ", "容忍度 ") + pct(app.S.riskp.tol, 0)),
-      row(T("Taxa de exceções no dia ", "Exception rate on day ", "第 ") + h + T("", "", " 天异常率"), at(g("exc"), 10), at(g("exc"), 50), at(g("exc"), 90), (v) => pct(v, 1), true, T("limite 6%", "limit 6%", "上限 6%")),
-      row(T("Processamento direto no dia ", "Straight-through on day ", "第 ") + h + T("", "", " 天直通率"), at(g("stp"), 10), at(g("stp"), 50), at(g("stp"), 90), (v) => pct(v, 1), false, T("mínimo 85%", "floor 85%", "下限 85%")),
+      row(T("Taxa de exceções no dia ", "Exception rate on day ", "第 ") + h + T("", "", " 天异常率"), at(g("exc"), 10), at(g("exc"), 50), at(g("exc"), 90), (v) => pct(v, 1), true, T("limite ", "limit ", "上限 ") + EXC_TOL + "%"),
+      row(T("Processamento direto no dia ", "Straight-through on day ", "第 ") + h + T("", "", " 天直通率"), at(g("stp"), 10), at(g("stp"), 50), at(g("stp"), 90), (v) => pct(v, 1), false, T("mínimo ", "floor ", "下限 ") + STP_MIN + "%"),
       row("USD/CNY " + T("no dia ", "on day ", "第 ") + h + T("", "", " 天"), f.fx.fan.q[10][h - 1], f.fx.fan.q[50][h - 1], f.fx.fan.q[90][h - 1], (v) => num(v, 4), false, T("hoje ", "today ", "今天 ") + num(f.fx.mid, 4)),
       row(T("Resultado da carteira travada", "Locked book result", "锁定头寸损益"), pq(0.1), pq(0.5), pq(0.9), (v) => money(v, "USD"), false, money(f.fx.E, "CNY") + T(" em trânsito", " in flight", " 在途")),
       row(T("Menor saldo CNY na China em 12 h", "Lowest China CNY balance in 12 h", "12 小时内中国 CNY 最低余额"), f.liq.minQ[10], f.liq.minQ[50], f.liq.minQ[90], (v) => moneyShort(v, "CNY"), false, T("linha de segurança ", "safety line ", "安全线 ") + moneyShort(f.liq.safety, "CNY")),
@@ -104,7 +107,7 @@ export function AiForecast() {
             {!neutral && <div className="grid w-full gap-2 text-[13px] sm:grid-cols-3" aria-live="polite">
               {[[T("Pagamentos em 7 dias · P50","7-day payments · P50","7 天付款 · P50"),num(base.growth.next7[50]),num(f.growth.next7[50])],
                 [T("Até o limite de caixa","Time to safety line","到达安全线时间"), num(base.liq.hrs,1)+" h",num(f.liq.hrs,1)+" h"],
-                ["VaR "+cf+"% · USD",num(base.fx.VaR,2),num(f.fx.VaR,2)]].map(([l,a,b]) =>
+                ["VaR "+f.fx.conf+"% · USD",num(base.fx.VaR,2),num(f.fx.VaR,2)]].map(([l,a,b]) =>
                 <div key={l} className="rounded-lg bg-panel p-3">{l}<div className="text-ink2">{T("Base","Baseline","基准")} {a} → <strong className="text-ink">{b}</strong></div></div>)}
             </div>}
             {stress.by === "AI" && <span className="w-full text-[12px] leading-snug text-s7">✦ {T("Estresse definido pelo Claude", "Stress set by Claude", "压力由 Claude 设定")}{stress.why ? ": " + stress.why : ""}</span>}
@@ -184,12 +187,12 @@ export function AiForecast() {
             </div>
             <div className="rounded-xl border border-line p-4">
               <h4 className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[14.5px] font-bold">{T("Monte Carlo: carteira travada em CNY", "Monte Carlo: locked CNY book", "蒙特卡洛：锁定 CNY 头寸")}<Listen k="x-mc" label={T("Monte Carlo: carteira travada em CNY", "Monte Carlo: locked CNY book", "蒙特卡洛：锁定 CNY 头寸")} /></h4>
-              <p className="mb-2 text-[12.5px] text-ink3">{T("Resultado em USD de 4.000 cenários do USD/CNY em " + Math.max(1, app.S.riskp.h) + " dia(s). Vermelho: perda; azul: ganho.", "USD result across 4,000 USD/CNY scenarios over " + Math.max(1, app.S.riskp.h) + " day(s). Red: loss; blue: gain.", "4,000 个 USD/CNY 情景在 " + Math.max(1, app.S.riskp.h) + " 天内的 USD 损益。红：亏损；蓝：盈利。")}</p>
+              <p className="mb-2 text-[12.5px] text-ink3">{T("Resultado em USD de 4.000 cenários do USD/CNY em " + Math.max(1, app.S.riskp.h) + " dia(s). Vermelho: perda; azul: ganho. VaR e ES medem a queda a partir do valor de hoje (" + money(f.fx.now, "USD") + "), com a confiança e o prazo do painel de câmbio.", "USD result across 4,000 USD/CNY scenarios over " + Math.max(1, app.S.riskp.h) + " day(s). Red: loss; blue: gain. VaR and ES measure the drop from today's value (" + money(f.fx.now, "USD") + "), at the FX panel's confidence and horizon.", "4,000 个 USD/CNY 情景在 " + Math.max(1, app.S.riskp.h) + " 天内的 USD 损益。红：亏损；蓝：盈利。VaR 与 ES 衡量相对今日价值（" + money(f.fx.now, "USD") + "）的下跌，采用汇率面板的置信度与期限。")}</p>
               {f.fx.E > 0 ? <>
-                <Histogram values={f.fx.pnl} fmt={(v) => moneyShort(v, "USD")} marks={[{ v: -f.fx.VaR, label: "VaR " + cf + "%" }, { v: -f.fx.ES, label: "ES" }]} aria="P&L distribution" />
+                <Histogram values={f.fx.pnl} fmt={(v) => moneyShort(v, "USD")} marks={[{ v: f.fx.now - f.fx.VaR, label: "VaR " + f.fx.conf + "%" }, { v: f.fx.now - f.fx.ES, label: "ES" }]} aria="P&L distribution" />
                 <div className="mt-2 grid grid-cols-3 gap-2 text-center text-[12px]">
-                  <div className="rounded-lg bg-sunk p-2"><div className="text-ink3">{T("Chance de perda", "Odds of a loss", "亏损概率")}</div><b className="fig text-[16px]"><Count v={f.fx.pLoss * 100} fmt={(v) => Math.round(v) + "%"} /></b></div>
-                  <div className="rounded-lg bg-sunk p-2"><div className="text-ink3">VaR {cf}%</div><b className="fig text-[16px]">{money(f.fx.VaR, "USD")}</b></div>
+                  <div className="rounded-lg bg-sunk p-2"><div className="text-ink3">{T("Chance de perda", "Odds of a loss", "亏损概率")}</div><b className="fig text-[16px]"><Count v={f.fx.pLoss * 100} fmt={(v) => odds(v / 100)} /></b></div>
+                  <div className="rounded-lg bg-sunk p-2"><div className="text-ink3">VaR {f.fx.conf}% · {f.fx.h}d</div><b className="fig text-[16px]">{money(f.fx.VaR, "USD")}</b></div>
                   <div className="rounded-lg bg-sunk p-2"><div className="text-ink3">{T("Perda média na cauda", "Average tail loss", "尾部平均损失")}</div><b className="fig text-[16px]">{money(f.fx.ES, "USD")}</b></div>
                 </div>
               </> : <p className="py-10 text-center text-ink3">{T("Nenhum pagamento em CNY em trânsito agora.", "No CNY payment in flight right now.", "当前没有在途 CNY 付款。")}</p>}
@@ -212,7 +215,7 @@ export function AiForecast() {
 
           {/* Scenarios */}
           <h3 className="mb-3 mt-7 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[16px] font-bold">{T("Cenários", "Scenarios", "情景")}<Listen k="x-scen" label={T("Cenários", "Scenarios", "情景")} /> <span className="text-[12.5px] font-normal text-ink3">{T("· estresse e alta são 1 em 10 (P10/P90)", "· stress and upside are 1 in 10 (P10/P90)", "· 压力与乐观情景各为十分之一（P10/P90）")}</span></h3>
-          <Table><thead><tr><th>{T("Indicador", "Measure", "指标")}</th><th className="r"><span className="inline-flex items-center gap-1"><i className="h-2 w-2 rounded-full bg-s8" />{T("Estresse", "Stress", "压力")}</span></th><th className="r"><span className="inline-flex items-center gap-1"><i className="h-2 w-2 rounded-full bg-s1" />{T("Mais provável", "Most likely", "最可能")}</span></th><th className="r"><span className="inline-flex items-center gap-1"><i className="h-2 w-2 rounded-full bg-s3" />{T("Alta", "Upside", "乐观")}</span></th><th className="hidden md:table-cell">{T("Referência", "Reference", "参照")}</th></tr></thead>
+          <Table><thead><tr><th>{T("Indicador", "Measure", "指标")}</th><th className="r"><span className="inline-flex items-center gap-1"><i className="h-2 w-2 rounded-full bg-s8" />{T("Estresse", "Stress", "压力")}</span></th><th className="r"><span className="inline-flex items-center gap-1"><i className="h-2 w-2 rounded-full bg-s1" />{T("Mediano", "Median", "中位")}</span></th><th className="r"><span className="inline-flex items-center gap-1"><i className="h-2 w-2 rounded-full bg-s3" />{T("Alta", "Upside", "乐观")}</span></th><th className="hidden md:table-cell">{T("Referência", "Reference", "参照")}</th></tr></thead>
             <tbody>{scen.map(([l, a, b, c, n]) => <tr key={l}><td><b>{l}</b></td><td className="r">{a}</td><td className="r"><b>{b}</b></td><td className="r">{c}</td><td className="hidden text-ink3 md:table-cell">{n}</td></tr>)}</tbody></Table>
 
           <details className="mt-5 rounded-xl bg-sunk p-4 text-[13px] leading-relaxed text-ink2">
@@ -220,7 +223,8 @@ export function AiForecast() {
             <ul className="mt-2 list-disc space-y-1 pl-5">
               <li>{T("Suavização exponencial com tendência amortecida, ETS(A,Ad,A); sazonalidade semanal nos pagamentos. Parâmetros escolhidos por busca em grade, minimizando o erro de um passo.", "Damped-trend exponential smoothing, ETS(A,Ad,A), with weekly seasonality for payments. Parameters chosen by grid search, minimising one-step error.", "带阻尼趋势的指数平滑 ETS(A,Ad,A)，付款序列含周季节性；参数通过网格搜索、最小化一步误差选取。")}</li>
               <li>{T("Intervalos e chances: 1.500 trajetórias por série, reamostrando os resíduos do ajuste (bootstrap).", "Intervals and odds: 1,500 paths per series, resampling the fitted residuals (bootstrap).", "区间与概率：每条序列 1,500 条路径，对拟合残差重采样（自助法）。")}</li>
-              <li>{T("Câmbio: movimento browniano geométrico com a volatilidade realizada de 30 dias; resultado da carteira com as taxas travadas de cada pagamento.", "FX: geometric Brownian motion with 30-day realised volatility; book result uses each payment's locked rate.", "汇率：使用 30 天实现波动率的几何布朗运动；头寸损益按每笔付款的锁定汇率计算。")}</li>
+              <li>{T("Câmbio: movimento browniano geométrico, sem tendência, com a σ diária do painel de risco de mercado; resultado da carteira com as taxas travadas de cada pagamento.", "FX: geometric Brownian motion, no drift, with the daily σ set in the market risk panel; book result uses each payment's locked rate.", "汇率：无漂移的几何布朗运动，日波动率取自市场风险面板的 σ；头寸损益按每笔付款的锁定汇率计算。")}</li>
+              <li>{T("Temperatura: média das chances ponderada pelo impacto. Cada evento tem seu próprio prazo (6 h, o prazo do VaR ou qualquer dia do horizonte), então ela compara o estado de hoje com o de outro dia; não é uma probabilidade.", "Temperature: odds averaged by impact. Each event has its own window (6 h, the VaR horizon, or any day of the forecast), so it compares today with another day; it is not a probability.", "温度：按影响加权的概率均值。各事件时间窗不同（6 小时、VaR 期限或预测期内任一天），用于日与日之间的比较，并非概率。")}</li>
               <li>{T("Liquidez: simulação hora a hora das saídas do parceiro na China contra a linha de segurança.", "Liquidity: hour-by-hour simulation of the China partner's outflows against the safety line.", "流动性：逐小时模拟中国合作方资金流出与安全线的关系。")}</li>
               <li>{T("A simulação usa 29 dias sintéticos e as últimas 24 h da demonstração. A análise opcional via Claude usa o serviço configurado. Uso ilustrativo.", "The local simulation uses 29 synthetic days and the latest 24 demo hours. Optional Claude analysis uses the configured provider. For illustration only.", "本地模拟使用 29 天合成数据和最近 24 小时的演示数据。可选的 Claude 分析使用所配置的服务。仅供演示。")}</li>
             </ul>
@@ -243,7 +247,7 @@ export function AiGlance() {
         <div className="min-w-[220px] flex-1">
           <div className="mb-2 flex items-center gap-1.5 text-[12.5px] font-semibold text-s7"><Sparkles className="h-3.5 w-3.5" />{T("Previsão com IA · próximos 14 dias", "AI forecast · next 14 days", "AI 预测 · 未来 14 天")}</div>
           <ul className="flex flex-col gap-2">{risky.map((e) => { const tn = pTone(e.p); return (
-            <li key={e.k} className="text-[13px]"><div className="flex justify-between gap-2"><span className="leading-snug">{TA(e.l)}</span><b className="fig">{Math.round(e.p * 100)}%</b></div>
+            <li key={e.k} className="text-[13px]"><div className="flex justify-between gap-2"><span className="leading-snug">{TA(e.l)}</span><b className="fig">{odds(e.p)}</b></div>
               <div className="mt-1 h-1.5 rounded bg-sunk"><div className="h-full rounded transition-[width] duration-700" style={{ width: Math.max(2, e.p * 100) + "%", background: tn === "bad" ? "var(--hot-fill)" : tn === "warn" ? "var(--warn-fill)" : "var(--ok-fill)" }} /></div></li>); })}</ul>
           <Btn sm className="mt-3" onClick={() => go({ page: "risk", sec: "s-ai" })}>{T("Abrir a previsão", "Open the forecast", "打开预测")}<ArrowRight className="h-3.5 w-3.5" /></Btn>
         </div>
@@ -297,7 +301,7 @@ function ClaudePanel({ f, o, apply }: { f: Forecast; o: Opts; apply: (vol: numbe
         <ul className="flex flex-col gap-2.5">
           {f.events.map((e) => { const c = ev(e.k); return (
             <li key={e.k} className="text-[12.5px]" data-tt={c ? TA(e.l) + "|" + c.why : TA(e.l)}>
-              <div className="flex justify-between gap-2"><span className="leading-snug">{TA(e.l)}</span><span className="fig whitespace-nowrap"><span className="text-ink3">{Math.round(e.p * 100)}%</span>{c && <b className="ml-1.5 text-s7">{Math.round(c.p * 100)}%</b>}</span></div>
+              <div className="flex justify-between gap-2"><span className="leading-snug">{TA(e.l)}</span><span className="fig whitespace-nowrap"><span className="text-ink3">{odds(e.p)}</span>{c && <b className="ml-1.5 text-s7">{Math.round(c.p * 100)}%</b>}</span></div>
               <div className="mt-1 flex flex-col gap-0.5"><div className="h-1.5 rounded bg-sunk"><div className="h-full rounded bg-ink3 transition-[width] duration-700" style={{ width: Math.max(1, e.p * 100) + "%" }} /></div>{c && <div className="h-1.5 rounded bg-sunk"><div className="h-full rounded bg-s7 transition-[width] duration-700" style={{ width: Math.max(1, c.p * 100) + "%" }} /></div>}</div>
               {c?.why && <div className="mt-0.5 text-[11.5px] leading-snug text-ink3">{c.why}</div>}
             </li>); })}

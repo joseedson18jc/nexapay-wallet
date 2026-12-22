@@ -8,7 +8,7 @@
  */
 import { T, dayLbl, type L3 } from "./i18n";
 import { app } from "./store";
-import { cnProjection, fxBook, fxHist, hist, last30, realVol, rng } from "./domain";
+import { ZC, cnProjection, fxBook, fxHist, hist, last30, rng } from "./domain";
 
 export interface Fit { alpha: number; beta: number; gamma: number; phi: number; m: number; l: number; b: number; s: number[]; res: number[]; fitted: number[]; mape: number }
 
@@ -104,7 +104,7 @@ function mk(k: string, name: L3, unit: SeriesFc["unit"], color: string, y: numbe
 
 export interface Forecast {
   series: SeriesFc[]; labels: string[]; fut: string[];
-  fx: { mid: number; vol: number; paths: number[]; pLoss: number; pnl: number[]; VaR: number; ES: number; be: number; E: number; pWindow: number; fan: { q: Record<string, number[]>; hist: number[] } };
+  fx: { mid: number; vol: number; paths: number[]; pLoss: number; pnl: number[]; now: number; conf: number; h: number; VaR: number; ES: number; be: number; E: number; pWindow: number; fan: { q: Record<string, number[]>; hist: number[] } };
   liq: { bal: number; safety: number; rate: number; pend: number; p3: number; p6: number; p12: number; hrs: number; curve: number[]; minQ: Record<string, number> };
   growth: { p: number; next7: Record<string, number>; last7: number };
   events: { k: string; l: L3; sub: L3; p: number; impact: number; go: { page: "console" | "risk" | "phases"; mod?: string; tab?: string; sec?: string }; good?: boolean }[];
@@ -125,22 +125,22 @@ export function runForecast(o: Opts): Forecast {
   ];
 
   // ----- FX: GBM on USD/CNY, P&L of the locked CNY book -----
-  const rp = S.riskp, mid = S.routes["USD-CNY"].mid, hc = fxHist(mid, rp.volCny, 77), vol = (realVol(hc) / 100) * o.vol;
-  const lr: number[] = []; for (let i = 1; i < hc.length; i++) lr.push(Math.log(hc[i] / hc[i - 1]));
-  const fxDays = Math.min(365, Math.max(1, Math.round(rp.h) || 1)), mu = mean(lr) * 0.5, bk = fxBook(), N = 4000, gauss = () => { let u = 0, v = 0; while (u === 0) u = r(); v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+  const rp = S.riskp, mid = S.routes["USD-CNY"].mid, hc = fxHist(mid, rp.volCny, 77), vol = (rp.volCny / 100) * o.vol;
+  const fxDays = Math.min(365, Math.max(1, Math.round(rp.h) || 1)), bk = fxBook(), N = 4000, gauss = () => { let u = 0, v = 0; while (u === 0) u = r(); v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
   const fxPaths: number[][] = [], endMid: number[] = [], pnl: number[] = [];
   for (let i = 0; i < N; i++) {
     let m = mid; const p: number[] = [];
-    for (let k = 0; k < Math.max(o.h, fxDays); k++) { m = m * Math.exp(mu - (vol * vol) / 2 + vol * gauss()); p.push(m); }
+    for (let k = 0; k < Math.max(o.h, fxDays); k++) { m = m * Math.exp(-(vol * vol) / 2 + vol * gauss()); p.push(m); }
     fxPaths.push(p);
     const mh = p[fxDays - 1]; endMid.push(mh); pnl.push(bk.pnl(mh / mid - 1));
   }
   const fq: Record<string, number[]> = {}; QS.forEach((x) => (fq[x] = []));
   for (let k = 0; k < o.h; k++) { const col = fxPaths.map((p) => p[k]).sort((a, b) => a - b); QS.forEach((x) => fq[x].push(quant(col, x))); }
-  const ps = pnl.slice().sort((a, b) => a - b), cut = Math.round(ps.length * (100 - o.conf) / 100), VaR = -Math.min(0, ps[cut]), tail = ps.slice(0, Math.max(1, cut)), ES = -Math.min(0, mean(tail));
+  // VaR and ES: loss against today's value, at the risk panel's confidence and horizon, so they compare with fxBook().VaR.
+  const ps = pnl.slice().sort((a, b) => a - b), cut = Math.round(ps.length * (100 - (ZC[rp.conf] ? rp.conf : 95)) / 100), now = bk.pnl(0), VaR = Math.max(0, now - ps[cut]), ES = Math.max(0, now - mean(ps.slice(0, Math.max(1, cut))));
   const pLoss = bk.fl.length ? pnl.filter((x) => x < 0).length / N : 0;
   const win = (S.quoteSec / 60 + S.pixMin) / 1440;
-  const margin = Math.log1p(bk.be / 100) - (mu - vol * vol / 2) * win;
+  const margin = Math.log1p(bk.be / 100) + (vol * vol / 2) * win;
   const pWindow = !bk.fl.length ? 0 : vol && win ? ncdf(margin / (vol * Math.sqrt(win))) : Number(margin > 0);
 
   // ----- Liquidity: China partner CNY prefund, hour by hour, no top-up -----
@@ -167,7 +167,7 @@ export function runForecast(o: Opts): Forecast {
   const risky = events.filter((e) => !e.good), temp = Math.round((risky.reduce((a, e) => a + e.p * e.impact, 0) / risky.reduce((a, e) => a + e.impact, 0)) * 100);
   return {
     series, labels, fut,
-    fx: { mid, vol: vol * 100, paths: endMid, pLoss, pnl, VaR, ES, be: bk.be, E: bk.E, pWindow, fan: { q: fq, hist: hc } },
+    fx: { mid, vol: vol * 100, paths: endMid, pLoss, pnl, now, conf: rp.conf, h: fxDays, VaR, ES, be: bk.be, E: bk.E, pWindow, fan: { q: fq, hist: hc } },
     liq: { bal: cn.cny, safety: cn.safety, rate, pend: pj.pend, p3: lc[2] / 100, p6: lc[5] / 100, p12: lc[11] / 100, hrs: Math.max(0, cn.cny - pj.pend - cn.safety) / Math.max(1, rate), curve: lc, minQ },
     growth: { p: pGrow, next7, last7 }, events, temp, mape: mean(series.map((s) => s.fit.mape)),
   };

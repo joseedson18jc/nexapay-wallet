@@ -32,7 +32,7 @@ export const canApprove = (a: Appr, op: OpId = S().op) => { const o = opBy(op); 
 // ========== LIMITS AND RULES ==========
 export const tierOf = (c: Cust | undefined): Tier => S().tiers.find((t) => t.k === (c ? c.tier : "std"))!;
 export const perTxCap = (t: Tier) => Math.min(t.perTx, S().psavCap);
-const usdOf = (p: Payment) => (p.src === "USD" ? p.prin : p.prin / S().routes["BRL-USD"].mid);
+export const usdOf = (p: Payment) => (p.src === "USD" ? p.prin : p.prin / S().routes["BRL-USD"].mid);
 const counts = (p: Payment) => ["failed", "cancelled", "refunded"].indexOf(p.status) < 0;
 export function usage(cust: string) {
   const ps = S().payments.filter((p) => p.cust === cust && counts(p) && p.chan !== "pix"), now = Date.now(), mStart = new Date(now); mStart.setDate(1); mStart.setHours(0, 0, 0, 0);
@@ -76,7 +76,8 @@ export function overview() {
 }
 /** When the China partner's CNY prefund is projected to cross the safety line, at the forecast outflow rate. */
 export function cnProjection() {
-  const c = S().partners.cn, pend = S().payments.filter((p) => p.ccy === "CNY" && ["processing", "review", "docs"].indexOf(p.status) >= 0).reduce((a, p) => a + p.amt, 0);
+  // A payout without confirmation may still leave the account, so it stays reserved (same basis as coverage()).
+  const c = S().partners.cn, pend = inFlight().filter((p) => p.ccy === "CNY" && p.stage < 4).reduce((a, p) => a + p.amt, 0);
   const room = c.cny - pend - c.safety, hrs = room <= 0 ? 0 : room / Math.max(1, c.rate);
   return { pend, hrs, at: Date.now() + hrs * H, warn: hrs < 4 };
 }
@@ -132,17 +133,18 @@ export function rng(seed: number) { return () => { seed |= 0; seed = (seed + 0x6
 export const ZC: Record<number, number> = { 90: 1.2816, 95: 1.6449, 99: 2.3263 };
 export const TIER_MED = 30, TIER_HIGH = 55;
 export function kybScore(k: Kyb) {
-  const yrs = (Date.now() - Date.parse(k.opened)) / (365.25 * D), miss = k.docs.filter((d) => d.st !== "ok").length, ent = k.owners.some((o) => o.ent), idp = k.owners.some((o) => o.id !== "ok");
+  const yrs = (Date.now() - Date.parse(k.opened)) / (365.25 * D), dated = Number.isFinite(yrs) && yrs >= 0, miss = k.docs.filter((d) => d.st !== "ok").length, ent = k.owners.some((o) => o.ent), idp = k.owners.some((o) => o.id !== "ok");
   const f = [
     { l: ["Triagem de sanções", "Sanctions screening", "制裁筛查"] as L3, v: (k.sanc === "potential" ? ["possível correspondência", "potential match", "疑似匹配"] : ["aprovada", "passed", "通过"]) as L3, p: k.sanc === "potential" ? 35 : 0, max: 35 },
     { l: ["Notícias negativas", "Negative news", "负面新闻"] as L3, v: (k.news === "hit" ? ["encontradas", "found", "发现"] : ["nenhuma", "none found", "未发现"]) as L3, p: k.news === "hit" ? 20 : 0, max: 20 },
     { l: ["Estrutura societária", "Ownership structure", "股权结构"] as L3, v: ((ent ? ["pessoa jurídica na cadeia", "legal entity in the chain", "股权链中有法人"] : ["só pessoas físicas", "natural persons only", "仅自然人"]) as L3), p: (ent ? 15 : 0) + (idp ? 10 : 0), max: 25 },
     { l: ["Documentos pendentes", "Pending documents", "待补文件"] as L3, v: [miss + " × 10", miss + " × 10", miss + " × 10"] as L3, p: Math.min(30, miss * 10), max: 30 },
-    { l: ["Idade da empresa", "Company age", "成立年限"] as L3, v: [yrs.toFixed(1).replace(".", ",") + " anos", yrs.toFixed(1) + " years", yrs.toFixed(1) + " 年"] as L3, p: yrs < 2 ? 15 : yrs < 5 ? 8 : 0, max: 15 },
+    { l: ["Idade da empresa", "Company age", "成立年限"] as L3, v: (dated ? [yrs.toFixed(1).replace(".", ",") + " anos", yrs.toFixed(1) + " years", yrs.toFixed(1) + " 年"] : ["sem data válida", "no valid date", "无有效日期"]) as L3, p: !dated || yrs < 2 ? 15 : yrs < 5 ? 8 : 0, max: 15 },
     { l: ["Setor e volume", "Sector and volume", "行业与规模"] as L3, v: k.act, p: (k.sec || 0) + (k.monthly > 100000 ? 5 : 0), max: 17 },
   ];
   const total = Math.min(100, f.reduce((a, x) => a + x.p, 0));
-  return { f, total, tier: (total >= TIER_HIGH ? "high" : total >= TIER_MED ? "medium" : "low") as Risk };
+  // A possible sanctions match always goes to a second reviewer, whatever the total.
+  return { f, total, tier: (k.sanc === "potential" || total >= TIER_HIGH ? "high" : total >= TIER_MED ? "medium" : "low") as Risk };
 }
 setSyncRisk(() => { app.S.kyb.forEach((k) => { k.risk = kybScore(k).tier; }); });
 
@@ -164,12 +166,14 @@ export function coverage() {
   const fl = inFlight().filter((p) => p.stage < 4), ob = (c: Ccy) => fl.filter((p) => p.ccy === c).reduce((a, p) => a + p.amt, 0);
   return [{ c: "USD", bal: S().partners.usd.usd, ob: ob("USD") }, { c: "CNY", bal: S().partners.cn.cny, ob: ob("CNY") }, { c: "BRL", bal: S().partners.br.brl, ob: ob("BRL") }];
 }
+/** Open alerts raised by the structuring rule (several payments just under the limit). */
+export const structuringAlerts = () => alertsOpen().filter((a) => /near the limit/i.test(a.rule[1]));
 export function riskReg() {
   const st = S(), ex = (t: string) => (excOpen().some((e) => e.type === t) ? 1 : 0), al = (f: (a: (typeof st.alerts)[number]) => boolean) => (st.alerts.some((a) => (a.status === "open" || a.status === "pending2") && f(a)) ? 1 : 0), bk = fxBook();
   const keyOld = Object.keys(st.keys).some((k) => (Date.now() - st.keys[k]) / D > KEY_MAX_DAYS), pj = cnProjection();
   return [
     { t: ["Favorecido ou cliente em lista de sanções", "Payee or customer on a sanctions list", "收款方或客户命中制裁名单"] as L3, L: 2 + al((a) => a.kind === "sanc"), I: 5, go: goMod("comp") },
-    { t: ["Fracionamento abaixo dos tetos", "Structuring below the caps", "拆分交易规避上限"] as L3, L: 2 + al((a) => a.risk === "high"), I: 4, go: goMod("comp") },
+    { t: ["Fracionamento abaixo dos tetos", "Structuring below the caps", "拆分交易规避上限"] as L3, L: 2 + (structuringAlerts().length ? 1 : 0), I: 4, go: goMod("comp") },
     { t: ["Pré-financiamento insuficiente no parceiro", "Insufficient prefund at a partner", "合作方预存不足"] as L3, L: 1 + (pj.warn ? 2 : 0), I: 4, go: goMod("funds", undefined, "bal") },
     { t: ["Chaves de API vencidas", "Stale API keys", "API 密钥过期"] as L3, L: 1 + (keyOld ? 2 : 0), I: 4, go: goMod("sys", undefined, "keys") },
     { t: ["Repasse travado ou sem confirmação", "Stuck or unconfirmed payout", "付款卡单或未确认"] as L3, L: 2 + ex("stuck"), I: 3, go: goMod("exc") },
@@ -189,15 +193,23 @@ export function hist() {
     o.lab.push(dayLbl(ts)); o.pay.push(pay); o.al.push(Math.round(pay * (0.03 + r() * 0.05))); o.fail.push(Math.round(r() * 3)); o.stuck.push(r() < 0.5 ? 1 : 0); o.doc.push(Math.round(1 + r() * 3)); o.stp.push(84 + r() * 10); o.sla.push(90 + r() * 10);
   }
   const ov = overview(), touched = (id: string) => st.exceptions.some((e) => e.ref === id);
-  o.lab.push(dayLbl(Date.now())); o.pay.push(ov.n); o.al.push(alertsOpen().length);
-  const ex = (t: string) => st.exceptions.filter((e) => e.type === t && isToday(e.at)).length; o.fail.push(ex("failed")); o.stuck.push(ex("stuck")); o.doc.push(ov.docs);
+  o.lab.push(dayLbl(Date.now())); o.pay.push(ov.n); o.al.push(st.alerts.filter((a) => isToday(a.at)).length);
+  const ex = (t: string) => st.exceptions.filter((e) => e.type === t && isToday(e.at)).length; o.fail.push(ex("failed")); o.stuck.push(ex("stuck")); o.doc.push(st.payments.filter((p) => p.status === "docs" && isToday(p.at)).length);
   const tp = st.payments.filter((p) => isToday(p.at)), clean = tp.filter((p) => ["processing", "completed"].indexOf(p.status) >= 0 && !touched(p.id)).length;
   o.stp.push(tp.length ? (((clean + st.base.pay.n * 0.9) / (tp.length + st.base.pay.n)) * 100) : 100);
   const op = kybOpen(); o.sla.push(op.length ? (op.filter((k) => k.due > Date.now()).length / op.length) * 100 : 100);
   o.rate = o.al.map((a, i) => (o.pay[i] ? (a / o.pay[i]) * 100 : 0));
   return o;
 }
-export function fxHist(mid: number, vol: number, seed: number) { const r = rng(seed), n = 30, m = new Array<number>(n); m[n - 1] = mid; for (let i = n - 1; i > 0; i--) { const ret = ((r() + r() + r() - 1.5) * vol) / 100 * 1.9; m[i - 1] = m[i] / (1 + ret); } return m; }
+/** Straight-through rate over a period: each day counts by its number of payments. */
+export const straightThrough = (h: { stp: number[]; pay: number[] }) => { const n = h.pay.reduce((a, b) => a + b, 0); return n ? h.stp.reduce((a, v, i) => a + v * h.pay[i], 0) / n : 0; };
+/** Simulated 30-day path that ends at mid and whose daily log changes have exactly the volatility `vol` (%). */
+export function fxHist(mid: number, vol: number, seed: number) {
+  const r = rng(seed), n = 30, z = Array.from({ length: n - 1 }, () => r() + r() + r() - 1.5), mu = z.reduce((a, b) => a + b, 0) / z.length;
+  const k = vol / 100 / Math.sqrt(z.reduce((a, x) => a + (x - mu) * (x - mu), 0) / (z.length - 1)), m = new Array<number>(n); m[n - 1] = mid;
+  for (let i = n - 1; i > 0; i--) m[i - 1] = m[i] / Math.exp(z[i - 1] * k);
+  return m;
+}
 export function realVol(m: number[]) { const rs: number[] = []; for (let i = 1; i < m.length; i++) rs.push(Math.log(m[i] / m[i - 1])); const mu = rs.reduce((a, b) => a + b, 0) / rs.length; return Math.sqrt(rs.reduce((a, b) => a + (b - mu) * (b - mu), 0) / (rs.length - 1)) * 100; }
 export const last30 = () => { const l: string[] = []; for (let i = 29; i >= 0; i--) l.push(dayLbl(Date.now() - i * D)); return l; };
 

@@ -1,3 +1,4 @@
+import { FX_REF } from "./fxref";
 import { D, H, MIN, r2, r4, ymd, type L3 } from "./i18n";
 
 // ========== TYPES ==========
@@ -285,7 +286,7 @@ export function seed(): State {
       flight: { n: 9, longest: 14 }, pix: { n: 0, brl: 0 }, kybDone: 10, escDone: 11, recon: { day: n - D, matched: 1284, rate: 99.5 },
     },
     sess: { cust: "shz", step: 1, ob: null, fundAmt: 50000, fundTo: "USD", quote: null, pixExp: 0, lastDep: null, sidIn: "", sup: null, saved: ["S-001", "S-002"], usdPrice: 10000, payCcy: "CNY", order: "PO-" + yr + "-136", inv: "INV-" + yr + "-0447", pack: true, contract: false, pq: null, lastPay: null, home: null },
-    share: 50, riskp: { z: 2.5, volCny: 0.35, volBrl: 0.9, conf: 95, h: 1, tol: 8 },
+    share: 50, riskp: { z: 2.5, volCny: FX_REF.cny.vol, volBrl: FX_REF.brl.vol, conf: 95, h: 1, tol: 8 },
   };
 
   // ----- KYB cases: 6 open (3 buyers, 3 sellers) and 3 closed -----
