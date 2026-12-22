@@ -13,6 +13,7 @@ import { RiskComp, RiskExc, RiskFunds, RiskFx, RiskKyb, RiskLimits } from "./Ris
 import { AiForecast } from "./AiForecast";
 import { RiskVerdict } from "./RiskVerdict";
 import { RiskVideo } from "./RiskVideo";
+import { RiskRules } from "./RiskRules";
 import { HowTo, Insights } from "./Insights";
 import { fxBook } from "@/lib/domain";
 import { money } from "@/lib/i18n";
@@ -60,11 +61,13 @@ export default function RiskPage() {
 
       <RiskVideo />
       <RiskVerdict />
+      <RiskRules />
 
       <nav className="sticky top-14 z-20 -mx-4 mb-6 border-b border-line bg-bg px-4 py-2 sm:-mx-6 sm:px-6" aria-label={T("Seções", "Sections", "章节")}>
         <div className="scroll-x no-sb flex gap-1.5">
           <button type="button" onClick={() => go({ page: "risk", sec: "s-video" })} className="flex-none rounded-full bg-brand-soft px-3 py-1.5 text-[13px] font-semibold hover:brightness-95">{T("Vídeo", "Video", "视频")}</button>
           <button type="button" onClick={() => go({ page: "risk", sec: "s-verdict" })} className="flex-none rounded-full bg-brand-soft px-3 py-1.5 text-[13px] font-semibold hover:brightness-95">{T("Veredito", "Verdict", "结论")}</button>
+          <button type="button" onClick={() => go({ page: "risk", sec: "s-bcb" })} className="flex-none rounded-full bg-brand-soft px-3 py-1.5 text-[13px] font-semibold hover:brightness-95">{T("Regras do BCB", "BCB rules", "央行规则")}</button>
           <button type="button" onClick={() => go({ page: "risk", sec: "s-ai" })} className="flex-none rounded-full bg-s7-soft px-3 py-1.5 text-[13px] font-semibold text-s7 hover:brightness-95">✦ {T("Previsão com IA", "AI forecast", "AI 预测")}</button>
           <button type="button" onClick={() => go({ page: "risk", sec: "s-r-reg" })} className="flex-none rounded-full border border-line2 bg-panel px-3 py-1.5 text-[13px] font-medium hover:border-ink">{T("Registro de riscos", "Risk register", "风险登记")}</button>
           {SECS.map(([id, , l]) => <button key={id} type="button" onClick={() => go({ page: "risk", sec: id })} className="flex-none rounded-full border border-line2 bg-panel px-3 py-1.5 text-[13px] font-medium hover:border-ink">{TA(l)}</button>)}

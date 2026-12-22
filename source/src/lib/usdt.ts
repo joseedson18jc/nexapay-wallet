@@ -45,11 +45,11 @@ export const UW_BASE = {
     capUsd: 100000,
     cap: ["Resolução BCB 521: pagamento internacional com stablecoin é operação de câmbio; teto de US$ 100.000 por pagamento quando a contraparte não é autorizada em câmbio.", "BCB Resolution 521: an international stablecoin payment is an FX operation; US$100,000 cap per payment when the counterparty is not FX-authorised.", "巴西央行第 521 号决议：稳定币跨境付款属于外汇业务；交易对手未获外汇许可时，单笔上限 10 万美元。"] as L3,
     items: [
-      { k: "BCB 519 · 520", t: ["Só operar com prestadoras de ativos virtuais autorizadas ou com pedido protocolado (prazo foi 30 out 2026).", "Deal only with virtual asset providers that are authorised or have filed (deadline was 30 Oct 2026).", "只与已获授权或已提交申请的虚拟资产服务商合作（截止日为 2026 年 10 月 30 日）。"] as L3 },
+      { k: "BCB 519 · 520 · 589", t: ["Só operar com instituições autorizadas pelo Banco Central. Desde 6 nov 2026, pedido protocolado não conta como autorização; em 4 dez, nenhum dos 120 pedidos de prestadoras tinha sido aprovado.", "Deal only with institutions authorised by the Central Bank. Since 6 Nov 2026 a filed request does not count as authorisation; on 4 Dec none of the 120 provider requests had been approved.", "只与获央行授权的机构合作。自 2026 年 11 月 6 日起，已提交申请不等于已获授权；截至 12 月 4 日，120 份服务商申请均未获批。"] as L3 },
       { k: "BCB 561", t: ["A rota com stablecoin não pode ser estruturada como eFX.", "The stablecoin route must not be structured as eFX.", "稳定币通道不得以 eFX 形式搭建。"] as L3 },
       { k: "BCB 575", t: ["Importadores não estão entre os titulares de conta em moeda estrangeira; por isso o saldo fica em USDT.", "Importers are not among the foreign-currency account holders; hence the balance sits in USDT.", "进口商不在外币账户持有人之列，因此余额以 USDT 持有。"] as L3 },
     ],
-    src: [["BCB 521 and the US$100,000 limit, Finsiders", "https://finsidersbrasil.com.br/?p=351149"]] as Src[],
+    src: [["BCB 521 and the US$100,000 limit, Finsiders", "https://finsidersbrasil.com.br/?p=351149"], ["BCB 589 and the 6 Nov 2026 rule, Capital Aberto", "https://capitalaberto.com.br/regulacao/2026/10/prazo-do-bc-aperta-cerco-sobre-ativos-virtuais"], ["Provider requests on 4 Dec 2026, Vault Capital", "https://vaultcapital.com.br/blog/corretoras-cripto-no-banco-central-pedidos-e-autorizacoes"]] as Src[],
   },
   kyb: {
     docs: [["Contrato social", "Articles of association", "公司章程"], ["Documento do pagador autorizado", "Authorised payer ID", "授权付款人身份证件"], ["Comprovante de endereço", "Proof of address", "地址证明"]] as L3[],
