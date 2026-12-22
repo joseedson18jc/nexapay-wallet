@@ -25,7 +25,7 @@ export type AgentEvent =
 // ========== TOOL SCHEMAS (strict: inputs always match the schema; ranges are re-checked in lib/aiops.ts) ==========
 const S_ = (description: string) => ({ type: "string", description });
 const obj = (props: Record<string, unknown>) => ({ type: "object" as const, additionalProperties: false, required: Object.keys(props), properties: props });
-export const PAGES = ["overview", "fxintel", "usdt", "case", "buyer", "console", "risk", "radar", "phases", "gtm"] as const;
+export const PAGES = ["overview", "fxintel", "usdt", "case", "buyer", "console", "risk", "radar", "phases", "gtm", "events"] as const;
 const AREA = { type: "string", enum: [...AREAS], description: "Where in the app this belongs" };
 const tool = (name: string, description: string, props: Record<string, unknown>): BetaToolUnion => ({ name, description, strict: true, input_schema: obj(props) } as BetaToolUnion);
 const SCHEMAS: Record<string, BetaToolUnion> = {
