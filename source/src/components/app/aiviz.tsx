@@ -97,7 +97,7 @@ export function Gauge({ p, tone, size = 132, label }: { p: number; tone: "ok" | 
     <svg viewBox="0 0 120 70" width={size} height={size * 0.58} role="img" aria-label={(label || "") + " " + Math.round(p * 100) + "%"} className="block">
       <path d="M10 62 A50 50 0 0 1 110 62" fill="none" stroke="var(--sunk)" strokeWidth={11} strokeLinecap="round" />
       <path d="M10 62 A50 50 0 0 1 110 62" fill="none" stroke={TONE_C[tone]} strokeWidth={11} strokeLinecap="round" pathLength={100} strokeDasharray={Math.max(0.01, v) + " 100"} />
-      <text x="60" y="58" textAnchor="middle" className="fig" style={{ font: "700 22px 'Schibsted Grotesk', system-ui", fill: "var(--ink)" }}>{Math.round(v)}%</text>
+      <text x="60" y="58" textAnchor="middle" className="fig" style={{ font: "700 22px 'Schibsted Grotesk', system-ui", fill: "var(--ink)" }}>{p > 0 && p < 0.005 ? "<1" : Math.round(v)}%</text>
     </svg>
   );
 }
@@ -136,7 +136,7 @@ export function Histogram({ values, fmt, marks, h = 220, aria }: { values: numbe
         {mn < 0 && mx > 0 && <line x1={x(0)} x2={x(0)} y1={Tp - 6} y2={h - B} stroke="var(--ink)" strokeWidth={1} opacity={0.5} />}
         {(marks || []).map((m, i) => m.v >= mn && m.v <= mx ? <g key={i}><line x1={x(m.v)} x2={x(m.v)} y1={Tp - 4} y2={h - B} stroke="var(--ink)" strokeWidth={1.5} strokeDasharray="4 3" /><text className="ch-lab" x={x(m.v) + (i % 2 ? 6 : -6)} y={Tp - 8 + i * 12} textAnchor={i % 2 ? "start" : "end"}>{m.label}</text></g> : null)}
         <text className="ch-ax" x={L} y={h - 8}>{fmt(mn)}</text><text className="ch-ax" x={W - R} y={h - 8} textAnchor="end">{fmt(mx)}</text>
-        {mn < 0 && mx > 0 && <text className="ch-ax" x={x(0)} y={h - 8} textAnchor="middle">0</text>}
+        {mn < 0 && mx > 0 && x(0) > 80 && x(0) < W - 80 && <text className="ch-ax" x={x(0)} y={h - 8} textAnchor="middle">0</text>}
       </svg>}
     </div>
   );
