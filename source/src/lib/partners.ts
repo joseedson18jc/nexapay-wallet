@@ -1,10 +1,10 @@
-// Partners and channels from NexaPay Commander: Phase 5 (20 Dec 2026, document "NexaPay: primeiras parcerias de distribuição") and its second round (21 Dec 2026).
+// Partners and channels from NexaPay Commander: Phase 5 (20 Dec 2026, document "NexaPay: primeiras parcerias de distribuição"), its second round (21 Dec 2026) and third round (23 Dec 2026).
 // Text in Portuguese as in the source; every fact keeps its link. Priority and model are hypotheses. Competitors are marked so. Nobody was contacted.
 // Logos are the addresses on each organization's own site (trademarks of their owners, for identification only).
 export interface Partner { id: string; name: string; round: number; type: string; what: string; ev: string; model: string; pri: string; conf: string; grade: string;
   leader: string; approach: string; warn: string | null; comp: boolean; logo: string | null; site: string | null }
 export const PTYPES: { k: string; l: [string, string, string]; color: string }[] = [{"k": "trading", "l": ["Tradings e assessorias", "Trading companies and import advisers", "贸易与进口顾问"], "color": "#ffc414"}, {"k": "agente de carga", "l": ["Agentes de carga", "Freight forwarders", "货代"], "color": "#ff9f1c"}, {"k": "despachante", "l": ["Despachantes aduaneiros", "Customs brokers", "报关行"], "color": "#ffd25e"}, {"k": "consultoria", "l": ["Consultorias de importação", "Import consultancies", "进口咨询"], "color": "#f9b233"}, {"k": "software", "l": ["ERPs e softwares de comex", "ERPs and trade software", "ERP 与外贸软件"], "color": "#ff6a13"}, {"k": "marketplace/hub", "l": ["Marketplaces e hubs", "Marketplaces and hubs", "电商平台与集成"], "color": "#ff8a4c"}, {"k": "entidade", "l": ["Câmaras e associações", "Chambers and associations", "商会与协会"], "color": "#ffe08a"}, {"k": "evento", "l": ["Eventos", "Events", "展会"], "color": "#f47230"}, {"k": "câmbio/pagamentos", "l": ["Câmbio e pagamentos", "FX and payments", "外汇与支付"], "color": "#e8590c"}];
-export const PARTNERS_META = {"total": 47, "r1": 26, "r2": 21, "alta": 12, "comp": 7};
+export const PARTNERS_META = {"total": 50, "r1": 26, "r2": 21, "r3": 3, "alta": 12, "comp": 8};
 export const PARTNERS: Partner[] = [
 {
 "id": "anymarket",
@@ -851,5 +851,59 @@ export const PARTNERS: Partner[] = [
 "comp": true,
 "logo": null,
 "site": null
+},
+{
+"id": "ouribank",
+"name": "Ouribank",
+"round": 3,
+"type": "câmbio/pagamentos",
+"what": "Ouribank S.A. Banco Múltiplo (ex-Banco Ourinvest): banco de câmbio com um Hub de Soluções que dá infraestrutura a instituições de pagamento.",
+"ev": "Parceria com a XTransfer para pagar fornecedores chineses em reais via Pix ([IstoÉ Dinheiro](https://istoedinheiro.com.br/ouribank-firma-parceria-com-plataforma-chinesa-de-pagamentos-xtransfer), 20/03/2025); mudança de nome ([blog do Ouribank](https://ouribank.com/en/content/blog/o-banco-ourinvest-agora-e-ouribank), 14/12/2023).",
+"model": "Trilho de câmbio para a Trading Wallet (parceiro possível)",
+"pri": "Média",
+"conf": "Alta",
+"grade": "múltiplas fontes",
+"leader": "Bruno Luigi Foresti, diretor (CEO não identificado)",
+"approach": "",
+"warn": "Autorização de câmbio no BCB não confirmada em consulta oficial (o banco aparece no portal de dados abertos do BCB); já opera o trilho da XTransfer, concorrente direta: checar conflito. Zé tem contato lá.",
+"comp": false,
+"logo": "https://cdn.prod.website-files.com/65172cb208ef8ecb7765b47f/65493c21d236210da7ddda13_ouribank-webclip2.png",
+"site": "https://www.ouribank.com/"
+},
+{
+"id": "sertrading",
+"name": "Sertrading",
+"round": 3,
+"type": "trading",
+"what": "Trading: importação por encomenda, por conta e ordem e BPO de importação.",
+"ev": "Declarada pela empresa: [modelos de operação](https://www.sertrading.com/en/services-and-solutions/operation-models); [história e receita declarada de R$ 23 bi](https://sertrading.com/blog/how-alfredo-de-goeye-transformed-sertrading-into-one-of-the-largest-and-most-promising-trading-companies-in-the-country) (16/02/2024).",
+"model": "Indicação de clientes com fornecedores na Ásia",
+"pri": "Média",
+"conf": "Média (declarada pela empresa)",
+"grade": "declarada pela empresa",
+"leader": "Alfredo de Goeye, fundador (cargo atual não confirmado)",
+"approach": "",
+"warn": "Volume de importação da China não confirmado; as duas fontes são da própria empresa; na importação por encomenda a trading paga o fornecedor, então pode competir com a wallet.",
+"comp": false,
+"logo": "https://irp.cdn-website.com/cf7fb413/dms3rep/multi/sertrading_novo.svg",
+"site": "https://www.sertrading.com/"
+},
+{
+"id": "trace-finance",
+"name": "Trace Finance",
+"round": 3,
+"type": "câmbio/pagamentos",
+"what": "Custódia de stablecoins, liquidez contra o real e entrada e saída via Pix para clientes institucionais.",
+"ev": "Declarada pela empresa: [página da série A](https://www.tracefinance.com/series-a) (17/06/2026); origem em importação e exportação ([Startups.com.br](https://startups.com.br/negocios/com-seed-de-r-22-mi-trace-finance-quer-ser-o-banco-global-das-startups/), 15/02/2022).",
+"model": "Concorrente potencial (monitorar)",
+"pri": "Monitorar",
+"conf": "Média (declarada pela empresa)",
+"grade": "declarada pela empresa",
+"leader": "Bernardo Brites, CEO e cofundador (fonte de 2022)",
+"approach": "",
+"warn": "Autorização no BCB em andamento, segundo a própria empresa; imprensa de 2026 a descreve como infraestrutura de pagamentos cross-border com expansão para a Ásia-Pacífico: tratar como concorrente potencial.",
+"comp": true,
+"logo": "https://www.tracefinance.com/apple-touch-icon.png",
+"site": "https://www.tracefinance.com/"
 }
 ];
