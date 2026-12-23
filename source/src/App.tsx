@@ -23,6 +23,7 @@ const Gtm = React.lazy(() => import("@/components/app/Gtm"));
 const FxIntel = React.lazy(() => import("@/components/app/FxIntel"));
 const UsdtWallet = React.lazy(() => import("@/components/app/UsdtWallet"));
 const Events = React.lazy(() => import("@/components/app/Events"));
+const YearCalendar = React.lazy(() => import("@/components/app/YearCalendar"));
 const Ninety = React.lazy(() => import("@/components/app/Ninety"));
 const Magazine = React.lazy(() => import("@/components/app/Magazine"));
 import { initAutopilot } from "@/lib/autopilot";
@@ -262,12 +263,13 @@ export default function App() {
             {UI.page === "gtm" && <Gtm />}
             {UI.page === "phases" && <Phases />}
             {UI.page === "events" && <Events />}
+            {UI.page === "calendar" && <YearCalendar />}
             {UI.page === "ninety" && <Ninety />}
             {UI.page === "magazine" && <Magazine />}
           </React.Suspense>
           <footer className="mt-14 flex flex-wrap justify-between gap-x-6 gap-y-2 border-t border-line pt-5 text-[12.5px] leading-relaxed text-ink3">
             <span className="max-w-[78ch]"><b className="font-semibold text-ink2">NexaPay Intel System</b> · {T("Baseado no vídeo da proposta (7 min 47 s), apresentado por Pedro Magalhães, e no material de estudo NexaPay. As telas do vídeo estão em chinês; este painel as traz em português, inglês e chinês.", "Based on the proposal video (7 min 47 s), presented by Pedro Magalhães, and the NexaPay study material. The video's screens are in Chinese; this panel brings them in Portuguese, English and Chinese.", "基于提案视频（7 分 47 秒，由 Pedro Magalhães 讲解）及 NexaPay 学习资料。视频界面为中文；本面板提供葡、英、中三语。")}</span>
-            <span>{UI.page === "events" ? T("Os eventos desta página são reais e têm fonte; pagamentos, taxas e alertas do painel são dados de demonstração.", "The events on this page are real and sourced; the dashboard's payments, rates and alerts are demo data.", "本页活动均真实且附来源；看板中的付款、汇率与提醒为演示数据。") : T("Empresas, valores, taxas e eventos são dados de demonstração.", "Companies, amounts, rates and events are demo data.", "公司、金额、汇率和事件均为演示数据。")}</span>
+            <span>{UI.page === "events" ? T("Os eventos desta página são reais e têm fonte; pagamentos, taxas e alertas do painel são dados de demonstração.", "The events on this page are real and sourced; the dashboard's payments, rates and alerts are demo data.", "本页活动均真实且附来源；看板中的付款、汇率与提醒为演示数据。") : UI.page === "calendar" ? T("Os feriados desta página são reais e têm fonte; os demais dados do painel são de demonstração.", "The holidays on this page are real and sourced; the rest of the dashboard is demo data.", "本页节假日均真实且附来源；看板其余数据为演示数据。") : T("Empresas, valores, taxas e eventos são dados de demonstração.", "Companies, amounts, rates and events are demo data.", "公司、金额、汇率和事件均为演示数据。")}</span>
           </footer>
         </main>
       </div>
