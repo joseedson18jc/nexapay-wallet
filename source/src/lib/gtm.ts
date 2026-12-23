@@ -64,7 +64,7 @@ export interface Src { s: string; u: string }
 const s = (name: string, url: string): Src => ({ s: name, u: url });
 
 // ========== SECTIONS (notes on the managers' board point at one of these) ==========
-export type SecK = "thesis" | "market" | "reg" | "bs2" | "icp" | "models" | "econ" | "plan" | "channels" | "comp" | "risks" | "kpis" | "general";
+export type SecK = "thesis" | "market" | "reg" | "bs2" | "icp" | "models" | "econ" | "plan" | "channels" | "comp" | "risks" | "cycle" | "kpis" | "general";
 export const SECS: { k: SecK; l: L3 }[] = [
   { k: "thesis", l: ["Tese e insights", "Thesis and insights", "核心论点与洞察"] },
   { k: "market", l: ["Mercado e ICP", "Market and ICP", "市场与 ICP"] },
@@ -77,6 +77,7 @@ export const SECS: { k: SecK; l: L3 }[] = [
   { k: "channels", l: ["Canais", "Channels", "渠道"] },
   { k: "comp", l: ["Concorrência", "Competition", "竞争"] },
   { k: "risks", l: ["Riscos", "Risks", "风险"] },
+  { k: "cycle", l: ["Ciclo de vendas", "Sales cycle", "销售周期"] },
   { k: "kpis", l: ["Metas e KPIs", "Targets and KPIs", "目标与 KPI"] },
   { k: "general", l: ["Geral", "General", "综合"] },
 ];
@@ -443,6 +444,38 @@ export const RISKS: { t: L3; p: 1 | 2 | 3; i: 1 | 2 | 3; m: L3 }[] = [
 export const LVL: Record<1 | 2 | 3, L3> = { 1: ["baixa", "low", "低"], 2: ["média", "medium", "中"], 3: ["alta", "high", "高"] };
 
 // ========== KPIs ==========
+/** Sales-cycle forecast for the Brazilian ICP (medium and large importers from China). Planning estimates by José, Dec 2026, to check against NexaPay's CRM. */
+export const CYCLE_SEG: { t: L3; d: [number, number] }[] = [
+  { t: ["Importadores médios, geridos pelo dono", "Medium-sized, owner-led importers", "中型、由老板主导的进口商"], d: [30, 60] },
+  { t: ["Importadores mid-market estabelecidos", "Established mid-market importers", "成熟的中型市场进口商"], d: [60, 90] },
+  { t: ["Grandes importadores com tesouraria dedicada", "Large importers with dedicated treasury teams", "设有专职财资团队的大型进口商"], d: [90, 150] },
+  { t: ["Enterprise e multinacionais", "Enterprise and multinational corporations", "大型企业与跨国公司"], d: [150, 240] },
+];
+export const CYCLE_SCEN: { k: "opt" | "base" | "cons"; t: L3; d: number }[] = [
+  { k: "opt", t: ["Otimista", "Optimistic", "乐观"], d: 45 },
+  { k: "base", t: ["Base", "Base", "基准"], d: 90 },
+  { k: "cons", t: ["Conservador", "Conservative", "保守"], d: 150 },
+];
+export const CYCLE_PLAN: { t: L3; d: [number, number] }[] = [
+  { t: ["Primeiro contato → contrato assinado", "First contact → signed contract", "首次接触 → 签约"], d: [90, 90] },
+  { t: ["Contrato assinado → primeira transação", "Signed contract → first transaction", "签约 → 首笔交易"], d: [15, 30] },
+  { t: ["Total até a primeira receita", "Total time to first revenue", "至首笔收入总时长"], d: [105, 120] },
+];
+export const CYCLE_FACTORS: L3[] = [
+  ["Negociação do preço de câmbio", "FX pricing negotiations", "汇率定价谈判"],
+  ["KYB", "KYB", "KYB"],
+  ["Revisões de compliance", "Compliance reviews", "合规审查"],
+  ["Relações bancárias existentes", "Existing banking relationships", "现有银行关系"],
+  ["Aceite do fornecedor chinês", "Supplier acceptance", "供应商接受度"],
+  ["Transações piloto", "Pilot transactions", "试点交易"],
+];
+export const CYCLE_NOTE: L3 = [
+  "Estimativas de planejamento, a validar com os dados reais do CRM da NexaPay. Referências B2B no Brasil mostram que a complexidade da compra e o número de decisores pesam muito na duração.",
+  "Planning estimates, pending validation against NexaPay's actual CRM data. Brazilian B2B benchmarks show that purchasing complexity and the number of decision-makers weigh heavily on cycle length.",
+  "以上为规划估算，有待用 NexaPay 实际 CRM 数据验证。巴西 B2B 基准显示，采购复杂度和决策人数量对周期长短影响很大。",
+];
+export const CYCLE_SRC: Src[] = [s("RD Station Blog", "https://www.rdstation.com/blog/vendas/ciclo-vendas/")];
+
 export const KPIS: { k: L3; q: L3; y: L3 }[] = [
   { k: ["Parceria com o BS2", "BS2 partnership", "BS2 合作"], q: ["plano conjunto do corredor de importação", "joint plan for the import corridor", "进口通道联合计划"], y: ["white-label e marketing conjunto", "white-label and joint marketing", "白标与联合营销"] },
   { k: ["Importadores ativos", "Active importers", "活跃进口商"], q: ["10", "10", "10"], y: ["50", "50", "50"] },
@@ -473,6 +506,7 @@ export function gtmBrief(sum = radarSummary()) {
     "The BS2 partnership (public facts): " + DEAL.map((r) => t(r.k) + ": " + t(r.v)).join(" | "),
     "Quotes: " + QUOTES.map((x) => x.who + " (" + t(x.role) + "): " + t(x.q)).join(" | "),
     "NexaPay so far: " + NX_PATH.map((r) => r.d + " " + t(r.t) + ": " + t(r.x)).join("; "),
+    "Sales-cycle forecast (planning estimates, to validate with CRM data): " + CYCLE_SEG.map((r) => t(r.t) + " " + r.d[0] + "-" + r.d[1] + " days").join("; ") + ". Scenarios: " + CYCLE_SCEN.map((r) => t(r.t) + " " + r.d + " days").join(", ") + ". Plan: " + CYCLE_PLAN.map((r) => t(r.t) + " " + (r.d[0] === r.d[1] ? r.d[0] : r.d[0] + "-" + r.d[1]) + " days").join("; "),
     "Insights: " + INSIGHTS.map((i) => t(i.t) + ": " + t(i.d)).join(" | "),
     "Regulation (Res. BCB 561): " + REG.map((r) => t(r.t) + ": " + t(r.d)).join(" | ") + " Our reading: " + t(REG_READING),
     "Banco BS2: " + BS2_PROFILE.map((r) => t(r.k) + ": " + (typeof r.v === "string" ? r.v : t(r.v))).join("; "),
