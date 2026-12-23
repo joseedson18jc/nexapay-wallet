@@ -2,7 +2,7 @@ import React from "react";
 import { Listen } from "./Listen";
 import { cn } from "@/lib/utils";
 import type { Tone } from "@/lib/domain";
-import { Check, Lock, Signal, Wifi, BatteryFull } from "lucide-react";
+import { Check, Globe, Lock, Signal, Wifi, BatteryFull } from "lucide-react";
 import { T, loc, safeHref, when, type L3 } from "@/lib/i18n";
 import { OPS, type Note } from "@/lib/data";
 
@@ -277,3 +277,12 @@ export function Flow({ steps, outs, className }: { steps: [string, string, "dec"
     </div>
   );
 }
+
+/** The platform's public address, shown on every page. */
+export const SITE = "www.nxpaylatam.app";
+export const SiteLink = ({ big }: { big?: boolean }) => (
+  <a href={"https://" + SITE} target="_blank" rel="noopener noreferrer" title={T("Endereço oficial da plataforma", "Official platform address", "平台官方网址")}
+    className={cn("inline-flex min-w-0 items-center gap-1.5 rounded-full bg-brand font-bold text-brand-ink ring-1 ring-ink/80 hover:brightness-95", big ? "px-3 py-1.5 text-[13.5px]" : "px-2.5 py-1 text-[12px]")}>
+    <Globe className={big ? "h-4 w-4 flex-none" : "h-3.5 w-3.5 flex-none"} /><span className="truncate">{SITE}</span>
+  </a>
+);

@@ -9,7 +9,7 @@ import { SUBNAV, app, go, hashFor, setOperator, setUI, subOf, useApp } from "@/l
 import { copyText } from "@/lib/files";
 import { actions, alertsOpen, apprGo, canApprove, goMod, modCounts, opName, pendingAppr } from "@/lib/domain";
 import { TooltipLayer } from "@/components/app/charts";
-import { Avatar, Logo } from "@/components/app/ui";
+import { Avatar, Logo, SiteLink } from "@/components/app/ui";
 import { SectionMenu } from "./components/app/SectionMenu";
 import Overview from "@/components/app/Overview";
 // Pages other than the overview load on first visit, so phones download and parse less up front.
@@ -53,7 +53,7 @@ function NavBody({ drawer }: { drawer?: boolean }) {
   const close = () => { if (drawer) setUI({ dlg: null }); };
   return (
     <>
-      <div className="px-4 pb-3 pt-4"><Brand /></div>
+      <div className="flex flex-col items-start gap-2.5 px-4 pb-3 pt-4"><Brand /><SiteLink big /></div>
       <nav className="flex-1 overflow-y-auto px-2.5 pb-3 no-sb" aria-label="Menu">
         <ul className="flex flex-col gap-0.5">
           {NAV.map((n) => {
@@ -179,6 +179,7 @@ function Topbar() {
         <button type="button" onClick={() => setUI({ dlg: "more" })} aria-label={T("Abrir menu", "Open menu", "打开菜单")} className="-ml-1.5 grid h-10 w-10 place-items-center rounded-lg text-ink hover:bg-sunk md:hidden"><Menu className="h-[22px] w-[22px]" /></button>
         <div className="md:hidden"><Brand compact /></div>
         <button type="button" onClick={() => setUI({ dlg: "search" })} className="hidden h-9 min-w-0 max-w-[380px] flex-1 items-center gap-2 rounded-lg border border-line2 bg-sunk px-3 text-left text-[13px] text-ink3 hover:border-ink md:flex"><Search className="h-4 w-4 flex-none" /><span className="flex-1 truncate">{T("Buscar empresa, Seller ID, referência", "Search business, Seller ID, reference", "搜索企业、Seller ID、编号")}</span><kbd className="rounded border border-line2 px-1.5 text-[10.5px]">⌘K</kbd></button>
+        <div className="hidden lg:block"><SiteLink big /></div>
         <div className="ml-auto flex min-w-0 items-center gap-1.5 sm:gap-2">
           <button type="button" onClick={() => setUI({ dlg: "search" })} aria-label={T("Buscar", "Search", "搜索")} className="grid h-9 w-9 place-items-center rounded-lg text-ink2 hover:bg-sunk md:hidden"><Search className="h-[18px] w-[18px]" /></button>
           <CopyView />

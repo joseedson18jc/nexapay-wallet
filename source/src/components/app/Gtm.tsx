@@ -1,5 +1,5 @@
 import React from "react";
-import { ArrowRight, BadgeCheck, Calculator, CircleHelp, Copy, Download, ExternalLink, Flag, Handshake, KeyRound, Landmark, Lightbulb, ListChecks, Megaphone, MessageSquare, Pencil, Quote, Reply, Rocket, Scale, Sparkles, StickyNote, Swords, Target, Trash2, TriangleAlert, Upload, Users } from "lucide-react";
+import { ArrowRight, BadgeCheck, Calculator, CircleHelp, Copy, Download, ExternalLink, Flag, Handshake, KeyRound, Landmark, Lightbulb, ListChecks, Megaphone, MessageSquare, Pencil, Quote, Reply, Rocket, Scale, Sparkles, StickyNote, Swords, Target, Timer, Trash2, TriangleAlert, Upload, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { T, TA, loc, num, pct, when, type L3 } from "@/lib/i18n";
 import { go, setUI, toast, useApp } from "@/lib/store";
@@ -7,7 +7,7 @@ import { LANG_NAME, aiErr, aiReady, callClaude, mdLite, useAi } from "@/lib/clau
 import { CHINA_IMPORTS_BN, CHINA_IMPORTS_SRC, TIERS, fit, revBrl, sectorBy, takeRate, usdBrl, type TierK } from "@/lib/radar";
 import { copyText, deliver } from "@/lib/files";
 import {
-  BS2_CREDIT, BS2_CREDIT_NOTE, BS2_H1, BS2_ICP, BS2_LOGO, BS2_PROFILE, BS2_RAILS, CHANNELS, CORRIDOR, CORRIDOR_SO, ENTITIES, ENTITY_NOTE, ICP_MATRIX, ICP_SYNERGY, NX_GEO, NX_ICP, REPORT_CHECK, COMP, DD, DEAL, FIT_BS2, FIT_GAPS, FIT_NX, INSIGHTS, KPIS, LVL, MODELS, MODEL_NOTE, MODEL_RECO, NX_PATH, PATHS, PATH_NOTE, PLAN, PLAN_NOTE, QUOTES,
+  BS2_CREDIT, BS2_CREDIT_NOTE, CYCLE_FACTORS, CYCLE_NOTE, CYCLE_PLAN, CYCLE_SCEN, CYCLE_SEG, CYCLE_SRC, BS2_H1, BS2_ICP, BS2_LOGO, BS2_PROFILE, BS2_RAILS, CHANNELS, CORRIDOR, CORRIDOR_SO, ENTITIES, ENTITY_NOTE, ICP_MATRIX, ICP_SYNERGY, NX_GEO, NX_ICP, REPORT_CHECK, COMP, DD, DEAL, FIT_BS2, FIT_GAPS, FIT_NX, INSIGHTS, KPIS, LVL, MODELS, MODEL_NOTE, MODEL_RECO, NX_PATH, PATHS, PATH_NOTE, PLAN, PLAN_NOTE, QUOTES,
   RECO, REG, REG_READING, REG_SRC, RISKS, SECS, SRC, econ, econDefaults, gtmBrief, loadEcon, radarSummary, radarVolume, saveEcon, secL, type Econ, type SecK, type Src,
 } from "@/lib/gtm";
 import {
@@ -52,6 +52,68 @@ function Head({ id, sec, title, note, listen, icon: Ic }: { id: string; sec: Sec
   return <SecHead id={id} listen={listen} title={title} note={<span className="inline-flex items-center gap-1.5"><Ic className="h-3.5 w-3.5 flex-none text-ink3" />{note}</span>} right={<NoteBtn sec={sec} />} />;
 }
 
+const days = (d: [number, number] | number) => { const [a, b] = typeof d === "number" ? [d, d] : d; return (a === b ? num(a) : num(a) + "–" + num(b)) + T(" dias", " days", " 天"); };
+/** Sales-cycle forecast: cycle range per client profile on one day axis, the three scenarios and the plan to first revenue. */
+function SalesCycle() {
+  const MAX = 240, x = (d: number) => (d / MAX) * 100, base = CYCLE_SCEN.find((c) => c.k === "base")!.d;
+  return (
+    <div className="flex flex-col gap-3">
+      <Panel className="border-ink">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <div className="text-[12px] font-semibold uppercase tracking-wide text-ink3">{T("Ciclo médio previsto", "Forecast average cycle", "预测平均周期")}</div>
+          <Chip tone="mute">{T("Estimativa · a validar no CRM", "Estimate · validate in CRM", "估算 · 待 CRM 验证")}</Chip>
+        </div>
+        <div className="mt-1 flex flex-wrap items-baseline gap-x-3"><b className="fig text-[clamp(32px,4vw,44px)] font-bold leading-none">{num(base)}</b><span className="text-[15px] text-ink2">{T("dias, do primeiro contato ao contrato", "days, first contact to signed contract", "天，从首次接触到签约")}</span></div>
+        <div className="mt-5 flex flex-col gap-2.5">
+          {CYCLE_SEG.map((r, i) => (
+            <div key={i} className="grid grid-cols-1 items-center gap-1 sm:grid-cols-[minmax(0,240px)_1fr] sm:gap-3">
+              <div className="text-[13px] font-medium leading-snug">{TA(r.t)}<span className="fig whitespace-nowrap font-semibold text-ink2 sm:hidden"> · {days(r.d)}</span></div>
+              <div className="relative h-7 rounded-md bg-sunk">
+                <div className="absolute inset-y-0 border-l-2 border-dashed border-ink/50" style={{ left: x(base) + "%" }} aria-hidden />
+                <div className="absolute inset-y-1 flex items-center justify-center rounded bg-brand px-1.5 text-[11.5px] font-semibold text-brand-ink" style={{ left: x(r.d[0]) + "%", width: x(r.d[1] - r.d[0]) + "%" }}><span className="hidden truncate sm:inline">{num(r.d[0])}–{num(r.d[1])}</span></div>
+              </div>
+            </div>
+          ))}
+          <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,240px)_1fr] sm:gap-3">
+            <span className="hidden sm:block" />
+            <div className="relative h-4 text-[11px] text-ink3">{[0, 60, 120, 180, 240].map((d) => <span key={d} className="absolute -translate-x-1/2" style={{ left: x(d) + "%" }}>{d}</span>)}</div>
+          </div>
+          <p className="text-[12px] text-ink3">{T("Dias. Linha tracejada: cenário base (" + base + " dias).", "Days. Dashed line: base scenario (" + base + " days).", "单位：天。虚线：基准情景（" + base + " 天）。")}</p>
+        </div>
+      </Panel>
+      <div className="grid gap-3 md:grid-cols-2">
+        <Panel>
+          <h3 className="text-[14px] font-bold">{T("Cenários para a previsão", "Forecasting scenarios", "预测情景")}</h3>
+          <div className="mt-2 grid grid-cols-3 gap-2">
+            {CYCLE_SCEN.map((c) => (
+              <div key={c.k} className={cn("rounded-lg p-3 text-center", c.k === "base" ? "bg-brand text-brand-ink" : "bg-sunk")}>
+                <div className="text-[12px] font-semibold uppercase tracking-wide opacity-80">{TA(c.t)}</div>
+                <div className="fig mt-0.5 text-[24px] font-bold leading-none">{num(c.d)}</div>
+                <div className="text-[11.5px] opacity-80">{T("dias", "days", "天")}</div>
+              </div>
+            ))}
+          </div>
+        </Panel>
+        <Panel>
+          <h3 className="text-[14px] font-bold">{T("Recomendação para o plano comercial", "Commercial-plan recommendation", "商业计划建议")}</h3>
+          <ol className="mt-2 flex flex-col gap-2">
+            {CYCLE_PLAN.map((p, i) => (
+              <li key={i} className={cn("flex items-center justify-between gap-3 text-[13px]", i === CYCLE_PLAN.length - 1 && "border-t border-line pt-2 font-semibold")}>
+                <span className="leading-snug">{TA(p.t)}</span><b className="fig flex-none whitespace-nowrap">{days(p.d)}</b>
+              </li>
+            ))}
+          </ol>
+        </Panel>
+      </div>
+      <Panel>
+        <h3 className="text-[14px] font-bold">{T("O que entra na conta", "What the forecast accounts for", "预测考虑的因素")}</h3>
+        <div className="mt-2 flex flex-wrap gap-1.5">{CYCLE_FACTORS.map((f, i) => <Chip key={i} tone="mute">{TA(f)}</Chip>)}</div>
+        <p className="mt-3 text-[12.5px] leading-snug text-ink2">{TA(CYCLE_NOTE)} <Srcs list={CYCLE_SRC} /></p>
+      </Panel>
+    </div>
+  );
+}
+
 function Rng({ label, value, min, max, step, onChange, fmt, hint }: { label: string; value: number; min: number; max: number; step: number; onChange: (v: number) => void; fmt: (v: number) => string; hint?: React.ReactNode }) {
   return (
     <label className="flex flex-col gap-1">
@@ -65,7 +127,7 @@ function Rng({ label, value, min, max, step, onChange, fmt, hint }: { label: str
 const NAVS: [string, L3][] = [
   ["g-thesis", ["Tese", "Thesis", "论点"]], ["g-market", ["Mercado", "Market", "市场"]], ["g-reg", ["Regulação", "Regulation", "监管"]], ["g-bs2", ["Parceria BS2", "BS2 partnership", "BS2 合作"]], ["g-icp", ["Mercados-alvo e ICP", "Target markets and ICP", "目标市场与 ICP"]],
   ["g-models", ["Modelos", "Models", "模式"]], ["g-econ", ["Economia", "Economics", "测算"]], ["g-plan", ["Plano", "Plan", "计划"]], ["g-channels", ["Canais", "Channels", "渠道"]],
-  ["g-comp", ["Concorrência", "Competition", "竞争"]], ["g-risks", ["Riscos", "Risks", "风险"]], ["g-kpis", ["KPIs", "KPIs", "KPI"]], ["g-board", ["Quadro dos gestores", "Managers' board", "管理层看板"]],
+  ["g-comp", ["Concorrência", "Competition", "竞争"]], ["g-risks", ["Riscos", "Risks", "风险"]], ["g-cycle", ["Ciclo de vendas", "Sales cycle", "销售周期"]], ["g-kpis", ["KPIs", "KPIs", "KPI"]], ["g-board", ["Quadro dos gestores", "Managers' board", "管理层看板"]],
 ];
 
 export default function Gtm() {
@@ -367,6 +429,10 @@ export default function Gtm() {
         <thead><tr><th>{T("Risco", "Risk", "风险")}</th><th>{T("Probab.", "Likelihood", "可能性")}</th><th>{T("Impacto", "Impact", "影响")}</th><th>{T("Como reduzir", "How to reduce it", "应对措施")}</th></tr></thead>
         <tbody>{RISKS.slice().sort((a, b) => b.p * b.i - a.p * a.i).map((r, i) => { const sc = r.p * r.i, tone = sc >= 6 ? "bad" : sc >= 3 ? "warn" : "ok"; return <tr key={i}><td className="font-medium">{TA(r.t)}</td><td><Chip tone={r.p === 3 ? "bad" : r.p === 2 ? "warn" : "mute"}>{TA(LVL[r.p])}</Chip></td><td><Chip tone={tone}>{TA(LVL[r.i])}</Chip></td><td className="text-ink2">{TA(r.m)}</td></tr>; })}</tbody>
       </Table>
+
+      {/* ---------- Sales cycle ---------- */}
+      <Head id="g-cycle" sec="cycle" icon={Timer} title={T("Previsão do ciclo de vendas", "Sales-cycle forecast", "销售周期预测")} note={T("ICP no Brasil: importadores médios e grandes que compram da China. Do primeiro contato à assinatura.", "Brazilian ICP: medium and large companies importing from China. First contact to contract signature.", "巴西 ICP：从中国进口的中大型企业。从首次接触到签约。")} />
+      <SalesCycle />
 
       {/* ---------- KPIs ---------- */}
       <Head id="g-kpis" sec="kpis" listen="g-kpis" icon={Target} title={T("Metas e KPIs", "Targets and KPIs", "目标与 KPI")} note={T("Propostas para os gestores ajustarem no quadro.", "Proposals for managers to adjust on the board.", "供管理层在看板上调整的建议值。")} />

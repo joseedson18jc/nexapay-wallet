@@ -6,7 +6,7 @@ import { T, TA, clock, fmtD, money, moneyShort, num } from "@/lib/i18n";
 import { PARTNER_L } from "@/lib/data";
 import { go, useApp } from "@/lib/store";
 import { POOL_PREV, actions, alertsOpen, cnProjection, excOpen, fxBook, goMod, hist, overview } from "@/lib/domain";
-import { Amt, Btn, Delta, Panel, SecHead, Stat } from "./ui";
+import { Amt, Btn, Delta, Panel, SecHead, SiteLink, Stat } from "./ui";
 import { Activity, PriorityFilter } from "./Activity";
 import { Cols, Donut } from "./charts";
 import { OverviewInsights } from "./Insights";
@@ -63,6 +63,7 @@ export default function Overview() {
   ];
   return (
     <div className="animate-rise">
+      <div className="mb-4 lg:hidden"><SiteLink big /></div>
       <PageHead listen="p-overview"
         title={T("Visão geral da operação", "Operations overview", "运营总览")}
         sub={acts.length ? <button type="button" className="text-left hover:underline" onClick={()=>go(first.go)}>{T(acts.length + (acts.length === 1 ? " item pede ação" : " itens pedem ação") + ". Mais urgente: ", acts.length + (acts.length === 1 ? " item needs action" : " items need action") + ". Most urgent: ", acts.length + " 项待处理。最紧急：")}<b className="font-semibold text-ink">{nb(first.t)} <ArrowRight className="inline h-4 w-4" aria-hidden="true"/></b></button> : T("Filas, exceções e conciliação em dia.", "Queues, exceptions and reconciliation are up to date.", "队列、异常和对账均已处理完毕。")}
