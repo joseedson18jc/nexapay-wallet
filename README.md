@@ -141,7 +141,7 @@ Each company has its logo (taken from its own website, or supplied by NexaPay fo
 
 Each company also has:
 - a fit score from six weighted factors (the weights can be changed on the page);
-- dated public signals with links;
+- dated public signals with links, last refreshed on 23 December 2026 (42 newer items at 37 companies; no newer public news was added for the other 37). Losses and disputes show the date in the source only, so the first messages never quote them;
 - an estimated yearly flow with China, with its basis and a confidence level;
 - the revenue it could bring NexaPay;
 - **decision makers**: 99 people named in public news or in the federal company registry (partners and administrators, read through third-party sites), with the source and its date, at 72 of the 74 companies; LinkedIn people searches by name and by role (CFO, foreign trade, treasury, exports...), which open in the visitor's own browser and LinkedIn session; and, where the AI has web search (Vercel, or GitHub Pages with a key), a "Current decision makers with Claude" button that searches the web and keeps the answer with its sources. The dashboard never fetches or stores LinkedIn data, and shows professional information only (Brazil's LGPD). Titles change: confirm before reaching out.
