@@ -104,7 +104,7 @@ function NavBody({ drawer }: { drawer?: boolean }) {
       </nav>
       <div className="border-t border-line px-4 py-3">
         <LangSwitch />
-        <p className="mt-2.5 text-[11.5px] leading-snug text-ink3">{T("Protótipo ilustrativo com dados de demonstração. Nenhuma transação é real. Versão de J.E.M.Costa.", "Illustrative prototype with demo data. No transaction is real. Version by J.E.M.Costa.", "使用演示数据的示意原型，无真实交易。本版本归 J.E.M.Costa 所有。")}</p>
+        <p className="mt-2.5 text-[11.5px] leading-snug text-ink3">{T("A maioria dos dados já é inferida e real, porém algumas ainda somente ilustrativas e em desenvolvimento. Ambiente digital produzido por JEMC.", "Most of the data is already inferred and real, but some is still only illustrative and in development. Digital environment produced by JEMC.", "大部分数据已为推断数据和真实数据，但部分仍仅作示意，尚在开发中。数字环境由 JEMC 制作。")}</p>
       </div>
     </>
   );
