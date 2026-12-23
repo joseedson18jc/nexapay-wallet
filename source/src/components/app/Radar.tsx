@@ -16,7 +16,9 @@ import {
 import { copyText, csv, deliver } from "@/lib/files";
 import { addExtra, clearContact, contactOf, contactRows, extrasOf, hasHunter, hunterCredits, hunterFind, importCsv, initials, liProfile, removeExtra, setContact, setHunterKey, waDigits, type Contact } from "@/lib/contacts";
 import { outreach, type MLang } from "@/lib/outreach";
+import { useCount } from "@/hooks/use-count";
 import { PageHead } from "./Overview";
+import { Funnel } from "./Funnel";
 import { Btn, Chip, Input, Msg, Notes, Panel, Pills, SafeLink, SecHead, Seg, Select } from "./ui";
 import { Listen } from "./Listen";
 /** The verified leads from Phase 4 and the partners from Phase 5, in their own chunks so the radar opens as fast as before. */
@@ -38,20 +40,6 @@ const SWEEP = 6000;
 const LIVE_URL = "https://joseedson18jc.github.io/nexapay-wallet/";
 
 const EPOCH = typeof performance !== "undefined" ? performance.now() : 0;
-const reduced = () => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-/** Counts up to the new value, so totals visibly move when an assumption changes. */
-function useCount(v: number, ms = 700) {
-  const [d, setD] = React.useState(0), from = React.useRef(0);
-  React.useEffect(() => {
-    if (reduced()) { setD(v); from.current = v; return; }
-    const a = from.current, t0 = performance.now(); let raf = 0;
-    const step = (t: number) => { const k = Math.min(1, (t - t0) / ms), x = a + (v - a) * (1 - Math.pow(1 - k, 3)); setD(x); from.current = x; if (k < 1) raf = requestAnimationFrame(step); };
-    raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
-  }, [v, ms]);
-  return d;
-}
 const Count = ({ v, f = brl }: { v: number; f?: (n: number) => string }) => <>{f(useCount(v))}</>;
 
 /** Brand tile: the company's logo on white when we have it (trademarks of their owners, for identification only), else its initials in its sector colour. */
@@ -609,6 +597,8 @@ export default function Radar() {
             : ps.busy && ps.kind === "radar" ? <Btn sm onClick={stopRun}><Square className="h-3.5 w-3.5" />{T("Parar busca", "Stop search", "停止搜索")}</Btn>
             : <Btn sm v="primary" disabled={ps.busy} onClick={() => runRadarScan()}><Sparkles className="h-3.5 w-3.5" />{T("Achar mais com Claude", "Find more with Claude", "用 Claude 寻找更多")}</Btn>}
         </div>} />
+
+      <Funnel />
 
       {/* Revenue cockpit */}
       <section className="relative overflow-hidden rounded-[18px] border border-line bg-panel p-5 sm:p-6" aria-label={T("Potencial de receita", "Revenue potential", "收入潜力")}>

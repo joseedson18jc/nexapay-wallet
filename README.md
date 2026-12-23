@@ -112,6 +112,13 @@ Requests use adaptive thinking, prompt caching and server-side refusal fallbacks
 
 **Inside claude.ai** (the published artifact) the page has no internet access of its own, so neither an API key nor `/api/claude` can be reached there. The page then uses claude.ai's built-in Claude instead: the visitor taps **Allow use of Claude** once and it runs on their own claude.ai account. The assistant, account briefs, "Find more with Claude" and "Review now" work there with the app's tools; web search and the scheduled autopilot need the GitHub Pages or Vercel site. Companies Claude suggests on claude.ai are marked "without web search: check before reaching out".
 
+## Sales acquisition funnel
+
+The radar page opens with the sales acquisition funnel: from every importer to signed clients in 12 months, with the share of the ICP contacted (slider and two presets) and the ICP size (three scenarios) to change. It shows each stage against the plan, the three targets, the strategic indicators, the monthly and weekly pace, and clients by scenario. Page: `source/src/components/app/Funnel.tsx`; arithmetic: `source/src/lib/funnel.ts`.
+
+- **The figures are internal and are not readable in this repository.** They are in `source/private/funnel.json.<site key id>.bin`, encrypted with the site's public key, and open only for someone signed in to the closed site. Copies without a login (the root of `main`, Vercel, claude.ai) do not show the section.
+- **To change a figure,** write the whole file again (the fields are in `FunnelData`, `source/src/lib/funnel.ts`) outside the repository, run `node scripts/lock_private.mjs <funnel.json> --ring <gh-pages checkout>/access/keyring.json` from `source/`, then rebuild. New site keys (`--new-keys`) need the same step; `lock_site.mjs` stops with a message if it was forgotten.
+
 ## Dictation
 
 The assistant, the console's customer messages, the GTM notes (new, edit, reply) and Wei's feedback accept speech: `source/src/lib/dictation.ts` (logic, tested in `tests/dictation.test.ts`) and `source/src/components/app/Dictation.tsx` (button and panel). It uses the browser's own speech recognition (Chrome, Edge, Safari), which may send the audio to the browser maker's speech service. Nothing is sent until the person presses Send, Add or Save.

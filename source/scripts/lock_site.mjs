@@ -196,6 +196,14 @@ async function main() {
     if (!MEDIA[extname(f)]) continue;
     await put(`${d}/${f}`, readFileSync(join(a.repo, d, f)), "media", false);
   }
+  // Private data, already locked with this site's public key (scripts/lock_private.mjs): copied as it is.
+  const priv = join(here, "../private");
+  for (const f of existsSync(priv) ? readdirSync(priv).filter((f) => f.endsWith(".bin")).sort() : []) {
+    const [, name, key] = /^(.+)\.([0-9a-f]{12})\.bin$/.exec(f) || [];
+    if (key !== fp) { console.error(`private/${f} was locked with another site key: run scripts/lock_private.mjs again`); process.exit(2); }
+    const buf = readFileSync(join(priv, f)), out = `app/${sha(buf).slice(0, 24)}.bin`;
+    writeFileSync(join(site, out), buf); files["private/" + name] = out;
+  }
   const types = Object.fromEntries(Object.keys(files).filter((k) => MEDIA[extname(k)]).map((k) => [k, MEDIA[extname(k)]]));
   await put("main", Buffer.from(JSON.stringify({ css: page.css, js: viaLoader(page.js), files, types })), "app", true);
   writeFileSync(join(site, "app/build.json"), JSON.stringify({ v: 1, main: files.main, built: new Date().toISOString() }));
