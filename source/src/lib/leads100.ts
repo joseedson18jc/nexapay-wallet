@@ -1,4 +1,4 @@
-// The verified leads from NexaPay Commander: Phase 4 rounds 1–3 (20 Dec 2026) and round 4 (21 Dec 2026), document "NexaPay: primeiros leads verificados".
+// The verified leads from NexaPay Commander: Phase 4 rounds 1–3 (20 Dec 2026), round 4 (21 Dec 2026) and round 5 (23 Dec 2026, ranks 136–138 appended), document "NexaPay: primeiros leads verificados".
 // Generated from that document; text is in Portuguese as in the source. Facts keep their source and confidence; score and fit are hypotheses.
 // Logos and share images are the addresses on each company's own site (trademarks of their owners, for identification only). Nobody was contacted.
 export interface Lead { id: string; rank: number; name: string; round: number; grp: string; sub: string; icp: "A" | "B"; entity: string; cnpj: string[]; city: string; uf: string;
@@ -6,7 +6,7 @@ export interface Lead { id: string; rank: number; name: string; round: number; g
   wave: string | null; who: string | null; channel: string | null; hook: string | null; check: { reg: string; note: string; src: string } | null;
   tpl: { head: string; text: string }[]; radar: string | null; logo: string | null; img: string | null; site: string | null; warn: string | null }
 export const GROUPS: { k: string; l: [string, string, string]; color: string }[] = [{"k": "mkt", "l": ["Marcas asiáticas e marketplaces", "Asian brands and marketplaces", "亚洲品牌与电商平台"], "color": "#ffc414"}, {"k": "ele", "l": ["Eletrônicos", "Electronics", "电子"], "color": "#ff9f1c"}, {"k": "luz", "l": ["Elétrico e iluminação", "Electrical and lighting", "电气与照明"], "color": "#ffd25e"}, {"k": "sol", "l": ["Solar e baterias", "Solar and batteries", "光伏与储能"], "color": "#f9b233"}, {"k": "moto", "l": ["Motos e mobilidade", "Motorcycles and mobility", "摩托与出行"], "color": "#ff6a13"}, {"k": "auto", "l": ["Autopeças e pneus", "Auto parts and tyres", "汽配与轮胎"], "color": "#ff8a4c"}, {"k": "casa", "l": ["Casa, brinquedos e pet", "Home, toys and pets", "家居、玩具与宠物"], "color": "#ffe08a"}, {"k": "fit", "l": ["Fitness e máquinas", "Fitness and machines", "健身与机械"], "color": "#f47230"}, {"k": "moda", "l": ["Moda, têxtil e beleza", "Fashion, textiles and beauty", "时尚、纺织与美妆"], "color": "#ffb347"}, {"k": "ind", "l": ["Ferramentas, EPI e embalagens", "Tools, PPE and packaging", "工具、劳保与包装"], "color": "#e8590c"}];
-export const LEADS_META = {"total": 135, "tierS": 5, "cnpj": 65, "dec": 94, "wave1": 13, "radar": 16, "noimg": 73, "nologo": 41, "r4": 35, "rounds": [1, 2, 3, 4]};
+export const LEADS_META = {"total": 138, "tierS": 5, "cnpj": 68, "dec": 97, "wave1": 13, "radar": 16, "noimg": 76, "nologo": 41, "r4": 35, "r5": 3, "rounds": [1, 2, 3, 4, 5]};
 export const LEADS: Lead[] = [
 {
 "id": "baseus",
@@ -4891,5 +4891,122 @@ export const LEADS: Lead[] = [
 "site": "https://leadpak.com.br",
 "warn": "CNPJ registrado em Itajaí (SC); o LinkedIn indica sede em Guaratinguetá (SP). Pagamentos intragrupo podem já ter estrutura própria.",
 "rank": 92
+},
+{
+"id": "accumed",
+"rank": 136,
+"name": "Accumed (marca G-Tech)",
+"round": 5,
+"grp": "casa",
+"sub": "Equipamentos médicos domésticos (marca G-Tech)",
+"icp": "A",
+"entity": "Accumed Produtos Médico Hospitalares Ltda, Duque de Caxias/RJ",
+"cnpj": [
+"06.105.362/0001-23"
+],
+"city": "Duque de Caxias",
+"uf": "RJ",
+"ev": "Manuais da linha G-Tech nomeiam fabricantes chineses, [Taian Dalu Medical](https://arquivos.bisturi.com.br/documentos/manual/gtech/medidor-de-pico-de-fluxo-expiratorio/manual-medidor-fluxo-gtech.pdf) e [Tianjin Empecs Medical](https://arquivos.bisturi.com.br/documentos/manual/gtech/IM-Vita-Ultra_Rev01_100325-1.pdf), com a Accumed como detentora do registro na Anvisa (declarada pela empresa, acessado em 23/12/2026).",
+"fit": "Compra recorrente de fabricantes chineses para a linha G-Tech; a Trading Wallet pode atender o pagamento a esses fornecedores (hipótese).",
+"score": 78,
+"tier": "A",
+"pri": null,
+"conf": "Média (declarada pela empresa)",
+"scoreNote": "Nota da rodada de 23/12/2026, sem detalhamento por critério · grau de verdade: declarada pela empresa. Fontes: [manual G-Tech (Taian Dalu)](https://arquivos.bisturi.com.br/documentos/manual/gtech/medidor-de-pico-de-fluxo-expiratorio/manual-medidor-fluxo-gtech.pdf) · [manual G-Tech (Tianjin Empecs)](https://arquivos.bisturi.com.br/documentos/manual/gtech/IM-Vita-Ultra_Rev01_100325-1.pdf) · [cnpja.com](https://cnpja.com/office/06105362000123)",
+"dec": "Marcos Eduardo da Silva Jordão e João da Fátima da Silva Jordão, sócios-administradores ([QSA](https://cnpja.com/office/06105362000123))",
+"wave": null,
+"who": "Sócios-administradores",
+"channel": "LinkedIn",
+"hook": "Linha G-Tech com fabricantes na China e a Accumed como responsável pelo registro na Anvisa",
+"check": null,
+"tpl": [
+{
+"head": "Accumed · sócios-administradores",
+"text": "Olá [nome], vi que a linha G-Tech tem fabricantes na China com a Accumed como responsável pelo registro na Anvisa. A NexaPay está montando uma carteira para importadores pagarem fornecedores na Ásia. Você é a pessoa certa para conversar sobre como vocês pagam esses fabricantes hoje? Se não for, pode me indicar quem cuida disso?"
+}
+],
+"radar": null,
+"logo": "https://accumed.com.br/wp-content/uploads/2024/01/LOGO_GLICOMED_300.png",
+"img": null,
+"site": "https://accumed.com.br/",
+"warn": "As duas fontes de China são da própria empresa; registros na Anvisa não conferidos no portal; capital social de R$ 297 mi."
+},
+{
+"id": "britania",
+"rank": 137,
+"name": "Britânia (marcas Britânia e Philco)",
+"round": 5,
+"grp": "ele",
+"sub": "Eletroportáteis e eletrônicos",
+"icp": "A",
+"entity": "Britânia Eletrodomésticos S.A., Curitiba/PR",
+"cnpj": [
+"76.492.701/0001-57"
+],
+"city": "Curitiba",
+"uf": "PR",
+"ev": "Não verificada: [IstoÉ Dinheiro, 05/09/2007](https://istoedinheiro.com.br/dono-novo-na-telinha) descreve produção terceirizada com fabricantes chineses; registros no [Panjiva](https://panjiva.com/Philco-Eletronicos-Ltda/4582791) mostram a Philco Eletrônicos (Manaus) com fornecedores chineses em 2023–2024.",
+"fit": "Parte dos produtos e componentes vem de fabricantes asiáticos; encaixe a confirmar, porque a empresa também fabrica no Brasil (hipótese).",
+"score": 70,
+"tier": "A",
+"pri": null,
+"conf": "Baixa (não verificada)",
+"scoreNote": "Nota da rodada de 23/12/2026, sem detalhamento por critério · grau de verdade: não verificada. Fontes: [istoedinheiro.com.br](https://istoedinheiro.com.br/dono-novo-na-telinha) · [panjiva.com](https://panjiva.com/Philco-Eletronicos-Ltda/4582791)",
+"dec": "Cesar Eduardo Isaacson Buffara, presidente no QSA (cargo atual não conferido em imprensa)",
+"wave": null,
+"who": "Financeiro ou compras internacionais (a descobrir)",
+"channel": "LinkedIn",
+"hook": "Marcas Britânia e Philco, com parte dos produtos e componentes de fabricantes asiáticos",
+"check": null,
+"tpl": [
+{
+"head": "Britânia · financeiro ou compras internacionais (descobrir)",
+"text": "Olá [nome], acompanho a Britânia e a Philco e sei que parte dos produtos e componentes vem de fabricantes asiáticos. A NexaPay está desenvolvendo uma forma de importadores pagarem fornecedores na China com mais previsibilidade de câmbio. Quem na Britânia cuida dos pagamentos a fornecedores no exterior?"
+}
+],
+"radar": null,
+"logo": "https://britania.vtexassets.com/assets/vtex/assets-builder/britania.store-theme/4.7.0/imgs/svg/logo___21a5ba6ecd55ce002a832411993b1d2a.svg",
+"img": null,
+"site": "https://www.britania.com.br/",
+"warn": "CNPJ por cnpj-api, a reconferir. Também fabrica (Manaus, Joinville); o Panjiva é de outra entidade e de cargas em trânsito pelos EUA; fonte de imprensa antiga; demissões em Manaus em 2025; crédito a receber da Casas Bahia (em recuperação)."
+},
+{
+"id": "positivo-tecnologia",
+"rank": 138,
+"name": "Positivo Tecnologia",
+"round": 5,
+"grp": "ele",
+"sub": "Hardware (PCs, celulares)",
+"icp": "A",
+"entity": "Positivo Tecnologia S.A., Curitiba/PR",
+"cnpj": [
+"81.243.735/0001-48"
+],
+"city": "Curitiba",
+"uf": "PR",
+"ev": "O [Relatório GRI 2022](https://www.positivoempresas.com.br/wp-content/uploads/2023/06/Positivo_RS2022_Relatorio-GRI_PT_Print.pdf) diz que a maior parte dos componentes importados vem da China e de Taiwan (112 de 213 fornecedores diretos são internacionais); a empresa declara [escritório em Shenzhen](https://www.positivotecnologia.com.br/en/about-us/).",
+"fit": "Grande volume de componentes da China; encaixe provável só em parte dos pagamentos, porque o grupo tem tesouraria estruturada (hipótese).",
+"score": 66,
+"tier": "B",
+"pri": null,
+"conf": "Média (fontes da própria empresa)",
+"scoreNote": "Nota da rodada de 23/12/2026, sem detalhamento por critério · grau de verdade: oficial (relatório da empresa) e declarada pela empresa. Fontes: [Relatório GRI 2022](https://www.positivoempresas.com.br/wp-content/uploads/2023/06/Positivo_RS2022_Relatorio-GRI_PT_Print.pdf) · [positivotecnologia.com.br](https://www.positivotecnologia.com.br/en/about-us/)",
+"dec": "Hélio Rotenberg, fundador e presidente ([site da empresa](https://www.positivotecnologia.com.br/en/about-us/))",
+"wave": null,
+"who": "Tesouraria ou compras internacionais (a descobrir)",
+"channel": "LinkedIn",
+"hook": "Relatório de sustentabilidade: maior parte dos componentes importados vem da China e de Taiwan",
+"check": null,
+"tpl": [
+{
+"head": "Positivo · tesouraria ou compras internacionais (descobrir)",
+"text": "Olá [nome], li no relatório de sustentabilidade da Positivo que a maior parte dos componentes importados vem da China e de Taiwan. A NexaPay trabalha no corredor Brasil–Ásia e está desenhando uma carteira de pagamentos a fornecedores. Faz sentido uma conversa curta com quem cuida desses pagamentos?"
+}
+],
+"radar": null,
+"logo": "https://www.positivotecnologia.com.br/wp-content/themes/positivo/images/positivo_logo_IA_2026_v2.png",
+"img": null,
+"site": "https://www.positivotecnologia.com.br/",
+"warn": "CNPJ por maisretorno, não conferido em cnpja. As fontes que citam a China são da própria empresa; grupo de capital aberto com tesouraria estruturada."
 }
 ];

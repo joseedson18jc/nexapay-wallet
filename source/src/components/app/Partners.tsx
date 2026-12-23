@@ -1,6 +1,6 @@
 /**
  * "Partners and channels": the organizations from NexaPay Commander's Phase 5 (20 Dec 2026) and its second round
- * (21 Dec 2026), shown on the client radar page under the verified leads. Tradings, freight forwarders, customs brokers,
+ * (21 Dec 2026) and third round (23 Dec 2026), shown on the client radar page under the verified leads. Tradings, freight forwarders, customs brokers,
  * software, marketplaces, chambers and FX/payment companies; competitors are marked so. Every fact keeps its source link;
  * priority and model are the research's hypotheses. Nobody was contacted.
  */
@@ -52,7 +52,7 @@ function Card({ p, open, onToggle }: { p: Partner; open: boolean; onToggle: () =
       <Logo p={p} />
       <div className="min-w-0 flex-1">
         <div className="text-[14.5px] font-bold leading-tight">{p.name}</div>
-        <div className="mt-0.5 text-[12px] text-ink3">{t ? T(...t.l) : p.type} · {p.round === 1 ? T("Fase 5", "Phase 5", "第 5 阶段") : T("Rodada 2", "Round 2", "第 2 轮")}</div>
+        <div className="mt-0.5 text-[12px] text-ink3">{t ? T(...t.l) : p.type} · {p.round === 1 ? T("Fase 5", "Phase 5", "第 5 阶段") : T("Rodada " + p.round, "Round " + p.round, "第 " + p.round + " 轮")}</div>
         <div className="mt-1.5 flex flex-wrap gap-1"><Chip tone={priTone(p)} icon={false}>{priLabel(p)}</Chip>
           <Chip icon={false} title={T("Confiança dos dados", "Data confidence", "数据可信度")}>{T("Confiança ", "Confidence ", "可信度 ") + p.conf.split(" (")[0].toLowerCase()}</Chip></div>
         {!open && <p className="mt-2 line-clamp-2 text-[12.5px] leading-snug text-ink2">{p.model}</p>}
@@ -84,18 +84,18 @@ export default function Partners() {
   return <section aria-label={T("Parceiros e canais", "Partners and channels", "合作伙伴与渠道")} className="mt-12">
     <div id="partners" className="scroll-mt-20" />
     <SecHead title={T(m.total + " parceiros e canais verificados (Fase 5)", m.total + " verified partners and channels (Phase 5)", m.total + " 个已核实合作伙伴与渠道（第 5 阶段）")}
-      note={T("Quem já chega aos importadores da China e aos vendedores asiáticos: tradings, agentes de carga, despachantes, softwares, marketplaces, câmaras e empresas de câmbio. Concorrentes aparecem marcados. Fase 5 de 20/12/2026; rodada 2 de 21/12/2026.",
-        "Who already reaches importers from China and Asian sellers: tradings, freight forwarders, customs brokers, software, marketplaces, chambers and FX companies. Competitors are marked. Phase 5 of 20 Dec 2026; round 2 of 21 Dec 2026.",
-        "已覆盖对华进口商与亚洲卖家的机构：贸易公司、货代、报关行、软件、电商平台、商会与外汇公司。竞争对手已标注。第 5 阶段 2026/12/20；第 2 轮 2026/12/21。")}
+      note={T("Quem já chega aos importadores da China e aos vendedores asiáticos: tradings, agentes de carga, despachantes, softwares, marketplaces, câmaras e empresas de câmbio. Concorrentes aparecem marcados. Fase 5 de 20/12/2026; rodada 2 de 21/12/2026; rodada 3 de 23/12/2026.",
+        "Who already reaches importers from China and Asian sellers: tradings, freight forwarders, customs brokers, software, marketplaces, chambers and FX companies. Competitors are marked. Phase 5 of 20 Dec 2026; round 2 of 21 Dec 2026; round 3 of 23 Dec 2026.",
+        "已覆盖对华进口商与亚洲卖家的机构：贸易公司、货代、报关行、软件、电商平台、商会与外汇公司。竞争对手已标注。第 5 阶段 2026/12/20；第 2 轮 2026/12/21；第 3 轮 2026/12/23。")}
       right={<div className="flex flex-wrap items-center gap-2">
         {filtered && <Btn sm onClick={reset}><RotateCcw size={14} />{T("Limpar filtros", "Clear filters", "清除筛选")}</Btn>}
-        <Select value={rnd} onChange={(e) => setRnd(e.target.value)} aria-label={T("Rodada", "Round", "轮次")} className="h-8 w-auto text-[13px]"><option value="all">{T("Todas as rodadas", "All rounds", "全部轮次")}</option><option value="1">{T("Fase 5 (20/12)", "Phase 5 (20 Dec)", "第 5 阶段（12/20）")}</option><option value="2">{T("Rodada 2 (21/12)", "Round 2 (21 Dec)", "第 2 轮（12/21）")}</option></Select>
+        <Select value={rnd} onChange={(e) => setRnd(e.target.value)} aria-label={T("Rodada", "Round", "轮次")} className="h-8 w-auto text-[13px]"><option value="all">{T("Todas as rodadas", "All rounds", "全部轮次")}</option><option value="1">{T("Fase 5 (20/12)", "Phase 5 (20 Dec)", "第 5 阶段（12/20）")}</option><option value="2">{T("Rodada 2 (21/12)", "Round 2 (21 Dec)", "第 2 轮（12/21）")}</option><option value="3">{T("Rodada 3 (23/12)", "Round 3 (23 Dec)", "第 3 轮（12/23）")}</option></Select>
         <Select value={pri} onChange={(e) => setPri(e.target.value)} aria-label={T("Prioridade", "Priority", "优先级")} className="h-8 w-auto text-[13px]"><option value="all">{T("Todas as prioridades", "All priorities", "全部优先级")}</option>{[["Alta", T("Alta", "High", "高")], ["Média", T("Média", "Medium", "中")], ["Baixa", T("Baixa", "Low", "低")], ["Monitorar", T("Monitorar", "Monitor", "观察")], ["comp", T("Concorrentes", "Competitors", "竞争对手")]].map(([v, l]) => <option key={v} value={v}>{l}</option>)}</Select>
         <label className="relative"><Search className="pointer-events-none absolute left-2.5 top-2 h-4 w-4 text-ink3" /><Input aria-label={T("Buscar parceiro", "Find a partner", "搜索合作伙伴")} value={q} onChange={(e) => setQ(e.target.value)} placeholder={T("Nome, cidade, pessoa", "Name, city, person", "名称、城市、人员")} className="h-8 w-52 pl-8 text-[13px]" /></label>
       </div>} />
 
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-      {[[String(m.total), T("parceiros e canais", "partners and channels", "合作伙伴与渠道")], [String(m.alta), T("com prioridade alta", "high priority", "高优先级")], [String(m.comp), T("concorrentes a monitorar", "competitors to monitor", "需关注的竞争对手")], [String(m.r2), T("novos nesta rodada", "new in this round", "本轮新增")]].map(([v, t], i) =>
+      {[[String(m.total), T("parceiros e canais", "partners and channels", "合作伙伴与渠道")], [String(m.alta), T("com prioridade alta", "high priority", "高优先级")], [String(m.comp), T("concorrentes a monitorar", "competitors to monitor", "需关注的竞争对手")], [String(m.r3), T("novos nesta rodada", "new in this round", "本轮新增")]].map(([v, t], i) =>
         <div key={i} className={cn("rounded-[14px] border p-3.5", i === 0 ? "border-transparent bg-[#0b0b0b] text-white" : "border-line bg-panel")}>
           <b className={cn("fig block text-[26px] leading-tight", i === 0 && "text-[#ffc414]")}>{v}</b><span className={cn("text-[12px] leading-snug", i === 0 ? "text-white/75" : "text-ink2")}>{t}</span></div>)}
     </div>
