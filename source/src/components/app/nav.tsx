@@ -1,5 +1,5 @@
 import React from "react";
-import { LayoutGrid, Smartphone, SlidersHorizontal, ShieldCheck, MessageSquare, FileText, Presentation, Database, CircleHelp, BookOpen, Activity, KeyRound, Radar, Target, Globe2, Wallet, Flag, Newspaper, CalendarDays } from "lucide-react";
+import { LayoutGrid, Smartphone, SlidersHorizontal, ShieldCheck, MessageSquare, FileText, Presentation, Database, CircleHelp, BookOpen, Activity, KeyRound, Radar, Target, Globe2, Wallet, Flag, Newspaper, CalendarDays, CalendarRange } from "lucide-react";
 import { setLang, setUI, type Page } from "@/lib/store";
 import { getLang, type Lang } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -16,6 +16,7 @@ export const NAV: { page: Page; icon: React.ComponentType<{ className?: string }
   { page: "phases", icon: ShieldCheck, l: ["Fases 2 e 3", "Phases 2 and 3", "阶段二与三"], sub: ["Escrow e crédito", "Escrow and credit", "托管与融资"] },
   { page: "gtm", icon: Target, l: ["Estratégia GTM", "GTM Strategy", "GTM 策略"], sub: ["Entrada no Brasil e parceria BS2", "Brazil entry and BS2 partnership", "进入巴西与 BS2 合作"] },
   { page: "events", icon: CalendarDays, l: ["Eventos", "Events", "活动"], sub: ["Feiras, conferências e jantares", "Fairs, conferences and dinners", "展会、会议与晚宴"] },
+  { page: "calendar", icon: CalendarRange, l: ["Calendário 2027", "2027 year calendar", "2027 年日历"], sub: ["Feriados e folgas do José", "Holidays and José's days off", "节假日与 José 的休息日"] },
   { page: "ninety", icon: Flag, l: ["Os 90 dias do José", "José’s first 90 days", "José 的前 90 天"], sub: ["Plano com o BS2, pilotos e metas", "BS2 plan, pilots and director targets", "BS2 计划、试点与董事目标"] },
   { page: "magazine", icon: Newspaper, l: ["NexMagazine News", "NexMagazine News", "NexMagazine News"], sub: ["A revista da NexaPay", "NexaPay's company magazine", "NexaPay 公司杂志"] },
 ];

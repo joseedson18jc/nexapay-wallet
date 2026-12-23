@@ -62,6 +62,10 @@ The **Events** page (`#events`, in the sidebar under GTM Strategy) lists 32 fair
 - To add an event, add its entry, its photo `events/<id>.webp` (720 × 405) and its credit in `PHOTOS`; `tests/events.test.ts` checks the three. The photos show the venue, the city or the subject, not the 2027 edition.
 - `lock_site.mjs` encrypts `events/` with the recordings and the video.
 
+## 2027 year calendar
+
+The **2027 year calendar** page (`#calendar-2027`, under Events) shows the twelve months with the national, São Paulo state and São Paulo city holidays and the days José does not work. The rule adds the Monday before a Tuesday holiday and the Friday after a Thursday one; Carnival counts as days off; optional days are only marked. Data and rule: `source/src/lib/calendar2027.ts` (São Paulo city decree 65.814/26). The federal ordinance for 2027 was not out on 22 Dec 2026: when it is, check the optional days.
+
 ## FX Intel and USDT Wallet
 
 Two menus sit right under Overview, each with its own sub-menu (in the sidebar and as pills at the top of the page; every sub-page has a link such as `#fx-intel-providers` or `#usdt-funds`).
