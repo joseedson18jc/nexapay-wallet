@@ -600,8 +600,69 @@ export default function Radar() {
 
       <Funnel />
 
+      {/* Radar */}
+      <div id="rd-list" className="scroll-mt-20" />
+      <SecHead listen="rd-list" title={T("Radar", "Radar", "雷达")} note={T(list.length + " de " + all().length + " empresas" + (nAi ? " · " + nAi + " achadas pelo Claude" : "") + (lastScan ? " · última busca " + ago(lastScan) : ""), list.length + " of " + all().length + " companies" + (nAi ? " · " + nAi + " found by Claude" : "") + (lastScan ? " · last search " + ago(lastScan) + " ago" : ""), list.length + " / " + all().length + " 家企业" + (nAi ? " · Claude 发现 " + nAi + " 家" : "") + (lastScan ? " · 上次搜索 " + ago(lastScan) + "前" : ""))}
+        right={<div className="flex flex-wrap items-center gap-2">
+          {filtered && <Btn sm onClick={resetFilters}><RotateCcw size={14}/>{T("Limpar filtros","Clear filters","清除筛选")}</Btn>}
+          {segK && <button type="button" onClick={() => setSeg("all")} className="inline-flex h-8 items-center gap-1 rounded-full bg-brand-soft px-3 text-[12.5px] font-semibold" data-testid="seg-chip">{T("Segmento", "Segment", "细分")}: {TA(segK.l)} <X className="h-3.5 w-3.5" /></button>}
+          <Pills value={tier} onChange={setTier} items={[["all", T("Todos", "All", "全部")], ...TIER_KEYS.map((k) => [k, TA(TIERS[k])] as [TierK, string])]} />
+          <Select value={sec} onChange={(e) => setSec(e.target.value)} aria-label={T("Setor", "Sector", "行业")} className="h-8 w-auto text-[13px]"><option value="all">{T("Todos os setores", "All sectors", "全部行业")}</option>{SECTORS.filter((s) => all().some((p) => p.sector === s.k)).map((s) => <option key={s.k} value={s.k}>{TA(s.l)}</option>)}</Select>
+          <Select value={min} onChange={(e) => setMin(e.target.value)} aria-label={T("Aderência mínima", "Minimum fit", "最低匹配度")} className="h-8 w-auto text-[13px]">{["0", "60", "75", "85"].map((v) => <option key={v} value={v}>{v === "0" ? T("Qualquer nota", "Any score", "任意分数") : "≥ " + v}</option>)}</Select>
+          <label className="relative"><Search className="pointer-events-none absolute left-2.5 top-2 h-4 w-4 text-ink3" /><Input aria-label={T("Buscar empresa ou cidade","Find a company or city","搜索公司或城市")} value={q} onChange={(e) => setQ(e.target.value)} placeholder={T("Buscar", "Search", "搜索")} className="h-8 w-32 pl-8 text-[13px]" /></label>
+        </div>} />
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+        <Panel>
+          <RadarChart list={list} sel={sel} onPick={pick} />
+          <div className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1 text-[12px] text-ink2">{TIER_KEYS.map((k) => <span key={k} className="inline-flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-full" style={{ background: DOT[k] }} />{TA(TIERS[k])}</span>)}<span className="inline-flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-full border border-dashed border-ink2" />{T("achado pelo Claude", "found by Claude", "Claude 发现")}</span><span className="inline-flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-full ring-[1.5px] ring-hot-fill" />{T("prioridade alta", "high priority", "高优先级")}</span></div>
+          <p className="mt-2 text-center text-[11.5px] text-ink3">{T("Centro = nota 100 (anéis 90, 80, 70, 60). Tamanho do ponto = receita possível.", "Centre = score 100 (rings 90, 80, 70, 60). Dot size = possible revenue.", "中心 = 100 分（圆环 90、80、70、60）。点的大小 = 可能收入。")}</p>
+          <p className="mt-1 text-center text-[11px] text-ink3" data-testid="tm-note">{T("Logos são marcas de seus donos, usadas só para identificar as empresas; não indicam parceria.", "Logos are trademarks of their owners, used only to identify the companies; they imply no partnership.", "标志归其所有者所有，仅用于识别企业，不代表合作关系。")}</p>
+        </Panel>
+        <Panel pad={false}>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-2.5"><span className="text-[12.5px] font-semibold text-ink2">{stg !== "all" ? <>{TA(STAGES.find((s) => s.k === stg)!.l)} <button type="button" className="ml-1 text-s7 hover:underline" onClick={() => setStg("all")}>✕</button></> : T("Ordenar por", "Sort by", "排序")}</span><Seg size="sm" value={by} onChange={(v) => setBy(v as SortK)} options={[["fit", T("Aderência", "Fit", "匹配度")], ["rev", T("Receita", "Revenue", "收入")]]} /></div>
+          <ol className="max-h-[520px] overflow-y-auto">{list.map((p, i) => { const on = p.id === sel, f = fit(p); return <li key={p.id}>
+            <button type="button" onClick={() => pick(p.id)} aria-current={on ? "true" : undefined} className={cn("grid w-full grid-cols-[18px_34px_minmax(0,1fr)_auto] items-center gap-3 border-b border-line px-4 py-2.5 text-left transition last:border-b-0 hover:bg-sunk", on && "bg-brand-soft hover:bg-brand-soft")}>
+              <span className="text-[12px] font-semibold tabular-nums text-ink3">{i + 1}</span>
+              <Mono p={p} />
+              <span className="min-w-0"><span className="flex items-center gap-1.5 truncate text-[14px] font-semibold">{priOf(p.id) === "high" && <Star className="h-3.5 w-3.5 flex-none fill-[var(--brand)] text-brand" />}{p.ai && <span className="text-s7">✦</span>}<span className="truncate">{p.name}</span></span><span className="block truncate text-[12px] text-ink3">{TA(sectorBy(p.sector).l)} · {place(p)} · {TA(STAGES.find((s) => s.k === stageOf(p.id))!.l)}</span></span>
+              <span className="flex flex-col items-end gap-0.5"><span className="flex items-center gap-2"><span className="hidden h-1.5 w-12 overflow-hidden rounded bg-sunk sm:block"><span className="block h-full rounded bg-brand transition-[width] duration-500" style={{ width: f + "%" }} /></span><b className="fig w-7 text-right text-[15px]">{f}</b></span><span className="whitespace-nowrap text-[11.5px] font-semibold tabular-nums text-ok">{brl(revBrl(p))}{yr()}</span></span>
+            </button></li>; })}
+            {!list.length && <li className="px-5 py-8 text-center text-[13.5px] text-ink3">{T("Nenhuma empresa com esses filtros.", "No company matches these filters.", "没有符合筛选条件的企业。")}</li>}
+          </ol>
+        </Panel>
+      </div>
+
+      {/* Money map and pipeline */}
+      <SecHead listen="rd-money" title={T("Onde está o dinheiro", "Where the money is", "钱在哪里")} note={T("Cada bolha é uma empresa: mais à direita, mais aderência; mais acima, mais receita. Tamanho = fluxo com a China (pagamentos ou recebimentos).", "Each bubble is a company: further right, better fit; higher up, more revenue. Size = flow with China (payments or receipts).", "每个气泡是一家企业：越靠右匹配度越高，越靠上收入越多。大小 = 对华资金流（付款或收款）。")} />
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <Panel><MoneyMap list={list} sel={sel} onPick={pick} /></Panel>
+        <Panel><Pipeline stg={stg} setStg={setStg} /></Panel>
+      </div>
+
+      {/* Global ICP map: the segment and tier cards, and the weights, filter and reorder the radar above */}
+      <SecHead listen="rd-map" title={T("Mapa do ICP global", "Global ICP map", "全球 ICP 地图")} note={T(SEGMENTS.length + " segmentos de comércio Brasil⇄China, nos dois sentidos, cada um com um número público e empresas reais com fonte. Toque num segmento para ver as contas no radar.", SEGMENTS.length + " Brazil⇄China trade segments, both directions, each with a public figure and real companies with sources. Tap a segment to see its accounts on the radar.", SEGMENTS.length + " 个巴西⇄中国双向贸易细分，每个均附公开数据与有来源的真实企业。点击细分查看雷达中的客户。")} />
+      <SegMap open={open} seg={seg} setSeg={setSeg} />
+      <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{TIER_KEYS.map((k) => { const ps2 = open.filter((p) => p.tier === k), v = ps2.reduce((a, p) => a + revBrl(p), 0);
+        return <button key={k} type="button" data-tier={k} onClick={() => setTier(tier === k ? "all" : k)} aria-pressed={tier === k} className={cn("flex flex-col gap-1 rounded-[14px] border bg-panel p-4 text-left transition hover:border-ink", tier === k ? "border-ink" : "border-line")}>
+          <span className="flex items-center gap-2 text-[13px] font-semibold"><i className="h-3 w-3 rounded-full" style={{ background: DOT[k] }} />{TA(TIERS[k])} · {ps2.length}</span>
+          <b className="fig text-[24px] leading-tight"><Count v={v} /><span className="ml-1 text-[12px] font-medium text-ink3">{yr()}</span></b>
+          <span className="text-[12.5px] leading-snug text-ink2">{TA(TIER_INFO[k].role)}</span>
+        </button>; })}</div>
+      <div className="mt-3 grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+        <Panel>
+          <div className="mb-3 flex items-start justify-between gap-2"><div><div className="text-[13.5px] font-semibold">{T("Pesos da nota de aderência", "Fit score weights", "匹配度权重")}</div><div className="text-[12px] text-ink3">{T("Mude um peso e o radar se reorganiza na hora.", "Change a weight and the radar reorders instantly.", "调整权重，雷达即时重排。")}</div></div>
+            {wChanged && <Btn sm onClick={resetWeights}><RotateCcw className="h-3.5 w-3.5" />{T("Padrão", "Reset", "重置")}</Btn>}</div>
+          <div className="grid gap-x-5 gap-y-3 sm:grid-cols-2">{FACTORS.map((f) => <div key={f.k} data-tt={TA(f.l) + "|" + TA(f.d)}><Slider label={TA(f.l) + " · " + f.max + " pts"} value={m.w[f.k]} min={0} max={2} step={0.25} onChange={(v) => setModel({ w: { ...m.w, [f.k]: v } })} fmt={(v) => "×" + num(v, 2)} /></div>)}</div>
+        </Panel>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">{MARKET.map((x, i) => <a key={i} href={x.url} target="_blank" rel="noopener noreferrer" className="group flex flex-col gap-1 rounded-[14px] border border-line bg-panel p-3.5 transition hover:border-ink">
+          <b className="fig text-[22px] leading-tight">{x.v}</b><span className="text-[12px] leading-snug text-ink2">{TA(x.l)}</span><span className="mt-auto inline-flex items-center gap-1 pt-1 text-[11.5px] text-ink3 group-hover:text-s7">{x.src}<ExternalLink className="h-3 w-3" /></span></a>)}</div>
+      </div>
+      <MarketSize live={live} />
+
+      <div id="rd-detail" className="mt-4 scroll-mt-20">{cur && <Detail key={cur.id} p={cur} />}</div>
+
       {/* Revenue cockpit */}
-      <section className="relative overflow-hidden rounded-[18px] border border-line bg-panel p-5 sm:p-6" aria-label={T("Potencial de receita", "Revenue potential", "收入潜力")}>
+      <section className="relative mt-12 overflow-hidden rounded-[18px] border border-line bg-panel p-5 sm:p-6" aria-label={T("Potencial de receita", "Revenue potential", "收入潜力")}>
         <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-brand opacity-25 blur-3xl" />
         <div aria-hidden className="pointer-events-none absolute -bottom-28 left-1/3 h-64 w-64 rounded-full bg-s7 opacity-10 blur-3xl" />
         <div className="relative grid gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
@@ -663,65 +724,6 @@ export default function Radar() {
         <Panel><div className="mb-2 flex items-center gap-2 text-[13px] font-bold text-hot"><X className="h-4 w-4" />{T("Fora do ICP", "Out of the ICP", "不符合 ICP")}</div>
           <ul className="flex flex-col gap-2 text-[13.5px] leading-snug">{OUT.map((x, i) => <li key={i} className="flex gap-2"><span className="mt-[7px] h-1.5 w-1.5 flex-none rounded-full bg-hot-fill" /><span>{TA(x.t)}{x.ex && <a href={x.ex.url} target="_blank" rel="noopener noreferrer" className="mt-1 flex items-start gap-1 text-[12px] text-ink2 hover:text-s7"><span><b>{x.ex.name}</b>: {TA(x.ex.why)}</span><ExternalLink className="mt-0.5 h-3 w-3 flex-none" /></a>}</span></li>)}</ul></Panel>
       </div>
-      <SecHead listen="rd-map" title={T("Mapa do ICP global", "Global ICP map", "全球 ICP 地图")} note={T(SEGMENTS.length + " segmentos de comércio Brasil⇄China, nos dois sentidos, cada um com um número público e empresas reais com fonte. Toque num segmento para ver as contas no radar.", SEGMENTS.length + " Brazil⇄China trade segments, both directions, each with a public figure and real companies with sources. Tap a segment to see its accounts on the radar.", SEGMENTS.length + " 个巴西⇄中国双向贸易细分，每个均附公开数据与有来源的真实企业。点击细分查看雷达中的客户。")} />
-      <SegMap open={open} seg={seg} setSeg={setSeg} />
-      <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{TIER_KEYS.map((k) => { const ps2 = open.filter((p) => p.tier === k), v = ps2.reduce((a, p) => a + revBrl(p), 0);
-        return <button key={k} type="button" data-tier={k} onClick={() => setTier(tier === k ? "all" : k)} aria-pressed={tier === k} className={cn("flex flex-col gap-1 rounded-[14px] border bg-panel p-4 text-left transition hover:border-ink", tier === k ? "border-ink" : "border-line")}>
-          <span className="flex items-center gap-2 text-[13px] font-semibold"><i className="h-3 w-3 rounded-full" style={{ background: DOT[k] }} />{TA(TIERS[k])} · {ps2.length}</span>
-          <b className="fig text-[24px] leading-tight"><Count v={v} /><span className="ml-1 text-[12px] font-medium text-ink3">{yr()}</span></b>
-          <span className="text-[12.5px] leading-snug text-ink2">{TA(TIER_INFO[k].role)}</span>
-        </button>; })}</div>
-      <div className="mt-3 grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
-        <Panel>
-          <div className="mb-3 flex items-start justify-between gap-2"><div><div className="text-[13.5px] font-semibold">{T("Pesos da nota de aderência", "Fit score weights", "匹配度权重")}</div><div className="text-[12px] text-ink3">{T("Mude um peso e o radar se reorganiza na hora.", "Change a weight and the radar reorders instantly.", "调整权重，雷达即时重排。")}</div></div>
-            {wChanged && <Btn sm onClick={resetWeights}><RotateCcw className="h-3.5 w-3.5" />{T("Padrão", "Reset", "重置")}</Btn>}</div>
-          <div className="grid gap-x-5 gap-y-3 sm:grid-cols-2">{FACTORS.map((f) => <div key={f.k} data-tt={TA(f.l) + "|" + TA(f.d)}><Slider label={TA(f.l) + " · " + f.max + " pts"} value={m.w[f.k]} min={0} max={2} step={0.25} onChange={(v) => setModel({ w: { ...m.w, [f.k]: v } })} fmt={(v) => "×" + num(v, 2)} /></div>)}</div>
-        </Panel>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">{MARKET.map((x, i) => <a key={i} href={x.url} target="_blank" rel="noopener noreferrer" className="group flex flex-col gap-1 rounded-[14px] border border-line bg-panel p-3.5 transition hover:border-ink">
-          <b className="fig text-[22px] leading-tight">{x.v}</b><span className="text-[12px] leading-snug text-ink2">{TA(x.l)}</span><span className="mt-auto inline-flex items-center gap-1 pt-1 text-[11.5px] text-ink3 group-hover:text-s7">{x.src}<ExternalLink className="h-3 w-3" /></span></a>)}</div>
-      </div>
-      <MarketSize live={live} />
-
-      {/* Radar */}
-      <div id="rd-list" className="scroll-mt-20" />
-      <SecHead listen="rd-list" title={T("Radar", "Radar", "雷达")} note={T(list.length + " de " + all().length + " empresas" + (nAi ? " · " + nAi + " achadas pelo Claude" : "") + (lastScan ? " · última busca " + ago(lastScan) : ""), list.length + " of " + all().length + " companies" + (nAi ? " · " + nAi + " found by Claude" : "") + (lastScan ? " · last search " + ago(lastScan) + " ago" : ""), list.length + " / " + all().length + " 家企业" + (nAi ? " · Claude 发现 " + nAi + " 家" : "") + (lastScan ? " · 上次搜索 " + ago(lastScan) + "前" : ""))}
-        right={<div className="flex flex-wrap items-center gap-2">
-          {filtered && <Btn sm onClick={resetFilters}><RotateCcw size={14}/>{T("Limpar filtros","Clear filters","清除筛选")}</Btn>}
-          {segK && <button type="button" onClick={() => setSeg("all")} className="inline-flex h-8 items-center gap-1 rounded-full bg-brand-soft px-3 text-[12.5px] font-semibold" data-testid="seg-chip">{T("Segmento", "Segment", "细分")}: {TA(segK.l)} <X className="h-3.5 w-3.5" /></button>}
-          <Pills value={tier} onChange={setTier} items={[["all", T("Todos", "All", "全部")], ...TIER_KEYS.map((k) => [k, TA(TIERS[k])] as [TierK, string])]} />
-          <Select value={sec} onChange={(e) => setSec(e.target.value)} aria-label={T("Setor", "Sector", "行业")} className="h-8 w-auto text-[13px]"><option value="all">{T("Todos os setores", "All sectors", "全部行业")}</option>{SECTORS.filter((s) => all().some((p) => p.sector === s.k)).map((s) => <option key={s.k} value={s.k}>{TA(s.l)}</option>)}</Select>
-          <Select value={min} onChange={(e) => setMin(e.target.value)} aria-label={T("Aderência mínima", "Minimum fit", "最低匹配度")} className="h-8 w-auto text-[13px]">{["0", "60", "75", "85"].map((v) => <option key={v} value={v}>{v === "0" ? T("Qualquer nota", "Any score", "任意分数") : "≥ " + v}</option>)}</Select>
-          <label className="relative"><Search className="pointer-events-none absolute left-2.5 top-2 h-4 w-4 text-ink3" /><Input aria-label={T("Buscar empresa ou cidade","Find a company or city","搜索公司或城市")} value={q} onChange={(e) => setQ(e.target.value)} placeholder={T("Buscar", "Search", "搜索")} className="h-8 w-32 pl-8 text-[13px]" /></label>
-        </div>} />
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
-        <Panel>
-          <RadarChart list={list} sel={sel} onPick={pick} />
-          <div className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1 text-[12px] text-ink2">{TIER_KEYS.map((k) => <span key={k} className="inline-flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-full" style={{ background: DOT[k] }} />{TA(TIERS[k])}</span>)}<span className="inline-flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-full border border-dashed border-ink2" />{T("achado pelo Claude", "found by Claude", "Claude 发现")}</span><span className="inline-flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-full ring-[1.5px] ring-hot-fill" />{T("prioridade alta", "high priority", "高优先级")}</span></div>
-          <p className="mt-2 text-center text-[11.5px] text-ink3">{T("Centro = nota 100 (anéis 90, 80, 70, 60). Tamanho do ponto = receita possível.", "Centre = score 100 (rings 90, 80, 70, 60). Dot size = possible revenue.", "中心 = 100 分（圆环 90、80、70、60）。点的大小 = 可能收入。")}</p>
-          <p className="mt-1 text-center text-[11px] text-ink3" data-testid="tm-note">{T("Logos são marcas de seus donos, usadas só para identificar as empresas; não indicam parceria.", "Logos are trademarks of their owners, used only to identify the companies; they imply no partnership.", "标志归其所有者所有，仅用于识别企业，不代表合作关系。")}</p>
-        </Panel>
-        <Panel pad={false}>
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-2.5"><span className="text-[12.5px] font-semibold text-ink2">{stg !== "all" ? <>{TA(STAGES.find((s) => s.k === stg)!.l)} <button type="button" className="ml-1 text-s7 hover:underline" onClick={() => setStg("all")}>✕</button></> : T("Ordenar por", "Sort by", "排序")}</span><Seg size="sm" value={by} onChange={(v) => setBy(v as SortK)} options={[["fit", T("Aderência", "Fit", "匹配度")], ["rev", T("Receita", "Revenue", "收入")]]} /></div>
-          <ol className="max-h-[520px] overflow-y-auto">{list.map((p, i) => { const on = p.id === sel, f = fit(p); return <li key={p.id}>
-            <button type="button" onClick={() => pick(p.id)} aria-current={on ? "true" : undefined} className={cn("grid w-full grid-cols-[18px_34px_minmax(0,1fr)_auto] items-center gap-3 border-b border-line px-4 py-2.5 text-left transition last:border-b-0 hover:bg-sunk", on && "bg-brand-soft hover:bg-brand-soft")}>
-              <span className="text-[12px] font-semibold tabular-nums text-ink3">{i + 1}</span>
-              <Mono p={p} />
-              <span className="min-w-0"><span className="flex items-center gap-1.5 truncate text-[14px] font-semibold">{priOf(p.id) === "high" && <Star className="h-3.5 w-3.5 flex-none fill-[var(--brand)] text-brand" />}{p.ai && <span className="text-s7">✦</span>}<span className="truncate">{p.name}</span></span><span className="block truncate text-[12px] text-ink3">{TA(sectorBy(p.sector).l)} · {place(p)} · {TA(STAGES.find((s) => s.k === stageOf(p.id))!.l)}</span></span>
-              <span className="flex flex-col items-end gap-0.5"><span className="flex items-center gap-2"><span className="hidden h-1.5 w-12 overflow-hidden rounded bg-sunk sm:block"><span className="block h-full rounded bg-brand transition-[width] duration-500" style={{ width: f + "%" }} /></span><b className="fig w-7 text-right text-[15px]">{f}</b></span><span className="whitespace-nowrap text-[11.5px] font-semibold tabular-nums text-ok">{brl(revBrl(p))}{yr()}</span></span>
-            </button></li>; })}
-            {!list.length && <li className="px-5 py-8 text-center text-[13.5px] text-ink3">{T("Nenhuma empresa com esses filtros.", "No company matches these filters.", "没有符合筛选条件的企业。")}</li>}
-          </ol>
-        </Panel>
-      </div>
-
-      {/* Money map and pipeline */}
-      <SecHead listen="rd-money" title={T("Onde está o dinheiro", "Where the money is", "钱在哪里")} note={T("Cada bolha é uma empresa: mais à direita, mais aderência; mais acima, mais receita. Tamanho = fluxo com a China (pagamentos ou recebimentos).", "Each bubble is a company: further right, better fit; higher up, more revenue. Size = flow with China (payments or receipts).", "每个气泡是一家企业：越靠右匹配度越高，越靠上收入越多。大小 = 对华资金流（付款或收款）。")} />
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        <Panel><MoneyMap list={list} sel={sel} onPick={pick} /></Panel>
-        <Panel><Pipeline stg={stg} setStg={setStg} /></Panel>
-      </div>
-
-      <div id="rd-detail" className="mt-4 scroll-mt-20">{cur && <Detail key={cur.id} p={cur} />}</div>
 
       <React.Suspense fallback={<p className="mt-12 text-center text-[13px] text-ink3">{T("Carregando os leads verificados…", "Loading the verified leads…", "正在加载已核实线索…")}</p>}><Leads100 /></React.Suspense>
       <React.Suspense fallback={<p className="mt-12 text-center text-[13px] text-ink3">{T("Carregando os parceiros…", "Loading the partners…", "正在加载合作伙伴…")}</p>}><Partners /></React.Suspense>
