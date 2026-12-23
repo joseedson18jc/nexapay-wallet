@@ -201,15 +201,15 @@ export function welcomeEmail(o: { full: string; login: string; password: string;
   const from = o.from.trim() ? o.from.trim().charAt(0).toUpperCase() + o.from.trim().slice(1) : "José";
   if (o.lang === "en") return {
     subject: "Your access to the NexaPay Trading Wallet",
-    body: `Hi ${first},\n\nYou now have access to the NexaPay Trading Wallet, the NexaPay team's platform.\n\nAddress: ${o.site}\nLogin name: ${o.login}\nPassword: ${o.password}\n\nHow to sign in:\n1. Open the address above in Chrome, Edge, Safari or Firefox.\n2. Type your login name and password (the dashes in the password are optional).\n3. On your own work computer or phone, tick "Keep me signed in" so you don't have to sign in every time.\n\nThe password is yours alone: please don't forward it or keep it anywhere others can see. If you forget it, ask me for a new one.\n\nBest regards,\n${from}\n`,
+    body: `Hi ${first},\n\nYou now have access to the NexaPay Internal Intel System, the NexaPay powerful team's platform.\n\nAddress: ${o.site}\nLogin name: ${o.login}\nPassword: ${o.password}\n\nHow to sign in:\n1. Open the address above in Chrome, Edge, Safari or Firefox.\n2. Type your login name and password (the dashes in the password are optional).\n3. On your own work computer or phone, tick "Keep me signed in" so you don't have to sign in every time.\n\nThe password is yours alone: please don't forward it or keep it anywhere others can see. If you forget it, ask me for a new one.\n\nBest regards,\n${from}\n`,
   };
   if (o.lang === "zh") return {
     subject: "您的 NexaPay Trading Wallet 访问权限",
-    body: `${first}，您好！\n\n您现在可以使用 NexaPay Trading Wallet（NexaPay 团队平台）。\n\n网址：${o.site}\n登录名：${o.login}\n密码：${o.password}\n\n登录方法：\n1. 用 Chrome、Edge、Safari 或 Firefox 打开上面的网址。\n2. 输入登录名和密码（密码中的短横线可以不输入）。\n3. 在您自己的工作电脑或手机上，勾选“保持登录”，就不必每次都登录。\n\n密码仅供您本人使用，请勿转发，也不要放在他人能看到的地方。如果忘记密码，请联系我重新设置。\n\n祝好，\n${from}\n`,
+    body: `${first}，您好！\n\n您现在可以使用 NexaPay Internal Intel System（NexaPay 强大团队的平台）。\n\n网址：${o.site}\n登录名：${o.login}\n密码：${o.password}\n\n登录方法：\n1. 用 Chrome、Edge、Safari 或 Firefox 打开上面的网址。\n2. 输入登录名和密码（密码中的短横线可以不输入）。\n3. 在您自己的工作电脑或手机上，勾选“保持登录”，就不必每次都登录。\n\n密码仅供您本人使用，请勿转发，也不要放在他人能看到的地方。如果忘记密码，请联系我重新设置。\n\n祝好，\n${from}\n`,
   };
   return {
     subject: "Seu acesso à NexaPay Trading Wallet",
-    body: `Olá, ${first}!\n\nVocê agora tem acesso à NexaPay Trading Wallet, a plataforma da equipe NexaPay.\n\nEndereço: ${o.site}\nNome de acesso: ${o.login}\nSenha: ${o.password}\n\nComo entrar:\n1. Abra o endereço acima no Chrome, Edge, Safari ou Firefox.\n2. Escreva o nome de acesso e a senha (os traços da senha são opcionais).\n3. No seu computador ou celular de trabalho, marque "Manter conectado" para não precisar entrar toda vez.\n\nA senha é só sua: não a encaminhe nem a deixe onde outras pessoas vejam. Se esquecer, me peça uma nova.\n\nUm abraço,\n${from}\n`,
+    body: `Olá, ${first}!\n\nVocê agora tem acesso ao NexaPay Internal Intel System, a plataforma da poderosa equipe NexaPay.\n\nEndereço: ${o.site}\nNome de acesso: ${o.login}\nSenha: ${o.password}\n\nComo entrar:\n1. Abra o endereço acima no Chrome, Edge, Safari ou Firefox.\n2. Escreva o nome de acesso e a senha (os traços da senha são opcionais).\n3. No seu computador ou celular de trabalho, marque "Manter conectado" para não precisar entrar toda vez.\n\nA senha é só sua: não a encaminhe nem a deixe onde outras pessoas vejam. Se esquecer, me peça uma nova.\n\nUm abraço,\n${from}\n`,
   };
 }
 export function mailLinks(to: string, m: { subject: string; body: string }) {
