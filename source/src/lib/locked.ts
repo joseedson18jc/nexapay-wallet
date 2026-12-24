@@ -7,6 +7,8 @@ export type Nx = {
   user: string;
   id: string;
   admin: boolean;
+  /** Signs this person's reports to the audit trail (lib/audit.ts). Empty on a copy without that server. */
+  audit: string;
   /** Address of the site, for the welcome e-mail. */
   site: string;
   ringPath: string;

@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import { T, getLang } from "@/lib/i18n";
 import { toast } from "@/lib/store";
 import { DICT_LANGS, browserRecognizer, createDictation, dictLang, setDictLang, type DictError, type Phase } from "@/lib/dictation";
+import { record } from "@/lib/audit";
 import { fmtT } from "./Listen";
 
 const errTxt = (e: DictError) => ({
@@ -23,7 +24,8 @@ export function useDictation({ value, onText, lang: fixed, disabled, max }: { va
   const lang = fixed || own, text = React.useRef(value), out = React.useRef(onText);
   const [d] = React.useState(() => createDictation({
     Rec: browserRecognizer, get: () => text.current, set: (t) => { text.current = t; out.current(t); },
-    onPhase: setPhase, onError: (e) => toast(errTxt(e), true), max,
+    // Dictated text fires no typing event: the audit trail gets it when the microphone stops.
+    onPhase: (p) => { setPhase(p); if (p === "idle" && text.current) record("field", "Texto ditado", text.current); }, onError: (e) => toast(errTxt(e), true), max,
   }));
   React.useEffect(() => { out.current = onText; });
   // Layout effect: compares in the same commit, before another speech event can move the text on.

@@ -3,12 +3,14 @@
 //
 //   GET  /api/claude                → { configured: boolean }   (the page checks this on load)
 //   POST /api/claude/v1/messages    → Messages API, streamed     (also POST /api/claude)
+//   /api/audit…                      → the audit trail (audit.js)
 //
 // The Anthropic key lives only in a Worker secret: Cloudflare → Workers & Pages → nexapay-wallet →
 // Settings → Variables and Secrets → Add → Secret, name ANTHROPIC_API_KEY. With it set, the login page is
 // served with <meta name="nexapay-ai-endpoint" content="/api/claude">, so signed-in people need no key of
 // their own. Without it, nothing changes: each person can still add their own key in AI settings.
 // Optional variables: AI_RATE_LIMIT (requests per address per 10 min, default 60), ALLOWED_ORIGIN.
+import { audit } from "./audit.js";
 import { clean } from "./guard.js";
 
 const BETAS = new Set(["server-side-fallback-2026-07-01"]);
@@ -101,6 +103,7 @@ export default {
   async fetch(req, env) {
     const path = new URL(req.url).pathname;
     if (path === "/api/claude" || path === "/api/claude/" || path === "/api/claude/v1/messages") return claude(req, env);
+    if (path === "/api/audit" || path.startsWith("/api/audit/")) return audit(req, env);
     if (path.startsWith("/api/")) return fail(404, "not_found_error", "Not found");
     if (path === "/" || path === "/index.html") return loginPage(req, env);
     return env.ASSETS.fetch(req);

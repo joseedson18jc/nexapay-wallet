@@ -6,6 +6,7 @@
  * Inside the claude.ai viewer the page has no network, so the same run goes through claude.ai's built-in Claude
  * (runBuiltIn): same instructions and page tools, no web search, on the viewer's own claude.ai account.
  */
+import { record } from "./audit";
 import type { BetaContentBlockParam, BetaMessage, BetaMessageParam, BetaToolUnion } from "@anthropic-ai/sdk/resources/beta/messages/messages";
 import { T, getLang } from "./i18n";
 import { app, commit, go, type Page } from "./store";
@@ -212,6 +213,7 @@ export interface Chat { messages: BetaMessageParam[]; container: { id?: string }
 export const newChat = (): Chat => ({ messages: [], container: {}, lastSnap: "" });
 /** One chat turn. On failure the history is rolled back to before the question (only the tail is removed). */
 export async function chatTurn(chat: Chat, q: string, onEvent: (e: AgentEvent) => void, signal?: AbortSignal, runId = "chat"): Promise<RunOut> {
+  record("ai", "Pergunta ao assistente", q);
   const base = chat.messages.length, d = liveData(), snap = JSON.stringify({ ...d, now: undefined });
   const content: BetaContentBlockParam[] = [];
   if (snap !== chat.lastSnap) content.push({ type: "text", text: wrap(d) });

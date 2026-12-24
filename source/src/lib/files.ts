@@ -1,5 +1,6 @@
 import { T, TA, clockS, esc, isoDay, money, num, stamp } from "./i18n";
 import { PDOC_L, STAGES, type Payment } from "./data";
+import { record } from "./audit";
 import { app, toast } from "./store";
 import { custBy, opName, payeeName, pstTxt, supBy } from "./domain";
 
@@ -8,6 +9,8 @@ function copyFallback(txt: string) {
   try { const ta = document.createElement("textarea"); ta.value = txt; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;top:0;left:0;opacity:0"; document.body.appendChild(ta); ta.select(); const ok = document.execCommand("copy"); ta.remove(); return ok; } catch { return false; }
 }
 export function copyText(txt: string, okMsg?: string) {
+  // The text itself is not sent: it can be a password.
+  record("copy", okMsg || "Copiado.");
   const done = () => toast(okMsg || T("Copiado.", "Copied.", "已复制。"));
   const fail = () => { if (copyFallback(txt)) done(); else toast(T("Não foi possível copiar: selecione o texto e copie manualmente.", "Couldn't copy: select the text and copy it manually.", "无法复制：请选中文本后手动复制。"), true); };
   try { if (navigator.clipboard?.writeText) navigator.clipboard.writeText(txt).then(done, fail); else fail(); } catch { fail(); }

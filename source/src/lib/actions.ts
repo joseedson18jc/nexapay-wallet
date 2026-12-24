@@ -1,3 +1,4 @@
+import { record } from "./audit";
 import { D, H, T, TA, money, r2, type L3 } from "./i18n";
 import { DEMO_REG, OPS, PDOC_L, ROUTE_L, TIER_L, quoteFund, quotePay, rateOf, routeOfPay, seed, type Appr, type ApprKind, type Ccy, type Cust, type OpId, type PDocK, type Payment, type RouteK, type State, type TierK } from "./data";
 import { addHook, app, commit, log, need, nextId, toast, replaceState, setUI, can, upgradeRisk } from "./store";
@@ -413,6 +414,7 @@ export function bPixPaid() {
     if (r3.on && day > r3.v) st.alerts.unshift({ id: nextId("tm"), kind: "tm", rule: ["Um pagador aporta mais de BRL 500.000 em um dia", "One payer funds more than BRL 500,000 in a day", "同一付款方单日入金超过 BRL 500,000"], cust: c.id, who: c.name, amt: day, ccy: "BRL", risk: "med", det: ["Regra R3", "Rule R3", "规则 R3"], ref: id, status: "open", at: Date.now() });
   }
   log("funds", ["Entrada Pix casada" + (q.to !== "BRL" ? " e convertida" : ""), "Pix inflow matched" + (q.to !== "BRL" ? " and converted" : ""), "Pix 入账已匹配" + (q.to !== "BRL" ? "并换汇" : "")], id, { sys: true });
+  record("payment", "Pix recebido" + (q.to !== "BRL" ? " e convertido em " + q.to : ""), [money(q.brl, "BRL"), q.to !== "BRL" && money(q.out, q.to), c.name, id].filter(Boolean).join(" · "));
   b.lastDep = id; b.pixExp = 0; commit();
 }
 /** Converts money already in the BRL balance, at a locked quote. */
@@ -423,6 +425,7 @@ export function bConvert(brl: number, to: "USD" | "CNY") {
   credit(c, "BRL", -brl); credit(c, to, q.out); revPush(q.id, to === "USD" ? "BRL-USD" : "BRL-CNY", q.fee / usdMid(), q.margin);
   addAct(c.id, ["Conversão BRL → " + to, "Conversion BRL → " + to, "换汇 BRL → " + to], to, q.out, q.id, "completed");
   log("funds", ["Conversão no app", "In-app conversion", "应用内换汇"], q.id, { cust: true }); B().home = null; commit();
+  record("payment", "Conversão BRL → " + to, [money(brl, "BRL"), money(q.out, to), c.name, q.id].join(" · "));
   toast(T("Convertido: " + money(q.out, to), "Converted: " + money(q.out, to), "已换汇：" + money(q.out, to)));
 }
 export function bWithdraw(brl: number) {
@@ -432,6 +435,7 @@ export function bWithdraw(brl: number) {
   S().payments.push({ id, cust: c.id, to: c.name + " · " + T("conta própria", "own account", "本人账户"), chan: "pix", ccy: "BRL", amt: brl, src: "BRL", prin: brl, fee: q.fee, debit: q.debit, rate: 1, mid: 1, margin: 0, order: "WD", docs: [], status: "processing", stage: 2, t: [now, now, now, 0, 0], at: now, refs: { quo: nextId("quo"), led: nextId("led") }, mine: true, by: c.payer });
   credit(c, "BRL", -q.debit); S().partners.br.client -= q.debit;
   addAct(c.id, ["Saque via Pix", "Pix withdrawal", "Pix 提现"], "BRL", -q.debit, id); B().home = null; commit(); autoRun(id);
+  record("payment", "Saque via Pix", [money(brl, "BRL"), c.name, id].join(" · "));
 }
 export function bSupAdd(pay: boolean) {
   const b = B(), s = supBy(b.sidIn.trim().toUpperCase()); if (!s || s.st !== "verified") return;
@@ -459,6 +463,7 @@ export function bConfirm() {
   st.payments.push(p); credit(c, "USD", -q.debit); st.partners.usd.client -= q.debit;
   addAct(c.id, [supName(s, true), supName(s, true), s.zh || s.en], b.payCcy, -amt, id);
   log("pay", ["Pagamento confirmado com Face ID", "Payment confirmed with Face ID", "已通过面容 ID 确认付款"], id, { cust: true, why: c.payer });
+  record("payment", "Pagamento a fornecedor", [money(amt, b.payCcy), supName(s, true), "pagador " + c.name, "pedido " + p.order, id].join(" · "));
   if (hit) log("pay", hit, id, { sys: true });
   if (miss) log("pay", ["Documentos pendentes: prazo de 3 dias", "Documents pending: 3-day deadline", "文件待补：期限 3 天"], id, { sys: true });
   b.lastPay = id; b.step = 8; b.pq = null; b.order = "PO-" + y + "-" + String(st.seq.po++).padStart(3, "0"); commit();
