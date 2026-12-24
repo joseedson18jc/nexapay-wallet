@@ -9,6 +9,8 @@
   "routes": [{ "pattern": "www.nxpaylatam.app", "custom_domain": true }],
   "preview_urls": false,
   "observability": { "enabled": true },
+  // The audit trail (audit.js, schema.sql). The id is not a secret: it opens nothing without the Cloudflare account.
+  "d1_databases": [{ "binding": "AUDIT", "database_name": "nexapay-audit", "database_id": "613b0dcc-2400-4d0c-9675-a2e0f9cd9605" }],
   "assets": {
     "directory": ".",
     "binding": "ASSETS",

@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { H, T, TA, store, setLangRaw, ymd, type L3, type Lang } from "./i18n";
 import { MODS, OPS, PERMS, ROLES, rebase, seed, type AuditCat, type OpId, type Perm, type State } from "./data";
+import { record } from "./audit";
 import { FX_REF } from "./fxref";
 import { FXI_MODS, UW_MODS } from "./menus";
 
@@ -82,6 +83,8 @@ export function need(p: Perm) {
 export function log(cat: AuditCat, a: L3, ref: string, o: { why?: string | L3; eyes?: "none" | "pending" | OpId; sys?: boolean; cust?: boolean; ai?: boolean } = {}) {
   app.S.audit.unshift({ t: Date.now(), op: o.ai ? "AI" : o.sys ? "S" : o.cust ? "C" : app.S.op, cat, a, ref, why: o.why, eyes: o.eyes || "none" });
   if (app.S.audit.length > 400) app.S.audit.length = 400;
+  // The site's own trail names the person signed in. Payments made in the buyer app are recorded there with their amounts.
+  if (!o.sys && !o.ai && !(o.cust && (cat === "pay" || cat === "funds"))) record("action", a[0], [ref, Array.isArray(o.why) ? o.why[0] : o.why].filter(Boolean).join(" · "));
 }
 const p4 = (n: number, w = 4) => String(n).padStart(w, "0");
 /** Next reference in the scenario's formats: PAY-20261201-0227, DEP-…, KYB-…, QUO-88214, S-008 … */

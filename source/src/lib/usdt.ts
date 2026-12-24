@@ -6,6 +6,7 @@
  *  - the demo operating state (merchants, KYB cases, payments, Pix inflows…), kept in this browser and fully interactive.
  * Quotes always read the current reference rates, so an applied rates update moves every price on the page.
  */
+import { record } from "./audit";
 import { useSyncExternalStore } from "react";
 import { T, TA, store, type L3 } from "./i18n";
 import { dataOf } from "./claudeUpdate";
@@ -229,7 +230,7 @@ export function resetU() { S = seed(); commitU(); }
 export const can = (p: UPerm) => (UPERMS[p].ops as readonly string[]).includes(S.op);
 export const roleOf = (op: string) => { const o = UOPS.find((x) => x.id === op); return o ? TA(o.role) : T("Sistema", "System", "系统"); };
 export const opName = (op: string) => (op === "S" ? T("Sistema", "System", "系统") : T("Op. ", "Op. ", "操作员 ") + op + " · " + roleOf(op));
-export function log(a: L3, refId: string, sys = false) { S.audit.unshift({ t: Date.now(), op: sys ? "S" : S.op, a, ref: refId }); if (S.audit.length > 300) S.audit.length = 300; }
+export function log(a: L3, refId: string, sys = false) { S.audit.unshift({ t: Date.now(), op: sys ? "S" : S.op, a, ref: refId }); if (S.audit.length > 300) S.audit.length = 300; if (!sys) record("action", a[0], refId); }
 export const nextId = (k: string, pre: string) => pre + "-" + S.seq[k]++;
 
 // ========== derived ==========

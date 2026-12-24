@@ -37,8 +37,17 @@ export const getLang = () => LANG;
 export function setLangRaw(l: Lang) { LANG = l; sess.set("nxp-lang", l); }
 
 const zhOf = (en: string, zh?: string) => (zh != null ? zh : Object.prototype.hasOwnProperty.call(ZH, en) ? ZH[en] : en);
+/** Texts shown in English or Chinese → their Portuguese, so the audit trail (lib/audit.ts) reads in one language. */
+const SHOWN = new Map<string, string>();
 /** Three languages: Portuguese, English, Simplified Chinese (falls back to the dictionary keyed by the English text). */
-export const T = (pt: string, en: string, zh?: string) => (LANG === "pt" ? pt : LANG === "zh" ? zhOf(en, zh) : en);
+export const T = (pt: string, en: string, zh?: string) => {
+  if (LANG === "pt") return pt;
+  const s = LANG === "zh" ? zhOf(en, zh) : en;
+  if (SHOWN.size > 8000) SHOWN.clear();
+  SHOWN.set(s, pt);
+  return s;
+};
+export const ptOf = (s: string) => SHOWN.get(s) || SHOWN.get(s.trim()) || s;
 export const TA = (a: unknown): string => (Array.isArray(a) ? T(a[0], a[1], a[2]) : String(a ?? ""));
 
 export const loc = () => (LANG === "pt" ? "pt-BR" : LANG === "zh" ? "zh-CN" : "en-US");

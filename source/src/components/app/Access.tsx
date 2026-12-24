@@ -282,7 +282,7 @@ function Welcome({ r, site, from, onDone }: { r: Result; site: string; from: str
   const links = mailLinks(to.trim(), { subject: mail.subject, body });
   const a = "inline-flex h-11 items-center justify-center gap-2 rounded-lg px-4 text-[14px] font-semibold transition";
   return (
-    <section className="rounded-2xl border-2 border-[color:var(--brand)] bg-panel p-4 sm:p-5" aria-labelledby="acc-wel" data-access="welcome">
+    <section className="rounded-2xl border-2 border-[color:var(--brand)] bg-panel p-4 sm:p-5" aria-labelledby="acc-wel" data-access="welcome" data-secret="">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <h3 id="acc-wel" className="flex items-center gap-2 font-display text-[18px] font-bold"><Check className="h-5 w-5 text-[var(--ok)]" />

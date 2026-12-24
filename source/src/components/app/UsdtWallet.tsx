@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import { T, TA, money, num, pct, when, type L3 } from "@/lib/i18n";
 import { go, subOf, toast, useApp } from "@/lib/store";
 import { UW_MODS } from "@/lib/menus";
+import { record } from "@/lib/audit";
 import { useData, useUpdates, type UpdSpec } from "@/lib/claudeUpdate";
 import {
   SIM_CO, SUP, UOPS, UPERMS, UW_BASE, actions, can, commitU, excOpen, excResolve, getU, inFlight, kybDecide, kybOpen, limitCheck, log, nextId, opName, payAdvance, payoutCost,
@@ -201,7 +202,7 @@ function SimScreen({ step, set }: { step: number; set: (p: Partial<ReturnType<ty
           <Btn v="brand" className="w-full" disabled={!!exp} onClick={() => {
             const id = nextId("x", "X"); S.pix.unshift({ id, payer: SIM_CO, brl: q.brl, at: Date.now(), status: "matched" }); S.rev.push({ ref: id, ccy: "BRL", fee: q.fee, fx: q.margin, at: Date.now() });
             b.bal.USDT += q.usdt; S.partners.br.brl += q.net; S.partners.br.usdt -= q.usdt; b.txs.unshift({ t: Date.now(), k: ["Pix " + id + " convertido em USDT", "Pix " + id + " converted to USDT", "Pix " + id + " 已换成 USDT"], ccy: "USDT", amt: q.usdt, st: "completed" });
-            b.quote = null; b.step = 4; log(["Entrada Pix casada e convertida", "Pix inflow matched and converted", "Pix 入账已匹配并换汇"], id, true); commitU();
+            b.quote = null; b.step = 4; log(["Entrada Pix casada e convertida", "Pix inflow matched and converted", "Pix 入账已匹配并换汇"], id, true); commitU(); record("payment", "Pix convertido em USDT", [fmt(q.brl, "BRL"), fmt(q.usdt, "USDT"), id].join(" · "));
           }}>{T("Pagar com Pix (simular)", "Pay by Pix (simulate)", "用 Pix 付款（模拟）")}</Btn></>}
       </div>
     );
@@ -252,7 +253,7 @@ function SimScreen({ step, set }: { step: number; set: (p: Partial<ReturnType<ty
           S.payments.unshift(p); b.bal.USDT -= q.debit; b.last = id; b.step = 8;
           b.txs.unshift({ t: now, k: ["Pagamento " + id, "Payment " + id, "付款 " + id], ccy: "USDT", amt: -q.debit, st: p.status });
           if (!b.inv) S.exceptions.unshift({ id: nextId("e", "E"), type: "docs", pay: id, note: ["Falta: fatura comercial.", "Missing: commercial invoice.", "缺少：商业发票。"], status: "open", at: now });
-          log(["Pagamento autorizado por biometria", "Payment authorised with biometrics", "付款已通过生物识别授权"], id, true); commitU();
+          log(["Pagamento autorizado por biometria", "Payment authorised with biometrics", "付款已通过生物识别授权"], id, true); commitU(); record("payment", "Pagamento em USDT a fornecedor", [fmt(amt, b.ccy), "débito " + fmt(q.debit, "USDT"), "fornecedor " + p.sid, "pedido " + p.order, id].join(" · "));
         }}><Fingerprint className="h-4 w-4" />{T("Confirmar com biometria", "Confirm with biometrics", "生物识别确认")}</Btn>
       </div>
     );

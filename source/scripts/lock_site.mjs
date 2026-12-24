@@ -225,6 +225,7 @@ async function main() {
   copyFileSync(join(cf, "assetsignore"), join(site, ".assetsignore"));
   copyFileSync(join(cf, "_headers"), join(site, "_headers"));
   copyFileSync(join(cf, "worker.js"), join(site, "_cf/worker.js"));
+  copyFileSync(join(cf, "audit.js"), join(site, "_cf/audit.js"));
   copyFileSync(join(a.repo, "api/guard.js"), join(site, "_cf/guard.js"));
   const size =(d) => readdirSync(join(site, d)).reduce((s, f) => s + statSync(join(site, d, f)).size, 0);
   console.log(`site in ${site}: ${Object.keys(files).length} files locked (${fresh} new, ${reused} reused), app ${(size("app") / 1e6).toFixed(1)} MB, media ${(size("media") / 1e6).toFixed(1)} MB, ${Object.keys(keyring.users).length} login(s)`);
