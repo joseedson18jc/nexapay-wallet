@@ -2,7 +2,7 @@ import React from "react";
 import { AlertTriangle, ArrowRight, Check, Copy, ExternalLink, Info, Star, UserRound } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { T, TA, getLang, loc, num, store, type L3 } from "@/lib/i18n";
-import { subOf, useApp } from "@/lib/store";
+import { go, subOf, useApp } from "@/lib/store";
 import { FXI_MODS } from "@/lib/menus";
 import { copyText } from "@/lib/files";
 import { AVC, AVN, CN, CONN, FX_BASE, K, ME, PRE, RISK, type BenchRow, type CritK, type FxBase, type PayRow, type Person, type Provider, type ScoreRow, type StackCo, type Weights } from "@/lib/fxdata";
@@ -11,7 +11,6 @@ import { FLAGS, FX_LOGOS } from "@/lib/fxlogos";
 import { addFixedTr, useData, useTr, type UpdSpec } from "@/lib/claudeUpdate";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { UpdateAll, UpdateBar } from "./ClaudeUpdate";
-import { SubNav } from "./SubNav";
 import { PageHead } from "./Overview";
 import { Btn, Chip, Msg, Panel, SafeLink, SecHead, Seg, Table } from "./ui";
 import { LiveIntel, WeiFeedback } from "./FxIntelLive";
@@ -119,6 +118,75 @@ interface Ctx { scores: ScoreRow[]; provs: Provider[]; people: Person[]; stack: 
 const FxCtx = React.createContext<Ctx | null>(null);
 const useFx = () => React.useContext(FxCtx)!;
 
+function SectionNav({ mod }: { mod: string }) {
+  const [expanded, setExpanded] = React.useState(false);
+  const i = FXI_MODS.findIndex(([id]) => id === mod);
+  const jump = (tab: string) => go({ page: "fxintel", tab });
+  const label = T("Seções", "Sections", "章节");
+  return <nav aria-label={"FX Intel · " + label} className="fx-nav">
+    <div className="fx-controls">
+      <button type="button" onClick={() => setExpanded(!expanded)} aria-expanded={expanded} aria-controls="fx-index">
+        <span aria-hidden="true">☰</span> {label}
+      </button>
+      <select aria-label={label} value={mod} onChange={e => jump(e.target.value)}>
+        {FXI_MODS.map(([id, name], j) => <option key={id} value={id}>{String(j + 1).padStart(2, "0")} · {TA(name)}</option>)}
+      </select>
+      {[-1, 1].map(step => {
+        const target = FXI_MODS[i + step];
+        return <button key={step} type="button" disabled={!target}
+          aria-label={target ? TA(target[1]) : step < 0 ? T("Anterior","Previous","上一节") : T("Próxima","Next","下一节")}
+          onClick={() => jump(target[0])}><ArrowRight size={17} style={{ transform: step < 0 ? "rotate(180deg)" : undefined }} /></button>;
+      })}
+    </div>
+    <div id="fx-index" hidden={!expanded}>
+      {FXI_MODS.map(([id, name], j) => <button type="button" key={id} aria-current={mod === id ? "page" : undefined}
+        onClick={() => { setExpanded(false); jump(id); }}><small>{String(j + 1).padStart(2, "0")}</small>{TA(name)}</button>)}
+    </div>
+  </nav>;
+}
+
+const fold = (q: string) => q.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+function useFilter(label: string) {
+  const [query, set] = React.useState("");
+  const terms = fold(query).split(/\s+/);
+  return {
+    matches: (...parts: unknown[]) => {
+      const text = fold(parts.flat(Infinity).join(" "));
+      return terms.every(term => text.includes(term));
+    },
+    field: (count: number) => <div className="fx-filter">
+      <input type="search" aria-label={label} placeholder={label} value={query} onChange={e => set(e.target.value)} />
+      <span role="status">{count || T("Sem resultados", "No matches", "无结果")}</span>
+    </div>,
+  };
+}
+
+const fxStyle = `
+.fx-controls,.fx-filter{display:flex;gap:6px;align-items:center;margin-bottom:16px}
+.fx-nav{margin-bottom:24px}
+.fx-nav button,.fx-nav select,.fx-filter input{border:1px solid var(--line2);background:var(--panel);color:var(--ink);border-radius:10px;min-height:42px;font-size:14px;font-weight:550;padding:8px 12px}
+.fx-nav button{display:flex;align-items:center;justify-content:center;gap:8px}
+.fx-nav button:disabled{opacity:.35}
+.fx-nav button:enabled:hover,.fx-ranks button:hover{border-color:#efaa06}
+.fx-nav select,.fx-filter input{min-width:0;flex:1}
+.fx-filter span{font-size:13px;color:var(--ink2);padding:0 8px}
+#fx-index:not([hidden]){display:grid;gap:5px;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));margin-bottom:16px}
+#fx-index button{justify-content:start;text-align:left}
+#fx-index small{opacity:.65}
+#fx-index [aria-current],.fx-controls [aria-expanded=true]{background:#ffc414;color:#141414;border-color:#ffc414}
+.fx-ranks{display:grid;grid-template-columns:1.2fr repeat(3,1fr);background:#101827;color:white;border-radius:16px;padding:14px;gap:8px;margin-bottom:18px}
+.fx-ranks>div{padding:8px 12px;align-self:center;font-size:14px}
+.fx-ranks small{display:block;color:#ffd158;font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;margin-bottom:5px}
+.fx-ranks button{display:flex;align-items:center;gap:10px;text-align:left;min-width:0;background:#ffffff09;border:1px solid #ffffff1f;border-radius:10px;padding:12px;font-size:14px;font-weight:600}
+.fx-ranks strong{margin-left:auto;font-size:21px;font-variant-numeric:tabular-nums}
+.fx-ranks button:first-of-type strong{color:#ffd158}
+.fx-ranks span{flex:1;min-width:0;overflow-wrap:anywhere}
+.fx-ranks i{display:block;margin-top:5px;background:#ffffff20;border-radius:6px}
+.fx-ranks b{display:block;height:4px;border-radius:6px;background:linear-gradient(90deg,#f19731,#ffd158)}
+@media(max-width:1100px){.fx-ranks{grid-template-columns:1fr}.fx-ranks button,.fx-ranks>div{padding:4px 10px}.fx-ranks small{display:inline;margin-right:10px}.fx-ranks i{margin-top:2px}}
+@media(max-width:600px){.fx-controls button,.fx-controls select{padding:7px;font-size:13px}.fx-controls button{min-width:36px}.fx-filter input{font-size:16px}.fx-ranks{padding:10px;gap:4px}}
+`;
+
 export default function FxIntel() {
   useApp();
   const mod = subOf("fxintel");
@@ -134,19 +202,23 @@ export default function FxIntel() {
     byId: (id) => provD.list.find((p) => p.id === id) || stackD.list.find((p) => p.id === id),
   };
   const R = rankBy(ctx.scores, ctx.w);
-  const top = R.slice(0, 3).map((x) => x.r.n);
+  const current = FXI_MODS.find(([id]) => id === mod) || FXI_MODS[0];
   return (
     <FxCtx.Provider value={ctx}>
+      <style>{fxStyle}</style>
       <PageHead
-        title={T("Relatório para a CEO Wei Duan", "Report for CEO Ms. Wei Duan", "致 CEO Wei Duan 女士的报告")}
-        sub={<>
-          <b className="font-semibold text-ink">{T("Tarefa principal: ", "Main task: ", "主要任务：")}</b>{T("encontrar um provedor de API de câmbio confiável que cubra as principais moedas da América Latina.", "find a reliable FX API provider with all major LatAm currencies.", "找到一家可靠、覆盖拉美主要货币的外汇 API 服务商。")}
-          <span className="mt-1 block text-[13.5px]">{T(`${top[0]} é o melhor encaixe para a perna BRL → USDT da NexaPay, seguido por ${top[1]} e ${top[2]}.`, `${top[0]} fits NexaPay’s BRL to USDT leg best, with ${top[1]} and ${top[2]} next.`, `${top[0]} 最适合 NexaPay 的 BRL → USDT 环节，其次是 ${top[1]} 和 ${top[2]}。`)} {T("Pesquisado em 17/12/2026 por José Edson.", "Researched on 17 Dec 2026 by José Edson.", "由 José Edson 于 2026-12-17 调研。")}</span>
-        </>}
+        title={<>FX Intel <span className="text-ink3">/</span> {TA(current[1])}</>}
+        sub={mod === "summary" ? T("APIs de câmbio para a América Latina · Relatório para Wei Duan · José Edson, 17 dez 2026", "FX APIs for Latin America · Prepared for Wei Duan by José Edson, 17 Dec 2026", "拉美外汇 API · José Edson 为 Wei Duan 编写 · 2026 年 12 月 17 日") : undefined}
         listen="p-fxintel"
         right={<UpdateAll specs={Object.values(FX_SPECS)} />}
       />
-      <SubNav page="fxintel" items={FXI_MODS} />
+      {mod === "summary" && <div className="fx-ranks">
+        <div><small>BRL → USDT</small>{T("Encaixe", "Fit", "匹配度")} / 100 · {ctx.preset === "custom" ? T("Personalizado", "Custom", "自定义") : TA(PRE[ctx.preset].n)}</div>
+        {R.slice(0, 3).map(({ r, v }) => <button key={r.id} type="button" onClick={() => ctx.open({ k: "p", id: r.id })}>
+          <Logo id={r.id} size={26} /><span>{r.n}<i><b style={{ width: v + "%" }} /></i></span><strong>{v}</strong>
+        </button>)}
+      </div>}
+      <SectionNav key={mod} mod={mod} />
       {mod === "summary" && <Summary />}
       {mod === "charts" && <Charts />}
       {mod === "countries" && <Countries />}
@@ -160,6 +232,16 @@ export default function FxIntel() {
       {mod === "feedback" && <WeiFeedback />}
       {mod === "codes" && <Codes />}
       {mod === "sources" && <Sources />}
+      <footer className="mt-10 flex items-center justify-between gap-3 border-t border-line pt-4">
+        {[-1, 1].map(step => {
+          const item = FXI_MODS[FXI_MODS.indexOf(current) + step];
+          return item ? <button type="button" key={step} onClick={() => go({ page: "fxintel", tab: item[0] })}
+            className={cn("py-2 text-[14px] font-semibold hover:underline", step < 0 ? "text-left" : "text-right")}>
+            <span className="block text-[12px] font-normal text-ink3">{step < 0 ? T("← Anterior", "← Previous", "← 上一节") : T("Próxima →", "Next →", "下一节 →")}</span>
+            {TA(item[1])}
+          </button> : <span key={step} />;
+        })}
+      </footer>
       <ProviderDialog dlg={dlg} />
     </FxCtx.Provider>
   );
@@ -329,10 +411,13 @@ function Countries() {
   const codes = useData(FX_SPECS.codes.id, FX_BASE.codes);
   const curName = (c: string) => { const x = codes.cur.find((y) => y.code === c); return x ? TA(x.n) : c; };
   const tone: Record<string, string> = { "r-out": "var(--hot-fill)", "r-par": "var(--warn-fill)", "r-watch": "var(--info-fill)", "r-ok": "var(--ok-fill)" };
+  const search = useFilter(T("País ou moeda", "Country or currency", "国家或货币"));
+  const tiers = d.tiers.map(t => ({ ...t, c: t.c.filter(c => search.matches(c.cc, CN[c.cc] && TA(CN[c.cc]), c.cur, c.alt, curName(c.cur))) })).filter(t => t.c.length);
   return (
     <>
       <ModHead title={T("Venezuela, Bolívia e Cuba ficam fora da V1; a Argentina só via parceiro", "Venezuela, Bolivia and Cuba are closed for V1; Argentina works only through a partner", "委内瑞拉、玻利维亚和古巴不纳入 V1；阿根廷仅经合作方")} note={T("Quão difícil é mover o dinheiro de uma empresa para dentro e para fora de cada país hoje: controles cambiais, sanções e regras de stablecoin.", "How hard it is to move a business’s money into and out of each country today: currency controls, sanctions and how settled the stablecoin rules are.", "当前企业资金进出各国的难度：外汇管制、制裁以及稳定币规则的成熟度。")} spec={FX_SPECS.countries} />
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">{d.tiers.map((tr) => (
+      {search.field(tiers.reduce((n, t) => n + t.c.length, 0))}
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">{tiers.map((tr) => (
         <div key={tr.k}>
           <div className="mb-2 rounded-lg px-3 py-2" style={{ background: "color-mix(in srgb," + tone[tr.k] + " 14%, transparent)" }}><b className="block text-[14px]">{TA(tr.l)}</b><span className="text-[12px] text-ink2">{TA(tr.s)}</span></div>
           <div className="space-y-2.5">{tr.c.map((c) => (
@@ -351,12 +436,15 @@ function Providers() {
   const fx = useFx();
   const [f, setF] = React.useState<"all" | "rails" | "pay" | "bank">("all");
   const R = rankBy(fx.scores, fx.w);
-  const list = R.map(({ r, v }) => ({ p: fx.provs.find((x) => x.id === r.id)!, v })).filter((x) => x.p && (f === "all" || x.p.t === f));
+  const search = useFilter(T("Provedor, pessoa ou país", "Provider, person or country", "服务商、人物或国家"));
+  const list = R.map(({ r, v }) => ({ p: fx.provs.find((x) => x.id === r.id)!, v })).filter((x) => x.p && (f === "all" || x.p.t === f)
+    && search.matches(x.p.n, x.p.hq, x.p.ppl, x.p.cc, x.p.cc.map(cc => CN[cc] && TA(CN[cc]))));
   return (
     <>
       <ModHead title={T("Nove provedores para a perna de câmbio, em ordem de encaixe", "Nine providers for the FX leg, in order of fit", "九家换汇环节服务商（按匹配度排序）")} note={T("Logos, métricas, tarifas publicadas, países, quem decide e o que conferir. Toque em um card para o perfil completo e em uma pessoa para o perfil dela.", "Logos, metrics, published fees, countries, who decides and what to check. Tap a card for the full profile and a person for theirs.", "标志、指标、公开费率、国家、决策人和待核实事项。点击卡片查看完整资料，点击人名查看其个人资料。")} spec={FX_SPECS.providers} tr={{ data: FX_BASE.providers, skip: skipProv }} />
       <UpdateBar spec={FX_SPECS.people} tr={{ data: FX_BASE.people }} className="-mt-3 mb-5" compact />
       <Seg size="sm" className="mb-4" value={f} onChange={setF} options={[["all", T("Todos", "All", "全部")], ["rails", T("Trilhos com stablecoin", "Stablecoin rails", "稳定币通道")], ["pay", T("Pagamentos", "Payments", "支付公司")], ["bank", T("Bancos", "Banks", "银行")]]} />
+      {search.field(list.length)}
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{list.map(({ p, v }) => (
         <Panel key={p.id} className="flex flex-col">
           <button type="button" onClick={() => fx.open({ k: "p", id: p.id })} className="flex items-start gap-3 text-left">
@@ -420,13 +508,17 @@ function Compare() {
   const fx = useFx();
   const R = rankBy(fx.scores, fx.w), tot = K.reduce((a, c) => a + fx.w[c.k], 0) || 1;
   const bg = (v: number) => (v >= 5 ? "rgba(255,196,20,.9)" : v >= 4 ? "rgba(255,196,20,.55)" : v >= 3 ? "rgba(244,114,48,.45)" : v >= 2 ? "rgba(244,114,48,.2)" : "var(--sunk)");
-  const strong = R.find(({ r }) => K.every((c) => r.s[c.k] >= 4));
+  const leaders = R.filter(({ r }) => K.every((c) => r.s[c.k] >= 4));
+  const strong = leaders.length === 1 && leaders[0];
+  const [focus, setFocus] = React.useState(false);
   return (
     <>
       <ModHead title={strong ? T(`${strong.r.n} é o único com nota 4 ou 5 em todos os critérios`, `${strong.r.n} is the only provider rated 4 or 5 on every criterion`, `${strong.r.n} 是唯一在所有标准上都得 4 或 5 分的服务商`) : T("Notas por critério", "Ratings by criterion", "按标准评分")} note={T("Cada critério de 1 a 5 a partir de fontes públicas. O número sob cada título é o peso atual (mude em Resumo). Toque em uma linha para o perfil.", "Each criterion rated 1 to 5 from public sources. The figure under each heading is its current weight (change it in Summary). Tap a row for the profile.", "每项标准依据公开资料按 1–5 打分。标题下数字为当前权重（在“摘要”中调整）。点击行查看资料。")} spec={FX_SPECS.scores} />
+      <Seg className="mb-4" value={focus ? "top" : "all"} onChange={v => setFocus(v === "top")}
+        options={[["all", T("Todos", "All providers", "全部服务商")], ["top", T("Três primeiros", "Top three", "前三名")]]} />
       <Table minW={760}>
         <thead><tr><th>{T("Provedor", "Provider", "服务商")}</th>{K.map((c) => <th key={c.k} className="text-center" data-tt={TA(c.n) + "|" + TA(c.d)}>{TA(c.n)}<small className="block font-bold text-[var(--s4)]">{Math.round(fx.w[c.k] / tot * 100)}%</small></th>)}<th className="text-right">{T("Encaixe", "Fit", "匹配")}</th></tr></thead>
-        <tbody>{R.map(({ r, v }) => (
+        <tbody>{(focus ? R.slice(0, 3) : R).map(({ r, v }) => (
           <tr key={r.id} className="click" tabIndex={0} onClick={() => fx.open({ k: "p", id: r.id })} onKeyDown={(e) => e.key === "Enter" && fx.open({ k: "p", id: r.id })}>
             <td><span className="flex items-center gap-2"><Logo id={r.id} size={22} /><b className="font-medium">{r.n}</b></span></td>
             {K.map((c) => <td key={c.k} className="text-center"><span className="inline-grid h-7 w-7 place-items-center rounded-md text-[13px] font-bold" style={{ background: bg(r.s[c.k]), color: r.s[c.k] >= 4 ? "#111" : "var(--ink)" }}>{r.s[c.k]}</span></td>)}
@@ -493,12 +585,15 @@ function Questions() {
   const fx = useFx();
   const R = rankBy(fx.scores, fx.w);
   const all = [...R.map(({ r }) => fx.provs.find((p) => p.id === r.id)!).filter(Boolean), ...fx.stack];
-  const text = () => all.map((p) => p.n + "\n" + p.q.map((q, i) => (i + 1) + ". " + q).join("\n")).join("\n\n");
+  const search = useFilter(T("Empresa ou pergunta", "Company or question", "公司或问题"));
+  const visible = all.filter(p => search.matches(p.n, p.q));
+  const text = () => visible.map((p) => p.n + "\n" + p.q.map((q, i) => (i + 1) + ". " + q).join("\n")).join("\n\n");
   return (
     <>
       <ModHead title={T("Envie estas perguntas antes de pedir preço", "Send these questions before asking anyone for a price", "询价前先发送这些问题")} note={T("Todo provedor de câmbio também precisa do volume mensal e do tíquete médio da NexaPay, senão responde com preço de tabela. Em ordem de encaixe.", "Every FX provider also needs NexaPay’s monthly volume and average ticket, or it will answer with list pricing. Ordered by current fit.", "每家换汇服务商还需要 NexaPay 的月交易量和平均单笔金额，否则只会给出标准价。按当前匹配度排序。")} spec={FX_SPECS.providers} tr={{ data: FX_BASE.providers, skip: skipProv }} />
-      <div className="mb-3"><Btn sm onClick={() => copyText(text(), T("Perguntas copiadas.", "Questions copied.", "问题已复制。"))}><Copy className="h-3.5 w-3.5" />{T("Copiar todas", "Copy all", "全部复制")}</Btn></div>
-      <div className="space-y-2">{all.map((p, i) => (
+      {visible.length > 0 && <div className="mb-3"><Btn sm onClick={() => copyText(text(), T("Perguntas copiadas.", "Questions copied.", "问题已复制。"))}><Copy className="h-3.5 w-3.5" />{visible.length === all.length ? T("Copiar todas", "Copy all", "全部复制") : T("Copiar empresas filtradas", "Copy filtered question sets", "复制筛选后的问题组")}</Btn></div>}
+      {search.field(visible.length)}
+      <div className="space-y-2">{visible.map((p, i) => (
         <details key={p.id} className="group rounded-xl border border-line bg-panel" open={i < 2}>
           <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3"><Logo id={p.id} /><span className="min-w-0 flex-1"><b className="block text-[14px]">{p.n}</b><span className="text-[12px] text-ink3">{p.tl}</span></span><span className="text-[12px] text-ink3">{p.q.length}</span></summary>
           <ol className="list-decimal space-y-1.5 px-4 pb-4 pl-12 text-[13.5px]">{p.q.map((q, j) => <li key={j}>{q}</li>)}</ol>
@@ -546,13 +641,18 @@ const SYMV: Record<string, React.ReactNode> = {
 };
 function Codes() {
   const d = useData(FX_SPECS.codes.id, FX_BASE.codes);
+  const search = useFilter(T("Código, sigla ou definição", "Code, abbreviation or definition", "代码、缩写或释义"));
+  const cur = d.cur.filter(c => search.matches(c.code, TA(c.n), TA(c.w)));
+  const abbr = d.abbr.filter(a => search.matches(a.k, TA(a.d)));
+  const sym = d.sym.filter(a => search.matches(a.k, TA(a.d)));
   return (
     <>
       <ModHead title={T("Códigos e símbolos usados neste relatório", "Codes and symbols used in this report", "本报告使用的代码与符号")} note={T("Cada código de moeda, sigla e marca da página, em palavras simples. Os códigos de moeda são os ISO 4217 que os bancos usam.", "Every currency code, abbreviation and mark on this page, in plain words. Currency codes are the three-letter ISO 4217 codes banks use.", "用通俗语言解释本页的每个货币代码、缩写和标记。货币代码为银行使用的 ISO 4217 三字母代码。")} spec={FX_SPECS.codes} />
+      {search.field(cur.length + abbr.length + sym.length)}
       <div className="grid gap-5 lg:grid-cols-3">
-        <Panel><h3 className="mb-3 text-[15px] font-bold">{T("Moedas e tokens", "Currencies and coins", "货币与代币")}</h3><dl className="space-y-2">{d.cur.map((c) => <div key={c.code} className="grid grid-cols-[86px_minmax(0,1fr)] gap-2 text-[13px]"><dt className="flex items-center gap-1.5 font-bold">{c.f && <Flag cc={c.f} />}{c.code}</dt><dd><b className="font-medium">{TA(c.n)}</b><span className="block text-[12px] text-ink3">{TA(c.w)}</span></dd></div>)}</dl></Panel>
-        <Panel><h3 className="mb-3 text-[15px] font-bold">{T("Siglas", "Abbreviations", "缩写")}</h3><dl className="space-y-2">{d.abbr.map((a) => <div key={a.k} className="grid grid-cols-[96px_minmax(0,1fr)] gap-2 text-[13px]"><dt className="font-bold">{a.k}</dt><dd className="text-ink2">{TA(a.d)}</dd></div>)}</dl></Panel>
-        <Panel><h3 className="mb-3 text-[15px] font-bold">{T("Marcas e cores", "Marks and colours", "标记与颜色")}</h3><dl className="space-y-2.5">{d.sym.map((s) => <div key={s.k} className="grid grid-cols-[128px_minmax(0,1fr)] items-center gap-2 text-[13px]"><dt>{SYMV[s.k] || s.k}</dt><dd className="text-ink2">{TA(s.d)}</dd></div>)}</dl></Panel>
+        {cur.length > 0 && <Panel><h3 className="mb-3 text-[15px] font-bold">{T("Moedas e tokens", "Currencies and coins", "货币与代币")}</h3><dl className="space-y-2">{cur.map((c) => <div key={c.code} className="grid grid-cols-[86px_minmax(0,1fr)] gap-2 text-[13px]"><dt className="flex items-center gap-1.5 font-bold">{c.f && <Flag cc={c.f} />}{c.code}</dt><dd><b className="font-medium">{TA(c.n)}</b><span className="block text-[12px] text-ink3">{TA(c.w)}</span></dd></div>)}</dl></Panel>}
+        {abbr.length > 0 && <Panel><h3 className="mb-3 text-[15px] font-bold">{T("Siglas", "Abbreviations", "缩写")}</h3><dl className="space-y-2">{abbr.map((a) => <div key={a.k} className="grid grid-cols-[96px_minmax(0,1fr)] gap-2 text-[13px]"><dt className="font-bold">{a.k}</dt><dd className="text-ink2">{TA(a.d)}</dd></div>)}</dl></Panel>}
+        {sym.length > 0 && <Panel><h3 className="mb-3 text-[15px] font-bold">{T("Marcas e cores", "Marks and colours", "标记与颜色")}</h3><dl className="space-y-2.5">{sym.map((s) => <div key={s.k} className="grid grid-cols-[128px_minmax(0,1fr)] items-center gap-2 text-[13px]"><dt>{SYMV[s.k] || s.k}</dt><dd className="text-ink2">{TA(s.d)}</dd></div>)}</dl></Panel>}
       </div>
     </>
   );
@@ -569,13 +669,18 @@ function Sources() {
     [T("Risco por país", "Country risk", "国家风险"), cr.tiers.flatMap((t) => t.c.flatMap((c) => c.src))],
     [T("Pessoas", "People", "人物"), fx.people.flatMap((p) => p.src)],
   ];
+  const search = useFilter(T("Empresa, fonte ou domínio", "Company, source or domain", "公司、来源或域名"));
+  const results = groups.map(([name, links]) => ({
+    name, links: links.filter(([title, url], i) => search.matches(name, title, url) && links.findIndex(x => x[1] === url) === i),
+  })).filter(g => g.links.length);
   return (
     <>
       <ModHead title={T("Como a nota funciona e de onde vem cada número", "How the score works, and where every figure comes from", "评分方法与各项数据来源")} note={T("Cada provedor recebe de 1 a 5 por critério a partir de fontes públicas lidas em 17 dez 2026. A nota de encaixe é a média ponderada em escala de 100. As notas são um julgamento para o fluxo da NexaPay, não uma cotação; confirme cada licença, com o CNPJ, na consulta pública do Banco Central.", "Each provider is rated 1 to 5 per criterion from public sources read on 17 Dec 2026. The fit score is the weighted average scaled to 100. Ratings are a judgement for NexaPay’s flow, not a provider quote; confirm every licence, with its CNPJ, on the Central Bank’s public lookup.", "每家服务商依据 2026 年 12 月 17 日查阅的公开资料，按每项标准 1–5 打分。匹配分为加权平均换算的百分制。评分是针对 NexaPay 流程的判断，并非服务商报价；请在央行公开查询中凭 CNPJ 核实每张牌照。")} />
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{K.map((c) => <Panel key={c.k} className="!p-4"><b className="text-[14px]">{TA(c.n)}</b><p className="mt-1 text-[13px] text-ink2">{TA(c.d)}</p></Panel>)}</div>
       <Panel className="mt-4"><code className="text-[13px]">fit = Σ(weight × rating) ÷ Σ(weight) ÷ 5 × 100</code><p className="mt-1.5 text-[12.5px] text-ink2">{T("Atualizações do Claude ficam neste navegador até serem publicadas; cada mudança guarda a fonte e a data.", "Claude updates stay in this browser until published; every change keeps its source and date.", "Claude 的更新在发布前仅保存在本浏览器；每处修改都记录来源和日期。")}</p></Panel>
       <SecHead title={T("Todas as fontes", "All sources", "全部来源")} />
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{groups.filter(([, s]) => s.length).map(([n, s]) => <Panel key={n} className="!p-4"><h3 className="mb-2 text-[14px] font-bold">{n}</h3><Srcs src={s.filter((x, i, a) => a.findIndex((y) => y[1] === x[1]) === i)} /></Panel>)}</div>
+      {search.field(results.reduce((n, g) => n + g.links.length, 0))}
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{results.map(({ name, links }) => <Panel key={name} className="!p-4"><h3 className="mb-2 text-[14px] font-bold">{name}</h3><Srcs src={links} /></Panel>)}</div>
       {getLang() !== "en" && <p className="mt-4 text-[12px] text-ink3">{T("Os títulos das fontes ficam no idioma original.", "Source titles stay in their original language.", "来源标题保留原文。")}</p>}
     </>
   );
