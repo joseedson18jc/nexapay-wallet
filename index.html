@@ -57,6 +57,7 @@
 .nx-opening.on{display:grid}
 .nx-hero h1 span{display:block}
 .nx-help{text-align:center}
+.nx-card .nx-log{margin-top:10px;padding-top:10px;border-top:1px solid var(--edge);font-size:12.5px;line-height:1.45}
 .nx-card .nx-pass input{padding-right:56px}
 .nx-show{font-size:0;width:40px}
 .nx-show::before{content:"";display:block;box-sizing:border-box;width:17px;height:17px;border:1.6px solid;border-radius:75% 10%;transform:rotate(45deg);background:radial-gradient(circle,currentColor 3px,transparent 3.5px);margin:auto}
@@ -130,6 +131,7 @@
       <button type="submit" class="nx-go" id="nx-go" data-t="go"></button>
       <p class="nx-msg" id="nx-msg" role="alert" aria-live="assertive"></p>
       <p class="nx-help" data-t="help"></p>
+      <p class="nx-help nx-log" data-t="log"></p>
     </form>
   </div>
 </div>
@@ -156,6 +158,8 @@
     wrong: ["Nome ou senha incorretos.", "Wrong name or password.", "登录名或密码不正确。"],
     empty: ["Escreva seu nome de acesso e sua senha.", "Enter your login name and password.", "请输入登录名和密码。"],
     ended: ["Sua sessão terminou: a senha mudou ou o acesso foi removido. Entre de novo.", "Your session ended: the password changed or access was removed. Sign in again.", "您的会话已结束：密码已更改或访问已被移除。请重新登录。"],
+    log: ["Por segurança, o uso da plataforma é registrado: acessos, telas, cliques, textos preenchidos e downloads. O que é digitado em campos de senha não é gravado.", "For security, use of the platform is recorded: sign-ins, pages, clicks, text entered and downloads. What is typed in password fields is not stored.", "出于安全考虑，平台会记录使用情况：登录、页面、点击、填写内容和下载。在密码栏中输入的内容不会被记录。"],
+    noreg: ["Não foi possível registrar seu acesso agora. Desative bloqueadores para este site e tente de novo.", "Couldn't record your sign-in just now. Turn off blockers for this site and try again.", "暂时无法记录您的登录。请为本网站关闭拦截器后重试。"],
     net: ["Não foi possível carregar. Verifique a internet e tente de novo.", "Couldn't load. Check your connection and try again.", "无法加载。请检查网络后重试。"],
     old: ["Este navegador não abre a plataforma. Use Chrome, Edge, Safari ou Firefox atualizados.", "This browser can't open the platform. Use an up-to-date Chrome, Edge, Safari or Firefox.", "此浏览器无法打开平台。请使用最新版 Chrome、Edge、Safari 或 Firefox。"],
     opening: ["Abrindo a plataforma…", "Opening the platform…", "正在打开平台…"],
@@ -217,15 +221,31 @@
   async function entryTag(e) { return (await sha(e.k)).slice(0, 16); }
   async function unlock(name, pass) {
     var id = (await sha("nexpl|" + normUser(name))).slice(0, 32), e = ring.users[id];
-    var base = await S.importKey("raw", enc.encode(normPass(pass)), "PBKDF2", false, ["deriveKey"]);
-    var kek = await S.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: e ? b64(e.s) : new Uint8Array(16), iterations: ring.kdf.iter }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    var base = await S.importKey("raw", enc.encode(normPass(pass)), "PBKDF2", false, ["deriveBits"]);
+    var raw = new Uint8Array(await S.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: e ? b64(e.s) : new Uint8Array(16), iterations: ring.kdf.iter }, base, 256));
+    var kek = await S.importKey("raw", raw, "AES-GCM", false, ["decrypt"]);
     if (!e) return null;
     try {
       var o = JSON.parse(new TextDecoder().decode(await S.decrypt({ name: "AES-GCM", iv: b64(e.iv) }, kek, b64(e.k))));
       var key = await S.importKey("pkcs8", b64(o.p), RSA, false, ["decrypt"]);
-      return { id: id, name: normUser(name), admin: !!o.a, tag: await entryTag(e), key: key };
-    } catch (err) { return null; }
+      return { id: id, name: normUser(name), admin: !!o.a, tag: await entryTag(e), key: key, kek: btoa(String.fromCharCode.apply(null, raw)) };
+    } catch (err) { audit("fail", { id: id }).catch(function () {}); return null; }
   }
+  /* The audit trail (source/cloudflare/audit.js). Copies of the site without that server open without it. */
+  function audit(what, body, token) {
+    return fetch("api/audit" + (what ? "/" + what : ""), body ? { method: "POST", keepalive: true, body: JSON.stringify(body),
+      headers: token ? { "Content-Type": "application/json", Authorization: "Bearer " + token } : { "Content-Type": "application/json" } } : { cache: "no-store" });
+  }
+  var noServer = function (r) { return r.status === 404 || r.status === 405 || r.status === 503; };
+  /* Records the sign-in. Returns the token that signs what the person does next, or "" where there is no server. */
+  async function register(me, keep) {
+    var r = await audit("login", { id: me.id, name: me.name, kek: me.kek, keep: keep });
+    if (noServer(r)) return "";
+    if (!r.ok) throw new Error("audit " + r.status);
+    return (await r.json()).token;
+  }
+  /* Is there a trail to write to? Asked only for sessions kept from before it existed. */
+  async function audited() { try { var r = await audit(""); return r.ok && (await r.json()).configured === true; } catch (e) { return false; } }
   async function openBin(path) {
     var r = await fetch(path); if (!r.ok) throw new Error("http " + r.status + " " + path);
     var u = new Uint8Array(await r.arrayBuffer());
@@ -265,12 +285,15 @@
     var main = JSON.parse(new TextDecoder().decode(await file("main")));
     files = main.files; types = main.types || {}; got = { main: got.main };
     window.__nx = {
-      user: me.name, id: me.id, admin: me.admin, ringPath: KR,
+      user: me.name, id: me.id, admin: me.admin, ringPath: KR, audit: me.aud || "",
       site: location.origin + location.pathname.replace(/index\.html$/, ""),
       file: file, url: url, run: run,
       text: function (n) { return file(n).then(function (u) { return new TextDecoder().decode(u); }); },
       keyring: function () { return getJSON(KR); },
-      logout: function () { return sessDel().then(function () { location.replace(location.pathname + location.search); }); }
+      logout: async function () {
+        if (me.aud) await Promise.race([audit("logout", {}, me.aud).catch(function () {}), new Promise(function (f) { setTimeout(f, 1500); })]);
+        return sessDel().then(function () { location.replace(location.pathname + location.search); });
+      }
     };
     var st = document.createElement("style"); st.textContent = main.css; document.head.appendChild(st);
     var tb = $("nxp-theme"); if (tb) document.body.appendChild(tb);
@@ -281,6 +304,8 @@
   }
 
   async function start() {
+    /* The old GitHub Pages address has no server, so what people do there would not be recorded. */
+    if (/\.github\.io$/.test(location.hostname)) { location.replace("https://www.nxpaylatam.app/" + location.search + location.hash); return; }
     draw();
     if (!S || typeof DecompressionStream === "undefined") { say("old"); $("nx-go").disabled = true; return; }
     try { ring = await getJSON(KR); } catch (e) { say("net"); $("nx-go").onclick = function () { location.reload(); }; return; }
@@ -289,7 +314,7 @@
       var e = ring.users[me.id], mark = null;
       try { mark = sessionStorage.getItem("nx-sess"); } catch (x) {}
       var fresh = me.exp > Date.now() && (!me.sess || me.sess === mark);
-      if (fresh && e && (await entryTag(e)) === me.tag) {
+      if (fresh && e && (await entryTag(e)) === me.tag && (me.aud || !(await audited()))) {
         try { await boot(me); return; } catch (x) { console.error(x); $("nx-opening").classList.remove("on"); say("net"); return; }
       }
       await sessDel();
@@ -306,9 +331,11 @@
     go.disabled = true; go.textContent = t("busy"); say("");
     var me = null;
     try { me = await unlock(u, p); } catch (e) { console.error(e); }
+    var keep = $("nx-keep").checked, lost = false;
+    if (me) { try { me.aud = await register(me, keep); } catch (e) { console.error(e); lost = true; } delete me.kek; }
     go.disabled = false; draw();
     if (!me) { say("wrong"); $("nx-pass").select(); return; }
-    var keep = $("nx-keep").checked;
+    if (lost) { say("noreg"); return; }
     me.exp = Date.now() + (keep ? 30 * 864e5 : 12 * 36e5);
     if (!keep) { me.sess = hex(crypto.getRandomValues(new Uint8Array(12))); try { sessionStorage.setItem("nx-sess", me.sess); } catch (e) {} }
     await sessPut(me);
