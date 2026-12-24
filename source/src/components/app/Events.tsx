@@ -11,6 +11,7 @@ import { assetUrl } from "@/lib/locked";
 import { all, ranked, revBrl } from "@/lib/radar";
 import { BEST, CHECKED, CONFS, COSTS, EVENTS, GOALS, LEVELS, PHOTOS, dated, daysTo, isPast, nextMustGo, photoPage, sameDays, todo, evBy, type Ev, type Goal, type Level } from "@/lib/events";
 import { Chip, Panel, Pills, SafeLink, SecHead, Seg } from "./ui";
+import { EventPlan } from "./EventPlan";
 
 const LV: Level[] = [1, 2, 3, 4];
 const GK = Object.keys(GOALS) as Goal[];
@@ -168,6 +169,8 @@ export default function Events() {
       "Conferências, feiras e jantares em que a NexaPay encontra quem importa da Ásia, quem vende para a América Latina e os parceiros do pagamento. Em cada um, o que ganhamos ao ir.",
       "Conferences, fairs and dinners where NexaPay meets those who import from Asia, those who sell to Latin America and the partners behind the payment. For each one, what we gain by going.",
       "NexaPay 可在这些会议、展会与晚宴上结识自亚洲进口的企业、面向拉美销售的卖家以及支付合作方。每场活动均说明参加的收益。")}</p>
+
+    <EventPlan />
 
     <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4" data-testid="event-tiles">
       {tiles.map(([v, t], i) => <div key={i} className={cn("rounded-[14px] border p-3.5", i === 1 ? "border-transparent bg-[#0b0b0b] text-white" : "border-line bg-panel")}>
