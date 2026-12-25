@@ -152,7 +152,8 @@ export function startAudit(subscribe: (f: () => void) => void) {
   on = true;
   movePage();
   listen(document);
-  subscribe(movePage);
+  // The app announces a move just before it changes the address, so look once that is done.
+  subscribe(() => queueMicrotask(movePage));
   addEventListener("hashchange", movePage);
   addEventListener("beforeprint", () => record("print", document.title));
   document.addEventListener("visibilitychange", () => { flushFields(); void send(document.visibilityState === "hidden" ? 0 : 1); });
