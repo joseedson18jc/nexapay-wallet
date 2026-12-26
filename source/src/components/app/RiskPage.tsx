@@ -2,14 +2,14 @@ import React from "react";
 import { Listen } from "./Listen";
 import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { T, TA } from "@/lib/i18n";
+import { H, T, TA, clock, pct } from "@/lib/i18n";
 import { go, useApp } from "@/lib/store";
-import { bandOf, riskReg } from "@/lib/domain";
-import { Btn, Chip, Panel, Table } from "./ui";
+import { bandOf, cnProjection, coverage, excOpen, kybScore, riskLbl, riskReg } from "@/lib/domain";
+import { Btn, Panel } from "./ui";
 import { PageHead, NextLink } from "./Overview";
 import { kybSel } from "./console/ModKyb";
 import { reconLines } from "./console/ModFunds";
-import { RiskComp, RiskExc, RiskFunds, RiskFx, RiskKyb, RiskLimits } from "./Risk";
+import { RiskComp, RiskExc, RiskFunds, RiskFx, RiskKyb, RiskLimits, limitRows } from "./Risk";
 import { AiForecast } from "./AiForecast";
 import { RiskVerdict } from "./RiskVerdict";
 import { RiskVideo } from "./RiskVideo";
@@ -20,27 +20,37 @@ import { money } from "@/lib/i18n";
 export { AiGlance } from "./AiForecast";
 
 /** Every risk chart, formula and the risk matrix on one page; the same panels also sit in each console module. */
-const SECS: [string, string, [string, string, string], [string, string, string]][] = [
-  ["s-r-comp", "comp", ["Monitoramento e matriz", "Monitoring and matrix", "监控与矩阵"], ["Compliance e risco", "Compliance and risk", "合规风控"]],
-  ["s-r-kyb", "kyb", ["Modelo de KYB", "KYB model", "KYB 模型"], ["Revisão de empresas", "Business review", "企业审核"]],
-  ["s-r-fx", "fx", ["Risco de mercado", "Market risk", "市场风险"], ["Câmbio e tarifas", "FX and fees", "汇率与费用"]],
-  ["s-r-limits", "limits", ["Uso dos limites", "Limit usage", "限额使用"], ["Limites e regras", "Limits and rules", "限额与规则"]],
-  ["s-r-exc", "exc", ["Risco operacional", "Operational risk", "操作风险"], ["Exceções", "Exceptions", "异常处理"]],
-  ["s-r-funds", "funds", ["Liquidez e liquidação", "Liquidity and settlement", "流动性与结算"], ["Fundos e conciliação", "Funds and reconciliation", "资金与对账"]],
+const SECS: [string, string, [string, string, string]][] = [
+  ["s-r-comp", "comp", ["Monitoramento e matriz", "Monitoring and matrix", "监控与矩阵"]],
+  ["s-r-kyb", "kyb", ["Modelo de KYB", "KYB model", "KYB 模型"]],
+  ["s-r-fx", "fx", ["Risco de mercado", "Market risk", "市场风险"]],
+  ["s-r-limits", "limits", ["Uso dos limites", "Limit usage", "限额使用"]],
+  ["s-r-exc", "exc", ["Risco operacional", "Operational risk", "操作风险"]],
+  ["s-r-funds", "funds", ["Liquidez e liquidação", "Liquidity and settlement", "流动性与结算"]],
 ];
 
-const SC: Record<string, string> = { "s-r-comp": "var(--s5)", "s-r-kyb": "var(--s7)", "s-r-fx": "var(--s6)", "s-r-limits": "var(--s1)", "s-r-exc": "var(--s2)", "s-r-funds": "var(--s3)" };
+/** What each module shows right now, in one sentence: it is the module's title. */
+function says(k: string): string {
+  if (k === "comp") { const r = riskReg()[0]; return T(TA(r.t) + " é o maior risco: " + r.s + " de 25", TA(r.t) + " is the top risk: " + r.s + " of 25", "最高风险：" + TA(r.t) + "，" + r.s + "/25"); }
+  if (k === "kyb") { const c = kybSel(); if (!c) return T("Nenhum caso de KYB aberto", "No open KYB case", "无未结 KYB 案件"); const s = kybScore(c); return T(c.co + " soma " + s.total + " de 100, risco " + riskLbl(s.tier), c.co + " scores " + s.total + " of 100, " + riskLbl(s.tier) + " risk", (c.zh || c.co) + " 得分 " + s.total + "/100，风险" + riskLbl(s.tier)); }
+  if (k === "fx") { const b = fxBook(); return b.fl.length ? T("Um choque de " + pct(b.be, 2) + " no USD/CNY zera a margem travada", "A " + pct(b.be, 2) + " move in USD/CNY wipes the locked margin", "USD/CNY 变动 " + pct(b.be, 2) + " 将使锁定收益归零") : T("Sem CNY em trânsito: carteira zerada", "No CNY in flight: the book is flat", "无在途 CNY：头寸为零"); }
+  if (k === "limits") { const top = limitRows().map((r) => ({ n: r.c.name, v: Math.max(r.ud, r.um, r.tk) })).sort((a, b) => b.v - a.v)[0], p = pct(top.v, 0); return T("Tetos de pagamento: o maior uso é " + p + ", de " + top.n, "Payment caps: the highest use is " + p + ", by " + top.n, "付款上限：最高使用率 " + p + "（" + top.n + "）"); }
+  if (k === "exc") { const n = excOpen().filter((e) => Date.now() - e.at >= 24 * H).length; return n ? T(n + (n === 1 ? " exceção aberta há mais de 24 h" : " exceções abertas há mais de 24 h"), n + (n === 1 ? " exception open for over 24 h" : " exceptions open for over 24 h"), n + " 项异常超过 24 小时未结") : T("Nenhuma exceção passa de 24 h", "No exception is over 24 h old", "无超过 24 小时的异常"); }
+  const cv = coverage().filter((x) => x.ob).map((x) => ({ c: x.c, r: x.bal / x.ob })).sort((a, b) => a.r - b.r)[0], br = reconLines().filter((l) => l.led !== l.par).map((l) => l.ccy);
+  const pj = cnProjection(), at = clock(pj.at);
+  if (pj.warn && !(cv && cv.r < 1)) return T("O saldo em CNY cobre os repasses pendentes, mas cruza a linha de segurança por volta das " + at, "The CNY balance covers pending payouts but crosses its safety line around " + at, "CNY 余额可覆盖待付款项，但约 " + at + " 将跌破安全线");
+  return (!cv ? T("Sem repasses pendentes", "No pending payouts", "无待付款项") : cv.r < 1 ? T("O saldo em " + cv.c + " não cobre os repasses pendentes", "The " + cv.c + " balance does not cover pending payouts", cv.c + " 余额不足以覆盖待付款项") : T("Os saldos cobrem os repasses", "Balances cover the payouts", "余额可覆盖待付款项")) + (br.length ? T(". Há diferença na conciliação em ", ". Reconciliation differs in ", "。对账存在差异：") + br.join(T(" e ", " and ", "、")) : "");
+}
 
 export function RiskGlance({ n = 3 }: { n?: number }) {
   useApp();
   const reg = riskReg().slice(0, n);
   return (
-    <ul className="divide-y divide-line">
+    <ul>
       {reg.map((r) => { const b = bandOf(r.s); return (
-        <li key={r.n}><button type="button" onClick={() => go(r.go)} className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-sunk sm:px-5">
-          <span className={cn("fig grid h-9 w-9 flex-none place-items-center rounded-lg text-[15px] font-bold", b[0] === "bad" ? "bg-hot-soft text-hot" : b[0] === "warn" ? "bg-warn-soft text-warn" : "bg-sunk")}>{r.s}</span>
-          <span className="min-w-0 flex-1"><b className="block text-[14px] leading-snug">{TA(r.t)}</b><span className="text-[12.5px] text-ink3">{T("probabilidade ", "likelihood ", "可能性 ") + r.L + " × " + T("impacto ", "impact ", "影响 ") + r.I}</span></span>
-          <Chip tone={b[0]}>{b[1]}</Chip>
+        <li key={r.n}><button type="button" onClick={() => go(r.go)} className="flex w-full items-center gap-4 border-t border-line py-3 text-left hover:bg-sunk">
+          <b className={cn("fig w-8 flex-none text-[22px] font-bold", b[0] === "bad" && "text-hot")}>{r.s}</b>
+          <span className="min-w-0 flex-1"><b className="block text-[16px] font-semibold leading-snug">{TA(r.t)}</b><span className="text-[14px] text-ink2">{b[1] + ": " + T("probabilidade ", "likelihood ", "可能性 ") + r.L + " × " + T("impacto ", "impact ", "影响 ") + r.I}</span></span>
         </button></li>); })}
     </ul>
   );
@@ -63,30 +73,25 @@ export default function RiskPage() {
       <RiskVerdict />
       <RiskRules />
 
-      <nav className="sticky top-14 z-20 -mx-4 mb-6 border-b border-line bg-bg px-4 py-2 sm:-mx-6 sm:px-6" aria-label={T("Seções", "Sections", "章节")}>
+      <nav className="sticky top-16 z-20 -mx-4 mb-6 border-b border-line bg-bg px-4 py-2 sm:-mx-6 sm:px-6" aria-label={T("Seções", "Sections", "章节")}>
         <div className="scroll-x no-sb flex gap-1.5">
-          <button type="button" onClick={() => go({ page: "risk", sec: "s-video" })} className="flex-none rounded-full bg-brand-soft px-3 py-1.5 text-[13px] font-semibold hover:brightness-95">{T("Vídeo", "Video", "视频")}</button>
-          <button type="button" onClick={() => go({ page: "risk", sec: "s-verdict" })} className="flex-none rounded-full bg-brand-soft px-3 py-1.5 text-[13px] font-semibold hover:brightness-95">{T("Veredito", "Verdict", "结论")}</button>
-          <button type="button" onClick={() => go({ page: "risk", sec: "s-bcb" })} className="flex-none rounded-full bg-brand-soft px-3 py-1.5 text-[13px] font-semibold hover:brightness-95">{T("Regras do BCB", "BCB rules", "央行规则")}</button>
-          <button type="button" onClick={() => go({ page: "risk", sec: "s-ai" })} className="flex-none rounded-full bg-s7-soft px-3 py-1.5 text-[13px] font-semibold text-s7 hover:brightness-95">✦ {T("Previsão com IA", "AI forecast", "AI 预测")}</button>
-          <button type="button" onClick={() => go({ page: "risk", sec: "s-r-reg" })} className="flex-none rounded-full border border-line2 bg-panel px-3 py-1.5 text-[13px] font-medium hover:border-ink">{T("Registro de riscos", "Risk register", "风险登记")}</button>
-          {SECS.map(([id, , l]) => <button key={id} type="button" onClick={() => go({ page: "risk", sec: id })} className="flex-none rounded-full border border-line2 bg-panel px-3 py-1.5 text-[13px] font-medium hover:border-ink">{TA(l)}</button>)}
+          <button type="button" onClick={() => go({ page: "risk", sec: "s-video" })} className="flex-none rounded-full border border-line2 bg-panel px-3.5 py-2.5 text-[14px] font-medium hover:bg-sunk">{T("Vídeo", "Video", "视频")}</button>
+          <button type="button" onClick={() => go({ page: "risk", sec: "s-verdict" })} className="flex-none rounded-full border border-line2 bg-panel px-3.5 py-2.5 text-[14px] font-medium hover:bg-sunk">{T("Veredito", "Verdict", "结论")}</button>
+          <button type="button" onClick={() => go({ page: "risk", sec: "s-bcb" })} className="flex-none rounded-full border border-line2 bg-panel px-3.5 py-2.5 text-[14px] font-medium hover:bg-sunk">{T("Regras do BCB", "BCB rules", "央行规则")}</button>
+          <button type="button" onClick={() => go({ page: "risk", sec: "s-ai" })} className="flex-none rounded-full border border-line2 bg-panel px-3.5 py-2.5 text-[14px] font-medium hover:bg-sunk">{T("Previsão com IA", "AI forecast", "AI 预测")}</button>
+          <button type="button" onClick={() => go({ page: "risk", sec: "s-r-reg" })} className="flex-none rounded-full border border-line2 bg-panel px-3.5 py-2.5 text-[14px] font-medium hover:bg-sunk">{T("Registro de riscos", "Risk register", "风险登记")}</button>
+          {SECS.map(([id, , l]) => <button key={id} type="button" onClick={() => go({ page: "risk", sec: id })} className="flex-none rounded-full border border-line2 bg-panel px-3.5 py-2.5 text-[14px] font-medium hover:bg-sunk">{TA(l)}</button>)}
         </div>
       </nav>
 
       <AiForecast />
 
-      <section id="s-r-reg" className="mt-10 scroll-mt-28">
-        <div className="mb-3 flex flex-wrap items-end justify-between gap-2"><div><h2 className="flex flex-wrap items-center gap-x-2.5 text-[19px] font-bold">{T("Registro de riscos", "Risk register", "风险登记")}<Listen k="r-reg" /></h2><p className="text-[13.5px] text-ink2">{T("Pontuação = probabilidade (1–5) × impacto (1–5); a probabilidade sobe enquanto houver item aberto ligado ao risco.", "Score = likelihood (1–5) × impact (1–5); likelihood rises while an open item is linked to the risk.", "评分 = 可能性（1–5）× 影响（1–5）；存在关联未结事项时可能性上调。")}</p></div></div>
-        <Table><thead><tr><th>#</th><th>{T("Risco", "Risk", "风险")}</th><th className="r">{T("Prob.", "Likelihood", "可能性")}</th><th className="r">{T("Impacto", "Impact", "影响")}</th><th className="r">{T("Pontuação", "Score", "评分")}</th><th>{T("Faixa", "Band", "等级")}</th><th /></tr></thead>
-          <tbody>{reg.map((r) => { const b = bandOf(r.s); return <tr key={r.n}><td className="text-ink3">{r.n}</td><td className="min-w-[220px]"><b>{TA(r.t)}</b></td><td className="r">{r.L}</td><td className="r">{r.I}</td><td className="r"><b>{r.s}</b></td><td><Chip tone={b[0]}>{b[1]}</Chip></td><td className="text-right"><Btn sm v="ghost" onClick={() => go(r.go)}>{T("Abrir", "Open", "打开")}<ArrowRight className="h-3.5 w-3.5" /></Btn></td></tr>; })}</tbody></Table>
-      </section>
-
-      {SECS.map(([id, mod, l, m]) => (
-        <Panel key={id} id={id} className="mt-8 scroll-mt-28">
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
-            <div className="flex items-center gap-2.5"><span className="h-8 w-1.5 rounded-full" style={{ background: SC[id] }} /><div><div className="text-[12.5px] text-ink3">{T("Módulo: ", "Module: ", "模块：") + TA(m)}</div><h2 className="flex flex-wrap items-center gap-x-2.5 text-[19px] font-bold">{TA(l)}<Listen k={id.replace("s-r-", "r-")} /></h2></div></div>
-            <Btn sm onClick={() => go({ page: "console", mod })}>{T("Operar no módulo", "Operate in the module", "在模块中操作")}<ArrowRight className="h-3.5 w-3.5" /></Btn>
+      {SECS.map(([id, mod, l]) => (
+        <Panel key={id} id={id} className="mt-8 rounded-[28px] scroll-mt-28 sm:p-7">
+          <div className="mb-7 flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+            <div className="min-w-0 flex-1 basis-[420px]"><p className="text-[14px] text-ink2">{TA(l)}</p><h2 data-nav={TA(l)} className="text-[26px] font-bold leading-[1.25] [text-wrap:balance]">{says(mod)}</h2></div>
+            <div className="flex flex-wrap items-center gap-2"><Listen k={id.replace("s-r-", "r-")} label={TA(l)} />
+            <Btn sm onClick={() => go({ page: "console", mod })}>{T("Operar no módulo", "Operate in the module", "在模块中操作")}<ArrowRight className="h-3.5 w-3.5" /></Btn></div>
           </div>
           <Body k={mod} />
         </Panel>

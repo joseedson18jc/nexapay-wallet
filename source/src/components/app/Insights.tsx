@@ -7,9 +7,9 @@ import { actions, excOpen, fxBook, goMod, inFlight, kybOpen, pendingAppr } from 
 
 export interface Ins { tone: "bad" | "warn" | "info" | "ok"; t: string; go?: GoTo }
 const TONE: Record<Ins["tone"], [string, string]> = {
-  bad: ["bg-hot-fill text-white", "!"],
+  bad: ["bg-hot-fill text-black", "!"],
   warn: ["bg-warn-fill text-black", "!"],
-  info: ["bg-s1 text-white", "i"],
+  info: ["bg-ink text-bg", "i"],
   ok: ["bg-ok-fill text-white", "✓"],
 };
 

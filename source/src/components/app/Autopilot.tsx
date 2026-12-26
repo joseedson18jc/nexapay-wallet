@@ -7,7 +7,7 @@ import { areaGo } from "@/lib/domain";
 import { NOT_CONFIGURED, aiAgent, aiFull, aiOff, modelName, setAi, useAi, type Pilot } from "@/lib/claude";
 import { KPIS, approve, areaTxt, closeAlert, doneTask, ops, progress, reject, setGoal, sevTxt, undo, type AiAct } from "@/lib/aiops";
 import { runPilot, stopRun, usePilot } from "@/lib/autopilot";
-import { Btn, Chip, NumIn, Panel, SecHead, Seg, Tabs } from "./ui";
+import { Btn, Chip, NumIn, MoreHead, Panel, Seg, Tabs } from "./ui";
 
 const SEV_TONE = { high: "bad", medium: "warn", low: "info" } as const;
 const ST_TONE = { applied: "ok", proposed: "info", undone: "mute", rejected: "mute", failed: "bad" } as const;
@@ -30,7 +30,7 @@ export function AutopilotPanel() {
     : (lastRun ? T("Última revisão ", "Last review ", "上次审视 ") + ago(lastRun.at) + T(" atrás", " ago", "前") : T("Ainda sem revisão", "No review yet", "尚未审视")) + (next != null ? " · " + T("próxima em ~", "next in ~", "下次约 ") + Math.ceil(next / 60e3) + " min" : "") + " · " + modelName(ai.model);
   return (
     <section id="s-pilot" className="scroll-mt-20">
-      <SecHead listen="o-pilot" title={T("Piloto automático do Claude", "Claude autopilot", "Claude 自动驾驶")} note={status}
+      <MoreHead listen="o-pilot" label={T("Piloto automático do Claude", "Claude autopilot", "Claude 自动驾驶")} note={status}
         right={full ? <div className="flex flex-wrap items-center gap-2">
           <Seg size="sm" value={ai.pilot} onChange={(v) => setAi({ pilot: v })} options={(["off", "suggest", "act"] as Pilot[]).map((m) => [m, modeTxt(m)] as [Pilot, string])} />
           {ps.busy && ps.kind === "pilot" ? <Btn sm onClick={stopRun}><Square className="h-3.5 w-3.5" />{T("Parar", "Stop", "停止")}</Btn> : <Btn sm v="primary" disabled={ps.busy} onClick={() => runPilot("manual")}><Play className="h-3.5 w-3.5" />{T("Revisar agora", "Review now", "立即审视")}</Btn>}
@@ -54,7 +54,7 @@ export function AutopilotPanel() {
           return <li key={k.k} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-4 py-2.5 sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_auto] sm:px-5">
             <button type="button" onClick={() => go(k.go)} className="min-w-0 text-left"><div className="truncate text-[13.5px] font-medium">{T(k.l[0], k.l[1], k.l[2])}</div><div className="text-[12px] text-ink3">{T("agora ", "now ", "当前 ") + k.fmt(v)}{g?.by === "AI" && <span className="ml-1.5 font-semibold text-s7" title={g.why}>✦ Claude · {ago(g.at)}</span>}</div></button>
             <div className="order-3 col-span-2 flex items-center gap-2 sm:order-none sm:col-span-1" title={g?.why || undefined}><div className="h-1.5 flex-1 overflow-hidden rounded bg-sunk"><div className={cn("h-full rounded transition-[width] duration-700", met ? "bg-ok-fill" : p > 0.8 ? "bg-warn-fill" : "bg-hot-fill")} style={{ width: Math.max(3, p * 100) + "%" }} /></div><span className="w-10 text-right text-[12px] tabular-nums text-ink3">{Math.round(p * 100)}%</span></div>
-            <label className="flex items-center gap-1.5 text-[12px] text-ink3">{k.dir === "up" ? "≥" : "≤"}<NumIn value={g ? g.target : 0} min={k.lo} max={k.hi} step={k.k === "usd_volume" || k.k === "fx_var" ? 100 : 0.5} onCommit={(n) => setGoal(k.k, n)} label={T("Meta", "Goal", "目标")} className="h-8 w-24 text-[13px]" /></label>
+            <label className="flex items-center gap-1.5 text-[12px] text-ink3">{k.dir === "up" ? "≥" : "≤"}<NumIn value={g ? g.target : 0} min={k.lo} max={k.hi} step={k.k === "usd_volume" || k.k === "fx_var" ? 100 : 0.5} onCommit={(n) => setGoal(k.k, n)} label={T("Meta", "Goal", "目标")} className="h-9 w-32 text-[13px]" /></label>
           </li>; })}</ul>}
         {tab === "alerts" && (openA.length ? <ul className="divide-y divide-line">{openA.map((a) => <li key={a.id} className="flex items-start gap-3 px-4 py-3 sm:px-5">
           <Chip tone={SEV_TONE[a.sev]}>{sevTxt(a.sev)}</Chip>

@@ -28,7 +28,7 @@ export function Account() {
       <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-haspopup="menu"
         aria-label={T("Sua conta: ", "Your account: ", "您的账户：") + name}
         className="flex h-9 items-center gap-2 rounded-lg px-1.5 text-ink2 hover:bg-sunk hover:text-ink">
-        <span className="grid h-7 w-7 place-items-center rounded-full bg-[#0d1424] text-[12.5px] font-bold uppercase text-[#ffc414]">{name.slice(0, 1)}</span>
+        <span className="grid h-7 w-7 place-items-center rounded-full bg-[#111110] text-[12.5px] font-bold uppercase text-[#ffc414]">{name.slice(0, 1)}</span>
         <span className="hidden max-w-[120px] truncate text-[13px] font-semibold text-ink lg:block">{name}</span>
       </button>
       {open && (

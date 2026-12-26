@@ -34,7 +34,7 @@ export function SectionMenu() {
     const entries = targets.filter(el=>el.getClientRects().length).map(target=>{
       const label = target.cloneNode(true) as HTMLElement;
       label.querySelectorAll("button,svg,.sr-only").forEach(b=>b.remove());
-      return {name:label.textContent?.trim()||"",target};
+      return {name:target.dataset.nav||(target.matches("summary") && label.querySelector("b") || label).textContent?.trim()||"",target};
     }).filter(x=>x.name);
     setItems([{name:T("Início da página","Back to top","回到顶部"),target:main},...entries]);
   }
