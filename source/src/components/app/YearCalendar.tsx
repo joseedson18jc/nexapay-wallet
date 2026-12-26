@@ -72,7 +72,7 @@ export default function YearCalendar() {
 
     <div className="mt-8 max-w-[90ch] text-[12.5px] leading-relaxed text-ink3">
       <p>{T("Feriados conforme o ", "Holidays follow ", "节假日依据")}<SafeLink href={CAL_SRC.city} className="underline underline-offset-2">{T("Decreto 65.814/26 da cidade de São Paulo", "São Paulo city decree 65.814/26", "圣保罗市第 65.814/26 号法令")}</SafeLink>{T(
-        `, de 17 dez 2026. O Carnaval não é feriado por lei; aqui conta como folga. Os `, `, of 17 Dec 2026. Carnival is not a holiday by law; here it counts as days off. The `, `（2026 年 12 月 17 日）。狂欢节并非法定假日，此处按休息日计算。`)}<SafeLink href={CAL_SRC.optional} className="underline underline-offset-2">{T("pontos facultativos", "optional days", "可选假日")}</SafeLink>{T(
+        `, de 17 dez 2026. Os `, `, of 17 Dec 2026. The `, `（2026 年 12 月 17 日）。`)}<SafeLink href={CAL_SRC.optional} className="underline underline-offset-2">{T("pontos facultativos", "optional days", "可选假日")}</SafeLink>{T(
         ` são previsão: a portaria federal de 2027 ainda não tinha saído em 22 dez 2026. Três feriados caem no sábado e não dão folga extra.`,
         ` are a forecast: the federal ordinance for 2027 was not out on 22 Dec 2026. Three holidays fall on a Saturday and give no extra day off.`,
         `为预测：截至 2026 年 12 月 22 日，2027 年联邦条例尚未公布。另有三个节假日逢周六，不另补休。`)}</p>
