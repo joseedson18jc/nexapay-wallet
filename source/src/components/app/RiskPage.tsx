@@ -16,6 +16,7 @@ import { RiskVideo } from "./RiskVideo";
 import { RiskRules } from "./RiskRules";
 import { HowTo, Insights } from "./Insights";
 import { fxBook } from "@/lib/domain";
+import { officialVaR } from "@/lib/forecast";
 import { money } from "@/lib/i18n";
 export { AiGlance } from "./AiForecast";
 
@@ -66,7 +67,7 @@ export default function RiskPage() {
       <Insights items={[
         { tone: bandOf(reg[0].s)[0] === "bad" ? "bad" : "warn", t: T("Maior risco: " + TA(reg[0].t) + " (" + reg[0].s + "/25).", "Top risk: " + TA(reg[0].t) + " (" + reg[0].s + "/25).", "最高风险：" + TA(reg[0].t) + "（" + reg[0].s + "/25）。"), go: reg[0].go },
         { tone: "info", t: T("Previsão com IA: tendência, chances e cenários para os próximos dias.", "AI forecast: trend, odds and scenarios for the coming days.", "AI 预测：未来数日的趋势、概率与情景。"), go: { page: "risk", sec: "s-ai" } },
-        { tone: bk.VaR > 500 ? "warn" : "ok", t: T("VaR da carteira travada: " + money(bk.VaR, "USD") + " sobre " + money(bk.E, "CNY") + ".", "Locked-book VaR: " + money(bk.VaR, "USD") + " on " + money(bk.E, "CNY") + ".", "锁定头寸 VaR：" + money(bk.VaR, "USD") + "（敞口 " + money(bk.E, "CNY") + "）。"), go: { page: "risk", sec: "s-r-fx" } },
+        { tone: officialVaR() > 500 ? "warn" : "ok", t: T("VaR da carteira travada: " + money(officialVaR(), "USD") + " sobre " + money(bk.E, "CNY") + ".", "Locked-book VaR: " + money(officialVaR(), "USD") + " on " + money(bk.E, "CNY") + ".", "锁定头寸 VaR：" + money(officialVaR(), "USD") + "（敞口 " + money(bk.E, "CNY") + "）。"), go: { page: "risk", sec: "s-r-fx" } },
       ]} />
 
       <RiskVideo />

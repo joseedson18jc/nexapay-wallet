@@ -6,7 +6,8 @@
  */
 import { D, H, T, TA, money, num, pct, type L3 } from "./i18n";
 import { app, commit, log, type GoTo } from "./store";
-import { AREAS, cnProjection, fxBook, overview, type Area } from "./domain";
+import { AREAS, cnProjection, overview, type Area } from "./domain";
+import { officialVaR } from "./forecast";
 
 // ========== KPIs ==========
 export type KpiK = "pay_count" | "usd_volume" | "cny_share" | "kyb_queue" | "exceptions" | "in_flight_min" | "cn_buffer_h" | "recon_rate" | "fx_var";
@@ -21,7 +22,7 @@ export const KPIS: Kpi[] = [
   { k: "in_flight_min", l: ["Maior tempo em processamento (min)", "Longest time in processing (min)", "最长处理时长（分钟）"], dir: "down", lo: 1, hi: 1440, get: () => overview().longest, fmt: (v) => num(v) + " min", go: { page: "console", mod: "pay" }, def: () => 15 },
   { k: "cn_buffer_h", l: ["Folga até a linha de segurança CNY (h)", "Hours to the CNY safety line", "距 CNY 安全线（小时）"], dir: "up", lo: 0, hi: 240, get: () => cnProjection().hrs, fmt: (v) => num(v, 1) + " h", go: { page: "console", mod: "funds", tab: "bal" }, def: () => 8 },
   { k: "recon_rate", l: ["Taxa de conciliação", "Reconciliation rate", "对账匹配率"], dir: "up", lo: 0, hi: 100, get: () => app.S.base.recon.rate, fmt: (v) => pct(v, 1), go: { page: "console", mod: "funds", tab: "recon" }, def: () => 99.5 },
-  { k: "fx_var", l: ["VaR cambial da carteira (USD)", "FX VaR of the locked book (USD)", "锁定头寸汇率 VaR（USD）"], dir: "down", lo: 0, hi: 1e8, get: () => fxBook().VaR, fmt: usd, go: { page: "risk" }, def: () => Math.max(500, Math.round(fxBook().VaR * 1.1 / 100) * 100) },
+  { k: "fx_var", l: ["VaR cambial da carteira (USD)", "FX VaR of the locked book (USD)", "锁定头寸汇率 VaR（USD）"], dir: "down", lo: 0, hi: 1e8, get: () => officialVaR(), fmt: usd, go: { page: "risk" }, def: () => Math.max(500, Math.round(officialVaR() * 1.1 / 100) * 100) },
 ];
 export const kpiBy = (k: string) => KPIS.find((x) => x.k === k);
 /** Progress toward a goal, 0-1 (1 = met). For "down" KPIs, being at or under the target counts as met. */

@@ -176,3 +176,11 @@ function ncdf(z: number) { const t = 1 / (1 + 0.2316419 * Math.abs(z)), d = 0.39
 
 export const tempBand = (t: number): ["ok" | "warn" | "bad", string] => (t >= 45 ? ["bad", T("alto", "high", "高")] : t >= 25 ? ["warn", T("atenção", "watch", "关注")] : ["ok", T("calmo", "calm", "平稳")]);
 export const pTone = (p: number, good?: boolean): "ok" | "warn" | "bad" | "info" => (good ? "info" : p >= 0.5 ? "bad" : p >= 0.2 ? "warn" : "ok");
+
+let varKey = "", varVal = 0;
+/** The official VaR (USD): the simulation with no stress, 14 days ahead and a fixed seed, so every screen shows one number. fxBook().VaR is the formula's cross-check. */
+export function officialVaR(): number {
+  const bk = fxBook(), key = JSON.stringify([app.S.riskp, app.S.routes["USD-CNY"].mid, bk.fl.map((p) => [p.id, p.amt, p.rate])]);
+  if (key !== varKey) { varVal = runForecast({ h: 14, conf: 90, vol: 1, shift: 0, seed: 7 }).fx.VaR; varKey = key; }
+  return varVal;
+}

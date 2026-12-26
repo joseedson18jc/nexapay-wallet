@@ -111,3 +111,6 @@ export function safeMailto(email: string): string | null {
 }
 export const r2 = (v: number) => Math.round(v * 100) / 100;
 export const r4 = (v: number) => Math.round(v * 10000) / 10000;
+
+/** The one notice about the data: menu, overview and footer all show this text. */
+export const dataNote = () => T("A maioria dos dados já é inferida e real, porém algumas ainda somente ilustrativas e em desenvolvimento.", "Most of the data is already inferred and real, but some is still only illustrative and in development.", "大部分数据已为推断数据和真实数据，但部分仍仅作示意，尚在开发中。");

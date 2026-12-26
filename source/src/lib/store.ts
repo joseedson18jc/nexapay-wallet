@@ -19,6 +19,9 @@ export function upgradeRisk(s: State) {
   if (p && FX_REF.past.some(([c, b]) => p.volCny === c && p.volBrl === b)) { p.volCny = FX_REF.cny.vol; p.volBrl = FX_REF.brl.vol; }
 }
 
+/** Scenarios saved with the old starting CNY prefund move to the current one; a balance someone changed stays. */
+export function upgradeCash(s: State) { const cn = s.partners?.cn; if (cn && cn.cny === 1836000) cn.cny = 3672000; }
+
 function load(): State {
   try {
     const raw = store.get("nxp-state-v5");
@@ -27,7 +30,7 @@ function load(): State {
       if (o && o.v === 5 && o.sess && Array.isArray(o.payments) && Array.isArray(o.kyb) && OPS.some((op) => op.id === o.op)) {
         const last = o.savedAt || o.anchor, delta = Date.now() - last;
         if (last && delta > H) rebase(o, delta);
-        upgradeRisk(o);
+        upgradeRisk(o); upgradeCash(o);
         return o;
       }
     }

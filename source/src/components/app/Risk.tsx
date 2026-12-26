@@ -7,6 +7,7 @@ import { app, can, go, useApp } from "@/lib/store";
 import { TIER_HIGH, TIER_MED, ZC, bandOf, coverage, custName, excOpen, fxBook, fxHist, hist, kybOpen, kybScore, last30, monPts, perTxCap, riskReg, straightThrough, structuringAlerts, tierOf, usage, usdOf } from "@/lib/domain";
 import { TIER_L } from "@/lib/data";
 import { FX_REF } from "@/lib/fxref";
+import { officialVaR } from "@/lib/forecast";
 import * as A from "@/lib/actions";
 import { Btn, Chip, FigNote, Field, Formula, NumIn, Table } from "./ui";
 import { Listen } from "./Listen";
@@ -118,7 +119,7 @@ export function RiskFx() {
     <RB title={T("Risco de mercado", "Market risk", "市场风险")} sub={T("Exposição, sensibilidade, VaR e janela de cotação", "Exposure, sensitivity, VaR and quote window", "敞口、敏感度、VaR 与报价窗口")}>
       <KRIs items={[
         { l: T("Exposição aberta", "Open exposure", "未结敞口"), v: money(bk.E, "CNY"), sub: T(bk.fl.length + " pagamentos em trânsito", bk.fl.length + " payments in flight", bk.fl.length + " 笔在途付款") },
-        { l: "VaR " + rp.conf + "% · " + rp.h + "d", v: money(bk.VaR, "USD"), sub: T("perda potencial no horizonte", "potential loss over the horizon", "持有期内的潜在损失") },
+        { l: "VaR " + rp.conf + "% · " + rp.h + "d", v: money(officialVaR(), "USD"), sub: T("valor oficial, por simulação", "official value, by simulation", "官方数值（模拟法）") },
         { l: T("Choque de equilíbrio", "Break-even shock", "盈亏平衡冲击"), v: bk.fl.length ? pct(bk.be, 2) : "—", sub: T("variação do USD/CNY que zera a margem", "USD/CNY move that wipes the margin", "使收益归零的 USD/CNY 变动") },
         { l: T("Folga da cotação Pix", "Pix quote buffer", "Pix 报价缓冲"), v: num(buf, 1) + "×", sub: T("spread ÷ movimento adverso na validade", "spread ÷ adverse move within validity", "点差 ÷ 有效期内不利波动"), st: buf >= 2 ? ["ok", T("coberto", "covered", "已覆盖")] : buf >= 1 ? ["warn", T("justo", "tight", "偏紧")] : ["bad", T("descoberto", "uncovered", "未覆盖")] },
       ]} />
@@ -129,7 +130,7 @@ export function RiskFx() {
           <FigNote>{T("Eixo x: choque percentual no USD/CNY. O ponto amarelo é o choque que zera a margem; abaixo de zero, ela vira perda.", "X axis: percentage shock to USD/CNY. The yellow dot is the shock that wipes the margin; below zero it turns into a loss.", "横轴：USD/CNY 的百分比冲击。黄点为使收益归零的冲击；低于零时转为亏损。")}</FigNote>
         </div>
         <div>
-          <Formula label="Value at Risk" listen="x-var" code="VaR<sub>α,h</sub> = z<sub>α</sub> · σ<sub>d</sub> · √h · E<sub>USD</sub>" note={"z<sub>" + rp.conf + "%</sub> = " + num(bk.z, 3) + " · σ<sub>d</sub> = " + pct(rp.volCny, 2) + " · h = " + rp.h + " · E<sub>USD</sub> = " + money(bk.Eusd, "USD") + " → <b>" + money(bk.VaR, "USD") + "</b>"} />
+          <Formula label="Value at Risk" listen="x-var" code="VaR<sub>α,h</sub> = z<sub>α</sub> · σ<sub>d</sub> · √h · E<sub>USD</sub>" note={"z<sub>" + rp.conf + "%</sub> = " + num(bk.z, 3) + " · σ<sub>d</sub> = " + pct(rp.volCny, 2) + " · h = " + rp.h + " · E<sub>USD</sub> = " + money(bk.Eusd, "USD") + " → " + money(bk.VaR, "USD") + T(" pela fórmula, para conferência. Oficial, por simulação: <b>", " by the formula, as a cross-check. Official, by simulation: <b>", "（公式法，供核对）。官方数值（模拟法）：<b>") + money(officialVaR(), "USD") + "</b>"} />
           <div className="my-3 flex flex-wrap gap-3">
             <Field label="σ USD/CNY %"><NumIn value={rp.volCny} min={0.01} step={0.01} disabled={dis} className="w-24" onCommit={(v) => setRp("volCny", v)} /></Field>
             <Field label="σ USD/BRL %"><NumIn value={rp.volBrl} min={0.01} step={0.01} disabled={dis} className="w-24" onCommit={(v) => setRp("volBrl", v)} /></Field>

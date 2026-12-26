@@ -1,7 +1,7 @@
 import React from "react";
 import { ArrowRight, ArrowUp, Copy, Download, Printer, RotateCcw, Search, Sparkles, Square, Undo2, Upload } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { T, TA, esc, fmtD, money, num } from "@/lib/i18n";
+import { T, TA, esc, fmtD, money, num, dataNote } from "@/lib/i18n";
 import { ROUTE_L, TIER_L, quoteFund, quotePay } from "@/lib/data";
 import { app, go, setUI, useApp } from "@/lib/store";
 import { runForecast } from "@/lib/forecast";
@@ -227,7 +227,7 @@ export function MoreSheet() {
           {TOOLS.map((t) => <li key={t.k}><button type="button" onClick={() => openTool(t.k)} className="flex w-full items-center gap-2.5 rounded-xl bg-sunk px-3 py-3 text-left text-[14px] font-medium"><t.icon className="h-5 w-5 text-ink2" />{TA(t.l)}</button></li>)}
         </ul>
         <div className="mt-4 flex items-center justify-between gap-3"><span className="text-[13.5px] text-ink2">{T("Idioma", "Language", "语言")}</span><LangSwitch /></div>
-        <p className="mt-4 text-[12px] leading-snug text-ink3">{T("A maioria dos dados já é inferida e real, porém algumas ainda somente ilustrativas e em desenvolvimento. Ambiente digital produzido por JEMC.", "Most of the data is already inferred and real, but some is still only illustrative and in development. Digital environment produced by JEMC.", "大部分数据已为推断数据和真实数据，但部分仍仅作示意，尚在开发中。数字环境由 JEMC 制作。")}</p>
+        <p className="mt-4 text-[12px] leading-snug text-ink3">{dataNote() + T(" Ambiente digital produzido por JEMC.", " Digital environment produced by JEMC.", "数字环境由 JEMC 制作。")}</p>
       </SheetContent>
     </Sheet>
   );

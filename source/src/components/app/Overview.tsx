@@ -2,7 +2,7 @@ import React from "react";
 import { Listen, ListenPage } from "./Listen";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { T, TA, clock, fmtD, money, moneyShort, num } from "@/lib/i18n";
+import { T, TA, clock, fmtD, money, moneyShort, num, dataNote } from "@/lib/i18n";
 import { PARTNER_L } from "@/lib/data";
 import { go, useApp } from "@/lib/store";
 import { POOL_PREV, actions, alertsOpen, cnProjection, excOpen, fxBook, goMod, hist, overview } from "@/lib/domain";
@@ -79,7 +79,7 @@ export default function Overview() {
         <div className="min-w-0">
           <h1 className="text-[clamp(32px,4vw,45px)] font-bold leading-[1.14] tracking-[-.02em] [text-wrap:balance]">{acts.length ? T(acts.length + (acts.length === 1 ? " item pede ação" : " itens pedem ação"), acts.length + (acts.length === 1 ? " item needs action" : " items need action"), acts.length + " 项待处理") : T("Nada pendente agora", "Nothing pending right now", "当前没有待办")}</h1>
           <p className="mt-1.5 text-[16px] text-ink2">{T("Visão geral da operação, ", "Operations overview, ", "运营总览，") + fmtD(Date.now()) + T(", atualizada às ", ", updated at ", "，更新于 ") + clock(Date.now())}</p>
-          <p className="mt-0.5 text-[14px] text-ink2">{T("Empresas, valores, taxas e eventos são dados de demonstração.", "Companies, amounts, rates and events are demo data.", "公司、金额、汇率和事件均为演示数据。")}</p>
+          <p className="mt-0.5 text-[14px] text-ink2">{dataNote()}</p>
         </div>
         <div className="flex flex-wrap gap-2"><Listen k="p-overview" /><ListenPage /></div>
       </header>

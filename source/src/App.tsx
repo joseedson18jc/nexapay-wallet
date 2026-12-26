@@ -3,7 +3,7 @@ import { Bell, ChevronDown, Link2, Menu, Search, X } from "lucide-react";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { NAV, NAV_GROUPS, TOOLS, TOOLS_COLOR, openTool, LangSwitch } from "@/components/app/nav";
 import { cn } from "@/lib/utils";
-import { T, TA, getLang, when } from "@/lib/i18n";
+import { T, TA, getLang, when, dataNote } from "@/lib/i18n";
 import { MODS, OPS, ROLES, type OpId } from "@/lib/data";
 import { SUBNAV, app, go, hashFor, setOperator, setUI, subOf, useApp } from "@/lib/store";
 import { copyText } from "@/lib/files";
@@ -40,7 +40,7 @@ const Brand = ({ compact }: { compact?: boolean }) => (
   <button type="button" onClick={() => go({ page: "overview" })} className="flex min-w-0 items-center gap-2.5 text-left">
     <Logo />
     <span className="min-w-0 leading-tight">
-      <strong className="block font-display text-[19px] font-bold">NexaPay</strong>
+      <strong className={cn("block font-display font-bold", compact ? "text-[16px]" : "text-[19px]")}>NexaPay</strong>
       {!compact && <span className="block truncate text-[13px] text-ink2">Intel System · {T("Brasil ⇄ China", "Brazil ⇄ China", "巴西 ⇄ 中国")}</span>}
     </span>
   </button>
@@ -104,7 +104,7 @@ function NavBody({ drawer }: { drawer?: boolean }) {
             <li key={t.k}><button type="button" onClick={() => { close(); openTool(t.k); }} className={cn("nav-b flex w-full items-center gap-2.5 py-1.5 pl-2 pr-3 text-left text-[15px] font-medium transition-colors", drawer ? "min-h-[52px]" : "min-h-[44px]")}><span className="nav-i" style={{ "--c": TOOLS_COLOR } as React.CSSProperties}><t.icon /></span><span className="flex-1 truncate">{TA(t.l)}</span>{"kbd" in t && <kbd className="rounded border border-line2 px-1.5 text-[11px] text-ink2">{t.kbd}</kbd>}</button></li>
           ))}
         </ul>
-        <p className="mt-4 px-3 text-[11.5px] leading-snug text-ink3">{T("A maioria dos dados já é inferida e real, porém algumas ainda somente ilustrativas e em desenvolvimento. Ambiente digital produzido por JEMC.", "Most of the data is already inferred and real, but some is still only illustrative and in development. Digital environment produced by JEMC.", "大部分数据已为推断数据和真实数据，但部分仍仅作示意，尚在开发中。数字环境由 JEMC 制作。")}</p>
+        <p className="mt-4 px-3 text-[11.5px] leading-snug text-ink3">{dataNote() + T(" Ambiente digital produzido por JEMC.", " Digital environment produced by JEMC.", "数字环境由 JEMC 制作。")}</p>
       </nav>
       <div className="border-t border-line px-4 py-3">
         <LangSwitch />
@@ -284,7 +284,7 @@ export default function App() {
           </React.Suspense>
           <footer className="mt-14 flex flex-wrap justify-between gap-x-6 gap-y-2 border-t border-line pt-5 text-[12.5px] leading-relaxed text-ink3">
             <span className="max-w-[78ch]"><b className="font-semibold text-ink2">NexaPay Intel System</b> · {T("Baseado no vídeo da proposta (7 min 47 s), apresentado por Pedro Magalhães, e no material de estudo NexaPay. As telas do vídeo estão em chinês; este painel as traz em português, inglês e chinês.", "Based on the proposal video (7 min 47 s), presented by Pedro Magalhães, and the NexaPay study material. The video's screens are in Chinese; this panel brings them in Portuguese, English and Chinese.", "基于提案视频（7 分 47 秒，由 Pedro Magalhães 讲解）及 NexaPay 学习资料。视频界面为中文；本面板提供葡、英、中三语。")}</span>
-            <span>{UI.page === "events" ? T("Os eventos desta página são reais e têm fonte; pagamentos, taxas e alertas do painel são dados de demonstração.", "The events on this page are real and sourced; the dashboard's payments, rates and alerts are demo data.", "本页活动均真实且附来源；看板中的付款、汇率与提醒为演示数据。") : UI.page === "calendar" ? T("Os feriados desta página são reais e têm fonte; os demais dados do painel são de demonstração.", "The holidays on this page are real and sourced; the rest of the dashboard is demo data.", "本页节假日均真实且附来源；看板其余数据为演示数据。") : T("Empresas, valores, taxas e eventos são dados de demonstração.", "Companies, amounts, rates and events are demo data.", "公司、金额、汇率和事件均为演示数据。")}</span>
+            <span>{UI.page === "events" ? T("Os eventos desta página são reais e têm fonte. ", "The events on this page are real and sourced. ", "本页活动均真实且附来源。") + dataNote() : UI.page === "calendar" ? T("Os feriados desta página são reais e têm fonte. ", "The holidays on this page are real and sourced. ", "本页节假日均真实且附来源。") + dataNote() : dataNote()}</span>
           </footer>
         </main>
       </div>

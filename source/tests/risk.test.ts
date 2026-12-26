@@ -1,9 +1,9 @@
 // From source/ with dependencies installed: npx tsx --test tests/risk.test.ts
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
-import { runForecast, type Opts } from "../src/lib/forecast";
+import { officialVaR, runForecast, type Opts } from "../src/lib/forecast";
 import { alertsOpen, cnProjection, coverage, fxBook, fxHist, hist, inFlight, kybScore, realVol, riskReg, straightThrough, structuringAlerts } from "../src/lib/domain";
-import { app, upgradeRisk } from "../src/lib/store";
+import { app, upgradeCash, upgradeRisk } from "../src/lib/store";
 import { seed } from "../src/lib/data";
 import { FX_REF } from "../src/lib/fxref";
 
@@ -83,4 +83,18 @@ test("liquidity reserves every unpaid CNY payment, including the ones without co
   const owed = inFlight().filter((p) => p.ccy === "CNY").reduce((a, p) => a + p.amt, 0);
   assert.equal(cnProjection().pend, owed);
   assert.equal(coverage().find((c) => c.c === "CNY")!.ob, owed);
+});
+test("the official VaR is the simulation's: one number, untouched by stress or the CNY balance", () => {
+  assert.equal(officialVaR(), runForecast(opts).fx.VaR);
+  const v = officialVaR();
+  app.S.partners.cn.cny *= 2;
+  assert.equal(officialVaR(), v);
+  app.S.riskp.volCny *= 2;
+  assert.ok(officialVaR() > v * 1.8);
+});
+test("a saved scenario on the old CNY prefund gets the new one; a changed balance is kept", () => {
+  app.S.partners.cn.cny = 1836000; upgradeCash(app.S);
+  assert.equal(app.S.partners.cn.cny, seed().partners.cn.cny);
+  app.S.partners.cn.cny = 1500000; upgradeCash(app.S);
+  assert.equal(app.S.partners.cn.cny, 1500000);
 });
