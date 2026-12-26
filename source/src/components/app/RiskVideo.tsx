@@ -35,7 +35,7 @@ export function RiskVideo() {
   };
   return (
     <section id="s-video" className="mb-6 scroll-mt-28">
-      <Panel className="relative overflow-hidden border-2 border-brand">
+      <Panel className="relative overflow-hidden rounded-[28px]">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
           <div className="min-w-0">
             <p className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[.14em] text-ink3">

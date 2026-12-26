@@ -1,7 +1,9 @@
 /* VOICE   work: an operations console for a Brazil ⇄ China payments wallet, calm and dense
    IDEA    a clearing house's back office: ruled figure rows, queues, and the money route drawn as stations
    PICTURE the money route on the overview, the buyer app on a phone frame, queues with a detail pane in the console
-   COLOUR  white ground, near-black ink, brand yellow #FFC414 marks what is active, orange #FF6A13 marks risk; night #0B0B0A
+   COLOUR  white ground, near-black ink; yellow #FFC414 = where you are, black = the action, orange #FF6A13 = risk or past a limit,
+           grey = context. Charts: ink is the data, grey the rest, orange only past a limit, the yellow dot is today.
+           The menu icons are the one exception: one colour per group (NAV_GROUPS in components/app/nav.tsx)
    TYPE    Schibsted Grotesk 700 for titles and figures, Geist for text, Geist Mono for ids
    LAYOUT  laptop: side menu + content up to 1240px; phone: one column with a bottom tab bar */
 @tailwind base;
@@ -11,14 +13,14 @@
 @layer base {
   :root {
     color-scheme: light;
-    --bg: #ffffff; --panel: #ffffff; --sunk: #f6f6f3; --line: #ebeae5; --line2: #d9d8d1;
-    --ink: #111110; --ink2: #57564f; --ink3: #5c6578;
+    --bg: #ffffff; --panel: #ffffff; --sunk: #f6f6f3; --line: #e3e2dc; --line2: #cfcdc5; --outline: #7f7d73;
+    --ink: #111110; --ink2: #57564f; --ink3: #67655c;
     --brand: #ffc414; --brand-ink: #0b0b0b; --brand-soft: #fff4d1;
-    --hot: #e2530b; --hot-fill: #ff6a13; --hot-soft: #fff0e6;
+    --hot: #b23f00; --hot-fill: #ff6a13; --hot-soft: #fff0e6; --hot-mid: #ffd9c2; --bar: #8a887e; --band1: #ecebe6; --band2: #cfcdc5;
     --warn: #8a5a00; --warn-fill: #f2b200; --warn-soft: #fff6dc;
-    --ok: #157a3b; --ok-fill: #1f9d55; --ok-soft: #e9f6ee; --info: #2448b8; --info-fill: #3b6cf0; --info-soft: #edf2ff;
-    --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2; --s8: #ec4647; --s1-soft: #e8f1fc; --s2-soft: #fdeee6; --s3-soft: #e3f7f2; --s7-soft: #efebfc;
-    --q1: #fff6dc; --q2: #ffe49a; --q3: #ffc414; --q4: #ff8f3d; --q5: #e2530b;
+    --ok: #157a3b; --ok-fill: #1f9d55; --ok-soft: #e9f6ee; --info: #57564f; --info-fill: #8a887e; --info-soft: #f0efeb;
+    --s1: #111110; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2; --s8: #ec4647; --s1-soft: #f0efeb; --s2-soft: #fdeee6; --s3-soft: #e3f7f2; --s7-soft: #efebfc;
+    --q1: #f6f6f3; --q2: #f6f6f3; --q3: #f6f6f3; --q4: #ffd9c2; --q5: #ff6a13;
     --shadow: 0 1px 2px rgba(17, 17, 16, .04), 0 8px 24px rgba(17, 17, 16, .06);
     /* shadcn tokens */
     --background: 0 0% 100%; --foreground: 60 3% 7%; --card: 0 0% 100%; --card-foreground: 60 3% 7%;
@@ -29,11 +31,11 @@
   }
   :root[data-theme="dark"] {
     color-scheme: dark;
-    --bg: #0b0b0a; --panel: #121211; --sunk: #191917; --line: #262623; --line2: #36352f;
-    --ink: #f2f1ec; --ink2: #b1b0a8; --ink3: #a8b4c8;
-    --brand-soft: #2a2107; --hot: #ff8a4c; --hot-fill: #ff7a33; --hot-soft: #2b170b; --warn: #ffc933; --warn-fill: #ffc414; --warn-soft: #241c08; --ok: #5fd28b; --ok-fill: #34b46a; --ok-soft: #0f2318; --info: #9db7ff; --info-fill: #6b8dff; --info-soft: #131b33;
-    --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263; --s1-soft: #10213a; --s2-soft: #2b170b; --s3-soft: #0b2722; --s7-soft: #1d1937;
-    --q1: #1e1a0e; --q2: #3b2d0b; --q3: #7a5a06; --q4: #c26a12; --q5: #ff7a2b;
+    --bg: #0b0b0a; --panel: #121211; --sunk: #1c1c1a; --line: #36352f; --line2: #4a4941; --outline: #8f8d83;
+    --ink: #f2f1ec; --ink2: #b1b0a8; --ink3: #a3a198;
+    --brand-soft: #2a2107; --hot: #ff8a4c; --hot-fill: #ff7a33; --hot-soft: #2b170b; --hot-mid: #5a2a10; --bar: #77756b; --band1: #24241f; --band2: #45443d; --warn: #ffc933; --warn-fill: #ffc414; --warn-soft: #241c08; --ok: #5fd28b; --ok-fill: #34b46a; --ok-soft: #0f2318; --info: #b1b0a8; --info-fill: #8f8d83; --info-soft: #24241f;
+    --s1: #f2f1ec; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263; --s1-soft: #24241f; --s2-soft: #2b170b; --s3-soft: #0b2722; --s7-soft: #1d1937;
+    --q1: #1c1c1a; --q2: #1c1c1a; --q3: #1c1c1a; --q4: #5a2a10; --q5: #ff6a13;
     --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 10px 30px rgba(0, 0, 0, .45);
     --background: 60 5% 4%; --foreground: 50 15% 94%; --card: 60 3% 7%; --card-foreground: 50 15% 94%;
     --popover: 60 4% 8%; --popover-foreground: 50 15% 94%; --primary: 50 15% 94%; --primary-foreground: 60 5% 4%;
@@ -43,11 +45,11 @@
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       color-scheme: dark;
-      --bg: #0b0b0a; --panel: #121211; --sunk: #191917; --line: #262623; --line2: #36352f;
-      --ink: #f2f1ec; --ink2: #b1b0a8; --ink3: #a8b4c8;
-      --brand-soft: #2a2107; --hot: #ff8a4c; --hot-fill: #ff7a33; --hot-soft: #2b170b; --warn: #ffc933; --warn-fill: #ffc414; --warn-soft: #241c08; --ok: #5fd28b; --ok-fill: #34b46a; --ok-soft: #0f2318; --info: #9db7ff; --info-fill: #6b8dff; --info-soft: #131b33;
-      --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263; --s1-soft: #10213a; --s2-soft: #2b170b; --s3-soft: #0b2722; --s7-soft: #1d1937;
-      --q1: #1e1a0e; --q2: #3b2d0b; --q3: #7a5a06; --q4: #c26a12; --q5: #ff7a2b;
+      --bg: #0b0b0a; --panel: #121211; --sunk: #1c1c1a; --line: #36352f; --line2: #4a4941; --outline: #8f8d83;
+      --ink: #f2f1ec; --ink2: #b1b0a8; --ink3: #a3a198;
+      --brand-soft: #2a2107; --hot: #ff8a4c; --hot-fill: #ff7a33; --hot-soft: #2b170b; --hot-mid: #5a2a10; --bar: #77756b; --band1: #24241f; --band2: #45443d; --warn: #ffc933; --warn-fill: #ffc414; --warn-soft: #241c08; --ok: #5fd28b; --ok-fill: #34b46a; --ok-soft: #0f2318; --info: #b1b0a8; --info-fill: #8f8d83; --info-soft: #24241f;
+      --s1: #f2f1ec; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263; --s1-soft: #24241f; --s2-soft: #2b170b; --s3-soft: #0b2722; --s7-soft: #1d1937;
+      --q1: #1c1c1a; --q2: #1c1c1a; --q3: #1c1c1a; --q4: #5a2a10; --q5: #ff6a13;
       --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 10px 30px rgba(0, 0, 0, .45);
       --background: 60 5% 4%; --foreground: 50 15% 94%; --card: 60 3% 7%; --card-foreground: 50 15% 94%;
       --popover: 60 4% 8%; --popover-foreground: 50 15% 94%; --primary: 50 15% 94%; --primary-foreground: 60 5% 4%;
@@ -63,7 +65,7 @@
     -webkit-font-smoothing: antialiased;
   }
   ::selection { background: var(--brand); color: var(--brand-ink); }
-  :focus-visible { outline: 2px solid var(--hot-fill); outline-offset: 2px; }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
   input, select, textarea, button { font: inherit; color: inherit; }
   h1, h2, h3, h4 { font-family: "Schibsted Grotesk", "Geist", ui-sans-serif, system-ui, sans-serif; letter-spacing: -0.015em; margin: 0; }
 }
@@ -73,6 +75,8 @@
   .fig { font-family: "Schibsted Grotesk", "Geist", ui-sans-serif, system-ui, sans-serif; font-variant-numeric: lining-nums proportional-nums; letter-spacing: -0.02em; }
   .mono { font-family: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace; font-size: .92em; }
   .scroll-x { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  /* A table wider than its box shows a shade on the side that still has columns. */
+  .scroll-x:has(> .tbl) { background: linear-gradient(90deg, var(--panel) 30%, transparent) 0 0 / 40px 100% no-repeat local, linear-gradient(270deg, var(--panel) 30%, transparent) 100% 0 / 40px 100% no-repeat local, linear-gradient(90deg, var(--line2), transparent) 0 0 / 14px 100% no-repeat scroll, linear-gradient(270deg, var(--line2), transparent) 100% 0 / 14px 100% no-repeat scroll, var(--panel); }
   .no-sb { scrollbar-width: none; } .no-sb::-webkit-scrollbar { display: none; }
   .tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
   .tbl th { text-align: left; font-weight: 500; color: var(--ink3); font-size: 12.5px; padding: 8px 10px; border-bottom: 1px solid var(--line2); white-space: nowrap; }
@@ -85,11 +89,11 @@
   .tbl tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--brand); }
   :where(.tbl) small { display: block; color: var(--ink3); font-size: 12px; }
   .fml-code { display: inline-block; font-family: "Geist Mono", ui-monospace, Menlo, monospace; font-size: 12.5px; line-height: 1.55; background: var(--sunk); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; max-width: 100%; overflow-wrap: anywhere; color: var(--ink); }
-  .ch-ax { font: 500 11px "Geist", system-ui, sans-serif; fill: var(--ink3); }
-  .ch-lab { font: 600 11px "Geist", system-ui, sans-serif; fill: var(--ink); paint-order: stroke; stroke: var(--panel); stroke-width: 4px; }
+  .ch-ax { font: 500 12px "Geist", system-ui, sans-serif; fill: var(--ink3); }
+  .ch-lab { font: 600 12px "Geist", system-ui, sans-serif; fill: var(--ink); paint-order: stroke; stroke: var(--panel); stroke-width: 4px; }
   .ch-grid { stroke: var(--line); stroke-width: 1; }
   .ch-zero { stroke: var(--line2); stroke-width: 1.2; }
-  .ch-thr { stroke: var(--hot-fill); stroke-width: 1.5; stroke-dasharray: 5 4; }
+  .ch-thr { stroke: var(--hot); stroke-width: 1.5; stroke-dasharray: 5 4; }
   .tl-dot { width: 11px; height: 11px; border-radius: 99px; border: 2px solid var(--line2); background: var(--panel); }
 }
 
@@ -97,13 +101,11 @@
 /* References such as PAY-20261201-0219 stay on one line inside tables. */
 .tbl b.mono, .tbl small.mono { white-space: nowrap; }
 
-/* AI forecast: animated fans, pulsing "today" marker, live dot */
+/* AI forecast: animated fans */
 .fan-anim { transition: d .7s cubic-bezier(.3,.7,.2,1); }
-.fan-pulse { transform-box: fill-box; transform-origin: center; animation: fanpulse 2.2s ease-out infinite; }
-@keyframes fanpulse { 0% { transform: scale(.5); opacity: .9 } 100% { transform: scale(1.8); opacity: 0 } }
 .hist-bar { transition: y .5s ease, height .5s ease; }
-.ai-stripe { background: linear-gradient(90deg, var(--s1) 0 12.5%, var(--s2) 12.5% 25%, var(--s3) 25% 37.5%, var(--s4) 37.5% 50%, var(--s5) 50% 62.5%, var(--s6) 62.5% 75%, var(--s7) 75% 87.5%, var(--s8) 87.5% 100%); }
-@media (prefers-reduced-motion: reduce) { .fan-anim, .hist-bar { transition: none } .fan-pulse { animation: none } }
+.ai-stripe { background: var(--brand); }
+@media (prefers-reduced-motion: reduce) { .fan-anim, .hist-bar { transition: none } }
 @keyframes nxpgrow { from { transform: scaleX(0) } }
 .nxp-grow { transform-origin: left center; animation: nxpgrow .8s cubic-bezier(.2,.7,.2,1) both; }
 @media (prefers-reduced-motion: reduce) { .nxp-grow { animation: none } }
@@ -130,34 +132,38 @@
 @media (prefers-reduced-motion: reduce) { .rd-sweep, .rd-ping, .rd-marquee { animation: none } .rd-sweep { opacity: 0 } }
 
 /* Shared workspace and analytical controls */
-:root[data-theme="light"] { --bg:#f5f7fb; --ink:#12213b; --ink2:#46556c; --ink3:#5e6d84; --line:#dfe5ee; --line2:#c5cfdd; --sunk:#eff3f8; --s1:#2668ce; --hot:#bb4609 }
-:root[data-theme="dark"] { --bg:#0b1220; --panel:#121e31; --sunk:#1a2a42; --line:#263752; --line2:#3e5372; --ink:#f2f6ff; --ink2:#c7d2e4; --ink3:#a3b3cb; --s1:#69aaff }
-aside nav [aria-current="page"] {background:#142846;color:#fff;box-shadow:inset 3px 0 var(--brand)}
-aside nav [aria-current="page"] svg {color:var(--brand)}
-aside nav [aria-current="page"]:hover {color:white;background:#1b365d}
+/* Menu: the selected page is a yellow pill; its icon keeps the group colour on a white disc. */
+.nav-i {display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:99px;color:var(--c)}
+.nav-i svg {width:20px;height:20px}
+[aria-current="page"]>.nav-i {background:#fff}
+.nav-b {border-radius:99px}
+.nav-b:hover {background:var(--sunk)}
+.nav-b[aria-current="page"] {background:var(--brand);color:var(--brand-ink);font-weight:600}
+/* On the risk page each module already has its title: the inner one stays for the console. */
+main[data-page="risk"] .rb-head>h3 {display:none}
+main[data-page="risk"] .rb {margin-top:0;border-top:0;padding-top:0}
+/* The overview and the risk page use only the four brand roles, never the wider chart palette. */
+main:is([data-page="overview"],[data-page="risk"]) {--s7:var(--ink);--s7-soft:var(--sunk);--s2:var(--ink2);--s3:var(--ink2);--s4:var(--ink2);--s5:var(--ink2);--s6:var(--ink2);--s8:var(--hot-fill);--s2-soft:var(--sunk);--s3-soft:var(--sunk)}
 header.sticky {background:var(--panel)}
 main:focus {outline:none}
 main h2,main summary {scroll-margin-top:118px}
 main h2:focus,main summary:focus {outline-offset:5px}
 .nx-skip {position:fixed;z-index:600;top:-130px;left:10px;padding:10px 18px;border-radius:10px;background:var(--ink);color:var(--panel)}
 .nx-skip:focus {top:10px}
-.nx-kpi {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.nx-kpi>button {padding:14px;box-shadow:0 2px 4px #0c224007;gap:5px}
-.nx-kpi>button:hover {box-shadow:0 4px 14px #0c224013;transform:translateY(-2px)}
-.nx-kpi>button:first-child {background:#142846;color:#fff;border-color:#142846}
-.nx-kpi>button:first-child :is(.text-ink2,.text-ink3) {color:#cfdbf0}
-.nx-kpi>button:first-child .fig {color:#ffcf46}
-.nx-kpi>button:first-child .text-ok {color:#85e7b9}
-.nx-kpi>button:first-child .text-hot {color:#ffab84}
-.nx-donut>div {justify-content:center;gap:10px;margin:16px 0}
-.nx-more {padding:12px 16px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
-.nx-more>summary {font-size:14px;font-weight:600;cursor:pointer}
-.nx-more #s-today>div:first-child {margin-top:20px}
-.nx-icon,.nx-pill,.nx-select {display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--panel);border:1px solid var(--line);padding:0 10px;min-height:36px;border-radius:9px;font-size:13px;color:var(--ink2);font-weight:550;cursor:pointer}
-.nx-select {max-width:100%;border-color:var(--line2)}
-.nx-icon {min-width:36px;padding:0 8px}
-.nx-icon:hover,.nx-pill:hover,.nx-select:hover {border-color:var(--ink3)}
-.nx-icon[aria-pressed=true],.nx-pill[aria-pressed=true] {background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.nx-more {border-top:1px solid var(--line)}
+.nx-more>summary {display:flex;align-items:center;gap:16px;min-height:56px;padding:8px 0;cursor:pointer;list-style:none}
+.nx-more>summary::-webkit-details-marker {display:none}
+.nx-more>summary b {font-weight:600;font-size:16px}
+.nx-more>summary span {color:var(--ink2);font-size:14px}
+.nx-more>summary>svg {transition:transform .2s}
+.nx-more[open]>summary>svg {transform:rotate(180deg)}
+.nx-more>div {padding:4px 0 28px}
+.nx-icon,.nx-pill,.nx-select {display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--panel);border:1.5px solid var(--outline);padding:0 14px;min-height:40px;border-radius:99px;font-size:14px;color:var(--ink);font-weight:600;cursor:pointer}
+.nx-select {max-width:100%;border-radius:12px}
+.nx-icon {min-width:40px;padding:0 8px;border-color:transparent;background:transparent}
+.nx-icon:hover,.nx-pill:hover {background:var(--sunk)}
+.nx-select:hover {border-color:var(--ink)}
+.nx-icon[aria-pressed=true],.nx-pill[aria-pressed=true] {background:var(--brand);color:var(--brand-ink);border-color:var(--brand-ink)}
 .nx-cell:enabled:hover,.nx-cell[aria-pressed=true] {box-shadow:inset 0 0 0 2px var(--ink)}
 .nx-sections summary::-webkit-details-marker {display:none}
 .nx-sections nav {position:absolute;right:16px;top:50px;width:min(340px,calc(100vw - 32px));max-height:70dvh;overflow:auto;overscroll-behavior:contain;padding:6px;background:var(--panel);border:1px solid var(--line2);border-radius:14px;box-shadow:var(--shadow)}
@@ -165,20 +171,15 @@ main h2:focus,main summary:focus {outline-offset:5px}
 .nx-sections button span {color:var(--ink3);font:12px monospace}
 .nx-sections button:hover,.nx-sections button:focus-visible {background:var(--sunk)}
 .nx-route {width:100%;display:flex;gap:12px;align-items:flex-start;text-align:left}
-.nx-route:hover>span:first-child,.nx-route[aria-pressed=true]>span:first-child {background:var(--brand);border-color:var(--brand);color:#11223c}
+.nx-route:hover>span:first-child,.nx-route[aria-pressed=true]>span:first-child {background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
 .nx-route[aria-pressed=true] {font-weight:600}
 .nx-inspect {display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--sunk);padding:6px;border-radius:10px;margin-top:8px;font-size:12px;text-align:center;flex-wrap:nowrap}
 .nx-inspect button {flex:none}
 .nx-inspect output {overflow-wrap:anywhere}
 .tbl tr.click:focus-visible td {background:var(--brand-soft)}
-@media(min-width:620px) and (max-width:767px),(min-width:855px){.nx-kpi{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:768px){.nx-route{flex-direction:column;align-items:center;text-align:center}}
-@media(min-width:1024px){.nx-activity{grid-template-columns:minmax(0,1.8fr) minmax(310px,1fr)}}
-@media(min-width:1360px){.nx-kpi{grid-template-columns:repeat(6,minmax(0,1fr))}.nx-kpi>button{padding:12px}.nx-kpi .fig{font-size:22px}}
 @media(max-width:1000px){header.sticky button:has(kbd){max-width:230px}}
 @media(max-width:640px){
-  .nx-kpi>button{padding:11px}
-  .nx-kpi>button>span{max-width:100%;overflow-wrap:anywhere}
   header.sticky>div{padding:0 10px;gap:4px}
   header.sticky>div>div.ml-auto{gap:3px}
   header.sticky span:has(>select){max-width:55px;padding:0 3px;gap:0;flex:none}
@@ -188,12 +189,15 @@ main h2:focus,main summary:focus {outline-offset:5px}
   input:not([type=range]):not([type=checkbox]):not([type=radio]),textarea{font-size:16px!important}
   [role=group]>button{min-height:34px}
 }
-@media(max-width:385px){header.sticky strong{display:none}.nx-icon{min-width:32px;padding:0 6px}.nx-kpi .fig{font-size:18px}}
-@media print{aside,header.sticky,.nx-skip,.nx-icon{display:none!important}#root>div>div:has(>main){padding:0}main{max-width:none}}
+@media(max-width:385px){header.sticky strong{display:none}.nx-icon{min-width:32px;padding:0 6px}}
+@media print{aside,.nx-bottom,header.sticky,.nx-skip,.nx-icon{display:none!important}#root>div>div:has(>main){padding:0}main{max-width:none}}
 
 @keyframes nxppop { 0% { transform: scale(.6); opacity: 0 } 70% { transform: scale(1.08); opacity: 1 } 100% { transform: scale(1) } }
 .nxp-pop { animation: nxppop .6s cubic-bezier(.2,.7,.2,1) both; }
 @media (prefers-reduced-motion: reduce) { .nxp-pop { animation: none } }
 /* Narration player bar: keep the end of the page and toasts clear of it. */
-body[data-np] main { padding-bottom: 190px; }
+.ch-now { fill: var(--brand); stroke: var(--ink); stroke-width: 2; }
+/* Phone: the bar with the four main places. */
+@media(max-width:767px){main{padding-bottom:104px!important}.nx-toast{bottom:88px}.np-dock{bottom:calc(64px + env(safe-area-inset-bottom))}}
+body[data-np] main { padding-bottom: 190px!important; }
 body[data-np] .nx-toast { bottom: 150px; }

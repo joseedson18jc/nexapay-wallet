@@ -221,10 +221,10 @@ export function Listen({ k, className, label }: { k: string; className?: string;
   const len = recLen(k);
   const play = () => { auto = false; navTok++; start(); };
   return (
-    <span ref={ref} data-listen="" data-lid={id} data-k={k} className={cn("inline-flex flex-none items-center rounded-full border align-middle text-[13px] font-semibold leading-none transition", n?.id === id ? "border-[color:var(--brand)] bg-brand-soft text-ink shadow-[0_0_0_3px_var(--brand-soft)]" : "border-[color:var(--brand)] bg-brand-soft text-ink hover:bg-[color:var(--brand)] hover:text-[#0b0b0b]", className)}>
+    <span ref={ref} data-listen="" data-lid={id} data-k={k} className={cn("inline-flex flex-none items-center rounded-full border align-middle text-[13px] font-semibold leading-none transition", n?.id === id ? "border-[color:var(--brand)] bg-brand-soft text-ink shadow-[0_0_0_3px_var(--brand-soft)]" : "border-[color:var(--outline)] bg-panel text-ink hover:bg-sunk", className)}>
       {!(n && n.id === id)
         ? <button type="button" onClick={play} className="inline-flex h-9 items-center gap-2 rounded-full pl-1 pr-3.5" aria-label={T("Ouvir explicação desta seção", "Listen to this section's explanation", "收听本节说明") + (len ? " (" + fmtT(len) + ")" : "")} title={T("Ouvir explicação, com legendas", "Listen to the explanation, with subtitles", "收听说明（含字幕）")}>
-            <span className="grid h-7 w-7 place-items-center rounded-full bg-[color:var(--brand)] text-[#0b0b0b]"><Play className="ml-[1px] h-3.5 w-3.5 fill-current" /></span>
+            <span className="grid h-7 w-7 place-items-center rounded-full"><Play className="ml-[1px] h-3.5 w-3.5 fill-current" /></span>
             {T("Ouvir", "Listen", "收听")}{len > 0 && <span className="fig font-medium text-ink3">{fmtT(len)}</span>}
           </button>
         : <>
@@ -244,7 +244,7 @@ export function ListenPage({ className }: { className?: string }) {
   const n = useNow(), on = !!n?.auto;
   return (
     <button type="button" onClick={() => (on ? stopAll() : playPage())} aria-pressed={on} data-testid="listen-page"
-      className={cn("inline-flex h-9 flex-none items-center gap-2 rounded-full border px-3.5 text-[13px] font-semibold leading-none transition", on ? "border-ink bg-ink text-panel" : "border-line2 bg-panel text-ink hover:border-ink", className)}
+      className={cn("inline-flex h-9 flex-none items-center gap-2 rounded-full border px-3.5 text-[13px] font-semibold leading-none transition", on ? "border-ink bg-ink text-panel" : "border-[color:var(--outline)] bg-panel text-ink hover:bg-sunk", className)}
       title={T("Ouvir todas as seções desta página, uma após a outra, com legendas", "Hear every section of this page, one after another, with subtitles", "依次收听本页所有章节（含字幕）")}>
       {on ? <Square className="h-3 w-3 fill-current" /> : <ListMusic className="h-4 w-4" />}
       {on ? T("Parar a página", "Stop the page", "停止整页") : T("Ouvir a página toda", "Listen to the whole page", "收听整页")}
@@ -265,7 +265,7 @@ export function NowPlaying() {
   const btn = "grid h-9 min-w-9 place-items-center rounded-lg px-1.5 text-[12.5px] font-semibold text-white/85 hover:bg-white/10 hover:text-white";
   const many = (!!n.pos && n.pos[1] > 1) || n.modNext, hasPrev = !!n.pos && n.pos[0] > 1, hasNext = (!!n.pos && n.pos[0] < n.pos[1]) || n.modNext;
   return createPortal(
-    <div className="fixed inset-x-0 bottom-0 z-[350] flex justify-center px-2 pb-[max(8px,env(safe-area-inset-bottom))] md:pl-[240px] lg:pl-[260px]" data-testid="np-dock">
+    <div className="np-dock fixed inset-x-0 bottom-0 z-[350] flex justify-center px-2 pb-[max(8px,env(safe-area-inset-bottom))] md:pl-[240px] xl:pl-[280px]" data-testid="np-dock">
       <div role="region" aria-label={T("Narração", "Narration", "语音讲解")} className="w-full max-w-[780px] animate-rise overflow-hidden rounded-2xl bg-[#111110]/95 text-white shadow-[0_12px_40px_rgba(0,0,0,.35)] ring-1 ring-white/10 backdrop-blur">
         {cc && (
           <div className="px-4 pb-1 pt-3 sm:px-5 sm:pt-3.5" data-testid="np-cap">

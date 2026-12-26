@@ -9,7 +9,7 @@ import { OPS, type Note } from "@/lib/data";
 type BtnV = "primary" | "outline" | "ghost" | "danger" | "brand" | "quiet";
 const BV: Record<BtnV, string> = {
   primary: "bg-ink text-bg border-ink hover:opacity-90",
-  outline: "bg-panel text-ink border-line2 hover:border-ink",
+  outline: "bg-panel text-ink border-[color:var(--outline)] hover:bg-sunk",
   ghost: "bg-transparent text-ink2 border-transparent hover:bg-sunk hover:text-ink",
   danger: "bg-panel text-hot border-line2 hover:border-hot",
   brand: "bg-brand text-brand-ink border-brand hover:brightness-95",
@@ -24,8 +24,8 @@ export function SafeLink({ href, className, children }: { href: string; classNam
 export function Btn({ v = "outline", sm, className, children, ...p }: React.ButtonHTMLAttributes<HTMLButtonElement> & { v?: BtnV; sm?: boolean }) {
   return (
     <button type="button" {...p}
-      className={cn("inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border font-medium transition active:translate-y-px disabled:cursor-not-allowed disabled:opacity-40",
-        sm ? "h-8 px-3 text-[13px]" : "h-10 px-4 text-sm", BV[v], className)}>
+      className={cn("inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full border font-semibold transition active:translate-y-px disabled:cursor-not-allowed disabled:opacity-40",
+        sm ? "h-9 px-3.5 text-[13px]" : "h-11 px-5 text-[15px]", BV[v], className)}>
       {children}
     </button>
   );
@@ -53,19 +53,24 @@ export function Chip({ tone = "", children, className, icon = true, title }: { t
 export const Demo = () => <span className="rounded-full border border-line2 px-1.5 text-[11px] font-medium text-ink3">demo</span>;
 
 export function Panel({ className, children, id, pad = true, "data-testid": tid }: { className?: string; children: React.ReactNode; id?: string; pad?: boolean; "data-testid"?: string }) {
-  return <div id={id} data-testid={tid} className={cn("rounded-[14px] border border-line bg-panel", pad && "p-4 sm:p-5", className)}>{children}</div>;
+  return <div id={id} data-testid={tid} className={cn("rounded-[20px] border border-line bg-panel", pad && "p-4 sm:p-5", className)}>{children}</div>;
 }
 
 export function SecHead({ id, title, note, right, className, listen }: { id?: string; title: string; note?: React.ReactNode; right?: React.ReactNode; className?: string; listen?: string }) {
   return (
     <div id={id} className={cn("mb-3 mt-12 flex scroll-mt-20 flex-wrap items-end justify-between gap-x-4 gap-y-1", className)}>
       <div>
-        <h2 className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[19px] font-bold leading-tight">{title}{listen && <Listen k={listen} />}</h2>
+        <h2 className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[22px] font-bold leading-tight">{title}{listen && <Listen k={listen} />}</h2>
         {note && <p className="mt-0.5 text-[13.5px] text-ink2">{note}</p>}
       </div>
       {right}
     </div>
   );
+}
+
+/** One line for a folded section: its narration, its note and its controls (the title is already in the summary). */
+export function MoreHead({ listen, label, note, right }: { listen?: string; label?: string; note?: React.ReactNode; right?: React.ReactNode }) {
+  return <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2"><div className="flex min-w-0 flex-1 basis-[280px] flex-wrap items-center gap-x-3 gap-y-2">{listen && <Listen k={listen} label={label} />}{note && <p className="min-w-0 flex-1 basis-[240px] text-[14px] text-ink2">{note}</p>}</div>{right}</div>;
 }
 
 export function Label({ children, className }: { children: React.ReactNode; className?: string }) {
@@ -121,11 +126,11 @@ export function NumIn({ value, onCommit, min = 0, step = 1, disabled, className,
 
 export function Seg<V extends string>({ value, options, onChange, className, size = "md" }: { value: V; options: [V, React.ReactNode][]; onChange: (v: V) => void; className?: string; size?: "sm" | "md" }) {
   return (
-    <div role="group" className={cn("inline-flex max-w-full flex-wrap gap-0.5 rounded-lg bg-sunk p-0.5", className)}>
+    <div role="group" className={cn("inline-flex max-w-full flex-wrap gap-0.5 rounded-full bg-sunk p-0.5", className)}>
       {options.map(([v, l]) => (
         <button key={v} type="button" aria-pressed={value === v} onClick={() => onChange(v)}
-          className={cn("rounded-md font-medium transition", size === "sm" ? "px-2.5 py-1 text-[12.5px]" : "px-3 py-1.5 text-[13px]",
-            value === v ? "bg-panel text-ink shadow-[0_1px_2px_rgba(0,0,0,.08)] ring-1 ring-line" : "text-ink2 hover:text-ink")}>
+          className={cn("rounded-full font-semibold transition", size === "sm" ? "px-2.5 py-1 text-[12.5px]" : "px-3 py-1.5 text-[13px]",
+            value === v ? "bg-brand text-brand-ink" : "text-ink2 hover:text-ink")}>
           {l}
         </button>
       ))}
@@ -153,7 +158,7 @@ export function Pills<V extends string>({ value, items, onChange, className }: {
     <div className={cn("flex flex-wrap gap-1.5", className)}>
       {items.map(([k, l, n]) => (
         <button key={k} type="button" aria-pressed={value === k} onClick={() => onChange(k)}
-          className={cn("inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-[13px] font-medium transition", value === k ? "border-ink bg-ink text-bg" : "border-line2 bg-panel text-ink2 hover:border-ink hover:text-ink")}>
+          className={cn("inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-semibold transition", value === k ? "border-brand-ink bg-brand text-brand-ink" : "border-[color:var(--outline)] bg-panel text-ink hover:bg-sunk")}>
           {l}{n != null && <span className={cn("tabular-nums", value === k ? "opacity-80" : "text-ink3")}>{n}</span>}
         </button>
       ))}
@@ -191,8 +196,10 @@ export function Formula({ label, code, note, listen }: { label: string; code: st
   return (
     <div className="mb-3">
       <div className={cn("mb-1 text-[13px] font-semibold text-ink", listen && "flex flex-wrap items-center gap-x-2.5 gap-y-1.5")}>{label}{listen && <Listen k={listen} label={label} />}</div>
-      <code className="fml-code" dangerouslySetInnerHTML={{ __html: code }} />
-      {note && <p className="mt-1.5 text-[12.5px] leading-snug text-ink2" dangerouslySetInnerHTML={{ __html: note }} />}
+      <details className="text-[13px]"><summary className="cursor-pointer py-1 font-medium text-ink2 underline underline-offset-4">{T("Fórmula", "Formula", "公式")}</summary>
+        <code className="fml-code mt-1" dangerouslySetInnerHTML={{ __html: code }} />
+        {note && <p className="mt-1.5 text-[12.5px] leading-snug text-ink2" dangerouslySetInnerHTML={{ __html: note }} />}
+      </details>
     </div>
   );
 }
@@ -253,7 +260,8 @@ export function Phone({ children, className, top, bar }: { children: React.React
     </div>
   );
 }
-export const Logo = ({ className }: { className?: string }) => <span className={cn("grid h-8 w-8 flex-none place-items-center rounded-[9px] bg-[#0d1424] font-display text-[17px] font-extrabold text-[#ffc414] ring-1 ring-white/10", className)}>N</span>;
+/** The brand mark (the same ribbon as the login screen) on a black tile. */
+export const Logo = ({ className }: { className?: string }) => <span className={cn("grid h-10 w-10 flex-none place-items-center rounded-xl bg-[#111110] ring-1 ring-white/10", className)}><svg viewBox="0 0 90 84" className="w-[66%]" aria-hidden="true"><path fill="#cf8802" d="M1 42v15l23 12V51zM89 42V27L66 15v18z" /><path fill="#ffbf08" d="M1 57V37q0-4 4-6L41 13V0l33 18v19L53 27 5 52q-4 2-4 5Z" /><path fill="#ffd033" d="M41 0v13l33 17V18Z" /><path fill="#ffc414" d="M89 27v20q0 4-4 6L49 71v13L16 66V47l21 10 48-25q4-2 4-5Z" /><path fill="#ffda54" d="M16 47v12l21 10V57Z" /></svg></span>;
 export const L = (a: L3) => a;
 export function useTick(on: boolean) {
   const [, f] = React.useState(0);
@@ -280,9 +288,9 @@ export function Flow({ steps, outs, className }: { steps: [string, string, "dec"
 
 /** The platform's public address, shown on every page. */
 export const SITE = "www.nxpaylatam.app";
-export const SiteLink = ({ big }: { big?: boolean }) => (
+export const SiteLink = ({ className }: { className?: string }) => (
   <a href={"https://" + SITE} target="_blank" rel="noopener noreferrer" title={T("Endereço oficial da plataforma", "Official platform address", "平台官方网址")}
-    className={cn("inline-flex min-w-0 items-center gap-1.5 rounded-full bg-brand font-bold text-brand-ink ring-1 ring-ink/80 hover:brightness-95", big ? "px-3 py-1.5 text-[13.5px]" : "px-2.5 py-1 text-[12px]")}>
-    <Globe className={big ? "h-4 w-4 flex-none" : "h-3.5 w-3.5 flex-none"} /><span className="truncate">{SITE}</span>
+    className={cn("flex min-h-10 min-w-0 items-center gap-1.5 text-[14px] font-semibold underline underline-offset-4", className)}>
+    <Globe className="h-4 w-4 flex-none" /><span className="truncate">{SITE}</span>
   </a>
 );

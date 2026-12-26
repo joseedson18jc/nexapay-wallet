@@ -1,9 +1,9 @@
 import React from "react";
 import { Bell, ChevronDown, Link2, Menu, Search, X } from "lucide-react";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
-import { NAV, TOOLS, openTool, LangSwitch } from "@/components/app/nav";
+import { NAV, NAV_GROUPS, TOOLS, TOOLS_COLOR, openTool, LangSwitch } from "@/components/app/nav";
 import { cn } from "@/lib/utils";
-import { T, TA, getLang, when } from "@/lib/i18n";
+import { T, TA, getLang, when, dataNote } from "@/lib/i18n";
 import { MODS, OPS, ROLES, type OpId } from "@/lib/data";
 import { SUBNAV, app, go, hashFor, setOperator, setUI, subOf, useApp } from "@/lib/store";
 import { copyText } from "@/lib/files";
@@ -40,8 +40,8 @@ const Brand = ({ compact }: { compact?: boolean }) => (
   <button type="button" onClick={() => go({ page: "overview" })} className="flex min-w-0 items-center gap-2.5 text-left">
     <Logo />
     <span className="min-w-0 leading-tight">
-      <strong className="block font-display text-[16px] font-bold">NexaPay</strong>
-      {!compact && <span className="block truncate text-[12px] text-ink3">Intel System · {T("Brasil ⇄ China", "Brazil ⇄ China", "巴西 ⇄ 中国")}</span>}
+      <strong className={cn("block font-display font-bold", compact ? "text-[16px]" : "text-[19px]")}>NexaPay</strong>
+      {!compact && <span className="block truncate text-[13px] text-ink2">Intel System · {T("Brasil ⇄ China", "Brazil ⇄ China", "巴西 ⇄ 中国")}</span>}
     </span>
   </button>
 );
@@ -53,18 +53,20 @@ function NavBody({ drawer }: { drawer?: boolean }) {
   const close = () => { if (drawer) setUI({ dlg: null }); };
   return (
     <>
-      <div className="flex flex-col items-start gap-2.5 px-4 pb-3 pt-4"><Brand /><SiteLink big /></div>
-      <nav className="flex-1 overflow-y-auto px-2.5 pb-3 no-sb" aria-label="Menu">
+      <div className="px-4 pb-2 pt-5"><Brand /></div>
+      <nav className="flex-1 overflow-y-auto px-3 pb-4 [scrollbar-color:var(--line)_transparent] [scrollbar-width:thin]" aria-label="Menu">
+        {NAV_GROUPS.map((g) => <React.Fragment key={g.c}>
+        <p className="px-3 pb-1 pt-3 text-[13px] text-ink2">{TA(g.l)}</p>
         <ul className="flex flex-col gap-0.5">
-          {NAV.map((n) => {
+          {g.pages.map((pg) => NAV.find((n) => n.page === pg)!).map((n) => {
             const on = UI.page === n.page;
             return (
               <li key={n.page}>
                 <button type="button" onClick={() => { go({ page: n.page }); close(); }} aria-current={on ? "page" : undefined}
-                  className={cn("flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[14px] font-medium transition", on ? "bg-sunk text-ink" : "text-ink2 hover:bg-sunk hover:text-ink")}>
-                  <n.icon className={cn("h-[18px] w-[18px] flex-none", on ? "text-ink" : "text-ink3")} />
-                  <span className="min-w-0 flex-1"><span className="block truncate">{TA(n.l)}</span>{drawer && n.sub && <span className="block truncate text-[12px] font-normal text-ink3">{TA(n.sub)}</span>}</span>
-                  {n.page === "overview" && nAct > 0 && <span className="rounded-full bg-brand px-1.5 text-[11.5px] font-bold leading-[18px] text-brand-ink">{nAct}</span>}
+                  className={cn("nav-b flex w-full items-center gap-2.5 py-1.5 pl-2 pr-3 text-left text-[15px] font-medium transition-colors", drawer ? "min-h-[52px]" : "min-h-[44px]")}>
+                  <span className="nav-i" style={{ "--c": g.c } as React.CSSProperties}><n.icon /></span>
+                  <span className="min-w-0 flex-1"><span className="block truncate">{TA(n.l)}</span>{drawer && n.sub && <span className={cn("block truncate text-[13px] font-normal", !on && "text-ink2")}>{TA(n.sub)}</span>}</span>
+                  {n.page === "overview" && nAct > 0 && <span className="fig font-bold">{nAct}</span>}
                 </button>
                 {n.page === "console" && on && (
                   <ul className="mb-1 ml-[21px] mt-0.5 border-l border-line pl-2">
@@ -95,22 +97,24 @@ function NavBody({ drawer }: { drawer?: boolean }) {
             );
           })}
         </ul>
-        <div className="mt-5 px-2.5 pb-1 text-[12px] font-medium text-ink3">{T("Ferramentas", "Tools", "工具")}</div>
+        </React.Fragment>)}
+        <p className="px-3 pb-1 pt-3 text-[13px] text-ink2">{T("Ferramentas", "Tools", "工具")}</p>
         <ul className="flex flex-col gap-0.5">
           {TOOLS.map((t) => (
-            <li key={t.k}><button type="button" onClick={() => { close(); openTool(t.k); }} className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[14px] text-ink2 transition hover:bg-sunk hover:text-ink"><t.icon className="h-[18px] w-[18px] flex-none text-ink3" /><span className="flex-1 truncate">{TA(t.l)}</span>{"kbd" in t && <kbd className="rounded border border-line2 px-1.5 text-[11px] text-ink3">{t.kbd}</kbd>}</button></li>
+            <li key={t.k}><button type="button" onClick={() => { close(); openTool(t.k); }} className={cn("nav-b flex w-full items-center gap-2.5 py-1.5 pl-2 pr-3 text-left text-[15px] font-medium transition-colors", drawer ? "min-h-[52px]" : "min-h-[44px]")}><span className="nav-i" style={{ "--c": TOOLS_COLOR } as React.CSSProperties}><t.icon /></span><span className="flex-1 truncate">{TA(t.l)}</span>{"kbd" in t && <kbd className="rounded border border-line2 px-1.5 text-[11px] text-ink2">{t.kbd}</kbd>}</button></li>
           ))}
         </ul>
+        <p className="mt-4 px-3 text-[11.5px] leading-snug text-ink3">{dataNote() + T(" Ambiente digital produzido por JEMC.", " Digital environment produced by JEMC.", "数字环境由 JEMC 制作。")}</p>
       </nav>
       <div className="border-t border-line px-4 py-3">
         <LangSwitch />
-        <p className="mt-2.5 text-[11.5px] leading-snug text-ink3">{T("A maioria dos dados já é inferida e real, porém algumas ainda somente ilustrativas e em desenvolvimento. Ambiente digital produzido por JEMC.", "Most of the data is already inferred and real, but some is still only illustrative and in development. Digital environment produced by JEMC.", "大部分数据已为推断数据和真实数据，但部分仍仅作示意，尚在开发中。数字环境由 JEMC 制作。")}</p>
+        <SiteLink className="mt-1.5" />
       </div>
     </>
   );
 }
 function Sidebar() {
-  return <aside className="fixed inset-y-0 left-0 z-40 hidden w-[232px] flex-col border-r border-line bg-panel md:flex lg:w-[252px]"><NavBody /></aside>;
+  return <aside className="fixed inset-y-0 left-0 z-40 hidden w-[232px] flex-col border-r border-line bg-panel md:flex xl:w-[272px]"><NavBody /></aside>;
 }
 /** On phones the same menu slides in from the left. */
 function SideDrawer() {
@@ -125,11 +129,23 @@ function SideDrawer() {
   );
 }
 
+/** Phones: the four main places, always within reach of the thumb. */
+function BottomBar() {
+  const { UI } = useApp();
+  const tabs = (["overview", "console", "risk"] as const).map((pg) => NAV.find((n) => n.page === pg)!);
+  return (
+    <nav aria-label={T("Atalhos", "Shortcuts", "快捷导航")} className="nx-bottom fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-line bg-panel pb-[env(safe-area-inset-bottom)] md:hidden">
+      {tabs.map((n) => <button key={n.page} type="button" onClick={() => { go({ page: n.page }); window.scrollTo(0, 0); }} aria-current={UI.page === n.page ? "page" : undefined} className="group flex h-16 flex-col items-center justify-center gap-0.5 text-[12px] font-medium"><span className="grid h-8 w-14 place-items-center rounded-full group-aria-[current=page]:bg-brand"><span className="nav-i group-aria-[current=page]:bg-white" style={{ "--c": NAV_GROUPS[0].c } as React.CSSProperties}><n.icon /></span></span><span className="max-w-full truncate px-1">{n.page === "risk" ? T("Risco", "Risk", "风险") : TA(n.l)}</span></button>)}
+      <button type="button" onClick={() => setUI({ dlg: "more" })} className="flex h-16 flex-col items-center justify-center gap-0.5 text-[12px] font-medium"><span className="grid h-8 w-14 place-items-center"><Menu className="h-[22px] w-[22px]" /></span>Menu</button>
+    </nav>
+  );
+}
+
 function OperatorSelect() {
   const { S } = useApp();
   const o = OPS.find((x) => x.id === S.op)!;
   return (
-    <span className="relative flex h-9 min-w-0 max-w-[48vw] items-center gap-2 rounded-lg border border-line2 bg-panel pl-1.5 pr-2.5 hover:border-ink sm:max-w-[290px] [&:has(select:focus-visible)]:ring-2 [&:has(select:focus-visible)]:ring-hot-fill">
+    <span className="relative flex h-9 min-w-0 max-w-[48vw] items-center gap-2 rounded-full border border-transparent pl-1.5 pr-2.5 hover:bg-sunk sm:max-w-[290px] [&:has(select:focus-visible)]:ring-2 [&:has(select:focus-visible)]:ring-hot-fill">
       <Avatar op={o.id} />
       <span className="min-w-0 truncate text-[13px]"><b className="font-semibold">{getLang() === "zh" && o.zh ? o.zh : o.n}</b><span className="hidden text-ink3 sm:inline"> · {TA(ROLES[o.role])}</span></span>
       <ChevronDown className="h-4 w-4 flex-none text-ink3" />
@@ -157,13 +173,13 @@ function Bellbox() {
   const item = (k: string, t: string, d: string, g: Parameters<typeof go>[0]) => <li key={k}><button type="button" onClick={() => { setOpen(false); go(g); }} className="flex w-full flex-col items-start gap-0.5 rounded-lg px-3 py-2 text-left hover:bg-sunk"><b className="text-[13px] leading-snug">{t}</b><span className="text-[12px] text-ink3">{d}</span></button></li>;
   return (
     <div ref={ref} className="relative">
-      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={T("Notificações", "Notifications", "通知") + (n > 0 ? " (" + n + ")" : "")} className="relative grid h-9 w-9 place-items-center rounded-lg text-ink2 hover:bg-sunk hover:text-ink"><Bell className="h-[18px] w-[18px]" />{n > 0 && <span aria-hidden className="absolute right-1 top-1 min-w-[16px] rounded-full bg-hot-fill px-1 text-center text-[10px] font-bold leading-4 text-white">{n}</span>}</button>
+      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={T("Notificações", "Notifications", "通知") + (n > 0 ? " (" + n + ")" : "")} className="relative grid h-10 w-10 place-items-center rounded-full text-ink2 hover:bg-sunk hover:text-ink"><Bell className="h-[18px] w-[18px]" />{n > 0 && <span aria-hidden className="absolute right-1 top-1 min-w-[16px] rounded-full bg-hot-fill px-1 text-center text-[11px] font-bold leading-4 text-black">{n}</span>}</button>
       {open && <div className="absolute right-0 top-11 z-50 w-[min(360px,calc(100vw-24px))] rounded-xl border border-line2 bg-panel p-2 shadow-pop">
         <div className="px-3 pb-1 pt-1 text-[12px] font-semibold text-ink3">{T("Para você aprovar", "For you to approve", "待您批准")} · {mine.length}</div>
         <ul>{mine.slice(0, 4).map((a) => item(a.id, TA(a.what), opName(a.by) + " · " + when(a.at), apprGo(a)))}{!mine.length && <li className="px-3 py-1.5 text-[12.5px] text-ink3">{ap.length ? T("Há pedidos, mas não para o seu papel.", "There are requests, but not for your role.", "有申请，但不属于您的角色。") : "—"}</li>}</ul>
         <div className="px-3 pb-1 pt-2 text-[12px] font-semibold text-ink3">{T("Alertas altos", "High alerts", "高风险预警")} · {al.length}</div>
         <ul>{al.slice(0, 3).map((a) => item(a.id, a.who, TA(a.rule), goMod("comp", a.id, a.kind === "sanc" ? "sanc" : "tm")))}</ul>
-        {(ai.length > 0 || aiP > 0) && <><div className="px-3 pb-1 pt-2 text-[12px] font-semibold text-s7">✦ Claude · {ai.length + aiP}</div>
+        {(ai.length > 0 || aiP > 0) && <><div className="px-3 pb-1 pt-2 text-[12px] font-semibold text-ink2">✦ Claude · {ai.length + aiP}</div>
         <ul>{aiP > 0 && item("aip", T(aiP + " proposta(s) aguardando você", aiP + " proposal(s) waiting for you", aiP + " 项建议待您处理"), T("Piloto automático no modo sugerir", "Autopilot in suggest mode", "自动驾驶建议模式"), { page: "overview", sec: "s-pilot" })}{ai.slice(0, 3).map((a) => item(a.id, a.title, a.detail, areaGo(a.area, a.ref)))}</ul></>}
         <div className="px-3 pb-1 pt-2 text-[12px] font-semibold text-ink3">{T("Mensagens", "Messages", "消息")} · {un.length}</div>
         <ul>{un.slice(0, 3).map((t) => item(t.id, t.who, TA(t.subj), goMod("msg", t.id)))}</ul>
@@ -174,14 +190,12 @@ function Bellbox() {
 
 function Topbar() {
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-[color-mix(in_srgb,var(--bg)_90%,transparent)] backdrop-blur">
-      <div className="mx-auto flex h-14 max-w-[1280px] items-center gap-2 px-4 sm:gap-3 sm:px-6">
-        <button type="button" onClick={() => setUI({ dlg: "more" })} aria-label={T("Abrir menu", "Open menu", "打开菜单")} className="-ml-1.5 grid h-10 w-10 place-items-center rounded-lg text-ink hover:bg-sunk md:hidden"><Menu className="h-[22px] w-[22px]" /></button>
+    <header className="sticky top-0 z-30 bg-[color-mix(in_srgb,var(--bg)_90%,transparent)] backdrop-blur">
+      <div className="mx-auto flex h-16 max-w-[1280px] items-center gap-2 px-4 sm:gap-3 sm:px-6">
         <div className="md:hidden"><Brand compact /></div>
-        <button type="button" onClick={() => setUI({ dlg: "search" })} className="hidden h-9 min-w-0 max-w-[380px] flex-1 items-center gap-2 rounded-lg border border-line2 bg-sunk px-3 text-left text-[13px] text-ink3 hover:border-ink md:flex"><Search className="h-4 w-4 flex-none" /><span className="flex-1 truncate">{T("Buscar empresa, Seller ID, referência", "Search business, Seller ID, reference", "搜索企业、Seller ID、编号")}</span><kbd className="rounded border border-line2 px-1.5 text-[10.5px]">⌘K</kbd></button>
-        <div className="hidden lg:block"><SiteLink big /></div>
+        <button type="button" onClick={() => setUI({ dlg: "search" })} className="hidden h-11 min-w-0 max-w-[400px] flex-1 items-center gap-2 rounded-full border-[1.5px] border-[color:var(--outline)] px-4 text-left text-[14px] text-ink2 hover:border-ink md:flex"><Search className="h-4 w-4 flex-none" /><span className="flex-1 truncate">{T("Buscar empresa, Seller ID, referência", "Search business, Seller ID, reference", "搜索企业、Seller ID、编号")}</span><kbd className="rounded border border-line2 px-1.5 text-[10.5px]">⌘K</kbd></button>
         <div className="ml-auto flex min-w-0 items-center gap-1.5 sm:gap-2">
-          <button type="button" onClick={() => setUI({ dlg: "search" })} aria-label={T("Buscar", "Search", "搜索")} className="grid h-9 w-9 place-items-center rounded-lg text-ink2 hover:bg-sunk md:hidden"><Search className="h-[18px] w-[18px]" /></button>
+          <button type="button" onClick={() => setUI({ dlg: "search" })} aria-label={T("Buscar", "Search", "搜索")} className="grid h-10 w-10 place-items-center rounded-full text-ink2 hover:bg-sunk md:hidden"><Search className="h-[18px] w-[18px]" /></button>
           <CopyView />
           <SectionMenu />
           <span className="nx-theme-slot" ref={(el)=>{const b=document.getElementById("nxp-theme"); if (b && el && b.parentNode!==el) el.appendChild(b);}} />
@@ -200,7 +214,7 @@ function CopyView() {
   return (
     <button type="button" aria-label={T("Copiar link desta tela", "Copy link to this screen", "复制本页链接")} title={T("Copiar link desta tela", "Copy link to this screen", "复制本页链接")}
       onClick={() => { const hash = hashFor(UI.page, UI.page === "console" ? UI.mod : undefined); copyText(location.origin + location.pathname + location.search + "#" + hash, T("Link desta tela copiado.", "Link to this screen copied.", "已复制本页链接。")); }}
-      className="hidden h-9 w-9 place-items-center rounded-lg text-ink2 hover:bg-sunk hover:text-ink sm:grid"><Link2 className="h-[18px] w-[18px]" /></button>
+      className="hidden h-10 w-10 place-items-center rounded-full text-ink2 hover:bg-sunk hover:text-ink sm:grid"><Link2 className="h-[18px] w-[18px]" /></button>
   );
 }
 
@@ -249,7 +263,7 @@ export default function App() {
     <div className="min-h-screen bg-bg">
       <a className="nx-skip" href="#top" onClick={e=>{e.preventDefault(); document.getElementById("top")?.focus();}}>{T("Ir ao conteúdo","Skip to content","跳到内容")}</a>
       <Sidebar />
-      <div className="md:pl-[232px] lg:pl-[252px]">
+      <div className="md:pl-[232px] xl:pl-[272px]">
         <Topbar />
         <main id="top" tabIndex={-1} data-page={UI.page} className="mx-auto max-w-[1280px] px-4 pb-16 pt-6 sm:px-6 lg:pt-8">
           {UI.page === "overview" && <Overview />}
@@ -270,10 +284,11 @@ export default function App() {
           </React.Suspense>
           <footer className="mt-14 flex flex-wrap justify-between gap-x-6 gap-y-2 border-t border-line pt-5 text-[12.5px] leading-relaxed text-ink3">
             <span className="max-w-[78ch]"><b className="font-semibold text-ink2">NexaPay Intel System</b> · {T("Baseado no vídeo da proposta (7 min 47 s), apresentado por Pedro Magalhães, e no material de estudo NexaPay. As telas do vídeo estão em chinês; este painel as traz em português, inglês e chinês.", "Based on the proposal video (7 min 47 s), presented by Pedro Magalhães, and the NexaPay study material. The video's screens are in Chinese; this panel brings them in Portuguese, English and Chinese.", "基于提案视频（7 分 47 秒，由 Pedro Magalhães 讲解）及 NexaPay 学习资料。视频界面为中文；本面板提供葡、英、中三语。")}</span>
-            <span>{UI.page === "events" ? T("Os eventos desta página são reais e têm fonte; pagamentos, taxas e alertas do painel são dados de demonstração.", "The events on this page are real and sourced; the dashboard's payments, rates and alerts are demo data.", "本页活动均真实且附来源；看板中的付款、汇率与提醒为演示数据。") : UI.page === "calendar" ? T("Os feriados desta página são reais e têm fonte; os demais dados do painel são de demonstração.", "The holidays on this page are real and sourced; the rest of the dashboard is demo data.", "本页节假日均真实且附来源；看板其余数据为演示数据。") : T("Empresas, valores, taxas e eventos são dados de demonstração.", "Companies, amounts, rates and events are demo data.", "公司、金额、汇率和事件均为演示数据。")}</span>
+            <span>{UI.page === "events" ? T("Os eventos desta página são reais e têm fonte. ", "The events on this page are real and sourced. ", "本页活动均真实且附来源。") + dataNote() : UI.page === "calendar" ? T("Os feriados desta página são reais e têm fonte. ", "The holidays on this page are real and sourced. ", "本页节假日均真实且附来源。") + dataNote() : dataNote()}</span>
           </footer>
         </main>
       </div>
+      <BottomBar />
       <SideDrawer />
       <AssistantSheet />
       <SearchDialog />

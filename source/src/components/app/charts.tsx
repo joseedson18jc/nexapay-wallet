@@ -1,4 +1,5 @@
 import React from "react";
+import { cn } from "@/lib/utils";
 import { esc, num, T, TA } from "@/lib/i18n";
 import type { L3 } from "@/lib/i18n";
 
@@ -21,33 +22,39 @@ function niceMax(v: number) { if (v <= 0) return 1; const p = Math.pow(10, Math.
 export const tt = (...lines: string[]) => lines.join("|");
 
 export interface Series { name: string; color: string; data: number[]; dash?: boolean }
-export function LineChart(o: { labels: string[]; series: Series[]; h?: number; fmt?: (v: number) => string; detail?: (v: number) => string; thr?: { v: number; label: string }; min?: number; max?: number; area?: boolean; aria: string }) {
+export function LineChart(o: { labels: string[]; series: Series[]; h?: number; fmt?: (v: number) => string; detail?: (v: number) => string; thr?: { v: number; label: string }; min?: number; max?: number; area?: boolean; aria: string; /** the last point is today: yellow dot */ today?: boolean; /** where things stand now on a curve that is not a time series */ mark?: { i: number; v: number }; /** name each line at its end; the hot ones past a limit */ direct?: { name: string; hot?: boolean }[] }) {
   const [ref, W] = useWidth<HTMLDivElement>();
-  const Hh = o.h || 200, L = 50, R = 12, Tp = 14, B = 24, n = o.labels.length;
+  const Hh = o.h || 200, L = 50, R = o.direct ? 118 : 12, Tp = 14, B = 24, n = o.labels.length;
   const all = o.series.flatMap((s) => s.data);
   let mn = o.min != null ? o.min : Math.min(0, ...all), mx = o.max != null ? o.max : Math.max(...all, ...(o.thr ? [o.thr.v] : []));
   if (o.min == null && mn >= 0) { mn = 0; mx = niceMax(mx); } else if (o.max == null && o.min == null) { const a = niceMax(Math.max(Math.abs(mn), Math.abs(mx))); mn = mn < 0 ? -a : 0; mx = a; }
   if (mx === mn) mx = mn + 1;
   const fmt = o.fmt || ((v: number) => num(v, 0));
   const x = (i: number) => L + (W - L - R) * (n > 1 ? i / (n - 1) : 0.5), y = (v: number) => Tp + (Hh - Tp - B) * (1 - (v - mn) / (mx - mn));
-  const every = Math.max(1, Math.ceil(n / Math.max(2, Math.floor((W - L) / 70))));
+  const every = Math.max(1, Math.ceil(n / Math.max(2, Math.floor((W - L - R) / 70))));
   const bw = (W - L - R) / Math.max(1, n - 1);
+  // End labels keep 16 px between them, in the order of the lines.
+  const ends = (o.direct || []).map((d, i) => ({ ...d, y: y(o.series[i].data[n - 1]) + 4 })).sort((a, b) => a.y - b.y);
+  ends.forEach((e, i) => { if (i) e.y = Math.max(e.y, ends[i - 1].y + 16); });
+  const over = ends.length ? ends[ends.length - 1].y - (Hh - B + 4) : 0; if (over > 0) ends.forEach((e) => { e.y -= over; });
   return (
     <div ref={ref} className="w-full">
       {W > 0 && (
         <svg width={W} height={Hh} role="img" aria-label={o.aria} className="block overflow-visible">
           {ticks(mn, mx, 4).map((t, i) => <g key={i}><line className="ch-grid" x1={L} x2={W - R} y1={y(t)} y2={y(t)} /><text className="ch-ax" x={L - 8} y={y(t) + 3.5} textAnchor="end">{fmt(t)}</text></g>)}
-          {o.labels.map((l, i) => (i % every === 0 || i === n - 1) && (i === n - 1 || n - 1 - i >= every * 0.6) ? <text key={i} className="ch-ax" x={x(i)} y={Hh - 6} textAnchor={i === n - 1 ? "end" : i === 0 ? "start" : "middle"}>{l}</text> : null)}
+          {o.labels.map((l, i) => (i % every === 0 || i === n - 1) && (i === n - 1 || (n - 1 - i) * bw >= 80) ? <text key={i} className="ch-ax" x={x(i)} y={Hh - 6} textAnchor={i === n - 1 ? "end" : i === 0 ? "start" : "middle"}>{l}</text> : null)}
           {mn < 0 && <line className="ch-zero" x1={L} x2={W - R} y1={y(0)} y2={y(0)} />}
           {o.series.map((s, si) => {
             const pts = s.data.map((v, i) => x(i) + "," + r2(y(v))).join(" ");
             return <g key={si}>
               {o.area && <polygon points={x(0) + "," + y(Math.max(mn, 0)) + " " + pts + " " + x(n - 1) + "," + y(Math.max(mn, 0))} fill={s.color} opacity={0.1} />}
-              <polyline points={pts} fill="none" stroke={s.color} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" strokeDasharray={s.dash ? "5 4" : undefined} />
-              <circle cx={x(n - 1)} cy={y(s.data[n - 1])} r={3.5} fill={s.color} />
+              <polyline points={pts} fill="none" stroke={s.color} strokeWidth={2.2} strokeLinejoin="round" strokeLinecap="round" strokeDasharray={s.dash ? "5 4" : undefined} />
+              {o.today ? <circle className="ch-now" cx={x(n - 1)} cy={y(s.data[n - 1])} r={5} /> : <circle cx={x(n - 1)} cy={y(s.data[n - 1])} r={3.5} fill={s.color} />}
             </g>;
           })}
           {o.thr && <g><line className="ch-thr" x1={L} x2={W - R} y1={y(o.thr.v)} y2={y(o.thr.v)} /><text className="ch-lab" x={L + 6} y={y(o.thr.v) - 6}>{o.thr.label}</text></g>}
+          {o.mark && <circle className="ch-now" cx={x(o.mark.i)} cy={y(o.mark.v)} r={6} />}
+          {ends.map((e) => <text key={e.name} className="ch-lab" x={W - R + 8} y={e.y} style={e.hot ? { fill: "var(--hot)" } : undefined}>{e.name}</text>)}
           {o.labels.map((l, i) => (
             <g key={"h" + i} className="group" data-tt={tt(l, ...o.series.map((s) => s.name + ": " + (o.detail || fmt)(s.data[i])))}>
               <rect x={Math.max(L,x(i) - bw / 2)} y={Tp} width={Math.max(1,Math.min(W-R,x(i)+bw/2)-Math.max(L,x(i)-bw/2))} height={Hh - Tp - B} fill="transparent" />
@@ -61,24 +68,24 @@ export function LineChart(o: { labels: string[]; series: Series[]; h?: number; f
   );
 }
 
-export function Cols(o: { labels: string[]; series: Series[]; h?: number; fmt?: (v: number) => string; detail?: (v: number) => string; aria: string; hiLast?: boolean }) {
+export function Cols(o: { labels: string[]; series: Series[]; h?: number; fmt?: (v: number) => string; detail?: (v: number) => string; aria: string; hiLast?: boolean; /** fixed top of the scale, so small multiples compare */ max?: number; ticks?: number }) {
   const [ref, W] = useWidth<HTMLDivElement>();
   const Hh = o.h || 180, L = o.fmt ? 52 : 34, R = 6, Tp = 10, B = 24, n = o.labels.length, fmt = o.fmt || ((v: number) => num(v, 0));
-  const tot = o.labels.map((_, i) => o.series.reduce((a, s) => a + s.data[i], 0)), mx = niceMax(Math.max(...tot, 1));
+  const tot = o.labels.map((_, i) => o.series.reduce((a, s) => a + s.data[i], 0)), mx = o.max || niceMax(Math.max(...tot, 1));
   const step = (W - L - R) / n, bw = Math.max(3, Math.min(32, step * .65)), y = (v: number) => Tp + (Hh - Tp - B) * (1 - v / mx);
   const every = Math.max(1, Math.ceil(n / Math.max(2, Math.floor((W - L) / 64))));
   return (
     <div ref={ref} className="w-full">
       {W > 0 && (
         <svg width={W} height={Hh} role="img" aria-label={o.aria} className="block">
-          {ticks(0, mx, 4).map((t, i) => <g key={i}><line className="ch-grid" x1={L} x2={W - R} y1={y(t)} y2={y(t)} /><text className="ch-ax" x={L - 6} y={y(t) + 3.5} textAnchor="end">{fmt(t)}</text></g>)}
+          {ticks(0, mx, o.ticks || 4).map((t, i) => <g key={i}><line className="ch-grid" x1={L} x2={W - R} y1={y(t)} y2={y(t)} /><text className="ch-ax" x={L - 6} y={y(t) + 3.5} textAnchor="end">{fmt(t)}</text></g>)}
           {o.labels.map((l, i) => {
             const cx = L + step * i + step / 2; let acc = 0;
             return (
               <g key={i} data-tt={tt(l, ...o.series.map((s) => s.name + ": " + (o.detail || fmt)(s.data[i])))} className="hover:opacity-80">
                 <rect x={L + step * i} y={Tp} width={step} height={Hh - Tp - B} fill="transparent" />
-                {o.series.map((s, si) => { const v = s.data[i]; if (!(v > 0)) return null; const y1 = y(acc + v), hh = y(acc) - y1; acc += v; return <rect key={si} x={cx - bw / 2} y={r2(y1)} width={bw} height={r2(Math.max(0, hh - 1.5))} rx={2} fill={o.hiLast && i === n - 1 && o.series.length === 1 ? "var(--hot-fill)" : s.color} />; })}
-                {(i % every === 0 || i === n - 1) && (i === n - 1 || n - 1 - i >= every * 0.6) && <text className="ch-ax" x={cx} y={Hh - 6} textAnchor={i === n - 1 ? "end" : "middle"}>{l}</text>}
+                {o.series.map((s, si) => { const v = s.data[i]; if (!(v > 0)) return null; const y1 = y(acc + v), hh = y(acc) - y1; acc += v; return <rect key={si} x={cx - bw / 2} y={r2(y1)} width={bw} height={r2(Math.max(0, hh - 1.5))} rx={2} fill={o.hiLast && i === n - 1 && o.series.length === 1 ? "var(--ink)" : s.color} />; })}
+                {(i % every === 0 || i === n - 1) && (i === n - 1 || (n - 1 - i) * step >= 50) && <text className="ch-ax" x={cx} y={Hh - 6} textAnchor={i === n - 1 ? "end" : "middle"}>{l}</text>}
               </g>
             );
           })}
@@ -122,19 +129,20 @@ export function Spark({ data, color }: { data: number[]; color?: string }) {
   return <svg className="my-1 block h-[26px] w-full" viewBox={`0 0 ${W} ${Hh}`} preserveAspectRatio="none" aria-hidden="true"><polyline points={pts} fill="none" stroke={color || "var(--s1)"} strokeWidth={1.6} strokeLinejoin="round" vectorEffect="non-scaling-stroke" /></svg>;
 }
 
-export interface HRow { l: string; sub?: string; v: number; txt: string; color?: string; tt?: string }
+export interface HRow { l: string; sub?: string; v: number; txt: string; color?: string; tt?: string; /** this row's own maximum, drawn as its track */ of?: number }
 export function HBars({ rows, max, marks }: { rows: HRow[]; max: number; marks?: { v: number; label: string }[] }) {
   return (
     <div>
       <div className="flex flex-col gap-2.5">
         {rows.map((r, i) => (
-          <div key={i} className="grid grid-cols-[minmax(84px,36%)_minmax(0,1fr)_auto] items-center gap-3 text-[13px]" data-tt={r.tt || r.l + ": " + r.txt}>
-            <div className="leading-tight"><div className="font-medium">{r.l}</div>{r.sub && <div className="truncate text-[12px] text-ink3">{r.sub}</div>}</div>
-            <div className="relative h-2 rounded bg-sunk">
-              <div className="h-full rounded transition-[width] duration-300" style={{ width: Math.max(0, Math.min(100, (r.v / max) * 100)).toFixed(1) + "%", background: r.color || "var(--s1)" }} />
-              {(marks || []).map((m, j) => <i key={j} className="absolute -bottom-1 -top-1 border-l-2 border-ink opacity-50" style={{ left: Math.min(100, (m.v / max) * 100) + "%" }} />)}
+          <div key={i} className="grid grid-cols-[minmax(84px,40%)_minmax(0,1fr)_64px] items-center gap-3 text-[13px]" data-tt={r.tt || r.l + ": " + r.txt}>
+            <div className="leading-tight"><div className="font-medium">{r.l}</div>{r.sub && <div className="text-[12.5px] leading-snug text-ink2">{r.sub}</div>}</div>
+            <div className="relative h-2.5">
+              <div className="absolute inset-y-0 left-0 rounded-full bg-line" style={{ width: (r.of != null ? Math.min(100, (r.of / max) * 100) : 100) + "%" }} />
+              <div className="absolute inset-y-0 left-0 rounded-full transition-[width] duration-300" style={{ width: Math.max(0, Math.min(100, (r.v / max) * 100)).toFixed(1) + "%", background: r.color || "var(--s1)" }} />
+              {(marks || []).map((m, j) => <i key={j} className="absolute -bottom-1 -top-1 border-l-2 border-ink" style={{ left: Math.min(100, (m.v / max) * 100) + "%" }} />)}
             </div>
-            <div className="min-w-[44px] text-right font-semibold tabular-nums">{r.txt}</div>
+            <div className="text-right fig text-[16px] font-bold">{r.txt}</div>
           </div>
         ))}
       </div>
@@ -154,9 +162,9 @@ export function Legend({ items }: { items: [string, string][] }) {
 export function Meter({ total, med, high, ttl }: { total: number; med: number; high: number; ttl: string }) {
   return (
     <div className="relative mb-4 mt-7 flex h-6 gap-0.5" data-tt={ttl}>
-      <div className="grid place-items-center rounded bg-sunk text-[11px] text-ink3" style={{ width: med + "%" }}>{T("baixo", "low", "低")}</div>
-      <div className="grid place-items-center rounded bg-warn-soft text-[11px] text-warn" style={{ width: high - med + "%" }}>{T("médio", "medium", "中")}</div>
-      <div className="grid flex-1 place-items-center rounded bg-hot-soft text-[11px] text-hot">{T("alto", "high", "高")}</div>
+      <div className="grid place-items-center rounded bg-line text-[12px] text-ink" style={{ width: med + "%" }}>{T("baixo", "low", "低")}</div>
+      <div className="grid place-items-center rounded text-[12px] text-ink" style={{ width: high - med + "%", background: "var(--hot-mid)" }}>{T("médio", "medium", "中")}</div>
+      <div className="grid flex-1 place-items-center rounded bg-hot-fill text-[12px] font-semibold text-black">{T("alto", "high", "高")}</div>
       <i className="absolute -bottom-1 -top-1 border-l-[2.5px] border-ink" style={{ left: total + "%" }}><b className="fig absolute bottom-full left-0 -translate-x-1/2 pb-0.5 text-[13px] font-bold not-italic">{total}</b></i>
     </div>
   );
@@ -167,19 +175,19 @@ export function Matrix({ reg }: { reg: { n: number; L: number; I: number; t: L3 
   const chosen = reg.filter(r => Math.min(5,r.L)+"-"+r.I === selected);
   const cells: React.ReactNode[] = [];
   for (let L = 5; L >= 1; L--) for (let I = 1; I <= 5; I++) {
-    const s = L * I, q = s >= 15 ? 5 : s >= 10 ? 4 : s >= 6 ? 3 : s >= 3 ? 2 : 1, here = reg.filter((r) => Math.min(5, r.L) === L && r.I === I);
+    const s = L * I, q = s >= 15 ? 5 : s >= 8 ? 4 : 1, here = reg.filter((r) => Math.min(5, r.L) === L && r.I === I);
     cells.push(
       <button type="button" key={L + "-" + I} disabled={!here.length}
         aria-label={[L+" × "+I+" = "+s, ...here.map(r=>TA(r.t))].join(", ")}
         aria-pressed={selected === L+"-"+I} onClick={()=>setSelected(selected === L+"-"+I ? "" : L+"-"+I)}
-        className="nx-cell flex aspect-[1.5] flex-wrap items-center justify-center gap-0.5 rounded p-0.5" style={{ background: `var(--q${q})` }}
+        className="nx-cell flex min-h-[52px] flex-wrap items-center justify-center gap-0.5 rounded p-0.5" style={{ background: `var(--q${q})` }}
         data-tt={tt(T("P ", "L ", "可能性 ") + L + " × " + T("I ", "I ", "影响 ") + I + " = " + s, ...here.map((r) => r.n + ". " + TA(r.t)))}>
-        {here.map((r) => <i key={r.n} className="grid h-[19px] w-[19px] place-items-center rounded-full bg-panel text-[11px] font-bold not-italic text-ink ring-1 ring-line2">{r.n}</i>)}
+        {here.length ? here.map((r) => <i key={r.n} className="fig grid h-6 w-6 place-items-center rounded-full bg-black text-[13px] font-bold not-italic text-white ring-1 ring-white/20">{r.n}</i>) : <span className={cn("text-[12px]", q === 5 ? "text-black" : "text-ink2")}>{s}</span>}
       </button>
     );
   }
   return (
-    <div className="grid max-w-[420px] grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 gap-y-1.5">
+    <div className="grid max-w-[520px] grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 gap-y-1.5">
       <div className="text-center text-[11px] text-ink3 [transform:rotate(180deg)] [writing-mode:vertical-rl]">{T("Probabilidade", "Likelihood", "可能性")}</div>
       <div className="grid grid-cols-5 gap-0.5">{cells}</div>
       <div className="col-start-2 text-center text-[11px] text-ink3">{T("Impacto", "Impact", "影响")} →</div>
@@ -241,13 +249,29 @@ export function Waterfall({ steps, fmt, h = 220, aria }: { steps: { l: string; v
     <div ref={ref} className="w-full">
       {W > 0 && <svg width={W} height={h} role="img" aria-label={aria} className="block">
         <line className="ch-grid" x1={L} x2={W - R} y1={y(0)} y2={y(0)} />
-        {bars.map((b, i) => { const cx = L + step * i + step / 2, col = b.kind === "total" ? "var(--brand)" : b.kind === "sub" ? "var(--hot-fill)" : "var(--s1)"; return (
+        {bars.map((b, i) => { const cx = L + step * i + step / 2, col = b.kind === "total" ? "var(--brand)" : b.kind === "sub" ? "var(--bar)" : "var(--ink)"; return (
           <g key={i} data-tt={tt(b.l, (b.kind === "sub" ? "− " : "") + fmt(b.v))}>
             <rect x={cx - bw / 2} y={r2(y(b.hi))} width={bw} height={Math.max(1.5, r2(y(b.lo) - y(b.hi)))} rx={3} fill={col} stroke={b.kind === "total" ? "var(--ink)" : "none"} strokeWidth={b.kind === "total" ? 1 : 0} />
             {i < n - 1 && <line x1={cx + bw / 2} x2={cx + step - bw / 2} y1={r2(y(b.kind === "sub" ? b.lo : b.hi))} y2={r2(y(b.kind === "sub" ? b.lo : b.hi))} stroke="var(--line2)" strokeDasharray="3 3" />}
             <text className="ch-lab" x={cx} y={r2(y(b.hi)) - 6} textAnchor="middle">{(b.kind === "sub" ? "− " : "") + fmt(b.v)}</text>
             <text className="ch-ax" x={cx} y={h - 7} textAnchor="middle">{b.l}</text>
           </g>); })}
+      </svg>}
+    </div>
+  );
+}
+
+/** Values that differ by orders of magnitude, on a log scale: a dot per row and a target line. */
+export function LogDots({ rows, max, target, aria }: { rows: { l: string; v: number; txt: string; hot?: boolean }[]; max: number; target: { v: number; label: string }; aria: string }) {
+  const [ref, W] = useWidth<HTMLDivElement>();
+  const L = 48, R = 64, top = Math.ceil(Math.log10(Math.max(10, max))), h = rows.length * 38 + 50, base = h - 26;
+  const x = (v: number) => L + (W - L - R) * (Math.log10(Math.max(1, v)) / top);
+  return (
+    <div ref={ref} className="w-full">
+      {W > 0 && <svg width={W} height={h} role="img" aria-label={aria} className="block">
+        {Array.from({ length: top + 1 }, (_, i) => Math.pow(10, i)).map((t) => <g key={t}><line className="ch-grid" x1={x(t)} x2={x(t)} y1={8} y2={base} /><text className="ch-ax" x={x(t)} y={h - 8} textAnchor="middle">{num(t)}×</text></g>)}
+        <line className="ch-thr" x1={x(target.v)} x2={x(target.v)} y1={8} y2={base} /><text className="ch-lab" x={x(target.v) + 6} y={16}>{target.label}</text>
+        {rows.map((r, i) => { const y = 40 + i * 38; return <g key={r.l} data-tt={tt(r.l, r.txt)}><rect x={0} y={y - 16} width={W} height={32} fill="transparent" /><text className="ch-lab" x={0} y={y + 4}>{r.l}</text><line x1={x(1)} x2={x(r.v)} y1={y} y2={y} stroke="var(--bar)" strokeWidth={3} /><circle cx={x(r.v)} cy={y} r={7} fill={r.hot ? "var(--hot-fill)" : "var(--ink)"} /><text className="ch-lab" x={x(r.v) + 13} y={y + 4}>{r.txt}</text></g>; })}
       </svg>}
     </div>
   );

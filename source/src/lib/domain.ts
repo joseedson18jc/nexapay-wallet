@@ -102,23 +102,24 @@ export const chanTxt = (p: Payment) => ({ cny: T("Parceiro na China", "China par
 export const countryTxt = (p: Payment) => ({ cny: T("China", "China", "中国"), usd: T("China", "China", "中国"), ars: T("Argentina", "Argentina", "阿根廷"), pix: T("Brasil", "Brazil", "巴西") }[p.chan]);
 
 // ========== ACTIONS NEEDED ==========
-export interface ActionItem { pri: 1 | 2 | 3; t: string; d: string; go: GoTo }
+/** due: when it stops being possible to act in time; inside a priority, the nearest one comes first. */
+export interface ActionItem { pri: 1 | 2 | 3; t: string; d: string; go: GoTo; due?: number }
 export const goMod = (mod: string, sel?: string, tab?: string): GoTo => ({ page: "console", mod, sel, tab });
 export function actions(): ActionItem[] {
   const st = S(), a: ActionItem[] = [];
-  kybOpen().forEach((k) => { if (k.status === "info") return; a.push({ pri: k.risk === "high" ? 1 : 2, t: (k.status === "second" ? T("KYB aguardando 2º revisor: ", "KYB awaiting 2nd reviewer: ", "KYB 等待第二审核人：") : T("Revisar KYB: ", "Review KYB: ", "审核 KYB：")) + (getLang() === "zh" && k.zh ? k.zh : k.co), d: T("Risco ", "Risk ", "风险 ") + riskLbl(k.risk) + " · " + dueTxt(k.due), go: goMod("kyb", k.id) }); });
+  kybOpen().forEach((k) => { if (k.status === "info") return; a.push({ pri: k.risk === "high" ? 1 : 2, t: (k.status === "second" ? T("KYB aguardando 2º revisor: ", "KYB awaiting 2nd reviewer: ", "KYB 等待第二审核人：") : T("Revisar KYB: ", "Review KYB: ", "审核 KYB：")) + (getLang() === "zh" && k.zh ? k.zh : k.co), d: T("Risco ", "Risk ", "风险 ") + riskLbl(k.risk) + " · " + dueTxt(k.due), go: goMod("kyb", k.id), due: k.due }); });
   excOpen().forEach((e) => a.push({ pri: e.type === "mismatch" ? 2 : 1, t: excLbl(e.type) + " · " + shortId(e.ref), d: TA(e.why), go: goMod("exc", e.id) }));
   st.payments.filter((p) => p.status === "review").forEach((p) => a.push({ pri: 2, t: T("Pagamento em revisão: ", "Payment under review: ", "付款审核中：") + shortId(p.id), d: custName(p.cust) + " · " + money(p.amt, p.ccy), go: goMod("pay", p.id) }));
   pendingAppr().forEach((x) => a.push({ pri: 2, t: T("Aguarda 2ª aprovação: ", "Awaiting 2nd approval: ", "等待第二人批准：") + TA(x.what), d: T("Pedido por ", "Requested by ", "申请人 ") + opName(x.by), go: apprGo(x) }));
   st.alerts.filter((x) => (x.status === "open" || x.status === "pending2") && (x.risk === "high" || x.kind === "sanc")).forEach((x) => a.push({ pri: 1, t: (x.kind === "sanc" ? T("Triagem de sanções: ", "Sanctions screening: ", "制裁筛查：") : T("Alerta alto: ", "High alert: ", "高风险预警：")) + x.who, d: TA(x.rule), go: goMod("comp", x.id) }));
   st.pix.filter((x) => x.status === "unmatched").forEach((x) => a.push({ pri: 2, t: T("Entrada Pix sem cliente: ", "Unmatched Pix: ", "未匹配 Pix：") + shortId(x.id), d: money(x.brl, "BRL") + " · " + x.payer, go: goMod("funds", x.id, "pix") }));
-  const pj = cnProjection(); if (pj.warn) a.push({ pri: 1, t: T("Pré-financiamento em CNY abaixo da linha de segurança ~", "CNY prefund below safety line at ~", "CNY 预存将于 ~") + clock(pj.at) + (getLang() === "zh" ? " 低于安全线" : ""), d: partnerTxt("cn") + " · " + money(S().partners.cn.cny, "CNY"), go: goMod("funds", undefined, "bal") });
+  const pj = cnProjection(); if (pj.warn) a.push({ pri: 1, t: T("Pré-financiamento em CNY abaixo da linha de segurança ~", "CNY prefund below safety line at ~", "CNY 预存将于 ~") + clock(pj.at) + (getLang() === "zh" ? " 低于安全线" : ""), d: partnerTxt("cn") + " · " + money(S().partners.cn.cny, "CNY"), go: goMod("funds", undefined, "bal"), due: pj.at });
   st.escrows.filter((e) => e.status === "dispute").forEach((e) => a.push({ pri: 2, t: T("Escrow em disputa: ", "Escrow in dispute: ", "托管争议中：") + e.id, d: custName(e.cust) + " · " + money(e.amt, e.ccy), go: { page: "phases", sec: "s-escws", sel: e.id } }));
   Object.keys(st.keys).forEach((k) => { const d = Math.floor((Date.now() - st.keys[k]) / D); if (d > KEY_MAX_DAYS) a.push({ pri: 3, t: T("Rotação de chave vencida: ", "Key rotation overdue: ", "密钥轮换逾期：") + k, d: d + T(" dias", " days", " 天"), go: goMod("sys", undefined, "keys") }); });
   // Alerts and tasks the Claude autopilot raised (lib/aiops.ts) join the same list.
   (st.ai?.alerts || []).filter((x) => x.st === "open").forEach((x) => a.push({ pri: x.sev === "high" ? 1 : x.sev === "medium" ? 2 : 3, t: "✦ " + x.title, d: "Claude · " + x.detail, go: areaGo(x.area, x.ref) }));
   (st.ai?.tasks || []).filter((x) => x.st === "open").forEach((x) => a.push({ pri: x.pri, t: "✦ " + x.title, d: "Claude · " + dueTxt(x.due), go: areaGo(x.area) }));
-  return a.sort((x, y) => x.pri - y.pri);
+  return a.sort((x, y) => x.pri - y.pri || (x.due ?? 9e15) - (y.due ?? 9e15));
 }
 /** Where an area named by the AI leads in the app. */
 export const AREAS = ["overview", "kyb", "pay", "exc", "fx", "limits", "funds", "comp", "pool", "risk", "radar", "gtm"] as const;

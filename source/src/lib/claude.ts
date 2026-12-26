@@ -15,6 +15,7 @@ import { T, TA, getLang } from "./i18n";
 import { app } from "./store";
 import { actions, cnProjection, custName, custProfit, excOpen, fxBook, kybOpen, overview, riskReg } from "./domain";
 import type { Forecast, Opts } from "./forecast";
+import { officialVaR } from "./forecast";
 
 export type Pilot = "off" | "suggest" | "act";
 export interface AiCfg { key: string; model: string; endpoint: string; auto: boolean; every: number; autoApply: boolean; pilot: Pilot; pilotEvery: number }
@@ -270,7 +271,7 @@ export function snapshot(f?: Forecast) {
     now: new Date().toISOString(), note: "NexaPay Trading Wallet demo: Brazil→China B2B payments. All companies and figures are demo data.",
     today: { payments: o.n, usdPaid: Math.round(o.usd), cnyPaid: Math.round(o.cny), cnyShareOfPaymentsPct: Math.round(o.mixCny * 10) / 10, pixInflows: o.pixN, pixBrl: Math.round(o.pixBrl), inFlight: o.flight, longestProcessingMin: o.longest, kybOpen: o.kyb, docsPending: o.docs, exceptionsOpen: o.exc, approvalsPending: o.appr, deltaPaymentsVsYesterdayPct: Math.round(o.dN * 10) / 10, deltaUsdVsYesterdayPct: Math.round(o.dUsd * 10) / 10, yesterday: S.base.yday, reconciliationRatePct: S.base.recon.rate },
     partners: { brazilBRL: S.partners.br.brl, usdAccountUSD: S.partners.usd.usd, chinaCNY: S.partners.cn.cny, chinaSafetyLineCNY: S.partners.cn.safety, chinaOutflowPerHourCNY: S.partners.cn.rate, hoursToSafetyLine: Math.round(pj.hrs * 10) / 10 },
-    fx: { routes: Object.values(S.routes).map((r) => ({ route: r.k, mid: r.mid, spreadPct: r.spread, fee: r.fee, status: r.st })), lockedCnyInFlight: bk.E, VaRusd: Math.round(bk.VaR * 100) / 100, breakEvenShockPct: Math.round(bk.be * 1000) / 1000, riskParams: S.riskp },
+    fx: { routes: Object.values(S.routes).map((r) => ({ route: r.k, mid: r.mid, spreadPct: r.spread, fee: r.fee, status: r.st })), lockedCnyInFlight: bk.E, VaRusd: Math.round(officialVaR() * 100) / 100, VaRformulaUsd: Math.round(bk.VaR * 100) / 100, breakEvenShockPct: Math.round(bk.be * 1000) / 1000, riskParams: S.riskp },
     riskRegister: riskReg().map((r) => ({ risk: TA(r.t), likelihood: r.L, impact: r.I, score: r.s })),
     customerReturns: custProfit().map((r) => ({ customer: custName(r.cust), tier: S.custs.find((c) => c.id === r.cust)?.tier, trades: r.n, volumePaidUSD: Math.round(r.vol), revenueUSD: Math.round(r.rev * 100) / 100, netUSD: Math.round(r.net * 100) / 100, roiPct: Math.round(r.roi), yieldBps: Math.round(r.bps * 10) / 10 })),
     poolShareNexaPayPct: S.share,

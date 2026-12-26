@@ -160,10 +160,10 @@ export default function Audit({ onClose }: { onClose: () => void }) {
   let day = "";
 
   return (
-    <div className="fixed inset-0 z-[300] flex bg-[#0b1220]/70 backdrop-blur-sm sm:p-6" role="dialog" aria-modal="true" aria-labelledby="aud-h" data-quiet="">
+    <div className="fixed inset-0 z-[300] flex bg-[#111110]/70 backdrop-blur-sm sm:p-6" role="dialog" aria-modal="true" aria-labelledby="aud-h" data-quiet="">
       <div ref={box} tabIndex={-1} className="mx-auto flex h-full w-full max-w-[1120px] flex-col overflow-hidden bg-bg outline-none sm:rounded-2xl sm:border sm:border-line sm:shadow-pop">
         <div className="flex flex-none items-center gap-3 border-b border-line px-4 py-3 sm:px-6">
-          <span className="grid h-9 w-9 flex-none place-items-center rounded-lg bg-[#0d1424] text-[#ffc414]"><History className="h-[18px] w-[18px]" /></span>
+          <span className="grid h-9 w-9 flex-none place-items-center rounded-lg bg-[#111110] text-[#ffc414]"><History className="h-[18px] w-[18px]" /></span>
           <div className="min-w-0 flex-1">
             <h2 id="aud-h" className="font-display text-[20px] font-bold leading-tight">{T("Trilha de auditoria", "Audit trail", "审计记录")}</h2>
             <p className="truncate text-[12.5px] text-ink3" role="status">{people ? online + " " + T("online · atualiza a cada 15 s", "online · refreshes every 15 s", "人在线 · 每 15 秒刷新") : T("Carregando…", "Loading…", "正在加载…")}</p>

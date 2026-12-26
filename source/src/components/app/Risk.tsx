@@ -7,14 +7,15 @@ import { app, can, go, useApp } from "@/lib/store";
 import { TIER_HIGH, TIER_MED, ZC, bandOf, coverage, custName, excOpen, fxBook, fxHist, hist, kybOpen, kybScore, last30, monPts, perTxCap, riskReg, straightThrough, structuringAlerts, tierOf, usage, usdOf } from "@/lib/domain";
 import { TIER_L } from "@/lib/data";
 import { FX_REF } from "@/lib/fxref";
+import { officialVaR } from "@/lib/forecast";
 import * as A from "@/lib/actions";
 import { Btn, Chip, FigNote, Field, Formula, NumIn, Table } from "./ui";
 import { Listen } from "./Listen";
-import { Cols, HBars, Legend, LineChart, Matrix, Meter, Scatter, Spark, tt } from "./charts";
+import { Cols, HBars, Legend, LineChart, LogDots, Matrix, Meter, Scatter, Spark, tt } from "./charts";
 
 export const RB = ({ title, sub, children }: { title: string; sub?: string; children: React.ReactNode }) => (
-  <section className="mt-8 border-t border-line pt-6 first:mt-0 first:border-t-0 first:pt-0">
-    <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2"><h3 className="text-[16px] font-bold">{title}</h3>{sub && <span className="text-[12.5px] text-ink3">{sub}</span>}</div>
+  <section className="rb mt-8 border-t border-line pt-6 first:mt-0 first:border-t-0 first:pt-0">
+    <div className="rb-head mb-4 flex flex-wrap items-baseline justify-between gap-2"><h3 className="text-[16px] font-bold">{title}</h3>{sub && <span className="text-[12.5px] text-ink3">{sub}</span>}</div>
     {children}
   </section>
 );
@@ -23,12 +24,12 @@ const Sub = ({ children, className, listen, label }: { children: React.ReactNode
 
 export function KRIs({ items }: { items: { l: string; v: string; sub: string; data?: number[]; st?: [string, string] }[] }) {
   return (
-    <div className="mb-7 grid grid-cols-2 overflow-hidden rounded-xl border border-line sm:grid-cols-[repeat(auto-fit,minmax(170px,1fr))]">
+    <div className="mb-7 grid grid-cols-2 overflow-hidden rounded-[20px] bg-sunk sm:grid-cols-[repeat(auto-fit,minmax(170px,1fr))]">
       {items.map((k, i) => (
-        <div key={i} className="-mb-px -mr-px flex min-w-0 flex-col gap-0.5 border-b border-r border-line p-3.5">
-          <span className="text-[12.5px] text-ink3">{k.l}</span>
-          <b className="fig text-[20px] font-bold leading-tight [overflow-wrap:anywhere]">{k.v}</b>
-          {k.st && <span className={cn("text-[12px] font-semibold", k.st[0] === "bad" ? "text-hot" : k.st[0] === "warn" ? "text-warn" : "text-ink")}>{(k.st[0] === "ok" ? "✓ " : k.st[0] === "bad" ? "▲ " : "● ") + k.st[1]}</span>}
+        <div key={i} className="flex min-w-0 flex-col gap-0.5 p-4">
+          <span className="text-[13px] text-ink2">{k.l}</span>
+          <b className="fig text-[24px] font-bold leading-tight [overflow-wrap:anywhere]">{k.v}</b>
+          {k.st && <span className={cn("text-[12px] font-semibold", k.st[0] === "bad" ? "text-hot" : "text-ink")}>{(k.st[0] === "ok" ? "✓ " : k.st[0] === "bad" ? "▲ " : "● ") + k.st[1]}</span>}
           {k.data && <Spark data={k.data} />}
           <small className="text-[12px] leading-snug text-ink2">{k.sub}</small>
         </div>
@@ -43,20 +44,20 @@ export function RiskKyb({ sel }: { sel?: Kyb }) {
   useApp();
   if (!sel) return null;
   const sc = kybScore(sel), open = kybOpen(), cnt = (t: string) => app.S.kyb.filter((k) => k.risk === t).length;
-  const tc: Record<string, string> = { high: "var(--hot-fill)", medium: "var(--warn-fill)", low: "var(--s1)" };
+  const tc: Record<string, string> = { high: "var(--hot-fill)", medium: "var(--ink)", low: "var(--bar)" };
   return (
     <RB title={T("Modelo de risco do KYB", "KYB risk model", "KYB 风险模型")} sub={T("Pesos ilustrativos · caso selecionado: ", "Illustrative weights · selected case: ", "示意权重 · 所选案件：") + sel.id}>
       <Grid2>
         <div>
           <Formula label={T("Pontuação de risco", "Risk score", "风险评分")} listen="x-kyb-score" code="S = min(100, Σ p<sub>i</sub>)" note={T("Baixo: S &lt; " + TIER_MED + " · Médio: " + TIER_MED + " a " + (TIER_HIGH - 1) + " · Alto: S ≥ " + TIER_HIGH + " (exige segundo revisor). Possível correspondência em sanções: sempre Alto.", "Low: S &lt; " + TIER_MED + " · Medium: " + TIER_MED + " to " + (TIER_HIGH - 1) + " · High: S ≥ " + TIER_HIGH + " (needs a second reviewer). A potential sanctions match is always High.", "低：S &lt; " + TIER_MED + " · 中：" + TIER_MED + " 至 " + (TIER_HIGH - 1) + " · 高：S ≥ " + TIER_HIGH + "（需第二位审核人）。疑似命中制裁名单一律为高。")} />
           <Meter total={sc.total} med={TIER_MED} high={TIER_HIGH} ttl={tt(sel.co, "S = " + sc.total)} />
-          <HBars rows={sc.f.map((x) => ({ l: TA(x.l), sub: TA(x.v), v: x.p, txt: x.p + " / " + x.max, color: x.p ? tc[sc.tier] : "var(--s1)" }))} max={35} />
+          <HBars rows={sc.f.slice().sort((a, b) => b.p - a.p).map((x) => ({ l: TA(x.l), sub: TA(x.v), v: x.p, of: x.max, txt: x.p + " / " + x.max, color: x.p >= x.max ? "var(--hot-fill)" : "var(--ink)" }))} max={35} />
         </div>
         <div>
           <Sub listen="x-kyb-queue" label={T("Fila por nível", "Queue by tier", "按等级统计的队列")}>{T("Fila por nível", "Queue by tier", "按等级统计的队列")}</Sub>
           <HBars rows={([["high", T("Alto", "High", "高")], ["medium", T("Médio", "Medium", "中")], ["low", T("Baixo", "Low", "低")]] as const).map((t) => ({ l: t[1], v: cnt(t[0]), txt: String(cnt(t[0])), color: tc[t[0]] }))} max={Math.max(1, app.S.kyb.length)} />
           <Sub listen="x-kyb-due" label={T("Horas até o prazo", "Hours to deadline", "距期限小时数")} className="mt-6">{T("Horas até o prazo (casos abertos)", "Hours to deadline (open cases)", "距期限小时数（未结案件）")}</Sub>
-          {open.length ? <HBars rows={open.map((k) => { const hrs = Math.max(0, (k.due - Date.now()) / H); return { l: k.id, sub: k.co, v: hrs, txt: num(hrs, 0) + " h", color: hrs < 24 ? "var(--hot-fill)" : "var(--s1)" }; })} max={96} marks={[{ v: 24, label: T("limite de atenção: 24 h", "attention threshold: 24 h", "关注阈值：24 小时") }]} /> : <p className="text-ink3">—</p>}
+          {open.length ? <HBars rows={open.slice().sort((a, b) => a.due - b.due).map((k) => { const hrs = Math.max(0, (k.due - Date.now()) / H); return { l: k.id, sub: k.co, v: hrs, txt: num(hrs, 0) + " h", color: hrs < 24 ? "var(--hot-fill)" : "var(--s1)" }; })} max={96} marks={[{ v: 24, label: T("limite de atenção: 24 h", "attention threshold: 24 h", "关注阈值：24 小时") }]} /> : <p className="text-ink3">—</p>}
         </div>
       </Grid2>
     </RB>
@@ -64,24 +65,29 @@ export function RiskKyb({ sel }: { sel?: Kyb }) {
 }
 
 // ----- Limits -----
+/** Each customer against the three caps: day, largest payment, month (in %). */
+export function limitRows() {
+  const S = app.S;
+  return S.custs.map((c) => { const t = tierOf(c), u = usage(c.id), mx = S.payments.filter((p) => p.cust === c.id && p.chan !== "pix" && Date.now() - p.at < 24 * H && ["failed", "refunded", "cancelled"].indexOf(p.status) < 0).reduce((a, p) => Math.max(a, usdOf(p)), 0); return { c, t, u, mx, ud: (u.day / t.daily) * 100, um: (u.month / t.monthly) * 100, tk: (mx / perTxCap(t)) * 100 }; });
+}
 export function RiskLimits() {
   const { S } = useApp();
-  const rows = S.custs.map((c) => { const t = tierOf(c), u = usage(c.id), mx = S.payments.filter((p) => p.cust === c.id && p.chan !== "pix" && Date.now() - p.at < 24 * H && ["failed", "refunded", "cancelled"].indexOf(p.status) < 0).reduce((a, p) => Math.max(a, usdOf(p)), 0); return { c, t, u, mx, ud: (u.day / t.daily) * 100, um: (u.month / t.monthly) * 100, tk: (mx / perTxCap(t)) * 100 }; });
-  const col = (v: number) => (v >= 90 ? "var(--hot-fill)" : v >= 70 ? "var(--warn-fill)" : "var(--s1)");
-  const TCOL: Record<string, string> = { std: "var(--s1)", adv: "var(--s7)", key: "var(--s3)" };
+  const rows = limitRows();
+  const col = (v: number) => (v >= 90 ? "var(--hot-fill)" : "var(--s1)");
+  const byDay = rows.slice().sort((a, b) => b.ud - a.ud);
   const tiers = S.tiers.map((t) => { const cs = rows.filter((r) => r.c.tier === t.k), day = cs.reduce((a, r) => a + r.u.day, 0), mx = cs.reduce((a, r) => Math.max(a, r.mx), 0); return { t, n: cs.length, day, mx, u: (day / (t.daily * Math.max(1, cs.length))) * 100, r: (mx / perTxCap(t)) * 100 }; });
   return (
     <RB title={T("Uso dos limites", "Limit usage", "限额使用情况")} sub={T("Por cliente, em USD, sobre os pagamentos válidos", "Per customer, in USD, over valid payments", "按客户，以 USD 计，基于有效付款")}>
       <Grid2>
         <div>
           <Formula label={T("Utilização do teto diário", "Daily cap utilisation", "每日上限使用率")} listen="x-lim-day" code={"U<sub>c</sub> = Σ " + T("pagamentos de hoje", "today's payments", "今日付款") + "<sub>c</sub> ÷ " + T("teto diário do nível", "tier daily cap", "等级每日上限")} />
-          <HBars rows={rows.map((r) => ({ l: r.c.name, sub: TA(TIER_L[r.c.tier]) + " · " + money(r.u.day, "USD") + " / " + money(r.t.daily, "USD"), v: r.ud, txt: pct(r.ud, 1), color: col(r.ud) }))} max={100} marks={[{ v: 70, label: T("atenção 70%", "attention 70%", "关注 70%") }, { v: 90, label: T("crítico 90%", "critical 90%", "严重 90%") }]} />
+          <HBars rows={byDay.map((r) => ({ l: r.c.name, sub: TA(TIER_L[r.c.tier]) + " · " + money(r.u.day, "USD") + " / " + money(r.t.daily, "USD"), v: r.ud, txt: pct(r.ud, 1), color: col(r.ud) }))} max={100} marks={[{ v: 70, label: T("atenção 70%", "attention 70%", "关注 70%") }, { v: 90, label: T("crítico 90%", "critical 90%", "严重 90%") }]} />
         </div>
         <div>
           <Formula label={T("Maior pagamento vs. teto por pagamento", "Largest payment vs per-payment cap", "最大单笔 vs 单笔上限")} listen="x-lim-tick" code={"R<sub>c</sub> = max(" + T("pagamento", "payment", "单笔") + "<sub>c</sub>) ÷ min(" + T("teto do nível", "tier cap", "等级上限") + ", PSAV 100k)"} note={T("Pagamentos entre 90% e 100% do teto alimentam o monitoramento de fracionamento.", "Payments between 90% and 100% of the cap feed structuring monitoring.", "处于上限 90% 至 100% 的付款会进入拆分监控。")} />
-          <HBars rows={rows.map((r) => ({ l: r.c.name, sub: money(r.mx, "USD") + " / " + money(perTxCap(r.t), "USD"), v: r.tk, txt: pct(r.tk, 1), color: col(r.tk) }))} max={100} marks={[{ v: 90, label: T("faixa ≥ 90%", "band ≥ 90%", "区间 ≥ 90%") }]} />
+          <HBars rows={rows.slice().sort((a, b) => b.tk - a.tk).map((r) => ({ l: r.c.name, sub: money(r.mx, "USD") + " / " + money(perTxCap(r.t), "USD"), v: r.tk, txt: pct(r.tk, 1), color: col(r.tk) }))} max={100} marks={[{ v: 90, label: T("faixa ≥ 90%", "band ≥ 90%", "区间 ≥ 90%") }]} />
           <div className="mt-6"><Formula label={T("Utilização mensal", "Monthly utilisation", "每月使用率")} listen="x-lim-month" code={"M<sub>c</sub> = Σ " + T("pagamentos do mês", "month's payments", "本月付款") + " ÷ " + T("teto mensal", "monthly cap", "每月上限")} />
-          <HBars rows={rows.map((r) => ({ l: r.c.name, v: r.um, txt: pct(r.um, 1), color: col(r.um) }))} max={100} /></div>
+          <HBars rows={byDay.map((r) => ({ l: r.c.name, v: r.um, txt: pct(r.um, 1), color: col(r.um) }))} max={100} /></div>
         </div>
       </Grid2>
       <div className="mt-8 border-t border-line pt-6">
@@ -89,11 +95,11 @@ export function RiskLimits() {
         <Grid2>
           <div>
             <Formula label={T("Utilização diária do nível", "Tier daily utilisation", "等级每日使用率")} code={"U<sub>t</sub> = Σ " + T("pagamentos de hoje", "today's payments", "今日付款") + "<sub>t</sub> ÷ (" + T("teto diário", "daily cap", "每日上限") + "<sub>t</sub> × n<sub>t</sub>)"} note={T("n<sub>t</sub>: clientes no nível t; valores em USD.", "n<sub>t</sub>: customers in tier t; amounts in USD.", "n<sub>t</sub>：等级 t 的客户数；金额以 USD 计。")} />
-            <HBars rows={tiers.map((x) => ({ l: TA(TIER_L[x.t.k]), sub: money(x.day, "USD") + " / " + money(x.t.daily * Math.max(1, x.n), "USD") + " · " + x.n + T(" clientes", " customers", " 个客户"), v: x.u, txt: pct(x.u, 1), color: TCOL[x.t.k] }))} max={100} marks={[{ v: 90, label: T("crítico 90%", "critical 90%", "严重 90%") }]} />
+            <HBars rows={tiers.map((x) => ({ l: TA(TIER_L[x.t.k]), sub: money(x.day, "USD") + " / " + money(x.t.daily * Math.max(1, x.n), "USD") + " · " + x.n + (x.n === 1 ? T(" cliente", " customer", " 个客户") : T(" clientes", " customers", " 个客户")), v: x.u, txt: pct(x.u, 1), color: col(x.u) }))} max={100} marks={[{ v: 90, label: T("crítico 90%", "critical 90%", "严重 90%") }]} />
           </div>
           <div>
             <Formula label={T("Maior pagamento de hoje vs. teto por pagamento", "Largest ticket today vs per-transaction cap", "今日最大单笔 vs 单笔上限")} code={"R<sub>t</sub> = max(" + T("pagamento", "ticket", "单笔") + "<sub>t</sub>) ÷ " + T("teto por pagamento", "per-transaction cap", "单笔上限") + "<sub>t</sub>"} note={T("Pagamentos na faixa de 90% a 100% do teto alimentam a regra de fracionamento.", "Tickets in the 90% to 100% band of the cap feed the structuring rule.", "处于上限 90% 至 100% 区间的单笔会触发拆分规则。")} />
-            <HBars rows={tiers.map((x) => ({ l: TA(TIER_L[x.t.k]), sub: money(x.mx, "USD") + " / " + money(perTxCap(x.t), "USD"), v: x.r, txt: pct(x.r, 1), color: TCOL[x.t.k] }))} max={100} marks={[{ v: 90, label: T("faixa de fracionamento ≥ 90%", "structuring band ≥ 90%", "拆分区间 ≥ 90%") }]} />
+            <HBars rows={tiers.map((x) => ({ l: TA(TIER_L[x.t.k]), sub: money(x.mx, "USD") + " / " + money(perTxCap(x.t), "USD"), v: x.r, txt: pct(x.r, 1), color: col(x.r) }))} max={100} marks={[{ v: 90, label: T("faixa de fracionamento ≥ 90%", "structuring band ≥ 90%", "拆分区间 ≥ 90%") }]} />
           </div>
         </Grid2>
       </div>
@@ -113,18 +119,18 @@ export function RiskFx() {
     <RB title={T("Risco de mercado", "Market risk", "市场风险")} sub={T("Exposição, sensibilidade, VaR e janela de cotação", "Exposure, sensitivity, VaR and quote window", "敞口、敏感度、VaR 与报价窗口")}>
       <KRIs items={[
         { l: T("Exposição aberta", "Open exposure", "未结敞口"), v: money(bk.E, "CNY"), sub: T(bk.fl.length + " pagamentos em trânsito", bk.fl.length + " payments in flight", bk.fl.length + " 笔在途付款") },
-        { l: "VaR " + rp.conf + "% · " + rp.h + "d", v: money(bk.VaR, "USD"), sub: T("perda potencial no horizonte", "potential loss over the horizon", "持有期内的潜在损失") },
+        { l: "VaR " + rp.conf + "% · " + rp.h + "d", v: money(officialVaR(), "USD"), sub: T("valor oficial, por simulação", "official value, by simulation", "官方数值（模拟法）") },
         { l: T("Choque de equilíbrio", "Break-even shock", "盈亏平衡冲击"), v: bk.fl.length ? pct(bk.be, 2) : "—", sub: T("variação do USD/CNY que zera a margem", "USD/CNY move that wipes the margin", "使收益归零的 USD/CNY 变动") },
         { l: T("Folga da cotação Pix", "Pix quote buffer", "Pix 报价缓冲"), v: num(buf, 1) + "×", sub: T("spread ÷ movimento adverso na validade", "spread ÷ adverse move within validity", "点差 ÷ 有效期内不利波动"), st: buf >= 2 ? ["ok", T("coberto", "covered", "已覆盖")] : buf >= 1 ? ["warn", T("justo", "tight", "偏紧")] : ["bad", T("descoberto", "uncovered", "未覆盖")] },
       ]} />
       <Grid2>
         <div>
           <Formula label={T("Sensibilidade da carteira travada", "Sensitivity of the locked book", "锁定头寸的敏感度")} listen="x-fx-sens" code="ΔP&amp;L(s) = Σ<sub>i</sub> [ A<sub>i</sub> ÷ r<sub>i</sub> − A<sub>i</sub> ÷ (m · (1 + s)) ]" note={T("A<sub>i</sub>: CNY a entregar · r<sub>i</sub>: taxa travada com o cliente · m: taxa média · s: choque no USD/CNY", "A<sub>i</sub>: CNY to deliver · r<sub>i</sub>: rate locked with the customer · m: mid rate · s: shock to USD/CNY", "A<sub>i</sub>：待交付 CNY · r<sub>i</sub>：与客户锁定的汇率 · m：中间价 · s：USD/CNY 冲击")} />
-          {bk.fl.length ? <LineChart labels={sh.map((s) => (s > 0 ? "+" : "") + num(s, 2) + "%")} series={[{ name: "ΔP&L (USD)", color: "var(--s1)", data: sh.map((s) => bk.pnl(s / 100)) }]} fmt={(v) => num(v, 0)} h={210} aria="P&L vs shock" /> : <p className="text-ink3">{T("Sem CNY em trânsito: carteira zerada.", "No CNY in flight: the book is flat.", "无在途 CNY：头寸为零。")}</p>}
-          <FigNote>{T("Eixo x: choque percentual no USD/CNY. Abaixo de zero, a margem travada vira perda.", "X axis: percentage shock to USD/CNY. Below zero, the locked margin turns into a loss.", "横轴：USD/CNY 的百分比冲击。低于零时，锁定收益转为亏损。")}</FigNote>
+          {bk.fl.length ? <LineChart labels={sh.map((s) => (s > 0 ? "+" : "") + num(s, 2) + "%")} series={[{ name: "ΔP&L (USD)", color: "var(--s1)", data: sh.map((s) => bk.pnl(s / 100)) }]} fmt={(v) => num(v, 0)} h={210} mark={{ i: (bk.be + 3) / 0.25, v: 0 }} aria="P&L vs shock" /> : <p className="text-ink3">{T("Sem CNY em trânsito: carteira zerada.", "No CNY in flight: the book is flat.", "无在途 CNY：头寸为零。")}</p>}
+          <FigNote>{T("Eixo x: choque percentual no USD/CNY. O ponto amarelo é o choque que zera a margem; abaixo de zero, ela vira perda.", "X axis: percentage shock to USD/CNY. The yellow dot is the shock that wipes the margin; below zero it turns into a loss.", "横轴：USD/CNY 的百分比冲击。黄点为使收益归零的冲击；低于零时转为亏损。")}</FigNote>
         </div>
         <div>
-          <Formula label="Value at Risk" listen="x-var" code="VaR<sub>α,h</sub> = z<sub>α</sub> · σ<sub>d</sub> · √h · E<sub>USD</sub>" note={"z<sub>" + rp.conf + "%</sub> = " + num(bk.z, 3) + " · σ<sub>d</sub> = " + pct(rp.volCny, 2) + " · h = " + rp.h + " · E<sub>USD</sub> = " + money(bk.Eusd, "USD") + " → <b>" + money(bk.VaR, "USD") + "</b>"} />
+          <Formula label="Value at Risk" listen="x-var" code="VaR<sub>α,h</sub> = z<sub>α</sub> · σ<sub>d</sub> · √h · E<sub>USD</sub>" note={"z<sub>" + rp.conf + "%</sub> = " + num(bk.z, 3) + " · σ<sub>d</sub> = " + pct(rp.volCny, 2) + " · h = " + rp.h + " · E<sub>USD</sub> = " + money(bk.Eusd, "USD") + " → " + money(bk.VaR, "USD") + T(" pela fórmula, para conferência. Oficial, por simulação: <b>", " by the formula, as a cross-check. Official, by simulation: <b>", "（公式法，供核对）。官方数值（模拟法）：<b>") + money(officialVaR(), "USD") + "</b>"} />
           <div className="my-3 flex flex-wrap gap-3">
             <Field label="σ USD/CNY %"><NumIn value={rp.volCny} min={0.01} step={0.01} disabled={dis} className="w-24" onCommit={(v) => setRp("volCny", v)} /></Field>
             <Field label="σ USD/BRL %"><NumIn value={rp.volBrl} min={0.01} step={0.01} disabled={dis} className="w-24" onCommit={(v) => setRp("volBrl", v)} /></Field>
@@ -140,14 +146,15 @@ export function RiskFx() {
         </div>
       </Grid2>
       <Grid2 className="mt-7">
-        <div><Sub listen="x-series" label={T("Câmbio nos últimos 30 dias", "Exchange rates over 30 days", "近 30 天汇率")}>USD/CNY · {T("30 dias", "30 days", "30 天")}</Sub><LineChart labels={labs} series={[{ name: "USD/CNY", color: "var(--s1)", data: hc }]} min={Math.min(...hc) * 0.998} max={Math.max(...hc) * 1.002} fmt={(v) => num(v, 3)} h={170} aria="USD/CNY" /></div>
-        <div><Sub>USD/BRL · {T("30 dias", "30 days", "30 天")}</Sub><LineChart labels={labs} series={[{ name: "USD/BRL", color: "var(--s1)", data: hb }]} min={Math.min(...hb) * 0.998} max={Math.max(...hb) * 1.002} fmt={(v) => num(v, 3)} h={170} aria="USD/BRL" /></div>
+        <div><Sub listen="x-series" label={T("Câmbio nos últimos 30 dias", "Exchange rates over 30 days", "近 30 天汇率")}>USD/CNY · {T("30 dias", "30 days", "30 天")}</Sub><LineChart labels={labs} series={[{ name: "USD/CNY", color: "var(--s1)", data: hc }]} today min={Math.min(...hc) * 0.998} max={Math.max(...hc) * 1.002} fmt={(v) => num(v, 3)} h={170} aria="USD/CNY" /></div>
+        <div><Sub>USD/BRL · {T("30 dias", "30 days", "30 天")}</Sub><LineChart labels={labs} series={[{ name: "USD/BRL", color: "var(--s1)", data: hb }]} today min={Math.min(...hb) * 0.998} max={Math.max(...hb) * 1.002} fmt={(v) => num(v, 3)} h={170} aria="USD/BRL" /></div>
       </Grid2>
       <FigNote>{T("Séries simuladas para a demonstração: terminam nas taxas médias do painel e usam as σ escolhidas acima; não são cotações de mercado.", "Simulated series for the demo: they end at the panel's mid rates and use the σ set above; they are not market quotes.", "演示用模拟序列：终点为面板中间价，并采用上方设定的 σ；并非市场报价。")}</FigNote>
       <Grid2 className="mt-7">
         <div>
           <Formula label={T("Risco na janela de validade da cotação Pix", "Risk inside the Pix quote validity window", "Pix 报价有效期内的风险")} listen="x-quote" code="M(T) = z<sub>α</sub> · σ<sub>d</sub> · √(T ÷ 1440)" note={T("T = validade da cotação + janela do Pix. Coberta enquanto M(T) ≤ spread. Máximo coberto: ", "T = quote validity + Pix window. Covered while M(T) ≤ spread. Longest covered: ", "T = 报价有效期 + Pix 时限。M(T) ≤ 点差时即被覆盖。可覆盖最长：") + "T* = (spread ÷ (z<sub>α</sub> · σ<sub>d</sub>))² · 1440 = <b>" + num(maxV, 0) + " min</b> · " + T("atual: ", "now: ", "当前：") + num(rB.valid, 0) + " min"} />
-          <LineChart labels={mins.map((m) => m + " min")} series={[{ name: T("Movimento adverso M(T) %", "Adverse move M(T) %", "不利波动 M(T) %"), color: "var(--s1)", data: mins.map(adv) }]} thr={{ v: rB.spread, label: "spread " + pct(rB.spread, 2) }} fmt={(v) => num(v, 2) + "%"} h={200} area aria="quote window risk" />
+          <LineChart labels={mins.map((m) => m + " min")} series={[{ name: T("Movimento adverso M(T) %", "Adverse move M(T) %", "不利波动 M(T) %"), color: "var(--s1)", data: mins.map(adv) }]} thr={{ v: rB.spread, label: "spread " + pct(rB.spread, 2) }} fmt={(v) => num(v, 2) + "%"} h={200} area mark={{ i: Math.min(mins.length - 1, (rB.valid - 5) / 5), v: adv(rB.valid) }} aria="quote window risk" />
+          <FigNote>{T("Coberta até " + num(maxV, 0) + " min. O ponto amarelo é a validade atual, " + num(rB.valid, 0) + " min.", "Covered up to " + num(maxV, 0) + " min. The yellow dot is today's validity, " + num(rB.valid, 0) + " min.", "可覆盖至 " + num(maxV, 0) + " 分钟。黄点为当前有效期 " + num(rB.valid, 0) + " 分钟。")}</FigNote>
         </div>
         <div>
           <Sub>{T("Pagamentos em CNY em trânsito (carteira travada)", "CNY payments in flight (locked book)", "在途 CNY 付款（锁定头寸）")}</Sub>
@@ -169,15 +176,16 @@ export function RiskExc() {
     <RB title={T("Risco operacional", "Operational risk", "操作风险")} sub={T("Frequência por tipo e envelhecimento", "Frequency by type and ageing", "按类型的频率与账龄")}>
       <Grid2>
         <div>
-          <Formula label={T("Taxa de exceções · 30 dias", "Exception rate · 30 days", "异常率 · 30 天")} listen="x-exc-type" code={T("taxa", "rate", "比率") + " = " + T("exceções", "exceptions", "异常数") + " ÷ " + T("pagamentos", "payments", "付款数") + " = " + tot + " ÷ " + sum(hs.pay) + " = <b>" + pct(er, 1) + "</b>"} />
-          <Cols labels={hs.lab} series={[{ name: T("Falhas", "Failed", "失败"), color: "var(--s1)", data: hs.fail }, { name: T("Travados", "Stuck", "卡单"), color: "var(--s2)", data: hs.stuck }, { name: T("Documentos", "Documents", "补件"), color: "var(--s3)", data: hs.doc }]} h={180} aria="exceptions by type" />
-          <Legend items={[[T("Falhas", "Failed", "失败"), "var(--s1)"], [T("Travados", "Stuck", "卡单"), "var(--s2)"], [T("Documentos", "Documents", "补件"), "var(--s3)"]]} />
+          <Formula label={T("Taxa de exceções, 30 dias: ", "Exception rate, 30 days: ", "异常率（30 天）：") + pct(er, 1)} listen="x-exc-type" code={T("taxa", "rate", "比率") + " = " + T("exceções", "exceptions", "异常数") + " ÷ " + T("pagamentos", "payments", "付款数") + " = " + tot + " ÷ " + sum(hs.pay) + " = <b>" + pct(er, 1) + "</b>"} />
+          <div className="mt-3 flex flex-col gap-4">{([[T("Documentos", "Documents", "补件"), hs.doc], [T("Falhas", "Failed", "失败"), hs.fail], [T("Travados", "Stuck", "卡单"), hs.stuck]] as [string, number[]][]).map(([l, d]) => (
+            <div key={l} className="grid grid-cols-[112px_minmax(0,1fr)] items-center gap-3"><div><b className="block text-[14px]">{l}</b><span className="text-[13px] text-ink2">{sum(d) + T(" em 30 dias", " in 30 days", " 笔 / 30 天")}</span></div>
+              <Cols labels={hs.lab} series={[{ name: l, color: "var(--bar)", data: d }]} h={92} max={Math.max(...hs.fail, ...hs.stuck, ...hs.doc)} ticks={1} aria={l + ", 30d"} hiLast /></div>))}</div>
           <FigNote>{SIM()}</FigNote>
         </div>
         <div>
           <Sub listen="x-exc-age" label={T("Idade das exceções abertas", "Ageing of open exceptions", "未结异常的账龄")}>{T("Idade das exceções abertas", "Ageing of open exceptions", "未结异常的账龄")}</Sub>
           <HBars rows={b.map((x, i) => { const c = open.filter(x[1]).length; return { l: x[0], v: c, txt: String(c), color: i === 2 && c ? "var(--hot-fill)" : "var(--s1)" }; })} max={Math.max(1, open.length)} />
-          <div className="mt-5"><Formula label={T("Idade média em aberto", "Mean open age", "平均未结时长")} code={"Σ (" + T("agora", "now", "当前") + " − t<sub>" + T("abertura", "opened", "发生") + "</sub>) ÷ n = <b>" + (open.length ? num(sum(open.map(age)) / open.length, 1) + " h" : "—") + "</b>"} /></div>
+          <div className="mt-5"><Formula label={T("Idade média em aberto: ", "Mean open age: ", "平均未结时长：") + (open.length ? num(sum(open.map(age)) / open.length, 1) + " h" : "—")} code={"Σ (" + T("agora", "now", "当前") + " − t<sub>" + T("abertura", "opened", "发生") + "</sub>) ÷ n = <b>" + (open.length ? num(sum(open.map(age)) / open.length, 1) + " h" : "—") + "</b>"} /></div>
         </div>
       </Grid2>
     </RB>
@@ -187,14 +195,16 @@ export function RiskExc() {
 // ----- Funds -----
 export function RiskFunds({ lines }: { lines: { k: [string, string, string?]; ccy: string; led: number; par: number }[] }) {
   useApp();
-  const cv = coverage(), col = (r: number) => (r < 1 ? "var(--hot-fill)" : r < 1.5 ? "var(--warn-fill)" : "var(--s1)");
+  const cv = coverage(), rate = (x: { ob: number; bal: number }) => (x.ob ? x.bal / x.ob : Infinity);
   const br = lines.map((l) => (l.led ? (Math.abs(l.led - l.par) / l.led) * 100 : 0));
   return (
     <RB title={T("Risco de liquidez e liquidação", "Liquidity and settlement risk", "流动性与结算风险")} sub={T("Cobertura no parceiro e quebras", "Partner coverage and breaks", "合作方覆盖率与差异")}>
       <Grid2>
         <div>
           <Formula label={T("Cobertura de pré-financiamento", "Prefunding coverage", "预存资金覆盖率")} listen="x-cover" code={"C<sub>c</sub> = " + T("saldo no parceiro", "partner balance", "合作方余额") + "<sub>c</sub> ÷ " + T("repasses pendentes", "pending payouts", "待付款项") + "<sub>c</sub>"} note={T("Abaixo de 1,0× o parceiro não consegue liquidar tudo o que está em trânsito.", "Below 1.0× the partner cannot settle everything in flight.", "低于 1.0× 时，合作方无法结清全部在途款项。")} />
-          <HBars rows={cv.map((x) => { const r = x.ob ? x.bal / x.ob : Infinity; return { l: x.c, sub: money(x.bal, x.c) + " / " + money(x.ob, x.c), v: Math.min(5, isFinite(r) ? r : 5), txt: isFinite(r) ? num(r, 1) + "×" : "∞", color: col(r) }; })} max={5} marks={[{ v: 1, label: T("mínimo 1,0×", "minimum 1.0×", "最低 1.0×") }, { v: 1.5, label: T("alvo 1,5×", "target 1.5×", "目标 1.5×") }]} />
+          <LogDots rows={cv.slice().sort((a, b) => rate(a) - rate(b)).map((x) => { const v = rate(x); return { l: x.c, v: isFinite(v) ? v : 1000, txt: isFinite(v) ? num(v, v < 100 ? 1 : 0) + "×" : "∞", hot: v < 1.5 }; })} max={Math.max(...cv.map(rate).filter(isFinite), 10)} target={{ v: 1.5, label: T("alvo 1,5×", "target 1.5×", "目标 1.5×") }} aria={T("Cobertura por moeda, em escala logarítmica", "Coverage by currency, log scale", "各币种覆盖率（对数刻度）")} />
+          <FigNote>{T("Cada passo da escala multiplica por 10. O mínimo é 1,0×.", "Each step of the scale multiplies by 10. The minimum is 1.0×.", "刻度每格乘以 10。最低为 1.0×。")}</FigNote>
+          <Table className="mt-3"><thead><tr><th>{T("Moeda", "Currency", "币种")}</th><th className="r">{T("Saldo", "Balance", "余额")}</th><th className="r">{T("Pendente", "Pending", "待付")}</th></tr></thead><tbody>{cv.map((x) => <tr key={x.c}><td><b>{x.c}</b></td><td className="r">{money(x.bal, x.c)}</td><td className="r">{money(x.ob, x.c)}</td></tr>)}</tbody></Table>
         </div>
         <div>
           <Formula label={T("Taxa de quebra na conciliação", "Reconciliation break rate", "对账差异率")} listen="x-break" code={"B = |" + T("razão", "ledger", "账本") + " − " + T("extrato", "statement", "对账单") + "| ÷ " + T("razão", "ledger", "账本")} />
@@ -231,6 +241,18 @@ export function RiskComp() {
         { l: T("Sinalizados agora", "Flagged now", "当前标记"), v: String(fl.length), sub: T("de " + pts.length + " pagamentos monitorados", "of " + pts.length + " monitored payments", "共监控 " + pts.length + " 笔付款"), st: fl.length ? ["warn", T("revisar", "review", "待复核")] : ["ok", T("limpo", "clear", "正常")] },
         { l: T("Maior risco residual", "Top residual risk", "最高剩余风险"), v: top.s + " / 25", sub: TA(top.t), st: bandOf(top.s) },
       ]} />
+      <Grid2 className="mb-8">
+        <div>
+          <Formula label={T("Matriz de risco", "Risk matrix", "风险矩阵")} listen="x-matrix" code={T("Pontuação", "Score", "评分") + " = " + T("probabilidade", "likelihood", "可能性") + " (1–5) × " + T("impacto", "impact", "影响") + " (1–5)"} note={T("≥ 15 crítico · 8 a 14 elevado · &lt; 8 monitorar. A probabilidade sobe quando há um item aberto ligado ao risco.", "≥ 15 critical · 8 to 14 elevated · &lt; 8 monitor. Likelihood rises while an open item is linked to the risk.", "≥ 15 严重 · 8 至 14 较高 · &lt; 8 监控。存在关联的未结事项时，可能性上调。")} />
+          <Matrix reg={reg} />
+        </div>
+        <div id="s-r-reg" className="scroll-mt-28">
+          <Sub listen="r-reg" label={T("Registro de riscos", "Risk register", "风险登记")}>{T("Registro de riscos", "Risk register", "风险登记")}</Sub>
+          <Table><thead><tr><th>#</th><th>{T("Risco", "Risk", "风险")}</th><th className="r">P × I</th><th className="r">{T("Pontuação", "Score", "评分")}</th><th /></tr></thead>
+            <tbody>{reg.map((r) => { const b = bandOf(r.s); return <tr key={r.n}><td>{r.n}</td><td><b>{TA(r.t)}</b></td><td className="r">{r.L} × {r.I}</td><td className="r"><b className={cn("fig text-[17px]", b[0] === "bad" && "text-hot")}>{r.s}</b><small>{b[1]}</small></td><td className="text-right"><Btn sm v="ghost" className="px-2" onClick={() => go(r.go)} aria-label={T("Abrir", "Open", "打开") + ": " + TA(r.t)}><ArrowRight className="h-4 w-4" /></Btn></td></tr>; })}</tbody></Table>
+          <FigNote>{T("Registro de riscos ilustrativo: impactos fixos de demonstração, probabilidades ligadas aos dados do painel.", "Illustrative risk register: fixed demo impacts, likelihoods wired to the panel's data.", "示意性风险登记册：影响值为固定演示值，可能性与面板数据联动。")}</FigNote>
+        </div>
+      </Grid2>
       <Grid2>
         <div>
           <Formula label={T("Valor atípico por cliente", "Outlier per customer", "按客户的异常值")} listen="x-outlier" code="z = (x − μ<sub>c</sub>) ÷ σ<sub>c</sub>" note={T("Sinaliza quando z &gt; z* ou quando o tíquete usa ≥ 90% do teto por transação. μ<sub>c</sub> e σ<sub>c</sub>: média e desvio dos pagamentos do cliente, em USD.", "Flags when z &gt; z* or when the ticket uses ≥ 90% of the per-transaction cap. μ<sub>c</sub> and σ<sub>c</sub>: mean and deviation of the customer's payments, in USD.", "当 z &gt; z* 或单笔金额占用单笔上限 ≥ 90% 时标记。μ<sub>c</sub> 和 σ<sub>c</sub>：该客户历史付款（折合 USD）的均值与标准差。")} />
@@ -244,26 +266,17 @@ export function RiskComp() {
         </div>
         <div>
           <Formula label={T("Taxa de alertas diária", "Daily alert rate", "每日预警率")} listen="x-alert" code={T("taxa", "rate", "比率") + "<sub>d</sub> = " + T("alertas", "alerts", "预警数") + "<sub>d</sub> ÷ " + T("pagamentos", "payments", "付款数") + "<sub>d</sub>"} />
-          <LineChart labels={hs.lab} series={[{ name: T("Taxa de alertas %", "Alert rate %", "预警率 %"), color: "var(--s1)", data: hs.rate }]} thr={{ v: rp.tol, label: T("tolerância ", "tolerance ", "容忍度 ") + pct(rp.tol, 1) }} fmt={(v) => num(v, 1) + "%"} area h={200} aria="alert rate" />
+          <LineChart today labels={hs.lab} series={[{ name: T("Taxa de alertas %", "Alert rate %", "预警率 %"), color: "var(--s1)", data: hs.rate }]} thr={{ v: rp.tol, label: T("tolerância ", "tolerance ", "容忍度 ") + pct(rp.tol, 1) }} fmt={(v) => num(v, 1) + "%"} area h={200} aria="alert rate" />
           <FigNote>{SIM()}</FigNote>
           <Sub listen="x-payday" label={T("Pagamentos por dia", "Payments per day", "每日付款笔数")} className="mt-5">{T("Pagamentos por dia", "Payments per day", "每日付款笔数")}</Sub>
-          <Cols labels={hs.lab} series={[{ name: T("Pagamentos", "Payments", "付款"), color: "var(--s1)", data: hs.pay }]} h={150} aria="payments per day" hiLast />
+          <Cols labels={hs.lab} series={[{ name: T("Pagamentos", "Payments", "付款"), color: "var(--bar)", data: hs.pay }]} h={150} aria="payments per day" hiLast />
         </div>
       </Grid2>
-      <Grid2 className="mt-7">
-        <div>
+      <div className="mt-8">
           <Sub>{T("Regras de monitoramento", "Monitoring rules", "监控规则")}</Sub>
           <Table><thead><tr><th>{T("Regra", "Rule", "规则")}</th><th>{T("Condição", "Condition", "条件")}</th><th className="r">{T("Ocorrências", "Hits", "命中")}</th></tr></thead>
-            <tbody>{RULES.map((r, i) => <tr key={i}><td><b>{TA(r[0])}</b></td><td><code className="fml-code text-[11.5px]" dangerouslySetInnerHTML={{ __html: r[1] }} /></td><td className="r">{r[2] ? <Chip tone="warn">{String(r[2])}</Chip> : <Chip tone="ok">0</Chip>}</td></tr>)}</tbody></Table>
-        </div>
-        <div>
-          <Formula label={T("Matriz de risco", "Risk matrix", "风险矩阵")} listen="x-matrix" code={T("Pontuação", "Score", "评分") + " = " + T("probabilidade", "likelihood", "可能性") + " (1–5) × " + T("impacto", "impact", "影响") + " (1–5)"} note={T("≥ 15 crítico · 8 a 14 elevado · &lt; 8 monitorar. A probabilidade sobe quando há um item aberto ligado ao risco.", "≥ 15 critical · 8 to 14 elevated · &lt; 8 monitor. Likelihood rises while an open item is linked to the risk.", "≥ 15 严重 · 8 至 14 较高 · &lt; 8 监控。存在关联的未结事项时，可能性上调。")} />
-          <Matrix reg={reg} />
-        </div>
-      </Grid2>
-      <Table className="mt-5"><thead><tr><th>#</th><th>{T("Risco", "Risk", "风险")}</th><th className="r">P</th><th className="r">I</th><th className="r">{T("Pontuação", "Score", "评分")}</th><th>{T("Faixa", "Band", "等级")}</th><th /></tr></thead>
-        <tbody>{reg.map((r) => { const b = bandOf(r.s); return <tr key={r.n}><td><b>{r.n}</b></td><td className="min-w-[200px]">{TA(r.t)}</td><td className="r">{r.L}</td><td className="r">{r.I}</td><td className="r"><b>{r.s}</b></td><td><Chip tone={b[0]}>{b[1]}</Chip></td><td className="text-right"><Btn sm v="ghost" onClick={() => go(r.go)}>{T("Abrir", "Open", "打开")}<ArrowRight className="h-3.5 w-3.5" /></Btn></td></tr>; })}</tbody></Table>
-      <FigNote>{T("Registro de riscos ilustrativo: impactos fixos de demonstração, probabilidades ligadas aos dados do painel.", "Illustrative risk register: fixed demo impacts, likelihoods wired to the panel's data.", "示意性风险登记册：影响值为固定演示值，可能性与面板数据联动。")}</FigNote>
+            <tbody>{RULES.map((r, i) => <tr key={i}><td><b>{TA(r[0])}</b></td><td><code className="fml-code text-[11.5px]" dangerouslySetInnerHTML={{ __html: r[1] }} /></td><td className="r">{r[2] ? <Chip tone="bad">{String(r[2])}</Chip> : <Chip>0</Chip>}</td></tr>)}</tbody></Table>
+      </div>
     </RB>
   );
 }

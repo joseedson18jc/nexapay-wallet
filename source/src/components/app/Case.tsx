@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 import { T, TA, money, num } from "@/lib/i18n";
 import { quotePay } from "@/lib/data";
 import { go, useApp, type GoTo } from "@/lib/store";
-import { Field, FigNote, NumIn, Panel, SecHead } from "./ui";
+import { Field, FigNote, NumIn, Panel, MoreHead, SecHead } from "./ui";
 import { NextLink } from "./Overview";
 import { Listen } from "./Listen";
 
@@ -13,7 +13,7 @@ const Big = ({ v, l, s }: { v: string; l: string; s?: string }) => <div classNam
 export default function Case() {
   return (
     <div className="animate-rise">
-      <section className="relative overflow-hidden rounded-[20px] bg-[#0d1424] px-5 py-8 text-white sm:px-9 sm:py-12">
+      <section className="relative overflow-hidden rounded-[20px] bg-[#111110] px-5 py-8 text-white sm:px-9 sm:py-12">
         <div className="pointer-events-none absolute -right-16 -top-16 h-72 w-72 rounded-full bg-brand opacity-[0.12] blur-2xl" />
         <div className="flex items-center gap-2.5"><span className="grid h-9 w-9 place-items-center rounded-[10px] bg-white/10 font-display text-[18px] font-extrabold text-brand">N</span><span className="font-display text-[15px] font-bold tracking-wide">NexaPay · TRADING WALLET</span></div>
         <h1 className="mt-6 max-w-[20ch] text-[clamp(30px,4.6vw,54px)] font-bold leading-[1.03] [text-wrap:balance]">{T("Uma carteira empresarial para o comércio China–Brasil", "A business wallet for China–Brazil trade", "面向中巴贸易的企业钱包")}</h1>
@@ -96,7 +96,7 @@ function Compare() {
 }
 
 /** The money route: four parties move the money; the console watches every station. */
-export function MoneyRoute({ id = "s-parties", title, note }: { id?: string; title?: string; note?: string } = {}) {
+export function MoneyRoute({ id = "s-parties", title, note, bare }: { id?: string; title?: string; note?: string; bare?: boolean } = {}) {
   const [step, setStep] = React.useState(0);
   const targets: [GoTo,string,string][] = [
     [{page:"buyer"},T("Abrir carteira","Open wallet","打开钱包"),T("A empresa conclui o KYB e inicia o aporte.","The company completes KYB and initiates funding.","企业完成 KYB 并发起入金。")],
@@ -114,7 +114,7 @@ export function MoneyRoute({ id = "s-parties", title, note }: { id?: string; tit
   ];
   return (
     <section id={id}>
-      <SecHead listen={id === "s-who" ? "o-who" : "c-how"} title={title || T("Como funciona", "How it works", "运作方式")} note={note || T("Selecione uma etapa para ver o controle e abrir o módulo correspondente.", "Select a step to inspect its controls and open the corresponding module.", "选择一个步骤，查看控制措施并打开相应模块。")} />
+      {bare ? <MoreHead listen="o-who" label={T("Quem participa", "Who is involved", "参与方")} note={note} /> : <SecHead listen={id === "s-who" ? "o-who" : "c-how"} title={title || T("Como funciona", "How it works", "运作方式")} note={note || T("Selecione uma etapa para ver o controle e abrir o módulo correspondente.", "Select a step to inspect its controls and open the corresponding module.", "选择一个步骤，查看控制措施并打开相应模块。")} />}
       <Panel className="overflow-hidden">
         <div className="flex items-center gap-3 rounded-xl bg-ink px-4 py-3 text-bg">
           <MonitorCog className="h-5 w-5 flex-none text-brand" />

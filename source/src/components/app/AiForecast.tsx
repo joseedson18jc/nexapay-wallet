@@ -6,10 +6,10 @@ import { H, T, TA, ago, clock, money, moneyShort, num, pct, signed } from "@/lib
 import { app, go, setUI, useVersion } from "@/lib/store";
 import { NOT_CONFIGURED, aiErr, aiOff, aiReady, aiSource, claudeForecast, getAi, lastView, modelName, useAi, type ClaudeView } from "@/lib/claude";
 import { ops, setStress } from "@/lib/aiops";
-import { validateWeek, CONF_Q, EXC_TOL, STP_MIN, pTone, runForecast, tempBand, type Forecast, type Opts, type SeriesFc } from "@/lib/forecast";
-import { Btn, Chip, Panel, Seg, Table } from "./ui";
+import { validateWeek, CONF_Q, EXC_TOL, STP_MIN, runForecast, tempBand, type Forecast, type Opts, type SeriesFc } from "@/lib/forecast";
+import { Btn, Chip, Seg, Table } from "./ui";
 import { LineChart, Legend } from "./charts";
-import { Count, FanChart, Gauge, Histogram, MiniFan, TempDial, Typewriter } from "./aiviz";
+import { Count, FanChart, Histogram, MiniFan, TempMeter, Typewriter } from "./aiviz";
 
 const fmtOf = (s: { unit: SeriesFc["unit"] }) => (v: number) => (s.unit === "n" ? num(v, 0) : s.unit === "pct" ? pct(v, 1) : num(v, 4));
 const DIR = { up: ArrowUpRight, down: ArrowDownRight, flat: Minus };
@@ -44,6 +44,8 @@ const ACT: Record<string, () => string> = {
   stp: () => T("Checar latência dos provedores e regras de nova tentativa.", "Check provider latency and retry rules.", "检查提供方延迟与重试规则。"),
 };
 
+const SHORT: Record<string, () => string> = { alert: () => T("Alertas", "Alerts", "预警"), exc: () => T("Exceções", "Exceptions", "异常"), stp: () => T("Direto", "Straight", "直通"), sla: () => "KYB" };
+
 export function AiForecast() {
   useVersion();
   // Stress lives in the saved state so Claude's autopilot can tune it too (lib/aiops.ts).
@@ -55,12 +57,12 @@ export function AiForecast() {
   React.useEffect(() => { if (!live) return; const t = setInterval(() => { if (!document.hidden) setSeed((s) => s + 1); }, 3500); return () => clearInterval(t); }, [live]);
   const neutral = vol === 1 && shift === 0;
   const base = React.useMemo(() => neutral ? f : runForecast({...o, vol: 1, shift: 0}), [neutral, f]);
+  const curves = f.series.filter((x) => x.curve), hotC = (x: SeriesFc) => x.curve![h - 1] >= 50;
   const lines = narrative(f, o), band = tempBand(f.temp);
   const risky = f.events.filter((e) => !e.good).sort((a, b) => b.p * b.impact - a.p * a.impact);
   const s = f.series.find((x) => x.k === sel), isFx = sel === "fx";
-  const tabs: [string, string, string][] = [...f.series.map((x) => [x.k, TA(x.name), x.color] as [string, string, string]), ["fx", "USD/CNY", "var(--s6)"]];
-  const cards = [...f.series.map((x) => ({ k: x.k, name: TA(x.name), color: x.color, now: fmtOf(x)(x.now), chg: x.chg, dir: x.dir, good: (x.dir === "up") === (x.better === "up") || x.dir === "flat", hist: x.hist, q: x.fan.q, p: x.k === "pay" ? f.growth.p : x.pBreach || 0, pl: x.k === "pay" ? T("semana mais cheia", "busier week", "更忙的一周") : T("chance de estourar", "odds of a breach", "超限概率"), isGood: x.k === "pay" })),
-    { k: "fx", name: "USD/CNY", color: "var(--s6)", now: num(f.fx.mid, 4), chg: (f.fx.fan.q[50][h - 1] / f.fx.mid - 1) * 100, dir: (Math.abs(f.fx.fan.q[50][h - 1] / f.fx.mid - 1) < 0.002 ? "flat" : f.fx.fan.q[50][h - 1] > f.fx.mid ? "up" : "down") as "up" | "down" | "flat", good: true, hist: f.fx.fan.hist, q: f.fx.fan.q, p: f.fx.pLoss, pl: T("chance de perda", "odds of a loss", "亏损概率"), isGood: false }];
+  const cards = [...f.series.map((x) => ({ k: x.k, name: TA(x.name), now: fmtOf(x)(x.now), chg: x.chg, dir: x.dir, good: (x.dir === "up") === (x.better === "up") || x.dir === "flat", hist: x.hist, q: x.fan.q, p: x.k === "pay" ? f.growth.p : x.pBreach || 0, pl: x.k === "pay" ? T("semana mais cheia", "busier week", "更忙的一周") : T("chance de estourar", "odds of a breach", "超限概率"), isGood: x.k === "pay" })),
+    { k: "fx", name: "USD/CNY", now: num(f.fx.mid, 4), chg: (f.fx.fan.q[50][h - 1] / f.fx.mid - 1) * 100, dir: (Math.abs(f.fx.fan.q[50][h - 1] / f.fx.mid - 1) < 0.002 ? "flat" : f.fx.fan.q[50][h - 1] > f.fx.mid ? "up" : "down") as "up" | "down" | "flat", good: true, hist: f.fx.fan.hist, q: f.fx.fan.q, p: f.fx.pLoss, pl: T("chance de perda", "odds of a loss", "亏损概率"), isGood: false }];
   const scen: [string, string, string, string, string][] = (() => {
     const g = (k: string) => f.series.find((x) => x.k === k)!, at = (x: SeriesFc, p: number) => x.fan.q[p][h - 1];
     const row = (l: string, lo: number, md: number, hi: number, fmt: (v: number) => string, badHigh: boolean, note: string): [string, string, string, string, string] => [l, fmt(badHigh ? hi : lo), fmt(md), fmt(badHigh ? lo : hi), note];
@@ -77,13 +79,12 @@ export function AiForecast() {
   })();
   return (
     <section id="s-ai" className="scroll-mt-28">
-      <div className="overflow-hidden rounded-2xl border border-line bg-panel">
-        <div className="ai-stripe h-1.5" />
-        <div className="p-4 sm:p-6">
+      <div className="overflow-hidden rounded-[28px] border border-line bg-panel">
+        <div className="p-4 sm:p-7">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="max-w-[720px]">
-              <div className="flex items-center gap-2 text-[12.5px] font-semibold text-s7"><Sparkles className="h-4 w-4" />{T("Previsão com IA · modelo no próprio navegador", "AI forecast · on-device model", "AI 预测 · 浏览器内模型")}</div>
-              <h2 className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[24px] font-bold leading-tight">{T("Para onde cada risco está indo", "Where each risk is heading", "各项风险的走向")}<Listen k="r-ai" /></h2>
+              <div className="flex items-center gap-2 text-[14px] text-ink2">{T("Previsão com IA · modelo no próprio navegador", "AI forecast · on-device model", "AI 预测 · 浏览器内模型")}</div>
+              <h2 data-nav={T("Previsão com IA", "AI forecast", "AI 预测")} className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-2 text-[28px] font-bold leading-[1.2]">{f.liq.p6 >= 0.95 ? T("Sem nova transferência, o saldo em CNY na China cruza a linha de segurança por volta das " + clock(Date.now() + f.liq.hrs * H), "Without a top-up, the CNY balance in China crosses its safety line around " + clock(Date.now() + f.liq.hrs * H), "若不补充资金，中国 CNY 余额约 " + clock(Date.now() + f.liq.hrs * H) + " 跌破安全线") : f.liq.p6 >= 0.5 ? T("O saldo em CNY na China pode cruzar a linha de segurança por volta das " + clock(Date.now() + f.liq.hrs * H), "The CNY balance in China may cross its safety line around " + clock(Date.now() + f.liq.hrs * H), "中国 CNY 余额可能约 " + clock(Date.now() + f.liq.hrs * H) + " 跌破安全线") : T("Maior risco nos próximos " + h + " dias: ", "Top risk over the next " + h + " days: ", "未来 " + h + " 天最大风险：") + TA(risky[0].l)}<Listen k="r-ai" /></h2>
               <p className="mt-1 text-[14px] leading-relaxed text-ink2">{T("Tendência, chances e cenários calculados a partir dos dados do painel com suavização exponencial e milhares de simulações de Monte Carlo. Mude o horizonte, a confiança ou o estresse para recalcular.", "Trend, odds and scenarios computed from the panel's data with exponential smoothing and thousands of Monte Carlo simulations. Change the horizon, confidence or stress to rerun.", "基于面板数据，通过指数平滑和数千次蒙特卡洛模拟计算趋势、概率与情景。调整预测期、置信度或压力即可重新计算。")}</p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -113,47 +114,50 @@ export function AiForecast() {
             {stress.by === "AI" && <span className="w-full text-[12px] leading-snug text-s7">✦ {T("Estresse definido pelo Claude", "Stress set by Claude", "压力由 Claude 设定")}{stress.why ? ": " + stress.why : ""}</span>}
           </div>
 
-          {/* Temperature + analyst */}
-          <div className="mt-5 grid gap-5 lg:grid-cols-[260px_minmax(0,1fr)]">
-            <div className="flex flex-col items-center rounded-xl border border-line p-4 text-center">
-              <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1.5 text-[12.5px] font-semibold text-ink3">{T("Temperatura de risco", "Risk temperature", "风险温度")}<Listen k="x-temp" label={T("Temperatura de risco", "Risk temperature", "风险温度")} /></div>
-              <TempDial t={f.temp} />
-              <Chip tone={band[0]}>{band[1]}</Chip>
-              <p className="mt-2 text-[12px] leading-snug text-ink3">{T("Média das chances de cada evento ponderada pelo impacto (0 a 100).", "Average of each event's odds weighted by impact (0 to 100).", "各事件概率按影响加权的平均值（0 至 100）。")}</p>
+          {/* Temperature and first steps, next to the odds of each event */}
+          <div className="mt-8 grid items-start gap-x-10 gap-y-8 lg:grid-cols-2">
+            <div>
+              <h3 className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[20px] font-bold">{T("Temperatura de risco", "Risk temperature", "风险温度")}<Listen k="x-temp" label={T("Temperatura de risco", "Risk temperature", "风险温度")} /></h3>
+              <p className="mb-2 text-[14px] text-ink2">{T("Média das chances de cada evento, ponderada pelo impacto.", "Average of each event's odds, weighted by impact.", "各事件概率按影响加权的平均值。")}</p>
+              <TempMeter t={f.temp} label={band[1]} tone={band[0]} />
+              <h3 className="mb-2 mt-7 text-[20px] font-bold">{T("O que fazer primeiro", "What to do first", "优先行动")}</h3>
+              <ol className="flex flex-col">{risky.slice(0, 3).map((e, i) => <li key={e.k}><button type="button" onClick={() => go(e.go)} className="flex min-h-12 w-full items-center gap-3 border-t border-line py-2 text-left text-[15px] hover:bg-sunk"><b className="fig w-5 flex-none">{i + 1}.</b><span className="flex-1">{ACT[e.k]()}</span><ArrowRight className="h-4 w-4 flex-none" /></button></li>)}</ol>
             </div>
-            <div className="rounded-xl border border-line p-4">
-              <div className="mb-2 flex items-center gap-2 text-[13px] font-semibold"><span className="grid h-6 w-6 place-items-center rounded-md bg-s7-soft text-s7"><Sparkles className="h-3.5 w-3.5" /></span>{T("Leitura do analista de IA", "AI analyst's read", "AI 分析师解读")}</div>
-              <ul className="flex flex-col gap-2 text-[13.5px] leading-relaxed">{lines.map((l, i) => <li key={i} className="flex gap-2"><i className="mt-[7px] h-1.5 w-1.5 flex-none rounded-full" style={{ background: ["var(--s7)", "var(--s1)", "var(--s5)", "var(--s6)", "var(--s3)"][i] }} /><Typewriter text={l} /></li>)}</ul>
-              <div className="mt-3 border-t border-line pt-3">
-                <div className="mb-1.5 text-[12.5px] font-semibold text-ink3">{T("O que fazer primeiro", "What to do first", "优先行动")}</div>
-                <ol className="flex flex-col gap-1.5">{risky.slice(0, 3).map((e, i) => <li key={e.k}><button type="button" onClick={() => go(e.go)} className="group flex w-full items-start gap-2 text-left text-[13.5px]"><b className="fig grid h-5 w-5 flex-none place-items-center rounded-full bg-ink text-[11px] text-bg">{i + 1}</b><span className="flex-1">{ACT[e.k]()} <span className="text-ink3">({Math.round(e.p * 100)}%)</span></span><ArrowRight className="mt-0.5 h-3.5 w-3.5 flex-none text-ink3 group-hover:text-ink" /></button></li>)}</ol>
-              </div>
+            <div>
+              <h3 className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[20px] font-bold">{T("Chance de cada evento", "Odds of each event", "各事件概率")}<Listen k="x-odds" label={T("Chances dos eventos", "Event odds", "事件概率")} /></h3>
+              <p className="mb-2 text-[14px] text-ink2">{T("Laranja: 50% ou mais. Toque para abrir onde se resolve.", "Orange: 50% or more. Tap to open where it is fixed.", "橙色：50% 或以上。点击可打开处理位置。")}</p>
+              <ul>{f.events.filter((e) => !e.good).sort((a, b) => b.p - a.p).map((e) => <li key={e.k}><button type="button" onClick={() => go(e.go)} className="grid min-h-14 w-full grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_52px] items-center gap-4 border-t border-line py-2 text-left hover:bg-sunk">
+                <span className="min-w-0"><b className="block text-[15px] font-semibold leading-snug">{TA(e.l)}</b><span className="block text-[13px] leading-snug text-ink2">{TA(e.sub)}, {T("impacto ", "impact ", "影响 ") + e.impact + T(" de 5", " of 5", "/5")}</span></span>
+                <span className="h-2.5 rounded-full bg-line" aria-hidden="true"><span className="block h-full rounded-full transition-[width] duration-700" style={{ width: Math.max(1, e.p * 100) + "%", background: e.p >= 0.5 ? "var(--hot-fill)" : "var(--ink)" }} /></span>
+                <b className="fig text-right text-[18px] font-bold">{odds(e.p)}</b>
+              </button></li>)}</ul>
+              {f.events.filter((e) => e.good).map((e) => <p key={e.k} className="border-t border-line pt-2.5 text-[14px] text-ink2">{T("Fora do risco: ", "Not a risk: ", "非风险项：") + TA(e.l) + " (" + TA(e.sub) + "), " + odds(e.p) + "."}</p>)}
             </div>
           </div>
 
           <ClaudePanel f={f} o={o} apply={(v, sh) => setStress(v, sh)} />
 
           {/* Trend cards */}
-          <h3 className="mb-3 mt-7 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[16px] font-bold">{T("Tendências", "Trends", "趋势")}<Listen k="x-trends" label={T("Tendências", "Trends", "趋势")} /> <span className="text-[12.5px] font-normal text-ink3">{T("· cartões com 14 dias de histórico e previsão de " + h + " dias", "· cards show 14 days of history and a " + h + "-day forecast", "· 卡片显示近 14 天与未来 " + h + " 天预测")}</span></h3>
+          <h3 className="mb-3 mt-9 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[20px] font-bold">{T("Tendências", "Trends", "趋势")}<Listen k="x-trends" label={T("Tendências", "Trends", "趋势")} /> <span className="text-[12.5px] font-normal text-ink3">{T("· cartões com 14 dias de histórico e previsão de " + h + " dias", "· cards show 14 days of history and a " + h + "-day forecast", "· 卡片显示近 14 天与未来 " + h + " 天预测")}</span></h3>
           <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
             {cards.map((c) => { const Ic = DIR[c.dir]; return (
-              <button key={c.k} type="button" onClick={() => setSel(c.k)} aria-pressed={sel === c.k} className={cn("rounded-xl border bg-panel p-3 text-left transition hover:-translate-y-0.5", sel === c.k ? "border-ink shadow-pop" : "border-line hover:border-line2")}>
-                <div className="flex items-center gap-1.5 text-[12px] font-medium text-ink3"><i className="h-2 w-2 rounded-full" style={{ background: c.color }} />{c.name}</div>
-                <div className="mt-0.5 flex items-baseline justify-between gap-1"><b className="fig text-[18px]">{c.now}</b><span className={cn("inline-flex items-center text-[12px] font-semibold", c.dir === "flat" ? "text-ink3" : c.good ? "text-ok" : "text-hot")}><Ic className="h-3.5 w-3.5" />{signed(c.chg, 1)}</span></div>
-                <MiniFan hist={c.hist} q={c.q} lo={ql} hi={qh} color={c.color} />
-                <div className="mt-1 flex items-center justify-between text-[11.5px]"><span className="text-ink3">{c.pl}</span><Chip tone={pTone(c.p, c.isGood)} icon={false}><Count v={c.p * 100} fmt={(v) => Math.round(v) + "%"} /></Chip></div>
+              <button key={c.k} type="button" onClick={() => setSel(c.k)} aria-pressed={sel === c.k} className={cn("flex flex-col rounded-2xl border-[1.5px] p-3 text-left transition", sel === c.k ? "border-brand-ink bg-brand text-brand-ink [--ink2:#3a3830] [--ink3:#3a3830] [--ink:#111110] [--band2:#d9a200] [--hot:#7a2a00] [--ok:#0c4a22]" : "border-line hover:bg-sunk")}>
+                <div className="text-[14px] font-semibold leading-snug">{c.name}</div>
+                <div className="mt-0.5 flex items-baseline justify-between gap-1"><b className="fig text-[22px]">{c.now}</b><span className={cn("inline-flex items-center text-[12px] font-semibold", c.dir === "flat" ? "text-ink3" : c.good ? "text-ok" : "text-hot")}><Ic className="h-3.5 w-3.5" />{signed(c.chg, 1)}</span></div>
+                <MiniFan hist={c.hist} q={c.q} lo={ql} hi={qh} color="var(--ink)" />
+                <div className="mt-auto pt-1 text-[13px] leading-snug"><b className={cn("fig", c.p >= 0.5 && !c.isGood && "text-hot")}>{odds(c.p)}</b> <span className="text-ink2">{c.pl}</span></div>
               </button>); })}
           </div>
 
           {/* Fan chart */}
           <div className="mt-6 rounded-xl border border-line p-4">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <div className="scroll-x no-sb flex gap-1">{tabs.map(([k, l, c]) => <button key={k} type="button" aria-pressed={sel === k} onClick={() => setSel(k)} className={cn("flex flex-none items-center gap-1.5 rounded-full px-3 py-1.5 text-[12.5px] font-medium transition", sel === k ? "bg-ink text-bg" : "bg-sunk text-ink2 hover:text-ink")}><i className="h-2 w-2 rounded-full" style={{ background: c }} />{l}</button>)}</div>
+              <h4 className="text-[16px] font-bold">{cards.find((c) => c.k === sel)?.name}</h4>
               <span className="text-[12px] text-ink3">{T("Histórico de 30 dias · faixa clara " + cf + "% · escura 50%", "30-day history · light band " + cf + "% · dark band 50%", "30 天历史 · 浅色带 " + cf + "% · 深色带 50%")}</span>
             </div>
             {isFx
-              ? <FanChart labels={f.labels} fut={f.fut} hist={f.fx.fan.hist} q={f.fx.fan.q} lo={ql} hi={qh} color="var(--s6)" fmt={(v) => num(v, 3)} aria="USD/CNY forecast" />
-              : s && <FanChart labels={f.labels} fut={f.fut} hist={s.hist} q={s.fan.q} lo={ql} hi={qh} color={s.color} fmt={fmtOf(s)} thr={s.thr ? { v: s.thr.v, label: TA(s.thr.label) + " " + fmtOf(s)(s.thr.v) } : undefined} aria={TA(s.name) + " forecast"} />}
+              ? <FanChart labels={f.labels} fut={f.fut} hist={f.fx.fan.hist} q={f.fx.fan.q} lo={ql} hi={qh} color="var(--ink)" fmt={(v) => num(v, 3)} aria="USD/CNY forecast" />
+              : s && <FanChart labels={f.labels} fut={f.fut} hist={s.hist} q={s.fan.q} lo={ql} hi={qh} color="var(--ink)" fmt={fmtOf(s)} thr={s.thr ? { v: s.thr.v, label: TA(s.thr.label) + " " + fmtOf(s)(s.thr.v) } : undefined} aria={TA(s.name) + " forecast"} />}
             {s && !isFx && <div className="mt-3 grid grid-cols-2 gap-x-6 gap-y-1.5 text-[12.5px] sm:grid-cols-4">
               <span className="text-ink3">{T("Agora", "Now", "当前")} <b className="text-ink">{fmtOf(s)(s.now)}</b></span>
               <span className="text-ink3">{T("Mediana no dia ", "Median on day ", "第 ") + h + T("", "", " 天中位数")} <b className="text-ink">{fmtOf(s)(s.end)}</b></span>
@@ -165,29 +169,16 @@ export function AiForecast() {
             {isFx && <p className="mt-3 font-mono text-[11.5px] text-ink3">GBM · σ<sub>d</sub>={pct(f.fx.vol, 3)} · {num(4000)} {T("trajetórias", "paths", "条路径")}</p>}
           </div>
 
-          {/* Event gauges */}
-          <h3 className="mb-3 mt-7 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[16px] font-bold">{T("Chances dos eventos", "Event odds", "事件概率")}<Listen k="x-odds" /></h3>
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-7">
-            {f.events.map((e) => { const tn = pTone(e.p, e.good); return (
-              <button key={e.k} type="button" onClick={() => go(e.go)} className="group flex flex-col items-center rounded-xl border border-line p-3 text-center transition hover:border-ink">
-                <Gauge p={e.p} tone={tn} label={TA(e.l)} size={120} />
-                <b className="mt-1 text-[12.5px] leading-snug">{TA(e.l)}</b>
-                <span className="text-[11.5px] leading-snug text-ink3">{TA(e.sub)}</span>
-                {!e.good && <span className="mt-1 text-[11px] text-ink3">{T("impacto ", "impact ", "影响 ") + e.impact + "/5"}</span>}
-              </button>); })}
-          </div>
-
           {/* Odds over time + Monte Carlo */}
           <div className="mt-6 grid gap-5 lg:grid-cols-2">
             <div className="rounded-xl border border-line p-4">
-              <h4 className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[14.5px] font-bold">{T("Chance acumulada dia a dia", "Cumulative odds, day by day", "逐日累计概率")}<Listen k="x-cum" label={T("Chance acumulada dia a dia", "Cumulative odds, day by day", "逐日累计概率")} /></h4>
+              <h4 className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[17px] font-bold">{T("Chance acumulada dia a dia", "Cumulative odds, day by day", "逐日累计概率")}<Listen k="x-cum" label={T("Chance acumulada dia a dia", "Cumulative odds, day by day", "逐日累计概率")} /></h4>
               <p className="mb-2 text-[12.5px] text-ink3">{T("Probabilidade de o evento já ter acontecido até cada dia.", "Probability the event has happened by each day.", "截至每天事件已发生的概率。")}</p>
-              <LineChart labels={f.fut} min={0} max={100} fmt={(v) => num(v, 0) + "%"} aria="cumulative odds" series={f.series.filter((x) => x.curve).map((x) => ({ name: TA(x.name), color: x.color, data: x.curve! }))} />
-              <Legend items={f.series.filter((x) => x.curve).map((x) => [TA(x.name), x.color])} />
+              <LineChart labels={f.fut} min={0} max={100} fmt={(v) => num(v, 0) + "%"} aria="cumulative odds" series={curves.map((x) => ({ name: TA(x.name), color: hotC(x) ? "var(--hot-fill)" : "var(--ink)", data: x.curve! }))} direct={curves.map((x) => ({ name: SHORT[x.k]() + " " + odds(x.curve![h - 1] / 100), hot: hotC(x) }))} />
             </div>
             <div className="rounded-xl border border-line p-4">
-              <h4 className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[14.5px] font-bold">{T("Monte Carlo: carteira travada em CNY", "Monte Carlo: locked CNY book", "蒙特卡洛：锁定 CNY 头寸")}<Listen k="x-mc" label={T("Monte Carlo: carteira travada em CNY", "Monte Carlo: locked CNY book", "蒙特卡洛：锁定 CNY 头寸")} /></h4>
-              <p className="mb-2 text-[12.5px] text-ink3">{T("Resultado em USD de 4.000 cenários do USD/CNY em " + Math.max(1, app.S.riskp.h) + " dia(s). Vermelho: perda; azul: ganho. VaR e ES medem a queda a partir do valor de hoje (" + money(f.fx.now, "USD") + "), com a confiança e o prazo do painel de câmbio.", "USD result across 4,000 USD/CNY scenarios over " + Math.max(1, app.S.riskp.h) + " day(s). Red: loss; blue: gain. VaR and ES measure the drop from today's value (" + money(f.fx.now, "USD") + "), at the FX panel's confidence and horizon.", "4,000 个 USD/CNY 情景在 " + Math.max(1, app.S.riskp.h) + " 天内的 USD 损益。红：亏损；蓝：盈利。VaR 与 ES 衡量相对今日价值（" + money(f.fx.now, "USD") + "）的下跌，采用汇率面板的置信度与期限。")}</p>
+              <h4 className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[17px] font-bold">{T("Monte Carlo: carteira travada em CNY", "Monte Carlo: locked CNY book", "蒙特卡洛：锁定 CNY 头寸")}<Listen k="x-mc" label={T("Monte Carlo: carteira travada em CNY", "Monte Carlo: locked CNY book", "蒙特卡洛：锁定 CNY 头寸")} /></h4>
+              <p className="mb-2 text-[12.5px] text-ink3">{T("Resultado em USD de 4.000 cenários do USD/CNY em " + Math.max(1, app.S.riskp.h) + " dia(s). Laranja: perda; cinza: ganho. VaR e ES medem a queda a partir do valor de hoje (" + money(f.fx.now, "USD") + "), com a confiança e o prazo do painel de câmbio.", "USD result across 4,000 USD/CNY scenarios over " + Math.max(1, app.S.riskp.h) + " day(s). Orange: loss; grey: gain. VaR and ES measure the drop from today's value (" + money(f.fx.now, "USD") + "), at the FX panel's confidence and horizon.", "4,000 个 USD/CNY 情景在 " + Math.max(1, app.S.riskp.h) + " 天内的 USD 损益。橙：亏损；灰：盈利。VaR 与 ES 衡量相对今日价值（" + money(f.fx.now, "USD") + "）的下跌，采用汇率面板的置信度与期限。")}</p>
               {f.fx.E > 0 ? <>
                 <Histogram values={f.fx.pnl} fmt={(v) => moneyShort(v, "USD")} marks={[{ v: f.fx.now - f.fx.VaR, label: "VaR " + f.fx.conf + "%" }, { v: f.fx.now - f.fx.ES, label: "ES" }]} aria="P&L distribution" />
                 <div className="mt-2 grid grid-cols-3 gap-2 text-center text-[12px]">
@@ -202,20 +193,25 @@ export function AiForecast() {
           {/* Liquidity */}
           <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
             <div className="rounded-xl border border-line p-4">
-              <h4 className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[14.5px] font-bold">{T("Parceiro na China: chance de cruzar a linha de segurança", "China partner: odds of crossing the safety line", "中国合作方：跌破安全线的概率")}<Listen k="x-liq" label={T("Parceiro na China: linha de segurança", "China partner: safety line", "中国合作方：安全线")} /></h4>
+              <h4 className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[17px] font-bold">{T("Parceiro na China: chance de cruzar a linha de segurança", "China partner: odds of crossing the safety line", "中国合作方：跌破安全线的概率")}<Listen k="x-liq" label={T("Parceiro na China: linha de segurança", "China partner: safety line", "中国合作方：安全线")} /></h4>
               <p className="mb-2 text-[12.5px] text-ink3">{T("Projeção de 12 h sem novo aporte. Saída de referência de " + moneyShort(f.liq.rate, "CNY") + "/h com volatilidade de " + pct(30*vol,1) + ".", "Next 12 hours without a top-up. Reference outflow of " + moneyShort(f.liq.rate, "CNY") + "/h with " + pct(30*vol,1) + " volatility.", "未来 12 小时，不补充资金；平均流出 " + moneyShort(f.liq.rate, "CNY") + "/小时，波动率 " + pct(30*vol,1) + "。")}</p>
-              <LineChart area labels={f.liq.curve.map((_, i) => "+" + (i + 1) + "h")} series={[{ name: T("Chance acumulada", "Cumulative odds", "累计概率"), color: "var(--s8)", data: f.liq.curve }]} min={0} max={100} fmt={(v) => num(v, 0) + "%"} h={190} aria="liquidity odds" />
+              <LineChart area labels={f.liq.curve.map((_, i) => "+" + (i + 1) + "h")} series={[{ name: T("Chance acumulada", "Cumulative odds", "累计概率"), color: "var(--hot-fill)", data: f.liq.curve }]} min={0} max={100} fmt={(v) => num(v, 0) + "%"} h={190} aria="liquidity odds" />
             </div>
             <div className="grid grid-cols-3 content-start gap-2 rounded-xl border border-line p-4">
-              {([["3 h", f.liq.p3], ["6 h", f.liq.p6], ["12 h", f.liq.p12]] as const).map(([l, p]) => <div key={l} className="flex flex-col items-center"><Gauge p={p} tone={pTone(p)} size={104} label={l} /><span className="text-[12px] text-ink3">{T("em ", "within ", "") + l + T("", "", "内")}</span></div>)}
+              {([["3 h", f.liq.p3], ["6 h", f.liq.p6], ["12 h", f.liq.p12]] as const).map(([l, p]) => <div key={l}><b className={cn("fig block text-[28px] font-bold leading-9", p >= 0.5 && "text-hot")}>{odds(p)}</b><span className="text-[13px] text-ink2">{T("em ", "within ", "") + l + T("", "", "内")}</span></div>)}
               <div className="col-span-3 mt-2 text-[12.5px] leading-relaxed text-ink2">{T("Menor saldo provável (P50): ", "Likely lowest balance (P50): ", "可能最低余额（P50）：")}<b className="text-ink">{money(f.liq.minQ[50], "CNY")}</b>{T(" · linha de segurança ", " · safety line ", " · 安全线 ") + money(f.liq.safety, "CNY")}</div>
               <Btn sm className="col-span-3 mt-1" onClick={() => go({ page: "console", mod: "funds", tab: "bal" })}>{T("Abrir saldos e transferências", "Open balances and transfers", "打开头寸与调拨")}<ArrowRight className="h-3.5 w-3.5" /></Btn>
             </div>
           </div>
 
+          <div className="mt-8">
+            <h3 className="mb-3 text-[20px] font-bold">{T("Leitura do analista de IA", "AI analyst's read", "AI 分析师解读")}</h3>
+            <ul className="grid gap-x-10 gap-y-3 text-[15px] leading-relaxed lg:grid-cols-2">{lines.map((l, i) => <li key={i} className="border-t border-line pt-3"><Typewriter text={l} /></li>)}</ul>
+          </div>
+
           {/* Scenarios */}
-          <h3 className="mb-3 mt-7 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[16px] font-bold">{T("Cenários", "Scenarios", "情景")}<Listen k="x-scen" label={T("Cenários", "Scenarios", "情景")} /> <span className="text-[12.5px] font-normal text-ink3">{T("· estresse e alta são 1 em 10 (P10/P90)", "· stress and upside are 1 in 10 (P10/P90)", "· 压力与乐观情景各为十分之一（P10/P90）")}</span></h3>
-          <Table><thead><tr><th>{T("Indicador", "Measure", "指标")}</th><th className="r"><span className="inline-flex items-center gap-1"><i className="h-2 w-2 rounded-full bg-s8" />{T("Estresse", "Stress", "压力")}</span></th><th className="r"><span className="inline-flex items-center gap-1"><i className="h-2 w-2 rounded-full bg-s1" />{T("Mediano", "Median", "中位")}</span></th><th className="r"><span className="inline-flex items-center gap-1"><i className="h-2 w-2 rounded-full bg-s3" />{T("Alta", "Upside", "乐观")}</span></th><th className="hidden md:table-cell">{T("Referência", "Reference", "参照")}</th></tr></thead>
+          <h3 className="mb-3 mt-9 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[20px] font-bold">{T("Cenários", "Scenarios", "情景")}<Listen k="x-scen" label={T("Cenários", "Scenarios", "情景")} /> <span className="text-[12.5px] font-normal text-ink3">{T("· estresse e alta são 1 em 10 (P10/P90)", "· stress and upside are 1 in 10 (P10/P90)", "· 压力与乐观情景各为十分之一（P10/P90）")}</span></h3>
+          <Table><thead><tr><th>{T("Indicador", "Measure", "指标")}</th><th className="r">{T("Estresse", "Stress", "压力")}</th><th className="r">{T("Mediano", "Median", "中位")}</th><th className="r">{T("Alta", "Upside", "乐观")}</th><th className="hidden md:table-cell">{T("Referência", "Reference", "参照")}</th></tr></thead>
             <tbody>{scen.map(([l, a, b, c, n]) => <tr key={l}><td><b>{l}</b></td><td className="r">{a}</td><td className="r"><b>{b}</b></td><td className="r">{c}</td><td className="hidden text-ink3 md:table-cell">{n}</td></tr>)}</tbody></Table>
 
           <details className="mt-5 rounded-xl bg-sunk p-4 text-[13px] leading-relaxed text-ink2">
@@ -240,19 +236,11 @@ export function AiGlance() {
   const f = useForecast({ h: 14, conf: 90, ...ops().stress, seed: 7 });
   const risky = f.events.filter((e) => !e.good).sort((a, b) => b.p * b.impact - a.p * a.impact).slice(0, 3), band = tempBand(f.temp);
   return (
-    <Panel className="relative overflow-hidden" pad={false}>
-      <div className="ai-stripe h-1" />
-      <div className="flex flex-wrap items-center gap-4 p-4 sm:p-5">
-        <div className="w-[130px] flex-none text-center"><TempDial t={f.temp} /><Chip tone={band[0]}>{T("risco ", "risk ", "风险") + band[1]}</Chip></div>
-        <div className="min-w-[220px] flex-1">
-          <div className="mb-2 flex items-center gap-1.5 text-[12.5px] font-semibold text-s7"><Sparkles className="h-3.5 w-3.5" />{T("Previsão com IA · próximos 14 dias", "AI forecast · next 14 days", "AI 预测 · 未来 14 天")}</div>
-          <ul className="flex flex-col gap-2">{risky.map((e) => { const tn = pTone(e.p); return (
-            <li key={e.k} className="text-[13px]"><div className="flex justify-between gap-2"><span className="leading-snug">{TA(e.l)}</span><b className="fig">{odds(e.p)}</b></div>
-              <div className="mt-1 h-1.5 rounded bg-sunk"><div className="h-full rounded transition-[width] duration-700" style={{ width: Math.max(2, e.p * 100) + "%", background: tn === "bad" ? "var(--hot-fill)" : tn === "warn" ? "var(--warn-fill)" : "var(--ok-fill)" }} /></div></li>); })}</ul>
-          <Btn sm className="mt-3" onClick={() => go({ page: "risk", sec: "s-ai" })}>{T("Abrir a previsão", "Open the forecast", "打开预测")}<ArrowRight className="h-3.5 w-3.5" /></Btn>
-        </div>
-      </div>
-    </Panel>
+    <div>
+      <p className="mb-2 text-[16px]"><b className="fig text-[28px] font-bold leading-9">{f.temp + T(" de 100", " of 100", "/100")}</b> <b className={band[0] === "bad" ? "text-hot" : undefined}>{T("risco ", "risk: ", "风险：") + band[1]}</b></p>
+      <ul>{risky.map((e) => <li key={e.k} className="border-t border-line py-2.5 text-[15px]"><div className="flex justify-between gap-4"><span>{TA(e.l)} <span className="text-ink2">{TA(e.sub)}</span></span><b className="fig flex-none text-[18px] font-bold">{odds(e.p)}</b></div>
+        <div className="mt-1.5 h-2 rounded-full bg-line" aria-hidden="true"><div className="h-full rounded-full transition-[width] duration-700" style={{ width: Math.max(2, e.p * 100) + "%", background: e.p >= 0.5 ? "var(--hot-fill)" : "var(--ink)" }} /></div></li>)}</ul>
+    </div>
   );
 }
 
@@ -295,7 +283,7 @@ function ClaudePanel({ f, o, apply }: { f: Forecast; o: Opts; apply: (vol: numbe
         <div>
           <p className="text-[14px] leading-relaxed"><Typewriter text={v.outlook} /></p>
           <div className="mt-3 flex flex-wrap items-center gap-2 text-[12.5px]"><span className="text-ink3">{T("Temperatura", "Temperature", "温度")}</span><Chip tone={tempBand(f.temp)[0]}>{T("modelo ", "model ", "模型 ") + f.temp}</Chip><Chip tone={tempBand(v.temp)[0]}>Claude {Math.round(v.temp)}</Chip></div>
-          {v.actions.length > 0 && <ol className="mt-3 flex flex-col gap-1.5 text-[13.5px]">{v.actions.map((a, i) => <li key={i} className="flex gap-2"><b className="fig grid h-5 w-5 flex-none place-items-center rounded-full bg-s7 text-[11px] text-white">{i + 1}</b>{a}</li>)}</ol>}
+          {v.actions.length > 0 && <ol className="mt-3 flex flex-col gap-1.5 text-[13.5px]">{v.actions.map((a, i) => <li key={i} className="flex gap-2"><b className="fig grid h-5 w-5 flex-none place-items-center rounded-full bg-s7 text-[11px] text-bg">{i + 1}</b>{a}</li>)}</ol>}
           {v.adjust && <div className="mt-3 flex flex-wrap items-center gap-2 rounded-lg bg-sunk px-3 py-2 text-[12.5px]"><span className="flex-1 text-ink2"><b className="text-ink">{T("Ajuste sugerido: ", "Suggested settings: ", "建议设置：")}</b>{"×" + num(v.adjust.vol, 2) + " · " + (v.adjust.shift > 0 ? "+" : "") + v.adjust.shift + "% · " + v.adjust.why}</span><Btn sm onClick={() => apply(v.adjust!.vol, v.adjust!.shift)}>{T("Aplicar", "Apply", "应用")}</Btn></div>}
         </div>
         <ul className="flex flex-col gap-2.5">

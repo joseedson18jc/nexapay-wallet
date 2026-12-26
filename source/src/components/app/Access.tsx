@@ -155,10 +155,10 @@ export default function Access({ onClose }: { onClose: () => void }) {
   }
 
   const shell = (body: React.ReactNode) => (
-    <div className="fixed inset-0 z-[300] flex bg-[#0b1220]/70 backdrop-blur-sm sm:p-6" role="dialog" aria-modal="true" aria-labelledby="acc-h">
+    <div className="fixed inset-0 z-[300] flex bg-[#111110]/70 backdrop-blur-sm sm:p-6" role="dialog" aria-modal="true" aria-labelledby="acc-h">
       <div ref={box} className="mx-auto flex h-full w-full max-w-[980px] flex-col overflow-hidden bg-bg sm:h-auto sm:max-h-full sm:rounded-2xl sm:border sm:border-line sm:shadow-pop">
         <div className="flex flex-none items-center gap-3 border-b border-line bg-bg px-4 py-3 sm:px-6">
-          <span className="grid h-9 w-9 place-items-center rounded-lg bg-[#0d1424] text-[#ffc414]"><KeyRound className="h-[18px] w-[18px]" /></span>
+          <span className="grid h-9 w-9 place-items-center rounded-lg bg-[#111110] text-[#ffc414]"><KeyRound className="h-[18px] w-[18px]" /></span>
           <div className="min-w-0 flex-1">
             <h2 id="acc-h" className="font-display text-[20px] font-bold leading-tight">{T("Acessos à plataforma", "Platform access", "平台访问权限")}</h2>
             <p className="truncate text-[12.5px] text-ink3">{n.site}</p>

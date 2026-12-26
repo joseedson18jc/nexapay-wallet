@@ -248,7 +248,7 @@ export function seed(): State {
       { id: "S-007", en: "Xiamen Packaging Co., Ltd.", zh: "厦门包装有限公司", country: "CN", city: "Xiamen", st: "pending", kybAt: 0, recv: ["cny"], ccy: ["CNY"], acct: "1186", usdBal: 0 },
     ],
     kyb: [], payments: [], exceptions: [], pix: [], rev: [],
-    partners: { br: { brl: 2450000, client: 2310000 }, usd: { usd: 1820000, client: 1790000 }, cn: { cny: 1836000, safety: 1000000, rate: 360000 } },
+    partners: { br: { brl: 2450000, client: 2310000 }, usd: { usd: 1820000, client: 1790000 }, cn: { cny: 3672000, safety: 1000000, rate: 360000 } },
     xfers: [
       { id: "RB-" + d0 + "-03", from: "usd", to: "cn", amt: 300000, by: "WQ", at: m(40), st: "pending" },
       { id: "RB-" + d1 + "-07", from: "br", to: "usd", amt: 500000, by: "LN", at: n - 22 * H, st: "done", ok: "WQ" },
