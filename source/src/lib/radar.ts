@@ -911,6 +911,7 @@ const addProspect: ToolImpl = {
       f: { china: CHINA[String(i.china_signal)] ?? 8, freq: FREQ[String(i.payment_frequency)] ?? 7, size: SIZE[size] ?? 8, sector: sec === "trading" || sec === "platform" ? 10 : sec === "other" ? 8 : sec === "mining" || sec === "food" || sec === "crops" ? 9 : 14, geo: GEO1.includes(st) ? 9 : GEO2.includes(st) ? 6 : 4, urgency: i.timing_trigger ? 7 : 3 },
       vol: SIZE_VOL[size] || [3, 20], conf: "low", basis: SIZE_EST,
       caveat: i.via === "claude.ai" ? ["Sugerido pelo Claude no claude.ai, sem pesquisa na web: confirme a empresa e a fonte antes de contatar.", "Suggested by Claude on claude.ai without web search: check the company and the source before reaching out.", "由 Claude 在 claude.ai 上建议（未联网检索）：联系前请核实公司及来源。"]
+        : i.via === "no-web" ? ["Sugerido pela IA sem pesquisa na web: confirme a empresa e a fonte antes de contatar.", "Suggested by AI without web search: check the company and the source before reaching out.", "由 AI 建议（未联网检索）：联系前请核实公司及来源。"]
         : ["Encontrado pelo Claude na web: confirme a fonte antes de contatar.", "Found by Claude on the web: check the source before reaching out.", "由 Claude 在网上找到：联系前请核实来源。"],
       ai: { at: Date.now(), why: str(i.why_fit, 400) },
     };

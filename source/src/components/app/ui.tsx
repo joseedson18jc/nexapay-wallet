@@ -3,7 +3,7 @@ import { Listen } from "./Listen";
 import { cn } from "@/lib/utils";
 import type { Tone } from "@/lib/domain";
 import { Check, Globe, Lock, Signal, Wifi, BatteryFull } from "lucide-react";
-import { T, loc, safeHref, when, type L3 } from "@/lib/i18n";
+import { T, loc, safeHref, when, type L3, aiWho } from "@/lib/i18n";
 import { OPS, type Note } from "@/lib/data";
 
 type BtnV = "primary" | "outline" | "ghost" | "danger" | "brand" | "quiet";
@@ -207,7 +207,7 @@ export const FigNote = ({ children }: { children: React.ReactNode }) => <p class
 
 export function Avatar({ op, className }: { op: string; className?: string }) {
   const o = OPS.find((x) => x.id === op), t = o ? (o.zh ? o.zh[0] : o.n.split(" ").map((w) => w[0]).join("")) : op === "C" ? "C" : op === "AI" ? "✦" : "S";
-  return <span title={o ? o.n : op === "AI" ? "Claude" : undefined} className={cn("grid h-6 w-6 flex-none place-items-center rounded-full text-[11px] font-bold ring-1", op === "AI" ? "bg-s7-soft text-s7 ring-s7" : "bg-brand-soft text-ink ring-line2", className)}>{t}</span>;
+  return <span title={o ? o.n : op === "AI" ? aiWho() : undefined} className={cn("grid h-6 w-6 flex-none place-items-center rounded-full text-[11px] font-bold ring-1", op === "AI" ? "bg-s7-soft text-s7 ring-s7" : "bg-brand-soft text-ink ring-line2", className)}>{t}</span>;
 }
 
 /** A note thread with an input; used by exceptions, cases and reconciliation differences. */

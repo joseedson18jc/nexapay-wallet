@@ -20,12 +20,12 @@ function val(v: unknown): string {
   const s = JSON.stringify(v); return s.length > 320 ? s.slice(0, 320) + "…" : s;
 }
 function needAi() {
-  toast(T("Conecte o Claude primeiro: cole sua chave da API em Configurações de IA.", "Connect Claude first: paste your API key in AI settings.", "请先连接 Claude：在“AI 设置”中粘贴您的 API 密钥。"), true);
+  toast(T("Conecte uma IA primeiro: cole sua chave da API em Configurações de IA.", "Connect an AI first: paste your API key in AI settings.", "请先连接 AI：在“AI 设置”中粘贴您的 API 密钥。"), true);
   setUI({ dlg: "ai" });
 }
 
-/** The per-module control: status of the data, "Update with Claude", the review of proposed changes, and "Translate with Claude". */
-export function UpdateBar({ spec, tr, className, compact }: { spec: UpdSpec; tr?: { data: unknown; skip?: (segs: string[]) => boolean }; className?: string; compact?: boolean }) {
+/** The per-module control: status of the data, "Update using AI", the review of proposed changes, and "Translate using AI". */
+export function UpdateBar({ spec, tr, className }: { spec: UpdSpec; tr?: { data: unknown; skip?: (segs: string[]) => boolean }; className?: string }) {
   useUpdates(); const ai = useAi();
   const s = savedOf(spec.id), r = runOf(spec.id), t = trRunOf(spec.id);
   const [open, setOpen] = React.useState(false);
@@ -43,9 +43,9 @@ export function UpdateBar({ spec, tr, className, compact }: { spec: UpdSpec; tr?
         <div className="flex flex-wrap items-center gap-1.5">
           {tr && lang !== "en" && (t || hasTr(spec.id, tr.data) || !coveredTr(tr.data, tr.skip)) && (t ? <Btn sm v="quiet" onClick={() => stopTr(spec.id)}><Loader2 className="h-3.5 w-3.5 animate-spin" />{t.done}/{t.total}</Btn>
             : hasTr(spec.id, tr.data) ? <Btn sm v="ghost" onClick={() => clearTr(spec.id)} title={T("Voltar ao inglês original", "Back to the English original", "恢复英文原文")}><Languages className="h-3.5 w-3.5" />{T("Original", "Original", "原文")}</Btn>
-              : <Btn sm v="outline" onClick={() => (aiReady(ai) ? void translate(spec.id, tr.data, tr.skip) : needAi())}><Languages className="h-3.5 w-3.5" />{T("Traduzir com Claude", "Translate with Claude", "用 Claude 翻译")}</Btn>)}
+              : <Btn sm v="outline" onClick={() => (aiReady(ai) ? void translate(spec.id, tr.data, tr.skip) : needAi())}><Languages className="h-3.5 w-3.5" />{T("Traduzir com IA", "Translate using AI", "用 AI 翻译")}</Btn>)}
           {busy ? <Btn sm v="danger" onClick={() => stopRun(spec.id)}><Square className="h-3.5 w-3.5" />{T("Parar", "Stop", "停止")}</Btn>
-            : <Btn sm v="brand" onClick={go} title={T("Pesquisa a web e propõe mudanças para você revisar", "Searches the web and proposes changes for you to review", "联网搜索并提出修改，由您审核")}><Sparkles className="h-3.5 w-3.5" />{compact ? T("Atualizar", "Update", "更新") : T("Atualizar com ", "Update with ", "用 ") + modelName(ai.model).replace("Claude ", "") + T("", "", " 更新")}</Btn>}
+            : <Btn sm v="brand" onClick={go} title={T("Pesquisa a web e propõe mudanças para você revisar", "Searches the web and proposes changes for you to review", "联网搜索并提出修改，由您审核")}><Sparkles className="h-3.5 w-3.5" />{T("Atualizar com IA", "Update using AI", "用 AI 更新")}</Btn>}
         </div>
       </div>
       {t?.err && <Msg tone="bad" className="mt-2">{t.err}</Msg>}
@@ -74,9 +74,11 @@ function SavedList({ id }: { id: string }) {
 
 function RunPanel({ spec }: { spec: UpdSpec }) {
   const r = runOf(spec.id)!;
+  // The provider has no web search: nothing starts ticked, because no source was opened.
+  const unchecked = !r.web && r.via !== "claude.ai";
   const [pick, setPick] = React.useState<boolean[]>([]);
   const [notes, setNotes] = React.useState(false);
-  React.useEffect(() => { if (r.phase === "review") setPick(r.patches.map((p) => p.ok)); }, [r.phase, r.patches]);
+  React.useEffect(() => { if (r.phase === "review") setPick(r.patches.map((p) => p.ok && !unchecked)); }, [r.phase, r.patches, unchecked]);
   const n = pick.filter(Boolean).length;
   if (r.phase === "error") return (
     <div className="mt-2.5"><Msg tone="bad">{r.err}</Msg>
@@ -84,7 +86,7 @@ function RunPanel({ spec }: { spec: UpdSpec }) {
   );
   if (r.phase !== "review") return (
     <div className="mt-2.5 border-t border-line pt-2.5" aria-live="polite">
-      <div className="flex items-center gap-2 text-[13px] font-medium"><Loader2 className="h-4 w-4 animate-spin text-s7" />{r.phase === "research" ? T("Pesquisando na web e lendo as fontes…", "Searching the web and reading sources…", "正在联网搜索并阅读来源…") : T("Redigindo as mudanças propostas…", "Drafting the proposed changes…", "正在起草修改建议…")}</div>
+      <div className="flex items-center gap-2 text-[13px] font-medium"><Loader2 className="h-4 w-4 animate-spin text-s7" />{r.phase === "research" ? unchecked ? T("Lendo os dados desta seção…", "Reading this section's data…", "正在阅读本节数据…") : T("Pesquisando na web e lendo as fontes…", "Searching the web and reading sources…", "正在联网搜索并阅读来源…") : T("Redigindo as mudanças propostas…", "Drafting the proposed changes…", "正在起草修改建议…")}</div>
       {r.searches.length > 0 && <div className="mt-2 flex flex-wrap gap-1.5">{r.searches.slice(-8).map((q, i) => <span key={i} className="inline-flex max-w-full items-center gap-1 truncate rounded-full border border-line2 bg-panel px-2 py-0.5 text-[11.5px] text-ink2"><Search className="h-3 w-3 flex-none" /><span className="truncate">{q}</span></span>)}</div>}
       {r.notes && <p className="mt-2 line-clamp-3 whitespace-pre-line text-[12px] leading-snug text-ink3">{r.notes.slice(-500)}</p>}
     </div>
@@ -94,8 +96,9 @@ function RunPanel({ spec }: { spec: UpdSpec }) {
     <div className="mt-2.5 border-t border-line pt-2.5">
       <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-2">
         <b className="text-[14px]">{ok ? T(ok + " mudança(s) proposta(s) para revisar", ok + " proposed change(s) to review", "待审核的修改建议：" + ok + " 处") : T("Nada a mudar: os dados continuam atuais", "Nothing to change: the data is still current", "无需修改：数据仍为最新")}</b>
-        <span className="text-[11.5px] text-ink3">{modelName(r.model)}{r.via === "claude.ai" ? " · claude.ai · " + T("sem busca na web", "no web search", "无联网搜索") : ""} · {r.searches.length} {T("buscas", "searches", "次搜索")} · {r.cites.length} {T("fontes", "sources", "个来源")}</span>
+        <span className="text-[11.5px] text-ink3">{modelName(r.model)}{r.via === "claude.ai" ? " · claude.ai" : ""}{!r.web ? " · " + T("sem busca na web", "no web search", "无联网搜索") : ""} · {r.searches.length} {T("buscas", "searches", "次搜索")} · {r.cites.length} {T("fontes", "sources", "个来源")}</span>
       </div>
+      {unchecked && ok > 0 && <Msg tone="warn" className="mb-2">{T("Este provedor de IA não pesquisa na web: as sugestões vêm do que o modelo já sabia. Abra cada fonte antes de marcar.", "This AI provider does not search the web: these suggestions come from what the model already knew. Open each source before ticking it.", "该 AI 服务商不支持联网搜索：以下建议来自模型已有的知识。勾选前请逐一打开来源核对。")}</Msg>}
       {r.summary && <p className="mb-2 text-[13px] leading-snug text-ink2">{r.summary}</p>}
       <ul className="space-y-2">{r.patches.map((p, i) => <PatchRow key={i} p={p} on={!!pick[i]} set={(v) => setPick(pick.map((x, j) => (j === i ? v : x)))} />)}</ul>
       {r.cites.length > 0 && <div className="mt-2.5 flex flex-wrap gap-x-3 gap-y-1 text-[11.5px]">{r.cites.slice(0, 10).map((c) => <SafeLink key={c.url} href={c.url} className="text-info underline-offset-2 hover:underline">{c.title ? c.title.slice(0, 60) + " · " : ""}{host(c.url)}</SafeLink>)}</div>}
@@ -128,7 +131,7 @@ function PatchRow({ p, on, set }: { p: Checked; on: boolean; set: (v: boolean) =
   );
 }
 
-/** Runs "Update with Claude" for several modules one after another; each lands in its own review. */
+/** Runs "Update using AI" for several modules one after another; each lands in its own review. */
 export function UpdateAll({ specs, label }: { specs: UpdSpec[]; label?: string }) {
   useUpdates(); const ai = useAi();
   const [busy, setBusy] = React.useState(false);

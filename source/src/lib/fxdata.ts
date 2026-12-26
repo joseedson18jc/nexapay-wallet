@@ -1,8 +1,8 @@
 /**
  * FX Intel: the provider report for NexaPay's CEO, Ms. Wei Duan (17 Dec 2026), as data.
- * Each top-level key of FX_BASE is one updatable module: "Update with Claude" proposes JSON patches
+ * Each top-level key of FX_BASE is one updatable module: "Update using AI" proposes JSON patches
  * against it (lib/claudeUpdate.ts) and an applied update is kept per browser on top of this published copy.
- * Short structured text is in PT/EN/ZH; long provider prose is English, with "Translate with Claude".
+ * Short structured text is in PT/EN/ZH; long provider prose is English, with "Translate using AI".
  * Generated from the report by nx/port/gen.py.
  */
 import type { L3 } from "./i18n";

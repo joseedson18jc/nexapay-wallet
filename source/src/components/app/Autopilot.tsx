@@ -1,7 +1,7 @@
 import React from "react";
 import { ArrowRight, Bot, Check, KeyRound, Play, Square, Undo2, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { T, ago, dueTxt, when } from "@/lib/i18n";
+import { T, ago, dueTxt, when, aiWho } from "@/lib/i18n";
 import { go, setUI, useApp } from "@/lib/store";
 import { areaGo } from "@/lib/domain";
 import { NOT_CONFIGURED, aiAgent, aiFull, aiOff, modelName, setAi, useAi, type Pilot } from "@/lib/claude";
@@ -52,18 +52,18 @@ export function AutopilotPanel() {
         {tab === "goals" && <ul className="divide-y divide-line">{KPIS.map((k) => {
           const g = o.goals[k.k], v = k.get(), p = g ? progress(k, g.target) : 0, met = p >= 1;
           return <li key={k.k} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-4 py-2.5 sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_auto] sm:px-5">
-            <button type="button" onClick={() => go(k.go)} className="min-w-0 text-left"><div className="truncate text-[13.5px] font-medium">{T(k.l[0], k.l[1], k.l[2])}</div><div className="text-[12px] text-ink3">{T("agora ", "now ", "当前 ") + k.fmt(v)}{g?.by === "AI" && <span className="ml-1.5 font-semibold text-s7" title={g.why}>✦ Claude · {ago(g.at)}</span>}</div></button>
+            <button type="button" onClick={() => go(k.go)} className="min-w-0 text-left"><div className="truncate text-[13.5px] font-medium">{T(k.l[0], k.l[1], k.l[2])}</div><div className="text-[12px] text-ink3">{T("agora ", "now ", "当前 ") + k.fmt(v)}{g?.by === "AI" && <span className="ml-1.5 font-semibold text-s7" title={g.why}>✦ {aiWho()} · {ago(g.at)}</span>}</div></button>
             <div className="order-3 col-span-2 flex items-center gap-2 sm:order-none sm:col-span-1" title={g?.why || undefined}><div className="h-1.5 flex-1 overflow-hidden rounded bg-sunk"><div className={cn("h-full rounded transition-[width] duration-700", met ? "bg-ok-fill" : p > 0.8 ? "bg-warn-fill" : "bg-hot-fill")} style={{ width: Math.max(3, p * 100) + "%" }} /></div><span className="w-10 text-right text-[12px] tabular-nums text-ink3">{Math.round(p * 100)}%</span></div>
             <label className="flex items-center gap-1.5 text-[12px] text-ink3">{k.dir === "up" ? "≥" : "≤"}<NumIn value={g ? g.target : 0} min={k.lo} max={k.hi} step={k.k === "usd_volume" || k.k === "fx_var" ? 100 : 0.5} onCommit={(n) => setGoal(k.k, n)} label={T("Meta", "Goal", "目标")} className="h-9 w-32 text-[13px]" /></label>
           </li>; })}</ul>}
         {tab === "alerts" && (openA.length ? <ul className="divide-y divide-line">{openA.map((a) => <li key={a.id} className="flex items-start gap-3 px-4 py-3 sm:px-5">
           <Chip tone={SEV_TONE[a.sev]}>{sevTxt(a.sev)}</Chip>
-          <div className="min-w-0 flex-1"><div className="text-[14px] font-semibold leading-snug">{a.title}</div><div className="mt-0.5 text-[13px] leading-snug text-ink2">{a.detail}</div><div className="mt-1 text-[11.5px] text-ink3">✦ Claude · {when(a.at)} · {areaTxt(a.area)} · {a.id}</div></div>
+          <div className="min-w-0 flex-1"><div className="text-[14px] font-semibold leading-snug">{a.title}</div><div className="mt-0.5 text-[13px] leading-snug text-ink2">{a.detail}</div><div className="mt-1 text-[11.5px] text-ink3">✦ {aiWho()} · {when(a.at)} · {areaTxt(a.area)} · {a.id}</div></div>
           <div className="flex flex-none flex-col gap-1 sm:flex-row"><Btn sm v="ghost" onClick={() => go(areaGo(a.area, a.ref))}>{T("Abrir", "Open", "打开")}<ArrowRight className="h-3.5 w-3.5" /></Btn><Btn sm onClick={() => closeAlert(a.id)}><Check className="h-3.5 w-3.5" />{T("Fechar", "Close", "关闭")}</Btn></div>
         </li>)}</ul> : <p className="px-5 py-6 text-center text-[13.5px] text-ink3">{T("Nenhum alerta do Claude em aberto.", "No open alerts from Claude.", "Claude 暂无未结预警。")}</p>)}
         {tab === "tasks" && (openT.length ? <ul className="divide-y divide-line">{openT.map((t) => <li key={t.id} className="flex items-start gap-3 px-4 py-3 sm:px-5">
           <span className={cn("mt-0.5 grid h-6 w-6 flex-none place-items-center rounded-full text-[12px] font-bold", t.pri === 1 ? "bg-hot-fill text-white" : t.pri === 2 ? "bg-brand text-brand-ink" : "bg-sunk text-ink2 ring-1 ring-line2")}>{t.pri}</span>
-          <div className="min-w-0 flex-1"><div className="text-[14px] font-semibold leading-snug">{t.title}</div><div className="mt-0.5 text-[13px] leading-snug text-ink2">{t.detail}</div><div className="mt-1 text-[11.5px] text-ink3">✦ Claude · {dueTxt(t.due)} · {areaTxt(t.area)}</div></div>
+          <div className="min-w-0 flex-1"><div className="text-[14px] font-semibold leading-snug">{t.title}</div><div className="mt-0.5 text-[13px] leading-snug text-ink2">{t.detail}</div><div className="mt-1 text-[11.5px] text-ink3">✦ {aiWho()} · {dueTxt(t.due)} · {areaTxt(t.area)}</div></div>
           <div className="flex flex-none flex-col gap-1 sm:flex-row"><Btn sm v="ghost" onClick={() => go(areaGo(t.area))}>{T("Abrir", "Open", "打开")}<ArrowRight className="h-3.5 w-3.5" /></Btn><Btn sm onClick={() => doneTask(t.id)}><Check className="h-3.5 w-3.5" />{T("Feita", "Done", "完成")}</Btn></div>
         </li>)}</ul> : <p className="px-5 py-6 text-center text-[13.5px] text-ink3">{T("Nenhuma tarefa do Claude em aberto.", "No open tasks from Claude.", "Claude 暂无未结任务。")}</p>)}
         {tab === "log" && <div className="max-h-[440px] overflow-y-auto">
@@ -74,7 +74,7 @@ export function AutopilotPanel() {
             {a.st === "applied" && <Btn sm v="ghost" onClick={() => undo(a.id)} aria-label={T("Desfazer", "Undo", "撤销")}><Undo2 className="h-3.5 w-3.5" /></Btn>}
             {a.st === "proposed" && <span className="flex gap-1"><Btn sm v="primary" onClick={() => approve(a.id)}><Check className="h-3.5 w-3.5" />{T("Aplicar", "Apply", "应用")}</Btn><Btn sm v="ghost" onClick={() => reject(a.id)} aria-label={T("Rejeitar", "Reject", "拒绝")}><X className="h-3.5 w-3.5" /></Btn></span>}
           </li>)}</ul> : <p className="px-5 py-6 text-center text-[13.5px] text-ink3">{T("Nada ainda. As mudanças do Claude aparecem aqui, com o motivo e um botão para desfazer.", "Nothing yet. Claude's changes show here, with the reason and an undo button.", "暂无记录。Claude 的更改会显示在这里，附原因和撤销按钮。")}</p>}
-          {lastRun?.note && <p className="border-t border-line px-4 py-3 text-[12.5px] leading-relaxed text-ink2 sm:px-5"><b className="text-s7">✦ Claude:</b> {lastRun.note}</p>}
+          {lastRun?.note && <p className="border-t border-line px-4 py-3 text-[12.5px] leading-relaxed text-ink2 sm:px-5"><b className="text-s7">✦ {aiWho()}:</b> {lastRun.note}</p>}
         </div>}
       </Panel>
     </section>

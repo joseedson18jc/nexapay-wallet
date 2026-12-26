@@ -85,7 +85,7 @@ The sidebar has four groups (Operation, Market, NexaPay, Tools); on a phone, a b
 - **FX Intel**: the report for CEO Ms. Wei Duan on finding a reliable FX API provider with all major LatAm currencies (researched 17 Dec 2026). Sub-menus: summary and ranking (adjustable weights), charts, country risk, providers and people (profiles of each decision maker), compare criteria, flow and partners, 2026 Central Bank rules, questions to send, backup benches, live intel (Claude with web search), Wei's feedback (typed or dictated in Chinese, English or Portuguese, kept in the browser, sent by email or copy), codes and symbols, sources and method. José Edson's internal connections and his licence-risk call on Banco Genial are marked as such. Data: `source/src/lib/fxdata.ts`.
 - **USDT Wallet**: the new model (BRL account at GOWD → BRL to USDT → one USDT balance per merchant at NexaPay Fintech LLC → payout through OwlTing or the China rail) with overview, the 8-step merchant simulator, the nine console modules and phases 2 and 3. Operating data is demo data in the browser; switch operator at the top to test roles and the two-person rule. Model: `source/src/lib/usdt.ts`.
 
-**Update with Claude.** Every data section has an *Update with Opus 5.5* button (the model set in AI settings). Claude searches the web for what changed, then proposes edits as JSON patches. Each patch is checked before anyone sees it (the path exists, the type and shape match, ids are untouched, values are in range, there is an http(s) source) and only the ones you tick are applied. Applied updates stay in that browser, show who made them and when, can be reset, and can be copied as JSON to publish for everyone (paste into `fxdata.ts` / `usdt.ts`). Rates applied to the USDT Wallet move every quote on the page. In Portuguese and Chinese, *Translate with Claude* translates a section's English prose and caches it. *Update every section* runs them one after another. No API key is stored in the code: on GitHub Pages each visitor adds their own key in AI settings; on Vercel the page uses `/api/claude`.
+**Update using AI.** Every data section has an *Update using AI* button (the provider and model set in AI settings). The AI searches the web for what changed, then proposes edits as JSON patches. Each patch is checked before anyone sees it (the path exists, the type and shape match, ids are untouched, values are in range, there is an http(s) source) and only the ones you tick are applied. Applied updates stay in that browser, show who made them and when, can be reset, and can be copied as JSON to publish for everyone (paste into `fxdata.ts` / `usdt.ts`). Rates applied to the USDT Wallet move every quote on the page. In Portuguese and Chinese, *Translate using AI* translates a section's English prose and caches it. *Update every section* runs them one after another. No API key is stored in the code: on GitHub Pages each visitor adds their own key in AI settings; on Vercel the page uses `/api/claude`.
 
 ## Working with the dashboards
 
@@ -111,7 +111,11 @@ Every push to `main` redeploys automatically.
 
 Optional variables: `AI_RATE_LIMIT` (requests per visitor per 10 min, default 60), `ALLOWED_ORIGIN` (an extra site allowed to call `/api/claude`).
 
-## AI features (Claude Opus 5.5 by default; Sonnet 5.5 or Haiku 5.5 in AI settings)
+## AI features (Claude Opus 5.5 by default; any Anthropic or OpenAI-compatible key in AI settings)
+
+**Which key.** AI settings takes an Anthropic key or a key from any OpenAI-compatible provider (OpenAI, OpenRouter, Google Gemini, xAI, Groq, DeepSeek, or any address you type). The key, the address and the model stay in that browser, the key goes only to the provider it was saved for, and changing provider without pasting a new key drops the old one. `source/src/lib/openai.ts` translates between the two formats, so every feature below runs with either. Calls go straight from the browser: a provider that refuses calls from web pages needs OpenRouter or a proxy in between. The site's shared key (`ANTHROPIC_API_KEY`) is still Anthropic only.
+
+**Web search** needs a provider that runs it: Anthropic, OpenAI, OpenRouter or xAI. With any other, the page says so, and proposed updates start unticked. With a non-Anthropic key, texts that name Claude say "AI".
 
 | Feature | Where | What it does |
 |---|---|---|

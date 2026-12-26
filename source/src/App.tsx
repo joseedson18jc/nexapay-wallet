@@ -3,7 +3,7 @@ import { Bell, ChevronDown, Link2, Menu, Search, X } from "lucide-react";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { NAV, NAV_GROUPS, TOOLS, TOOLS_COLOR, openTool, LangSwitch } from "@/components/app/nav";
 import { cn } from "@/lib/utils";
-import { T, TA, getLang, when, dataNote } from "@/lib/i18n";
+import { T, TA, getLang, when, dataNote, aiWho } from "@/lib/i18n";
 import { MODS, OPS, ROLES, type OpId } from "@/lib/data";
 import { SUBNAV, app, go, hashFor, setOperator, setUI, subOf, useApp } from "@/lib/store";
 import { copyText } from "@/lib/files";
@@ -179,7 +179,7 @@ function Bellbox() {
         <ul>{mine.slice(0, 4).map((a) => item(a.id, TA(a.what), opName(a.by) + " · " + when(a.at), apprGo(a)))}{!mine.length && <li className="px-3 py-1.5 text-[12.5px] text-ink3">{ap.length ? T("Há pedidos, mas não para o seu papel.", "There are requests, but not for your role.", "有申请，但不属于您的角色。") : "—"}</li>}</ul>
         <div className="px-3 pb-1 pt-2 text-[12px] font-semibold text-ink3">{T("Alertas altos", "High alerts", "高风险预警")} · {al.length}</div>
         <ul>{al.slice(0, 3).map((a) => item(a.id, a.who, TA(a.rule), goMod("comp", a.id, a.kind === "sanc" ? "sanc" : "tm")))}</ul>
-        {(ai.length > 0 || aiP > 0) && <><div className="px-3 pb-1 pt-2 text-[12px] font-semibold text-ink2">✦ Claude · {ai.length + aiP}</div>
+        {(ai.length > 0 || aiP > 0) && <><div className="px-3 pb-1 pt-2 text-[12px] font-semibold text-ink2">✦ {aiWho()} · {ai.length + aiP}</div>
         <ul>{aiP > 0 && item("aip", T(aiP + " proposta(s) aguardando você", aiP + " proposal(s) waiting for you", aiP + " 项建议待您处理"), T("Piloto automático no modo sugerir", "Autopilot in suggest mode", "自动驾驶建议模式"), { page: "overview", sec: "s-pilot" })}{ai.slice(0, 3).map((a) => item(a.id, a.title, a.detail, areaGo(a.area, a.ref)))}</ul></>}
         <div className="px-3 pb-1 pt-2 text-[12px] font-semibold text-ink3">{T("Mensagens", "Messages", "消息")} · {un.length}</div>
         <ul>{un.slice(0, 3).map((t) => item(t.id, t.who, TA(t.subj), goMod("msg", t.id)))}</ul>

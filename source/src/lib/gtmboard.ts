@@ -8,7 +8,7 @@
  * Shared text is untrusted: it is only ever rendered as React text.
  */
 import { useSyncExternalStore } from "react";
-import { T, store } from "./i18n";
+import { T, store, aiWho } from "./i18n";
 import { app, toast } from "./store";
 import { OPS } from "./data";
 
@@ -115,7 +115,7 @@ const opOf = (id: string) => OPS.find((o) => "op:" + o.id === id);
 export function author(id: string) {
   if (!id) return T("Alguém", "Someone", "某人");
   if (id.startsWith("op:")) { const o = opOf(id); return o ? o.n + T(" (demo)", " (demo)", "（演示）") : T("Alguém", "Someone", "某人"); }
-  if (id === "ai") return "Claude";
+  if (id === "ai") return aiWho();
   return st.names[id] || (id === st.me ? T("Você", "You", "你") : T("Alguém", "Someone", "某人"));
 }
 export const initialsOf = (id: string) => { const n = author(id).replace(/\s*\(demo\)|（演示）/, "").trim(); const w = n.split(/\s+/).filter(Boolean); return (w.length > 1 ? w[0][0] + w[w.length - 1][0] : n.slice(0, 2)).toUpperCase(); };
@@ -187,7 +187,7 @@ export function exportMD(secName: (k: string) => string, kindName: (k: Kind) => 
   secs.forEach((s) => {
     lines.push("## " + secName(s), "");
     top.filter((n) => n.sec === s).forEach((n) => {
-      lines.push("- **" + kindName(n.kind) + "** · " + statusName(n.status) + " · " + author(n.by) + (n.ai ? " · Claude" : "") + " · " + d(n.at));
+      lines.push("- **" + kindName(n.kind) + "** · " + statusName(n.status) + " · " + author(n.by) + (n.ai ? " · " + aiWho() : "") + " · " + d(n.at));
       n.text.split("\n").forEach((l) => lines.push("  " + l));
       repliesOf(n.id).forEach((r) => { lines.push("  - " + author(r.by) + " · " + d(r.at) + ": " + r.text.replace(/\n+/g, " ")); });
     });

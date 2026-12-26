@@ -2,7 +2,7 @@ import React from "react";
 import { Listen } from "./Listen";
 import { ArrowDownRight, ArrowRight, ArrowUpRight, KeyRound, Minus, Play, RotateCcw, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { H, T, TA, ago, clock, money, moneyShort, num, pct, signed } from "@/lib/i18n";
+import { H, T, TA, ago, clock, money, moneyShort, num, pct, signed, aiWho } from "@/lib/i18n";
 import { app, go, setUI, useVersion } from "@/lib/store";
 import { NOT_CONFIGURED, aiErr, aiOff, aiReady, aiSource, claudeForecast, getAi, lastView, modelName, useAi, type ClaudeView } from "@/lib/claude";
 import { ops, setStress } from "@/lib/aiops";
@@ -266,7 +266,7 @@ function ClaudePanel({ f, o, apply }: { f: Forecast; o: Opts; apply: (vol: numbe
   );
   if (!ready) return (
     <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-s7 bg-s7-soft p-4">
-      <div className="flex items-start gap-3"><span className="grid h-9 w-9 flex-none place-items-center rounded-lg bg-panel text-s7"><Sparkles className="h-4 w-4" /></span><div><b className="text-[14.5px]">{T("Leitura do Claude", "Claude's read", "Claude 的解读")}</b><p className="text-[13px] leading-snug text-ink2">{T("Adicione sua chave da API da Anthropic para o Claude dar a própria previsão, ajustar o modelo e se atualizar sozinho.", "Add your Anthropic API key so Claude gives its own forecast, tunes the model and refreshes by itself.", "添加 Anthropic API 密钥，Claude 将给出独立预测、调整模型并自动刷新。")}</p></div></div>
+      <div className="flex items-start gap-3"><span className="grid h-9 w-9 flex-none place-items-center rounded-lg bg-panel text-s7"><Sparkles className="h-4 w-4" /></span><div><b className="text-[14.5px]">{T("Leitura do Claude", "Claude's read", "Claude 的解读")}</b><p className="text-[13px] leading-snug text-ink2">{T("Adicione sua chave de IA (Anthropic ou qualquer provedor compatível com a OpenAI) para a IA dar a própria previsão, ajustar o modelo e se atualizar sozinha.", "Add your AI key (Anthropic or any OpenAI-compatible provider) so the AI gives its own forecast, tunes the model and refreshes by itself.", "添加 AI 密钥（Anthropic 或任何兼容 OpenAI 的服务商），AI 将给出独立预测、调整模型并自动刷新。")}</p></div></div>
       <Btn v="primary" onClick={() => setUI({ dlg: "ai" })}><KeyRound className="h-4 w-4" />{T("Adicionar chave", "Add API key", "添加密钥")}</Btn>
     </div>
   );
@@ -282,7 +282,7 @@ function ClaudePanel({ f, o, apply }: { f: Forecast; o: Opts; apply: (vol: numbe
       {v && <div className={cn("mt-4 grid gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]", busy && "opacity-60")}>
         <div>
           <p className="text-[14px] leading-relaxed"><Typewriter text={v.outlook} /></p>
-          <div className="mt-3 flex flex-wrap items-center gap-2 text-[12.5px]"><span className="text-ink3">{T("Temperatura", "Temperature", "温度")}</span><Chip tone={tempBand(f.temp)[0]}>{T("modelo ", "model ", "模型 ") + f.temp}</Chip><Chip tone={tempBand(v.temp)[0]}>Claude {Math.round(v.temp)}</Chip></div>
+          <div className="mt-3 flex flex-wrap items-center gap-2 text-[12.5px]"><span className="text-ink3">{T("Temperatura", "Temperature", "温度")}</span><Chip tone={tempBand(f.temp)[0]}>{T("modelo ", "model ", "模型 ") + f.temp}</Chip><Chip tone={tempBand(v.temp)[0]}>{aiWho()} {Math.round(v.temp)}</Chip></div>
           {v.actions.length > 0 && <ol className="mt-3 flex flex-col gap-1.5 text-[13.5px]">{v.actions.map((a, i) => <li key={i} className="flex gap-2"><b className="fig grid h-5 w-5 flex-none place-items-center rounded-full bg-s7 text-[11px] text-bg">{i + 1}</b>{a}</li>)}</ol>}
           {v.adjust && <div className="mt-3 flex flex-wrap items-center gap-2 rounded-lg bg-sunk px-3 py-2 text-[12.5px]"><span className="flex-1 text-ink2"><b className="text-ink">{T("Ajuste sugerido: ", "Suggested settings: ", "建议设置：")}</b>{"×" + num(v.adjust.vol, 2) + " · " + (v.adjust.shift > 0 ? "+" : "") + v.adjust.shift + "% · " + v.adjust.why}</span><Btn sm onClick={() => apply(v.adjust!.vol, v.adjust!.shift)}>{T("Aplicar", "Apply", "应用")}</Btn></div>}
         </div>
@@ -293,7 +293,7 @@ function ClaudePanel({ f, o, apply }: { f: Forecast; o: Opts; apply: (vol: numbe
               <div className="mt-1 flex flex-col gap-0.5"><div className="h-1.5 rounded bg-sunk"><div className="h-full rounded bg-ink3 transition-[width] duration-700" style={{ width: Math.max(1, e.p * 100) + "%" }} /></div>{c && <div className="h-1.5 rounded bg-sunk"><div className="h-full rounded bg-s7 transition-[width] duration-700" style={{ width: Math.max(1, c.p * 100) + "%" }} /></div>}</div>
               {c?.why && <div className="mt-0.5 text-[11.5px] leading-snug text-ink3">{c.why}</div>}
             </li>); })}
-          <li><Legend items={[[T("modelo estatístico", "statistical model", "统计模型"), "var(--ink3)"], ["Claude", "var(--s7)"]]} /></li>
+          <li><Legend items={[[T("modelo estatístico", "statistical model", "统计模型"), "var(--ink3)"], [aiWho(), "var(--s7)"]]} /></li>
         </ul>
       </div>}
     </div>
