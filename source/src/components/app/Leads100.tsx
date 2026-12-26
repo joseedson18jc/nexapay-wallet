@@ -1,5 +1,5 @@
 /**
- * "Verified leads (Phase 4)": the lead list from NexaPay Commander's Phase 4 research (rounds 1–3 of 20 Dec 2026, round 4 of 21 Dec 2026, round 5 of 23 Dec 2026), added to the
+ * "Verified leads (Phase 4)": the lead list from NexaPay Commander's Phase 4 research (rounds 1–3 of 20 Dec 2026, round 4 of 21 Dec 2026, round 5 of 23 Dec 2026, round 6 of 25 Dec 2026), added to the
  * client radar page as its own section. It does not change the radar's own 74 accounts: leads that are already in the
  * radar link to them. Every fact keeps the document's source and confidence; scores and fit are the research's
  * hypotheses, not company data. Nobody was contacted.
@@ -154,7 +154,7 @@ export default function Leads100() {
   return <section aria-label={T(m.total + " leads verificados", m.total + " verified leads", m.total + " 个已核实线索")}>
     <div id="leads-100" className="scroll-mt-20" />
     <SecHead title={T(m.total + " leads verificados (Fase 4)", m.total + " verified leads (Phase 4)", m.total + " 个已核实线索（第 4 阶段）")}
-      note={T("Empresas com prova pública de comércio com a China, com logo, fontes, decisores públicos, CNPJ quando confirmado e a abordagem sugerida. Rodadas 1 a 3 de 20/12/2026; rodada 4 (" + m.r4 + " leads) de 21/12/2026; rodada 5 (" + m.r5 + " leads) de 23/12/2026.", "Companies with public proof of trade with China, with logo, sources, public decision makers, CNPJ when confirmed and the suggested approach. Rounds 1–3 of 20 Dec 2026; round 4 (" + m.r4 + " leads) of 21 Dec 2026; round 5 (" + m.r5 + " leads) of 23 Dec 2026.", "有公开对华贸易证据的企业：标志、来源、公开决策人、已确认的 CNPJ 及建议接触方式。第 1–3 轮 2026/12/20；第 4 轮（" + m.r4 + " 个）2026/12/21；第 5 轮（" + m.r5 + " 个）2026/12/23。")}
+      note={T("Empresas com prova pública de comércio com a China, com logo, fontes, decisores públicos, CNPJ quando confirmado e a abordagem sugerida. Rodadas 1 a 3 de 20/12/2026; rodada 4 (" + m.r4 + " leads) de 21/12/2026; rodada 5 (" + m.r5 + " leads) de 23/12/2026; rodada 6 (" + m.r6 + " leads) de 25/12/2026.", "Companies with public proof of trade with China, with logo, sources, public decision makers, CNPJ when confirmed and the suggested approach. Rounds 1–3 of 20 Dec 2026; round 4 (" + m.r4 + " leads) of 21 Dec 2026; round 5 (" + m.r5 + " leads) of 23 Dec 2026; round 6 (" + m.r6 + " leads) of 25 Dec 2026.", "有公开对华贸易证据的企业：标志、来源、公开决策人、已确认的 CNPJ 及建议接触方式。第 1–3 轮 2026/12/20；第 4 轮（" + m.r4 + " 个）2026/12/21；第 5 轮（" + m.r5 + " 个）2026/12/23；第 6 轮（" + m.r6 + " 个）2026/12/25。")}
       right={<div className="flex flex-wrap items-center gap-2">
         {filtered && <Btn sm onClick={reset}><RotateCcw size={14} />{T("Limpar filtros", "Clear filters", "清除筛选")}</Btn>}
         <Select value={rnd} onChange={(e) => setRnd(e.target.value)} aria-label={T("Rodada", "Round", "轮次")} className="h-8 w-auto text-[13px]"><option value="all">{T("Todas as rodadas", "All rounds", "全部轮次")}</option>{m.rounds.map((r) => <option key={r} value={r}>{T("Rodada ", "Round ", "第 ") + r + T("", "", " 轮")}</option>)}</Select>
@@ -172,9 +172,9 @@ export default function Leads100() {
     <div className="mt-3"><Pills value={grp} onChange={setGrp} items={[["all", T("Todos", "All", "全部"), LEADS.length], ...GROUPS.map((g) => [g.k, T(...g.l), LEADS.filter((l) => l.grp === g.k).length] as [string, string, number])]} /></div>
 
     <Msg tone="info" className="mt-3">{T(
-      "Fonte: documento “NexaPay: primeiros leads verificados” (Fase 4, rodadas 1 a 3 de 20/12/2026, rodada 4 de 21/12/2026 e rodada 5 de 23/12/2026). Nota e encaixe são hipóteses a partir de sinais públicos; a confiança mede a qualidade dos dados. Nenhuma empresa foi contatada e nenhuma é cliente. Logos e imagens vêm do site de cada empresa, são marcas dos donos e só identificam as empresas. O texto de cada lead está em português, como no documento.",
-      "Source: the document “NexaPay: first verified leads” (Phase 4, rounds 1–3 of 20 Dec 2026, round 4 of 21 Dec 2026 and round 5 of 23 Dec 2026). Score and fit are hypotheses from public signals; confidence rates the data. No company was contacted and none is a client. Logos and images come from each company's own site, are their owners' trademarks and only identify the companies. Each lead's text is in Portuguese, as in the document.",
-      "来源：文档《NexaPay：首批已核实线索》（第 4 阶段，第 1–3 轮 2026/12/20，第 4 轮 2026/12/21，第 5 轮 2026/12/23）。评分与契合度为基于公开信号的假设；可信度衡量数据质量。未联系任何企业，均非客户。标志与图片来自各企业官网，属其所有者商标，仅用于识别。各线索内容为葡萄牙语原文。")}</Msg>
+      "Fonte: documento “NexaPay: primeiros leads verificados” (Fase 4, rodadas 1 a 3 de 20/12/2026, rodada 4 de 21/12/2026, rodada 5 de 23/12/2026 e rodada 6 de 25/12/2026). Nota e encaixe são hipóteses a partir de sinais públicos; a confiança mede a qualidade dos dados. Nenhuma empresa foi contatada e nenhuma é cliente. Logos e imagens vêm do site de cada empresa, são marcas dos donos e só identificam as empresas. O texto de cada lead está em português, como no documento.",
+      "Source: the document “NexaPay: first verified leads” (Phase 4, rounds 1–3 of 20 Dec 2026, round 4 of 21 Dec 2026, round 5 of 23 Dec 2026 and round 6 of 25 Dec 2026). Score and fit are hypotheses from public signals; confidence rates the data. No company was contacted and none is a client. Logos and images come from each company's own site, are their owners' trademarks and only identify the companies. Each lead's text is in Portuguese, as in the document.",
+      "来源：文档《NexaPay：首批已核实线索》（第 4 阶段，第 1–3 轮 2026/12/20，第 4 轮 2026/12/21，第 5 轮 2026/12/23，第 6 轮 2026/12/25）。评分与契合度为基于公开信号的假设；可信度衡量数据质量。未联系任何企业，均非客户。标志与图片来自各企业官网，属其所有者商标，仅用于识别。各线索内容为葡萄牙语原文。")}</Msg>
 
     <div id="ld-detail" className="mt-4 scroll-mt-20">{cur && <Detail key={cur.id} l={cur} onClose={() => setSelL(null)} />}</div>
 

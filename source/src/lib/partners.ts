@@ -1,10 +1,10 @@
-// Partners and channels from NexaPay Commander: Phase 5 (20 Dec 2026, document "NexaPay: primeiras parcerias de distribuição"), its second round (21 Dec 2026) and third round (23 Dec 2026).
+// Partners and channels from NexaPay Commander: Phase 5 (20 Dec 2026, document "NexaPay: primeiras parcerias de distribuição"), its second round (21 Dec 2026), third round (23 Dec 2026) and fourth round (25 Dec 2026).
 // Text in Portuguese as in the source; every fact keeps its link. Priority and model are hypotheses. Competitors are marked so. Nobody was contacted.
 // Logos are the addresses on each organization's own site (trademarks of their owners, for identification only).
 export interface Partner { id: string; name: string; round: number; type: string; what: string; ev: string; model: string; pri: string; conf: string; grade: string;
   leader: string; approach: string; warn: string | null; comp: boolean; logo: string | null; site: string | null }
 export const PTYPES: { k: string; l: [string, string, string]; color: string }[] = [{"k": "trading", "l": ["Tradings e assessorias", "Trading companies and import advisers", "贸易与进口顾问"], "color": "#ffc414"}, {"k": "agente de carga", "l": ["Agentes de carga", "Freight forwarders", "货代"], "color": "#ff9f1c"}, {"k": "despachante", "l": ["Despachantes aduaneiros", "Customs brokers", "报关行"], "color": "#ffd25e"}, {"k": "consultoria", "l": ["Consultorias de importação", "Import consultancies", "进口咨询"], "color": "#f9b233"}, {"k": "software", "l": ["ERPs e softwares de comex", "ERPs and trade software", "ERP 与外贸软件"], "color": "#ff6a13"}, {"k": "marketplace/hub", "l": ["Marketplaces e hubs", "Marketplaces and hubs", "电商平台与集成"], "color": "#ff8a4c"}, {"k": "entidade", "l": ["Câmaras e associações", "Chambers and associations", "商会与协会"], "color": "#ffe08a"}, {"k": "evento", "l": ["Eventos", "Events", "展会"], "color": "#f47230"}, {"k": "câmbio/pagamentos", "l": ["Câmbio e pagamentos", "FX and payments", "外汇与支付"], "color": "#e8590c"}];
-export const PARTNERS_META = {"total": 50, "r1": 26, "r2": 21, "r3": 3, "alta": 12, "comp": 8};
+export const PARTNERS_META = {"total": 55, "r1": 26, "r2": 21, "r3": 3, "r4": 5, "alta": 12, "comp": 10};
 export const PARTNERS: Partner[] = [
 {
 "id": "anymarket",
@@ -905,5 +905,95 @@ export const PARTNERS: Partner[] = [
 "comp": true,
 "logo": "https://www.tracefinance.com/apple-touch-icon.png",
 "site": "https://www.tracefinance.com/"
+},
+{
+"id": "grupo-prexx",
+"name": "Grupo Prexx",
+"round": 4,
+"type": "trading",
+"what": "Prexx Comércio e Importação Ltda, Navegantes/SC, CNPJ 18.398.145/0001-58. Importação e exportação, também por conta de clientes.",
+"ev": "Declarada pela empresa: escritórios em Shenzhen e Hong Kong ([contato](http://www.prexx.com.br/en/contato)) e operações em 37 países ([site](http://www.prexx.com.br/en/inicio)). Oficial: respondeu como importadora no processo sobre cabos ópticos da China ([Resolução GECEX 837/2025](https://www.tid.gov.hk/en/tradecircular/files/2026/ci982026a.pdf), item 144).",
+"model": "Indicação de clientes ou uso próprio da wallet",
+"pri": "Média",
+"conf": "Média",
+"grade": "oficial e declarada pela empresa",
+"leader": "Airton Rodrigo Martins e Marcelo Poczekwa Prando, administradores ([QSA](https://cnpjcheck.com.br/empresa/prexx-comercio-e-importacao-ltda-prexx-comercio-internacional-18398145000158))",
+"approach": "",
+"warn": "Boa parte das importações visíveis é de resinas de outros países; a trading paga o fornecedor, então pode competir com a wallet.",
+"comp": false,
+"logo": null,
+"site": "http://www.prexx.com.br/en/inicio"
+},
+{
+"id": "bm3-trading",
+"name": "BM3 Trading",
+"round": 4,
+"type": "trading",
+"what": "BM3 Importação e Exportação Ltda, Imbituba/SC, CNPJ 12.098.843/0001-51. Importação da China para clientes de polímeros, nutracêuticos e energia solar (CNPJ ligado pelo nome e pela cidade: [Monitor CNPJ](https://monitorcnpj.com.br/cnpj/12098843000151/)).",
+"ev": "Declarada pela empresa: 16 anos de China, unidade em Yantai, mais de 110 clientes e mais de 4.500 TEUs por ano ([blog, 15/06/2026](https://bm3.com.br/blog/bm3-trading-16-anos-construindo-uma-relacao-solida-entre-santa-catarina-e-a-china/)).",
+"model": "Indicação dos clientes que pagam fornecedor direto",
+"pri": "Média",
+"conf": "Média (declarada pela empresa)",
+"grade": "declarada pela empresa",
+"leader": "Bruno Maria, sócio-fundador e CEO ([site](https://bm3.com.br/sobre-nos/))",
+"approach": "",
+"warn": "Números só da própria empresa; CNPJ ligado pelo nome e pela cidade.",
+"comp": false,
+"logo": "https://bm3.com.br/wp-content/uploads/fbrfg/favicon-96x96.png",
+"site": "https://bm3.com.br/"
+},
+{
+"id": "fiesc",
+"name": "FIESC (Federação das Indústrias de Santa Catarina)",
+"round": 4,
+"type": "entidade",
+"what": "Florianópolis/SC. Representa a indústria do estado e leva empresas à China.",
+"ev": "Oficial: missão de 13 a 25/10/2026 com visita à Canton Fair; importações catarinenses da China de US$ 7,8 bi no 1º semestre de 2026 ([FIESC](https://fiesc.com.br/pt-br/imprensa/fiesc-prepara-industrias-para-missao-estrategica-china-em-outubro)); 24 empresários na missão ([RCN](https://www.rcnonline.com.br/geral/2026/10/2710246-fiesc-leva-empresarios-catarinenses-em-missao-a-china.html)).",
+"model": "Conteúdo e acesso a importadores de Santa Catarina",
+"pri": "Média",
+"conf": "Alta (fonte oficial)",
+"grade": "oficial",
+"leader": "Maria Teresa Bustamante, presidente do Conselho de Comércio Exterior",
+"approach": "",
+"warn": "A missão de 2026 já terminou; nenhuma parceria com fintech confirmada.",
+"comp": false,
+"logo": "https://fiesc.com.br/sites/default/files/styles/large/public/2026-02/marca-fiesc-reduzida_cor.webp?itok=CSNsX19e",
+"site": "https://fiesc.com.br/"
+},
+{
+"id": "lianlian-caliza",
+"name": "LianLian Global (com a Caliza)",
+"round": 4,
+"type": "câmbio/pagamentos",
+"what": "Pagamento de exportadores chineses por compradores brasileiros.",
+"ev": "Declarada pelas empresas: o comprador paga em reais por Pix, a Caliza converte e a LianLian repassa ao exportador ([Caliza, 13/10/2025](https://www.caliza.com/blog/caliza-and-lianlian-global-streamline-corporate-treasury-flows-between-brazil-and-china)).",
+"model": "Concorrente (monitorar)",
+"pri": "Monitorar",
+"conf": "Média (declarada pelas empresas)",
+"grade": "declarada pelas empresas",
+"leader": "Não identificado no Brasil",
+"approach": "",
+"warn": "Atende o mesmo corredor da Trading Wallet; licença no Brasil não detalhada pela fonte.",
+"comp": true,
+"logo": "https://lianlianglobal.com/g_v2/img/global-logo6ef0543.svg",
+"site": "https://www.lianlianglobal.com/"
+},
+{
+"id": "swapo-finance",
+"name": "Swapo Finance",
+"round": 4,
+"type": "câmbio/pagamentos",
+"what": "Cuiabá/MT. Recebe Pix e envia USDT à carteira do fornecedor, com spread a partir de 0,8%.",
+"ev": "Declarada pela empresa ([Swapo, 02/11/2026](https://swapofinance.com/pt-br/blog/como-pagar-fornecedor-china-com-usdt/)).",
+"model": "Concorrente (monitorar)",
+"pri": "Monitorar",
+"conf": "Média (declarada pela empresa)",
+"grade": "declarada pela empresa",
+"leader": "Matheus de Oliveira Gomes, administrador ([QSA](https://cnpjcheck.com.br/empresa/swapo-finance-ltda-swapo-finance-46828185000128))",
+"approach": "",
+"warn": "Pediu autorização ao Banco Central em 29/10/2026, ainda não concedida segundo a própria empresa.",
+"comp": true,
+"logo": null,
+"site": "https://swapofinance.com/pt-br/"
 }
 ];
