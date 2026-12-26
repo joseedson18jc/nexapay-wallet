@@ -33,7 +33,7 @@ export function Insights({ items, className }: { items: Ins[]; className?: strin
     <div className={cn("mb-6 grid gap-2 lg:grid-cols-3", className)} role="list" aria-label={T("Destaques ao vivo", "Live insights", "实时洞察")}>
       {items.map((x, i) => {
         const inner = <>
-          <span className={cn("grid h-6 w-6 flex-none place-items-center rounded-full text-[12px] font-bold", TONE[x.tone][0])}>{TONE[x.tone][1]}</span>
+          <span data-tone={x.tone} className={cn("grid h-6 w-6 flex-none place-items-center rounded-full text-[12px] font-bold", TONE[x.tone][0])}>{TONE[x.tone][1]}</span>
           <span className="min-w-0 flex-1 text-[13.5px] leading-snug">{x.t}</span>
           {x.go && <ChevronRight className="h-4 w-4 flex-none text-ink3 transition group-hover:translate-x-0.5 group-hover:text-ink" />}
         </>;

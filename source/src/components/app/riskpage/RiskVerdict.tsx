@@ -2,7 +2,7 @@ import { ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { T, TA } from "@/lib/i18n";
 import { Chip, Panel } from "./ui";
-import { Listen } from "./Listen";
+import { Listen } from "../Listen";
 
 /** Slide 2 of the review deck "Onboarding and Risk Upgrade" (Dec 2026): the reviewer's verdict on the v5 summary. */
 type L3 = [string, string, string];
@@ -40,10 +40,10 @@ export function RiskVerdict() {
   const total = BARS.reduce((s, b) => s + b[1], 0), max = 3 * BARS.length, cov = Math.round((total / max) * 100);
   return (
     <section id="s-verdict" className="mb-6 scroll-mt-28" aria-labelledby="s-verdict-t">
-      <Panel className="relative overflow-hidden rounded-[28px]">
+      <Panel className="relative overflow-hidden border-2 border-brand">
         <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-[14px] text-ink2">{T("O veredito · revisão de risco", "The verdict · risk review", "结论 · 风险审查")}</p>
+            <p className="text-[12px] font-bold uppercase tracking-[.14em] text-s1">{T("O veredito · revisão de risco", "The verdict · risk review", "结论 · 风险审查")}</p>
             <h2 id="s-verdict-t" className="fig mt-1 text-[clamp(20px,2.4vw,26px)] font-bold leading-tight [text-wrap:balance]">{T("O fluxo de pagamento é sólido. A camada de risco é fina.", "The payment flow is sound. The risk layer is thin.", "支付流程稳健，风险层薄弱。")}</h2>
             <Listen k="r-verdict" className="mt-3" />
           </div>
@@ -60,7 +60,7 @@ export function RiskVerdict() {
                 <li key={l[1]} className="grid grid-cols-[minmax(0,10.5rem)_minmax(0,1fr)_1.25rem] items-center gap-3 text-[13.5px]">
                   <span className="truncate text-ink2" title={TA(l)}>{TA(l)}</span>
                   <span className="h-2.5 overflow-hidden rounded-full bg-line" aria-hidden="true">
-                    <span className={cn("nxp-grow block h-full rounded-full", v === 1 ? "bg-hot-fill" : "bg-s1")} style={{ width: (v / 3) * 100 + "%", animationDelay: i * 70 + "ms" }} />
+                    <span className={cn("nxp-grow block h-full rounded-full", v === 1 ? "bg-warn-fill" : "bg-s1")} style={{ width: (v / 3) * 100 + "%", animationDelay: i * 70 + "ms" }} />
                   </span>
                   <b className="fig text-right" aria-label={T("nota " + v + " de 3", "score " + v + " of 3", "得分 " + v + "/3")}>{v}</b>
                 </li>

@@ -66,7 +66,7 @@ export function RiskKyb({ sel }: { sel?: Kyb }) {
 
 // ----- Limits -----
 /** Each customer against the three caps: day, largest payment, month (in %). */
-export function limitRows() {
+function limitRows() {
   const S = app.S;
   return S.custs.map((c) => { const t = tierOf(c), u = usage(c.id), mx = S.payments.filter((p) => p.cust === c.id && p.chan !== "pix" && Date.now() - p.at < 24 * H && ["failed", "refunded", "cancelled"].indexOf(p.status) < 0).reduce((a, p) => Math.max(a, usdOf(p)), 0); return { c, t, u, mx, ud: (u.day / t.daily) * 100, um: (u.month / t.monthly) * 100, tk: (mx / perTxCap(t)) * 100 }; });
 }

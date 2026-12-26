@@ -139,11 +139,8 @@
 .nav-b {border-radius:99px}
 .nav-b:hover {background:var(--sunk)}
 .nav-b[aria-current="page"] {background:var(--brand);color:var(--brand-ink);font-weight:600}
-/* On the risk page each module already has its title: the inner one stays for the console. */
-main[data-page="risk"] .rb-head>h3 {display:none}
-main[data-page="risk"] .rb {margin-top:0;border-top:0;padding-top:0}
-/* The overview and the risk page use only the four brand roles, never the wider chart palette. */
-main:is([data-page="overview"],[data-page="risk"]) {--s7:var(--ink);--s7-soft:var(--sunk);--s2:var(--ink2);--s3:var(--ink2);--s4:var(--ink2);--s5:var(--ink2);--s6:var(--ink2);--s8:var(--hot-fill);--s2-soft:var(--sunk);--s3-soft:var(--sunk)}
+/* The overview uses only the four brand roles, never the wider chart palette. */
+main[data-page="overview"] {--s7:var(--ink);--s7-soft:var(--sunk);--s2:var(--ink2);--s3:var(--ink2);--s4:var(--ink2);--s5:var(--ink2);--s6:var(--ink2);--s8:var(--hot-fill);--s2-soft:var(--sunk);--s3-soft:var(--sunk)}
 header.sticky {background:var(--panel)}
 main:focus {outline:none}
 main h2,main summary {scroll-margin-top:118px}
@@ -201,3 +198,39 @@ main h2:focus,main summary:focus {outline-offset:5px}
 @media(max-width:767px){main{padding-bottom:104px!important}.nx-toast{bottom:88px}.np-dock{bottom:calc(64px + env(safe-area-inset-bottom))}}
 body[data-np] main { padding-bottom: 190px!important; }
 body[data-np] .nx-toast { bottom: 150px; }
+
+/* Risk analytics keeps its design from before the 2027 redesign (components/app/riskpage): its own colours and chart
+   details, inside the page only. The menu, the header and every other page are the current ones. */
+main[data-page="risk"],body:has(main[data-page="risk"]) {background:var(--risk-bg)}
+:root {--risk-bg:#f5f7fb}
+:root[data-theme="dark"] {--risk-bg:#0b1220}
+main[data-page="risk"] {
+  --bg:#f5f7fb; --panel:#ffffff; --sunk:#eff3f8; --line:#dfe5ee; --line2:#c5cfdd; --outline:#c5cfdd; --ink:#12213b; --ink2:#46556c; --ink3:#5e6d84; --hot:#bb4609; --info:#2448b8; --info-fill:#3b6cf0; --info-soft:#edf2ff;
+  --s1:#2668ce; --s1-soft:#e8f1fc; --q1:#fff6dc; --q2:#ffe49a; --q3:#ffc414; --q4:#ff8f3d; --q5:#e2530b;
+  color:var(--ink);
+}
+:root[data-theme="dark"] main[data-page="risk"] {
+  --bg:#0b1220; --panel:#121e31; --sunk:#1a2a42; --line:#263752; --line2:#3e5372; --outline:#3e5372; --ink:#f2f6ff; --ink2:#c7d2e4; --ink3:#a3b3cb; --hot:#ff8a4c; --info:#9db7ff; --info-fill:#6b8dff; --info-soft:#131b33;
+  --s1:#69aaff; --s1-soft:#10213a; --q1:#1e1a0e; --q2:#3b2d0b; --q3:#7a5a06; --q4:#c26a12; --q5:#ff7a2b;
+}
+@media (prefers-color-scheme:dark) {
+  :root:not([data-theme="light"]) {--risk-bg:#0b1220}
+  :root:not([data-theme="light"]) main[data-page="risk"] {
+  --bg:#0b1220; --panel:#121e31; --sunk:#1a2a42; --line:#263752; --line2:#3e5372; --outline:#3e5372; --ink:#f2f6ff; --ink2:#c7d2e4; --ink3:#a3b3cb; --hot:#ff8a4c; --info:#9db7ff; --info-fill:#6b8dff; --info-soft:#131b33;
+  --s1:#69aaff; --s1-soft:#10213a; --q1:#1e1a0e; --q2:#3b2d0b; --q3:#7a5a06; --q4:#c26a12; --q5:#ff7a2b;
+  }
+}
+main[data-page="risk"] h1 {font-size:clamp(26px,3.4vw,38px);line-height:1.06}
+main[data-page="risk"] .ch-ax,main[data-page="risk"] .ch-lab {font-size:11px}
+main[data-page="risk"] .ch-thr {stroke:var(--hot-fill)}
+main[data-page="risk"] .ai-stripe {background:linear-gradient(90deg,var(--s1) 0 12.5%,var(--s2) 12.5% 25%,var(--s3) 25% 37.5%,var(--s4) 37.5% 50%,var(--s5) 50% 62.5%,var(--s6) 62.5% 75%,var(--s7) 75% 87.5%,var(--s8) 87.5% 100%)}
+main[data-page="risk"] [data-listen] {background:var(--brand-soft);border-color:var(--brand)}
+main[data-page="risk"] [data-listen]>button:only-child>span:first-child {background:var(--brand);color:#0b0b0b}
+main[data-page="risk"] [data-tone="info"] {background:var(--s1);color:#fff}
+main[data-page="risk"] :is(.nx-icon,.nx-pill,.nx-select) {background:var(--panel);border:1px solid var(--line);padding:0 10px;min-height:36px;border-radius:9px;font-size:13px;color:var(--ink2);font-weight:550}
+main[data-page="risk"] .nx-icon {min-width:36px;padding:0 8px}
+main[data-page="risk"] :is(.nx-icon,.nx-pill,.nx-select):hover {border-color:var(--ink3)}
+main[data-page="risk"] :is(.nx-icon,.nx-pill)[aria-pressed=true] {background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.fan-pulse {transform-box:fill-box;transform-origin:center;animation:fanpulse 2.2s ease-out infinite}
+@keyframes fanpulse {0% {transform:scale(.5);opacity:.9} 100% {transform:scale(1.8);opacity:0}}
+@media (prefers-reduced-motion:reduce) {.fan-pulse {animation:none}}
