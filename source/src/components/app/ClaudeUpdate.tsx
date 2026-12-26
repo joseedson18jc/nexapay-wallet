@@ -37,7 +37,7 @@ export function UpdateBar({ spec, tr, className, compact }: { spec: UpdSpec; tr?
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <div className="min-w-0 flex-1 text-[12.5px] leading-snug text-ink2">
           {s ? <span><Sparkles className="mr-1 inline h-3.5 w-3.5 -translate-y-px text-s7" /><b className="font-semibold text-ink">{T("Atualizado pelo ", "Updated by ", "已由 ")}{modelName(s.model)}</b>{T(" em ", " on ", " 更新于 ")}{stamp(s.at)} · {s.changes.length} {T("mudança(s)", "change(s)", "处修改")} · {T("só neste navegador", "this browser only", "仅限本浏览器")}</span>
-            : <span>{T("Dados publicados", "Published data", "已发布数据")} · {T("pesquisados em 17/12/2026", "researched on 17 Dec 2026", "调研日期 2026-12-17")}</span>}
+            : <span>{T("Dados publicados", "Published data", "已发布数据")} · {T("pesquisados em 17/12/2026", "researched on 17 Dec 2026", "调研日期 2026-12-17")}{spec.revised && " · " + TA(spec.revised)}</span>}
           {s && <button type="button" onClick={() => setOpen(!open)} className="ml-2 inline-flex items-center gap-0.5 font-medium text-ink underline-offset-2 hover:underline">{T("ver", "see", "查看")}<ChevronDown className={cn("h-3.5 w-3.5 transition", open && "rotate-180")} /></button>}
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
