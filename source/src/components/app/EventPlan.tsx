@@ -15,10 +15,14 @@ const Item = ({ i }: { i: PlanItem }) => <li className={ROW}>
   <span className="col-span-2 text-[13px] leading-snug text-ink2 md:order-3 md:col-span-1">{TA(i.who)}</span>
 </li>;
 
-export function EventPlan() {
+/** The plan for someone signed in; null while it opens and where it cannot be opened. */
+export function usePlan(): Plan | null {
   const [d, setD] = React.useState<Plan | null>(null);
   React.useEffect(() => { let live = true; loadPlan().catch(() => null).then((x) => { if (live) setD(x); }); return () => { live = false; }; }, []);
-  if (!d) return null;
+  return d;
+}
+
+export function EventPlan({ d }: { d: Plan }) {
   return <Panel className="mt-5 !border-[color:var(--brand)]" data-testid="event-plan">
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
       <h2 className="text-[18px] font-bold leading-tight">{TA(d.title)}</h2>

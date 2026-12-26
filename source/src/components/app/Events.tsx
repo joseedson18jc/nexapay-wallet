@@ -11,7 +11,8 @@ import { assetUrl } from "@/lib/locked";
 import { all, ranked, revBrl } from "@/lib/radar";
 import { BEST, CHECKED, CONFS, COSTS, EVENTS, GOALS, LEVELS, PHOTOS, dated, daysTo, isPast, nextMustGo, photoPage, sameDays, todo, evBy, type Ev, type Goal, type Level } from "@/lib/events";
 import { Chip, Panel, Pills, SafeLink, SecHead, Seg } from "./ui";
-import { EventPlan } from "./EventPlan";
+import { EventPlan, usePlan } from "./EventPlan";
+import { nextPlanned, planned, type EventPlan as Plan } from "@/lib/eventplan";
 
 const LV: Level[] = [1, 2, 3, 4];
 const GK = Object.keys(GOALS) as Goal[];
@@ -30,11 +31,15 @@ const monthOf = (iso: string) => new Intl.DateTimeFormat(loc(), { month: "long",
 const listOf = (xs: string[]) => new Intl.ListFormat(loc(), { style: "long", type: "conjunction" }).format(xs);
 const short = (e: Ev) => TA(e.s || e.n);
 const stop = () => T(".", ".", "。");
+/** With a plan open (signed in), which cards are in it; the others are marked as reference. Without one, the page shows the levels. */
+const PlanCtx = React.createContext<{ d: Plan; ids: Set<string> } | null>(null);
+const useRole = (e: Ev): "plan" | "ref" | null => { const p = React.useContext(PlanCtx); return p ? (p.ids.has(e.id) ? "plan" : "ref") : null; };
+const REF = () => T("Referência", "Reference", "参考"), INPLAN = () => T("No plano", "In the plan", "计划内");
 const rankOf = (e: Ev) => EVENTS.filter((x) => x.lv === e.lv).indexOf(e) + 1;
 
 /** The event's photo. The file is only fetched (and, on the closed site, decrypted) when the card comes near the screen. */
 function Photo({ e, className }: { e: Ev; className?: string }) {
-  const [src, setSrc] = React.useState(""), ref = React.useRef<HTMLDivElement>(null), p = PHOTOS[e.id];
+  const role = useRole(e), [src, setSrc] = React.useState(""), ref = React.useRef<HTMLDivElement>(null), p = PHOTOS[e.id];
   React.useEffect(() => {
     let on = true;
     const load = () => { assetUrl("events/" + e.id + ".webp").then((u) => { if (on) setSrc(u); }).catch(() => { /* the caption stays */ }); };
@@ -46,7 +51,8 @@ function Photo({ e, className }: { e: Ev; className?: string }) {
   return <div ref={ref} className={cn("relative aspect-video overflow-hidden bg-[#0b0b0b]", className)}>
     {src && <img src={src} alt={TA(p.what)} width={720} height={405} className="absolute inset-0 h-full w-full object-cover" onError={() => setSrc("")} />}
     <span aria-hidden={!!src} className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-3 pb-2 pt-7 text-[11.5px] leading-snug text-white">{TA(p.what)}</span>
-    {e.lv === 1 && <span className="absolute left-2.5 top-2.5 grid h-7 min-w-7 place-items-center rounded-full bg-[#ffc414] px-2 font-display text-[14px] font-extrabold text-[#0b0b0b]" title={T("Ordem de prioridade", "Priority order", "优先顺序")}>{rankOf(e)}</span>}
+    {role && <span className={cn("absolute left-2.5 top-2.5 rounded-full px-2.5 py-1 text-[12px] font-bold leading-4", role === "plan" ? "bg-[#ffc414] text-[#0b0b0b]" : "bg-black/75 text-white")} data-testid={"event-role-" + role}>{role === "plan" ? INPLAN() : REF()}</span>}
+    {!role && e.lv === 1 && <span className="absolute left-2.5 top-2.5 grid h-7 min-w-7 place-items-center rounded-full bg-[#ffc414] px-2 font-display text-[14px] font-extrabold text-[#0b0b0b]" title={T("Ordem de prioridade", "Priority order", "优先顺序")}>{rankOf(e)}</span>}
   </div>;
 }
 
@@ -98,19 +104,20 @@ const Why = ({ e, two }: { e: Ev; two?: boolean }) => <dl className={cn("grid ga
   {e.why.map(([g, t]) => <div key={g}><dt className="text-[12.5px] font-bold">{TA(GOALS[g])}</dt><dd className="mt-0.5 text-[13px] leading-relaxed text-ink2">{TA(t)}</dd></div>)}
 </dl>;
 
-const Head = ({ e, big }: { e: Ev; big?: boolean }) => <div>
-  <h3 className={cn("font-bold leading-tight", big ? "text-[18px]" : "text-[16px]")}>{TA(e.n)}{e.pick && <span className="ml-2 inline-block rounded-full bg-[#ffc414] px-2 py-0.5 align-middle text-[11.5px] font-bold leading-4 text-[#0b0b0b]">{T("Sugestão", "Our pick", "推荐")}</span>}</h3>
+const Head = ({ e, big }: { e: Ev; big?: boolean }) => { const role = useRole(e); return <div>
+  <h3 className={cn("font-bold leading-tight", big ? "text-[18px]" : "text-[16px]")}>{TA(e.n)}{!role && e.pick && <span className="ml-2 inline-block rounded-full bg-[#ffc414] px-2 py-0.5 align-middle text-[11.5px] font-bold leading-4 text-[#0b0b0b]">{T("Sugestão", "Our pick", "推荐")}</span>}</h3>
   <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink2">{TA(e.sum)}</p>
-</div>;
+</div>; };
 
 /** Must-go events: photo, date and links on the left; what we gain and how to go on the right. */
 function Wide({ e }: { e: Ev }) {
+  const role = useRole(e);
   const foot = (c: string) => <div className={cn("flex flex-wrap items-center justify-between gap-2", c)}><Links e={e} /><DateChip e={e} /></div>;
   return <article id={"ev-" + e.id} data-testid="event-card" className="scroll-mt-20 overflow-hidden rounded-[14px] border border-line bg-panel md:grid md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
     <div><Photo e={e} /><div className="hidden gap-4 p-5 md:grid"><Facts e={e} />{foot("")}</div></div>
     <div className="flex min-w-0 flex-col gap-3 p-4 sm:p-5">
       <Head e={e} big /><Facts e={e} className="md:hidden" /><Why e={e} two />
-      {e.act && <p className="rounded-[10px] bg-sunk px-3 py-2.5 text-[13px] leading-relaxed"><b>{T("Como ir: ", "How to go: ", "参加方式：")}</b>{TA(e.act)}</p>}
+      {e.act && <p className="rounded-[10px] bg-sunk px-3 py-2.5 text-[13px] leading-relaxed"><b>{role === "ref" ? T("Se formos: ", "If we go: ", "如参加：") : T("Como ir: ", "How to go: ", "参加方式：")}</b>{TA(e.act)}</p>}
       <SameDays e={e} /><Accounts e={e} />{foot("md:hidden")}
     </div>
   </article>;
@@ -127,13 +134,14 @@ function Card({ e }: { e: Ev }) {
 }
 
 function Calendar({ list, open }: { list: Ev[]; open: (id: string) => void }) {
+  const plan = React.useContext(PlanCtx), strong = (e: Ev) => (plan ? plan.ids.has(e.id) : e.lv === 1 || !!e.pick);
   const ds = dated().filter((e) => list.includes(e)), months = [...new Set(ds.map((e) => e.from!.slice(0, 7)))], none = list.filter((e) => !e.from);
   const row = (e: Ev) => <li key={e.id} className="grid gap-x-4 gap-y-0.5 border-t border-line py-2.5 first:border-t-0 sm:grid-cols-[170px_minmax(0,1fr)_auto] sm:items-center">
       <span className="text-[13px] font-semibold tabular-nums">{range(e) || (e.when ? TA(e.when) : "")}</span>
       <span className="min-w-0 text-[13.5px]"><button type="button" onClick={() => open(e.id)} className="text-left font-semibold underline decoration-[color:var(--line2)] underline-offset-2 hover:decoration-current">{TA(e.n)}</button> <span className="text-ink2">· {TA(e.city)}</span>
         {e.from && e.when && <span className="block text-[12.5px] text-ink2">{TA(e.when)}</span>}
         {sameDays(e).length > 0 && <span className="mt-0.5 grid gap-0.5"><SameDays e={e} /></span>}</span>
-      <span className={cn("w-fit whitespace-nowrap rounded-full px-2.5 py-0.5 text-[12px] font-semibold", e.lv === 1 || e.pick ? "bg-[#ffc414] text-[#0b0b0b]" : "bg-sunk text-ink2")}>{e.pick ? T("Sugestão", "Our pick", "推荐") : TA(LEVELS[e.lv].s)}</span>
+      <span className={cn("w-fit whitespace-nowrap rounded-full px-2.5 py-0.5 text-[12px] font-semibold", strong(e) ? "bg-[#ffc414] text-[#0b0b0b]" : "bg-sunk text-ink2")}>{plan ? (strong(e) ? INPLAN() : REF()) : e.pick ? T("Sugestão", "Our pick", "推荐") : TA(LEVELS[e.lv].s)}</span>
     </li>;
   return <div className="mt-6 grid gap-6" data-testid="event-calendar">
     {months.map((m) => <section key={m}><h2 className="mb-2 text-[17px] font-bold first-letter:uppercase">{monthOf(m + "-01")}</h2><Panel className="!py-1.5"><ul>{ds.filter((e) => e.from!.startsWith(m)).map(row)}</ul></Panel></section>)}
@@ -149,28 +157,32 @@ export function clientWorth(): number {
 
 export default function Events() {
   const [view, setView] = React.useState<"pri" | "cal">("pri"), [goal, setGoal] = React.useState<Goal | "all">("all"), [to, setTo] = React.useState<string | null>(null);
-  const list = EVENTS.filter((e) => goal === "all" || e.best.includes(goal)), next = nextMustGo(), left = next ? daysTo(next.from!) : 0, worth = Math.round(clientWorth() / 1e4) * 10, now = todo();
+  const list = EVENTS.filter((e) => goal === "all" || e.best.includes(goal)), next = nextMustGo(), left = next ? daysTo(next.from!) : 0, worth = Math.round(clientWorth() / 1e4) * 10;
+  const plan = usePlan(), ctx = React.useMemo(() => (plan ? { d: plan, ids: planned(plan) } : null), [plan]);
+  const now = todo().filter((x) => !ctx || ctx.ids.has(x.id)), first = plan && nextPlanned(plan, new Date().toISOString().slice(0, 10));
   const open = (id: string) => { setGoal("all"); setView("pri"); setTo(id); };
   React.useEffect(() => { if (view === "pri" && to) { document.getElementById("ev-" + to)?.scrollIntoView({ block: "start" }); setTo(null); } }, [view, to]);
   const tiles: [string, string][] = [
     [String(EVENTS.length), T("eventos nesta lista", "events on this list", "场活动入选")],
-    [String(EVENTS.filter((e) => e.lv === 1).length), T("a que devemos ir com certeza", "we must go to", "场必须参加")],
+    plan ? [String(plan.groups[0].items.length), plan.approved ? T("no plano", "in the plan", "场在计划内") : T("no plano, à espera de autorização", "in the plan, awaiting authorisation", "场在计划内，待批准")]
+      : [String(EVENTS.filter((e) => e.lv === 1).length), T("a que devemos ir com certeza", "we must go to", "场必须参加")],
     [String(EVENTS.filter((e) => e.cost === 1).length), T("em São Paulo, sem voo", "in São Paulo, no flight", "场在圣保罗，无需机票")],
-    [next ? String(left) : "–", next ? T("dias até " + (next.s ? "a " : "") + (next.s || next.n)[0], "days until " + (next.s || next.n)[1], "天后：" + (next.s || next.n)[2]) : T("nenhum com data à frente", "none dated ahead", "暂无后续日期")],
+    first ? [String(daysTo(first.on!)), T("dias até " + first.n[0], "days until " + first.n[1], "天后：" + first.n[2])]
+      : [next ? String(left) : "–", next ? T("dias até " + (next.s ? "a " : "") + (next.s || next.n)[0], "days until " + (next.s || next.n)[1], "天后：" + (next.s || next.n)[2]) : T("nenhum com data à frente", "none dated ahead", "暂无后续日期")],
   ];
   const pays = (c: string) => worth > 0 && <Panel className={c} data-testid="event-worth"><h2 className="text-[15px] font-bold">{T("Quando a ida se paga", "When a trip pays for itself", "何时回本")}</h2>
         <p className="mt-2 text-[13.5px] leading-relaxed text-ink2">{T(
           `Uma conta do ICP central vale cerca de R$ ${num(worth)} mil de receita por ano. Compare com o custo da viagem ou do estande. É a mediana do radar, com as premissas de lá; não é resultado real.`,
           `One core-ICP account is worth about R$${num(worth)}K in revenue a year. Weigh that against the cost of the trip or booth. It is the radar's median under its own assumptions, not an actual result.`,
           `一家核心理想客户（ICP）每年约带来 ${num(worth / 10)} 万雷亚尔收入，可与差旅或展位成本对比。该数为雷达按其假设得出的中位数，并非实际业绩。`)}</p></Panel>;
-  return <div>
+  return <PlanCtx.Provider value={ctx}><div>
     <h1 className="font-display text-[28px] font-bold leading-tight sm:text-[32px]">{T("Eventos de 2027", "2027 events", "2027 年活动")}</h1>
     <p className="mt-1.5 max-w-[74ch] text-[15px] leading-relaxed text-ink2">{T(
       "Conferências, feiras e jantares em que a NexaPay encontra quem importa da Ásia, quem vende para a América Latina e os parceiros do pagamento. Em cada um, o que ganhamos ao ir.",
       "Conferences, fairs and dinners where NexaPay meets those who import from Asia, those who sell to Latin America and the partners behind the payment. For each one, what we gain by going.",
       "NexaPay 可在这些会议、展会与晚宴上结识自亚洲进口的企业、面向拉美销售的卖家以及支付合作方。每场活动均说明参加的收益。")}</p>
 
-    <EventPlan />
+    {plan && <EventPlan d={plan} />}
 
     <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4" data-testid="event-tiles">
       {tiles.map(([v, t], i) => <div key={i} className={cn("rounded-[14px] border p-3.5", i === 1 ? "border-transparent bg-[#0b0b0b] text-white" : "border-line bg-panel")}>
@@ -179,7 +191,7 @@ export default function Events() {
 
     <div className="mt-3 grid gap-3 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
       {now.length > 0 && <Panel className="!border-[color:var(--brand)]" data-testid="event-todo"><h2 className="text-[15px] font-bold">{T("Fazer agora", "Do now", "现在要做")}</h2>
-        <ul className="mt-2 grid gap-2">{now.map((x) => <li key={x.id} className="text-[13.5px] leading-relaxed"><button type="button" onClick={() => open(x.id)} className="text-left font-semibold underline decoration-[color:var(--line2)] underline-offset-2 hover:decoration-current">{TA(evBy(x.id).n)}</button><span className="block text-ink2">{TA(x.t)}</span></li>)}</ul></Panel>}
+        <ul className="mt-2 grid gap-2">{now.map((x) => <li key={x.id} className="text-[13.5px] leading-relaxed"><button type="button" onClick={() => open(x.id)} className="text-left font-semibold underline decoration-[color:var(--line2)] underline-offset-2 hover:decoration-current">{TA(evBy(x.id).n)}</button><span className="block text-ink2">{TA(x.t)}{plan && !plan.approved && T(" Só depois da autorização.", " Only after the authorisation.", "须待批准后进行。")}</span></li>)}</ul></Panel>}
       {pays("hidden lg:block")}
     </div>
 
@@ -189,6 +201,15 @@ export default function Events() {
     </div>
 
     {view === "cal" ? <Calendar list={list} open={open} />
+      : ctx ? ([true, false] as const).map((inPlan, i) => {
+        const xs = list.filter((e) => ctx.ids.has(e.id) === inPlan).sort((a, b) => (inPlan ? a.from!.localeCompare(b.from!) : 0)), big = xs.filter((e) => inPlan || e.lv === 1), small = xs.filter((e) => !big.includes(e));
+        const title = inPlan ? (plan!.approved ? INPLAN() : T("No plano, à espera de autorização", "In the plan, awaiting authorisation", "计划内，待批准")) : T("Referência, fora do plano", "Reference, outside the plan", "参考，计划外");
+        return xs.length > 0 && <section key={String(inPlan)} aria-label={title} data-testid={inPlan ? "events-plan" : "events-reference"}>
+          <SecHead title={title} note={inPlan ? plan!.cards && TA(plan!.cards) : T("Ficam aqui para consulta. Não há ida prevista a nenhum deles.", "Kept here to look up. We do not plan to attend any of them.", "仅供查阅，目前没有参加计划。")} className={i === 0 ? "mt-8" : undefined} />
+          <div className="grid gap-4">{big.map((e) => <Wide key={e.id} e={e} />)}</div>
+          {small.length > 0 && <div className={cn("grid gap-4 sm:grid-cols-2 xl:grid-cols-3", big.length > 0 && "mt-4")}>{small.map((e) => <Card key={e.id} e={e} />)}</div>}
+        </section>;
+      })
       : LV.filter((l) => list.some((e) => e.lv === l)).map((l, i) => <section key={l} aria-label={TA(LEVELS[l].l)}>
         <SecHead title={TA(LEVELS[l].l)} note={TA(LEVELS[l].note)} className={i === 0 ? "mt-8" : undefined} />
         <div className={cn("grid gap-4", l > 1 && "sm:grid-cols-2 xl:grid-cols-3")}>{list.filter((e) => e.lv === l).map((e) => l === 1 ? <Wide key={e.id} e={e} /> : <Card key={e.id} e={e} />)}</div>
@@ -204,5 +225,5 @@ export default function Events() {
         <p className="mt-2">{T("As fotos mostram o local, a cidade ou o tema, não a edição de 2027. Vêm do Wikimedia Commons, recortadas e reduzidas.", "The photos show the venue, the city or the subject, not the 2027 edition. They come from Wikimedia Commons, cropped and resized.", "图片展示场馆、城市或主题，并非 2027 年活动现场。均来自 Wikimedia Commons，经裁剪与缩小。")}</p>
         <ul className="mt-2 grid gap-1 sm:grid-cols-2">{EVENTS.map((e) => { const p = PHOTOS[e.id]; return <li key={e.id}>{TA(p.what)}: <SafeLink href={photoPage(p)} className="underline underline-offset-2">{p.by}</SafeLink>, {p.lic}</li>; })}</ul></details>
     </div>
-  </div>;
+  </div></PlanCtx.Provider>;
 }
