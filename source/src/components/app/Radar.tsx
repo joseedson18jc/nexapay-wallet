@@ -1,10 +1,10 @@
 import React from "react";
 import { Check, Copy, Download, ExternalLink, KeyRound, Mail, Radar as RadarIc, RotateCcw, Search, Sparkles, Square, Star, Trash2, Upload, UserPlus, X, Zap } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { T, TA, ago, getLang, isoDay, loc, num, safeMailto } from "@/lib/i18n";
+import { T, TA, ago, getLang, isoDay, loc, num, safeMailto, aiWho } from "@/lib/i18n";
 import { setSel, setUI, toast, useApp } from "@/lib/store";
 import { opName } from "@/lib/domain";
-import { NOT_CONFIGURED, aiAgent, aiErr, aiFull, aiOff, aiReady, hasBuiltIn, mdLite, modelName, useAi } from "@/lib/claude";
+import { NOT_CONFIGURED, aiAgent, aiErr, aiFull, aiOff, aiWeb, aiReady, hasBuiltIn, mdLite, modelName, useAi } from "@/lib/claude";
 import { accountBrief, findPeople } from "@/lib/agent";
 import { LOGOS, LOGO_WIDE } from "@/lib/logos";
 import { runRadarScan, stopRun, usePilot } from "@/lib/autopilot";
@@ -179,11 +179,11 @@ function BriefBox({ p }: { p: Prospect }) {
     setBusy(false);
   };
   if (aiOff(ai)) return <Msg>{NOT_CONFIGURED()}</Msg>;
-  if (!aiReady(ai)) return <div className="flex flex-wrap items-center gap-3 text-[13px] text-ink2">{T("O briefing com pesquisa na web precisa da API do Claude.", "The web-researched brief needs the Claude API.", "联网调研简报需要 Claude API。")}<Btn sm onClick={() => setUI({ dlg: "ai" })}><KeyRound className="h-3.5 w-3.5" />{T("Configurar IA", "Set up AI", "设置 AI")}</Btn></div>;
+  if (!aiReady(ai)) return <div className="flex flex-wrap items-center gap-3 text-[13px] text-ink2">{T("O briefing com pesquisa na web precisa de uma chave de IA.", "The web-researched brief needs an AI key.", "联网调研简报需要 AI 密钥。")}<Btn sm onClick={() => setUI({ dlg: "ai" })}><KeyRound className="h-3.5 w-3.5" />{T("Configurar IA", "Set up AI", "设置 AI")}</Btn></div>;
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-[12px] text-ink3">{b ? "✦ " + modelName(b.model) + " · " + ago(b.at) + T(" atrás", " ago", "前") : (aiFull(ai) ? T("Claude pesquisa notícias recentes e monta o briefing de conta.", "Claude searches recent news and writes the account brief.", "Claude 检索最新动态并撰写客户简报。") : T("Claude monta o briefing com as fontes do radar (sem pesquisa na web dentro do claude.ai).", "Claude writes the brief from the radar's sources (no web search inside claude.ai).", "Claude 根据雷达来源撰写简报（在 claude.ai 内无法联网检索）。"))}</span>
+        <span className="text-[12px] text-ink3">{b ? "✦ " + modelName(b.model) + " · " + ago(b.at) + T(" atrás", " ago", "前") : (aiWeb(ai) ? T("Claude pesquisa notícias recentes e monta o briefing de conta.", "Claude searches recent news and writes the account brief.", "Claude 检索最新动态并撰写客户简报。") : aiFull(ai) ? T("A IA monta o briefing com as fontes do radar (este provedor não pesquisa na web).", "The AI writes the brief from the radar's sources (this provider does not search the web).", "AI 根据雷达来源撰写简报（该服务商不支持联网搜索）。") : T("Claude monta o briefing com as fontes do radar (sem pesquisa na web dentro do claude.ai).", "Claude writes the brief from the radar's sources (no web search inside claude.ai).", "Claude 根据雷达来源撰写简报（在 claude.ai 内无法联网检索）。"))}</span>
         {busy ? <Btn sm onClick={() => ctl.current?.abort()}><Square className="h-3.5 w-3.5" />{T("Parar", "Stop", "停止")}</Btn> : <Btn sm v="primary" onClick={run}><Sparkles className="h-3.5 w-3.5" />{b ? T("Refazer briefing", "Redo brief", "重新生成") : T("Briefing com Claude", "Brief with Claude", "Claude 简报")}</Btn>}
       </div>
       {err && <Msg tone="bad" className="mt-2">{err}</Msg>}
@@ -330,10 +330,11 @@ function People({ p }: { p: Prospect }) {
         {ROLE_Q[roleKey(p)].map((r, i) => <a key={i} href={liSearch(co, TA(r))} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-full border border-line px-2.5 py-0.5 font-medium text-ink2 transition hover:border-ink hover:text-ink">{TA(r)}<ExternalLink className="h-3 w-3" /></a>)}</div>
       <ContactTools />
       <div className="mt-3">
-        {aiFull(ai) ? <div className="flex flex-wrap items-center justify-between gap-2">
+        {aiWeb(ai) ? <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-[12px] text-ink3">{b ? "✦ " + modelName(b.model) + " · " + ago(b.at) + T(" atrás", " ago", "前") : T("Claude pesquisa na web quem ocupa esses cargos hoje, com fonte e data.", "Claude searches the web for who holds these roles today, with source and date.", "Claude 联网查找当前任职者，附来源与日期。")}</span>
           {busy ? <Btn sm onClick={() => ctl.current?.abort()}><Square className="h-3.5 w-3.5" />{T("Parar", "Stop", "停止")}</Btn> : <Btn sm onClick={run}><Search className="h-3.5 w-3.5" />{b ? T("Atualizar decisores", "Update decision makers", "更新决策人") : T("Decisores atuais com Claude", "Current decision makers with Claude", "用 Claude 查找当前决策人")}</Btn>}
-        </div> : hasBuiltIn() ? <p className="text-[12px] leading-snug text-ink3">{T("Busca ao vivo de decisores: na versão online, com a IA configurada, o Claude pesquisa na web. Aqui no claude.ai a página não tem acesso à internet. ", "Live lookup of decision makers: in the online version, with AI set up, Claude searches the web. Here in claude.ai the page has no internet access. ", "实时查找决策人：在线版配置 AI 后，Claude 会联网搜索。在 claude.ai 中页面无法联网。")}<a href={LIVE_URL} target="_blank" rel="noopener noreferrer" className={lnk}>{T("Abrir a versão online", "Open the online version", "打开在线版")}<ExternalLink className="h-3 w-3" /></a></p>
+        </div> : aiFull(ai) ? <p className="text-[12px] leading-snug text-ink3">{T("A busca ao vivo de decisores precisa de um provedor de IA que pesquise na web: Anthropic, OpenAI, OpenRouter ou xAI.", "The live lookup of decision makers needs an AI provider that searches the web: Anthropic, OpenAI, OpenRouter or xAI.", "实时查找决策人需要支持联网搜索的 AI 服务商：Anthropic、OpenAI、OpenRouter 或 xAI。")}</p>
+          : hasBuiltIn() ? <p className="text-[12px] leading-snug text-ink3">{T("Busca ao vivo de decisores: na versão online, com a IA configurada, o Claude pesquisa na web. Aqui no claude.ai a página não tem acesso à internet. ", "Live lookup of decision makers: in the online version, with AI set up, Claude searches the web. Here in claude.ai the page has no internet access. ", "实时查找决策人：在线版配置 AI 后，Claude 会联网搜索。在 claude.ai 中页面无法联网。")}<a href={LIVE_URL} target="_blank" rel="noopener noreferrer" className={lnk}>{T("Abrir a versão online", "Open the online version", "打开在线版")}<ExternalLink className="h-3 w-3" /></a></p>
           : !aiOff(ai) && <div className="flex flex-wrap items-center gap-3 text-[12px] text-ink3">{T("Com a IA configurada, o Claude pesquisa na web quem ocupa esses cargos hoje.", "With AI set up, Claude searches the web for who holds these roles today.", "配置 AI 后，Claude 会联网查找当前任职者。")}<Btn sm onClick={() => setUI({ dlg: "ai" })}><KeyRound className="h-3.5 w-3.5" />{T("Configurar IA", "Set up AI", "设置 AI")}</Btn></div>}
         {err && <Msg tone="bad" className="mt-2">{err}</Msg>}
         {busy && <div className="mt-2">{q.map((x, i) => <Chip key={i} tone="info" className="mb-1 mr-1">🔎 {x}</Chip>)}<div className="mt-1 text-[13px] leading-relaxed text-ink2 [&_b]:font-semibold [&_b]:text-ink" dangerouslySetInnerHTML={{ __html: mdLite(live || "…") }} /></div>}
@@ -509,7 +510,7 @@ function Detail({ p }: { p: Prospect }) {
         <div className="flex flex-col gap-4">
           <div><div className="mb-1.5 text-[12px] font-semibold text-ink3">{T("Sinais públicos", "Public signals", "公开信号")}</div>
             <ul className="flex flex-col gap-2.5">{p.signals.map((s, i) => <li key={i} className="flex gap-2.5 text-[13.5px] leading-snug"><span className="mt-[2px] w-[52px] flex-none text-[11.5px] font-semibold tabular-nums text-ink3">{s.d ? monthTxt(s.d) : ""}</span><span>{sigTxt(s)} <a href={s.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 whitespace-nowrap text-[12px] font-medium text-s7 hover:underline">{s.src}<ExternalLink className="h-3 w-3" /></a></span></li>)}</ul>
-            {p.ai?.why && <p className="mt-2 text-[12.5px] text-ink2"><b className="text-s7">✦ Claude:</b> {p.ai.why}</p>}
+            {p.ai?.why && <p className="mt-2 text-[12.5px] text-ink2"><b className="text-s7">✦ {aiWho()}:</b> {p.ai.why}</p>}
             {p.caveat && <Msg tone="warn" className="mt-2">{TA(p.caveat)}</Msg>}
           </div>
           <div><div className="mb-1 text-[12px] font-semibold text-ink3">{T("Argumento", "Pitch", "销售话术")}</div><p className="text-[13.5px] leading-relaxed">{TA(pitchOf(p))}</p></div>
@@ -707,7 +708,7 @@ export default function Radar() {
       <Msg tone="info" className="mt-4">{T("Empresas reais, a partir de fontes públicas citadas. Nenhuma é cliente; os dados não foram verificados com as empresas. Confirme antes de qualquer contato e use só dados profissionais públicos (LGPD).", "Real companies, from the public sources cited. None is a customer; the facts were not verified with the companies. Check before any outreach and use only public professional data (LGPD).", "以下为真实企业，信息来自所引公开来源。均非现有客户，信息未经企业核实。联系前请核实，且仅使用公开职业信息（LGPD）。")}</Msg>
 
       {(ps.kind === "radar" && (ps.busy || ps.live)) || (ps.err && !ps.busy) ? <Panel className="mt-4">
-        <div className="flex items-center gap-2 text-[13px] font-semibold"><RadarIc className={cn("h-4 w-4 text-s7", ps.busy && "motion-safe:animate-spin")} />{ps.busy ? T("Claude está pesquisando na web…", "Claude is searching the web…", "Claude 正在联网搜索…") : "Claude"}</div>
+        <div className="flex items-center gap-2 text-[13px] font-semibold"><RadarIc className={cn("h-4 w-4 text-s7", ps.busy && "motion-safe:animate-spin")} />{ps.busy ? !aiWeb(ai) ? T("Procurando empresas…", "Looking for companies…", "正在寻找企业…") : T("Claude está pesquisando na web…", "Claude is searching the web…", "Claude 正在联网搜索…") : aiWho()}</div>
         {ps.err && <p className="mt-2 text-[13px] text-hot">{ps.err}</p>}
         <div className="mt-2 flex flex-wrap gap-1.5">{ps.events.map((e, i) => e.type === "search" ? <Chip key={i} tone="info">🔎 {e.query}</Chip> : e.type === "tool" ? <Chip key={i} tone={e.out.ok ? "ok" : "bad"}>{e.out.ok ? "+ " + String(e.input.name || e.name) : String(e.input.name || e.name) + " ✕"}</Chip> : null)}</div>
         {ps.live && <div className="mt-2 text-[13px] leading-relaxed text-ink2 [&_b]:font-semibold" dangerouslySetInnerHTML={{ __html: mdLite(ps.live) }} />}

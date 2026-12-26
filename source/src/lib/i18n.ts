@@ -39,8 +39,23 @@ export function setLangRaw(l: Lang) { LANG = l; sess.set("nxp-lang", l); }
 const zhOf = (en: string, zh?: string) => (zh != null ? zh : Object.prototype.hasOwnProperty.call(ZH, en) ? ZH[en] : en);
 /** Texts shown in English or Chinese → their Portuguese, so the audit trail (lib/audit.ts) reads in one language. */
 const SHOWN = new Map<string, string>();
+/** When the saved key is for another provider (lib/openai.ts), texts that name Claude say "AI" instead: it is not Claude
+ *  answering. Links to claude.ai and the boards kept there keep the name. */
+let neutral = false;
+export const setNeutral = (v: boolean) => { neutral = v; };
+const STAYS = /claude\.ai|\(Claude\)|on Claude is/;
+const RULES: Record<Lang, [RegExp, string][]> = {
+  pt: [[/Claude \(IA\)/g, "IA"], [/^Claude conectado\b/, "IA conectada"], [/\bele mudar\b/g, "ela mudar"], [/\bsozinho\b/g, "sozinha"], [/\bpr[oó]prio Claude\b/g, "própria IA"], [/\bdo Claude\b/g, "da IA"], [/\bao Claude\b/g, "à IA"], [/\bpelo Claude\b/g, "pela IA"], [/\bno Claude\b/g, "na IA"], [/\bo Claude\b/g, "a IA"], [/\bO Claude\b/g, "A IA"], [/^Claude (?=[a-zà-ú])/, "A IA "], [/\bClaude\b/g, "IA"]],
+  en: [[/Claude \(AI\)/g, "AI"], [/^Claude['’]s /, "The AI’s "], [/\bClaude['’]s /g, "the AI’s "], [/^Claude (?=(searches|writes|reviews|set|raised|closed|added|completed|marked|is|rereads|declined) )/, "The AI "], [/\bClaude\b/g, "AI"]],
+  zh: [[/Claude（AI）/g, "AI"], [/Claude/g, "AI"]],
+};
+export const neutralText = (s: string, l: Lang) => RULES[l].reduce((t, [a, b]) => t.replace(a, b), s);
+/** The name on what the AI did: "Claude", or "AI" with another provider's key. */
+export const aiWho = () => (neutral ? T("IA", "AI", "AI") : "Claude");
+
 /** Three languages: Portuguese, English, Simplified Chinese (falls back to the dictionary keyed by the English text). */
 export const T = (pt: string, en: string, zh?: string) => {
+  if (neutral && en.includes("Claude") && !STAYS.test(en)) { zh = neutralText(zhOf(en, zh), "zh"); pt = neutralText(pt, "pt"); en = neutralText(en, "en"); }
   if (LANG === "pt") return pt;
   const s = LANG === "zh" ? zhOf(en, zh) : en;
   if (SHOWN.size > 8000) SHOWN.clear();
@@ -49,6 +64,8 @@ export const T = (pt: string, en: string, zh?: string) => {
 };
 export const ptOf = (s: string) => SHOWN.get(s) || SHOWN.get(s.trim()) || s;
 export const TA = (a: unknown): string => (Array.isArray(a) ? T(a[0], a[1], a[2]) : String(a ?? ""));
+/** The text exactly as recorded, for subtitles that follow an audio file. */
+export const TAudio = (a: L3) => { const was = neutral; neutral = false; try { return TA(a); } finally { neutral = was; } };
 
 export const loc = () => (LANG === "pt" ? "pt-BR" : LANG === "zh" ? "zh-CN" : "en-US");
 export const money = (n: number, c: string) =>

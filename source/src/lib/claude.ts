@@ -1,7 +1,8 @@
 /**
- * Connection to Claude through the official Anthropic SDK (@anthropic-ai/sdk).
+ * Connection to the AI through the official Anthropic SDK (@anthropic-ai/sdk).
  * Three ways in, in this order:
- *  1. a personal API key kept in this browser's localStorage only (never in the HTML, the data export or the audit log);
+ *  1. a personal API key kept in this browser's localStorage only (never in the HTML, the data export or the audit log):
+ *     an Anthropic key, or a key from any OpenAI-compatible provider (lib/openai.ts translates its format);
  *  2. the site's own proxy, named in <meta name="nexapay-ai-endpoint"> (on Vercel: api/claude.js, which holds ANTHROPIC_API_KEY);
  *  3. the claude.ai platform's built-in Claude, when the page is published there. Inside the claude.ai viewer the page has
  *     no network of its own, so 1 and 2 cannot connect there: every call then goes through the built-in Claude instead
@@ -11,14 +12,17 @@
 import { useSyncExternalStore } from "react";
 import type Anthropic from "@anthropic-ai/sdk";
 import type { BetaMessage, BetaMessageParam } from "@anthropic-ai/sdk/resources/beta/messages/messages";
-import { T, TA, getLang } from "./i18n";
+import { T, TA, getLang, setNeutral } from "./i18n";
+import { OPENAI, openaiBase, openaiFetch, openaiModels, webTool } from "./openai";
 import { app } from "./store";
 import { actions, cnProjection, custName, custProfit, excOpen, fxBook, kybOpen, overview, riskReg } from "./domain";
 import type { Forecast, Opts } from "./forecast";
 import { officialVaR } from "./forecast";
 
 export type Pilot = "off" | "suggest" | "act";
-export interface AiCfg { key: string; model: string; endpoint: string; auto: boolean; every: number; autoApply: boolean; pilot: Pilot; pilotEvery: number }
+/** Whose format the key speaks: Anthropic's, or the OpenAI one that most other providers share. */
+export type Kind = "anthropic" | "openai";
+export interface AiCfg { kind: Kind; key: string; model: string; endpoint: string; auto: boolean; every: number; autoApply: boolean; pilot: Pilot; pilotEvery: number }
 /** Empty endpoint = the SDK's default (api.anthropic.com). */
 export const DEFAULT_EP = "";
 export const MODELS = ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"];
@@ -27,7 +31,7 @@ export const modelName = (m: string) => MODEL_L[m] || m;
 const K = "nxp-ai", KL = "nxp-ai-last", KA = "nxp-ai-auth";
 /** A published copy can name its own proxy in <meta name="nexapay-ai-endpoint">: visitors then need no key at all. */
 export const SITE_EP = (() => { try { if (location.hostname.endsWith(".github.io") && document.querySelector('meta[name="nexapay-ai-endpoint"]')?.getAttribute("content")==="/api/claude") return ""; return document.querySelector('meta[name="nexapay-ai-endpoint"]')?.getAttribute("content")?.trim() || ""; } catch { return ""; } })();
-const DEF: AiCfg = { key: "", model: MODELS[0], endpoint: SITE_EP, auto: false, every: 15, autoApply: false, pilot: "act", pilotEvery: 30 };
+const DEF: AiCfg = { kind: "anthropic", key: "", model: MODELS[0], endpoint: SITE_EP, auto: false, every: 15, autoApply: false, pilot: "act", pilotEvery: 30 };
 
 /** A pasted key often carries a line break, spaces, quotes, an invisible character or a "Bearer"/"x-api-key:" label.
  *  Any of these breaks the request (a browser refuses a header with a non-Latin-1 character), so keep only the key. */
@@ -57,6 +61,8 @@ function loadCfg(): AiCfg {
     const o = { ...DEF, ...JSON.parse(localStorage.getItem(K) || "{}") } as AiCfg & { version?: string };
     delete o.version;
     o.key = cleanKey(o.key || "");
+    if (o.kind === "openai") { o.endpoint = openaiBase(o.endpoint || ""); o.model = String(o.model || ""); if (!["off", "suggest", "act"].includes(o.pilot)) o.pilot = DEF.pilot; return o; }
+    o.kind = "anthropic";
     // Older copies saved the raw Messages URL or an address that cannot answer here; the site's proxy wins over a saved default.
     o.endpoint = normEp(o.endpoint || "") || SITE_EP;
     if (!MODELS.includes(o.model) && !/^claude-/.test(o.model)) o.model = MODELS[0];
@@ -65,16 +71,21 @@ function loadCfg(): AiCfg {
   } catch { return { ...DEF }; }
 }
 let cfg: AiCfg = loadCfg();
+setNeutral(cfg.kind === "openai");
 let ver = 0; const subs = new Set<() => void>();
 const emit = () => { ver++; subs.forEach((f) => f()); };
 const sub = (f: () => void) => { subs.add(f); return () => subs.delete(f); };
 export const getAi = () => cfg;
 export function setAi(p: Partial<AiCfg>) {
+  const kind = p.kind ?? cfg.kind;
   if (p.key !== undefined) p = { ...p, key: cleanKey(p.key) };
-  if (p.endpoint !== undefined) p = { ...p, endpoint: normEp(p.endpoint) || SITE_EP };
+  if (p.endpoint !== undefined || kind !== cfg.kind) p = { ...p, endpoint: kind === "openai" ? openaiBase(p.endpoint || "") : normEp(p.endpoint || "") || SITE_EP };
+  // A saved key only ever goes to the provider it was saved for.
+  if (p.key === undefined && cfg.key && (kind !== cfg.kind || (kind === "openai" && p.endpoint !== undefined && hostOf(p.endpoint) !== hostOf(cfg.endpoint)))) p = { ...p, key: "" };
   if (p.key !== undefined && p.key !== cfg.key) { authStyle = "bearer"; try { localStorage.removeItem(KA); } catch { /* storage unavailable */ } }
-  cfg = { ...cfg, ...p }; try { localStorage.setItem(K, JSON.stringify(cfg)); } catch { /* storage unavailable */ } client = null; emit(); if (p.endpoint !== undefined || p.key !== undefined) checkSite(); }
-export function clearKey() { setAi({ key: "" }); }
+  cfg = { ...cfg, ...p }; setNeutral(cfg.kind === "openai"); try { localStorage.setItem(K, JSON.stringify(cfg)); } catch { /* storage unavailable */ } client = null; emit(); if (p.endpoint !== undefined || p.key !== undefined) checkSite(); }
+/** Without a key of their own, people go back to the site's own AI, which is Claude. */
+export function clearKey() { setAi(cfg.kind === "openai" ? { kind: "anthropic", key: "", model: MODELS[0], endpoint: "" } : { key: "" }); }
 export function useAi() { useSyncExternalStore(sub, () => ver); return cfg; }
 
 /** Published on claude.ai, the page can ask Claude through the platform with no key at all ("sample" capability). */
@@ -106,8 +117,10 @@ function baseOf(ep: string) {
   const e = ep.trim().replace(/\/+$/, "").replace(/\/v1\/messages$/, "");
   try { return new URL(e, location.href).href.replace(/\/+$/, ""); } catch { return e; }
 }
+const hostOf = (u: string) => { try { return new URL(u).host; } catch { return ""; } };
 type Mode = "key" | "proxy" | "none";
 function conn(c = cfg): { mode: Mode; baseURL?: string } {
+  if (c.kind === "openai") return { mode: c.key && c.model ? "key" : "none", baseURL: c.endpoint || OPENAI };
   if (c.key) return { mode: "key", baseURL: c.endpoint && c.endpoint !== SITE_EP ? baseOf(c.endpoint) : undefined };
   if (c.endpoint) return { mode: "proxy", baseURL: baseOf(c.endpoint) };
   return { mode: "none" };
@@ -133,6 +146,8 @@ export const aiReady = (c = cfg) => { const m = conn(c).mode; return m === "key"
 export const aiOff = (c = cfg) => conn(c).mode === "proxy" && site === "off" && !builtIn;
 /** The real API (key or proxy) and a network to reach it: web search and the scheduled autopilot need this. */
 export const aiFull = (c = cfg) => { const m = conn(c).mode; return !blocked && (m === "key" || (m === "proxy" && site !== "off")); };
+/** Web search too: always with Claude's API; with another provider only where it runs its own search (lib/openai.ts). */
+export const aiWeb = (c = cfg) => aiFull(c) && (c.kind !== "openai" || !!webTool(c.endpoint));
 /** Claude with the page's tools (assistant actions, radar scan, a manual autopilot run): the real API, or the built-in Claude where it can run tools. */
 export const aiAgent = (c = cfg) => aiFull(c) || (!!builtIn && builtInTools > 0);
 export const aiSource = (c = cfg): "key" | "proxy" | "builtin" | "none" => { const m = conn(c).mode; return aiFull(c) ? (m === "key" ? "key" : "proxy") : builtIn ? "builtin" : m === "key" ? "key" : "none"; };
@@ -176,12 +191,22 @@ function keyFetch(key: string): typeof fetch {
 export async function sdk(): Promise<Anthropic> {
   if (client) return client;
   if (!SDK) SDK = (await import("@anthropic-ai/sdk")).default;
-  const k = conn(), direct = k.mode === "key" && !k.baseURL;
+  const k = conn(), other = cfg.kind === "openai", direct = !other && k.mode === "key" && !k.baseURL;
   client = new SDK({
-    apiKey: k.mode === "key" ? cfg.key : "site-proxy", baseURL: k.baseURL, dangerouslyAllowBrowser: true, maxRetries: 1, timeout: 5 * 60e3,
-    ...(direct ? { fetch: keyFetch(cfg.key) } : {}),
+    apiKey: other ? "unused" : k.mode === "key" ? cfg.key : "site-proxy", baseURL: k.baseURL, dangerouslyAllowBrowser: true, maxRetries: 1, timeout: 5 * 60e3,
+    ...(other ? { fetch: openaiFetch(k.baseURL!, cfg.key) } : direct ? { fetch: keyFetch(cfg.key) } : {}),
   });
   return client;
+}
+/** The models the saved key can use, by name, straight from its provider. */
+export async function listModels(): Promise<string[]> {
+  if (cfg.kind === "openai") {
+    try { return await openaiModels(cfg.endpoint || OPENAI, cfg.key); }
+    catch (e) { throw e instanceof TypeError ? new AiError("network", unreachable("")) : new AiError("other", (e as Error).message); }
+  }
+  const out: string[] = [];
+  try { for await (const m of (await sdk()).models.list({ limit: 100 })) out.push(m.id); } catch (e) { throw aiErr(e); }
+  return out;
 }
 /** Where calls go now, for messages: "api.anthropic.com", a proxy's host, or this site's proxy. */
 export const target = () => { const k = conn(); try { return k.baseURL ? new URL(k.baseURL).host : "api.anthropic.com"; } catch { return k.baseURL || "api.anthropic.com"; } };
@@ -194,6 +219,8 @@ export function fallbackOpts(model: string): { betas?: string[]; fallbacks?: "de
 // ========== ERRORS ==========
 export type AiCode = "not_configured" | "auth" | "forbidden" | "model" | "rate" | "busy" | "network" | "refusal" | "truncated" | "aborted" | "bad_request" | "other";
 export class AiError extends Error { code: AiCode; constructor(code: AiCode, msg: string) { super(msg); this.code = code; } }
+/** Another provider that never answered: most often it does not take calls from a web page. */
+const unreachable = (cause: string) => T("Não consegui falar com ", "Could not reach ", "无法连接 ") + target() + (cause ? " (" + cause + ")" : "") + ". " + T("Confira o endereço. Se ele estiver certo, este provedor não aceita chamadas feitas direto do navegador: use a chave dele pelo OpenRouter ou por um proxy seu.", "Check the address. If it is right, this provider does not accept calls made straight from a browser: use it through OpenRouter or a proxy of your own.", "请检查地址。若地址无误，则该服务商不接受浏览器直接调用：请通过 OpenRouter 或您自己的代理使用。");
 /** Turns SDK errors into short messages in the visitor's language. */
 export function aiErr(e: unknown): AiError {
   if (e instanceof AiError) return e;
@@ -203,11 +230,15 @@ export function aiErr(e: unknown): AiError {
   if (e instanceof A.APIConnectionTimeoutError) return new AiError("network", T("A API demorou demais para responder (", "The API took too long to answer (", "API 响应超时（") + target() + T("). Tente de novo.", "). Try again.", "）。请重试。"));
   if (e instanceof A.APIConnectionError) {
     const cause = ((e as { cause?: { message?: string } }).cause?.message || e.message || "").slice(0, 120);
+    if (cfg.kind === "openai") return new AiError("network", unreachable(cause));
     return new AiError("network", T("Sem conexão com a API em ", "Could not reach the API at ", "无法连接 API：") + target() + (cause ? " (" + cause + ")" : "") + ". " + T("Abra a página direto no navegador (algumas pré-visualizações, VPNs ou bloqueadores cortam a rede)" + (conn().baseURL ? " ou deixe o campo Endereço vazio." : "."), "Open the page directly in a browser (some previews, VPNs or blockers cut the network)" + (conn().baseURL ? " or leave the Endpoint field empty." : "."), "请直接在浏览器中打开页面（部分预览、VPN 或拦截插件会阻断网络）" + (conn().baseURL ? "，或将“地址”留空。" : "。")));
   }
   if (e instanceof A.APIError) {
     const body = e.error as { error?: { type?: string; message?: string } } | undefined, ty = body?.error?.type, m = body?.error?.message || e.message;
     if (ty === "not_configured") { site = "off"; emit(); return new AiError("not_configured", NOT_CONFIGURED()); }
+    if (e.status === 402 || (e.status === 429 && /quota|billing|credit|balance/i.test(m))) return new AiError("rate", T("Sem crédito ou cota nesta conta de API: ", "No credit or quota left on this API account: ", "此 API 账户的余额或配额不足：") + m.slice(0, 200));
+    if (cfg.kind === "openai" && e.status === 401) return new AiError("auth", T("Chave recusada por ", "Key rejected by ", "密钥被拒绝：") + target() + " (401): " + m.slice(0, 200) + T(" · Confira se a chave é deste provedor.", " · Check that the key belongs to this provider.", " · 请确认密钥属于该服务商。"));
+    if (cfg.kind === "openai" && e.status === 404 && ty !== "not_found_error") return new AiError("other", "API 404 (" + target() + "): " + m.slice(0, 200) + T(" · Confira o endereço; em geral ele termina em /v1.", " · Check the address; it usually ends in /v1.", " · 请检查地址，通常以 /v1 结尾。"));
     if (e.status === 401) return new AiError("auth", T("Chave recusada (401): ", "Key rejected (401): ", "密钥被拒绝（401）：") + m + (cfg.key && !keyLooksRight(cfg.key) ? T(" · A chave salva não parece uma chave da API da Anthropic (começa com sk-ant-).", " · The saved key does not look like an Anthropic API key (it starts with sk-ant-).", " · 已保存的密钥不像 Anthropic API 密钥（应以 sk-ant- 开头）。") : T(" · Confira se a chave não foi apagada ou desativada em console.anthropic.com → API keys.", " · Check that the key was not deleted or disabled at console.anthropic.com → API keys.", " · 请在 console.anthropic.com → API keys 确认密钥未被删除或停用。")));
     if (e.status === 403) return new AiError("forbidden", T("Acesso recusado (403): ", "Access refused (403): ", "访问被拒绝（403）：") + m);
     if (e.status === 404) return ty === "not_found_error" && /model/i.test(m) ? new AiError("model", T("Modelo não encontrado: ", "Model not found: ", "未找到模型：") + cfg.model + " · " + m) : new AiError("other", "API 404 (" + target() + "): " + m + (conn().baseURL ? T(" · Deixe o campo Endereço vazio para usar api.anthropic.com.", " · Leave the Endpoint field empty to use api.anthropic.com.", " · 将“地址”留空即可使用 api.anthropic.com。") : ""));
@@ -350,7 +381,7 @@ export async function claudeForecast(f: Forecast, o: Opts): Promise<ClaudeView> 
     }
     if (msg.stop_reason === "max_tokens") throw new AiError("truncated", T("Resposta cortada no limite de tokens; tente de novo.", "The reply hit the token limit; try again.", "回复达到长度上限，请重试。"));
     const txt = textOf(msg);
-    try { j = JSON.parse(txt); } catch { throw new AiError("other", T("Resposta sem JSON válido.", "The reply was not valid JSON.", "回复不是有效的 JSON。")); }
+    try { j = JSON.parse(txt.match(/\{[\s\S]*\}/)?.[0] || txt); } catch { throw new AiError("other", T("Resposta sem JSON válido.", "The reply was not valid JSON.", "回复不是有效的 JSON。")); }
   }
   const cl = (x: unknown, a: number, b: number, d: number) => { const n = Number(x); return Number.isFinite(n) ? Math.min(b, Math.max(a, n)) : d; };
   const v: ClaudeView = {

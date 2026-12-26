@@ -12,7 +12,7 @@ const HIDDEN = "•••";
 
 /** Masks anything that looks like a password made by the access manager, an API key or a token. */
 export const scrub = (s: string) => s
-  .replace(/\b(sk-[A-Za-z0-9_-]{8,}|github_pat_\w+|gh[opsur]_\w+|eyJ[\w-]+\.[\w-]+\.[\w-]+)/g, HIDDEN)
+  .replace(/\b((?:sk-|xai-|gsk_|AIza)[A-Za-z0-9_-]{8,}|github_pat_\w+|gh[opsur]_\w+|eyJ[\w-]+\.[\w-]+\.[\w-]+)/g, HIDDEN)
   .replace(/\b[A-HJ-NP-Za-km-z2-9]{4}(?:-[A-HJ-NP-Za-km-z2-9]{4}){3}\b/g, HIDDEN)
   // The same password typed with spaces or nothing between the groups, which the login accepts too.
   .replace(/\b(?=[A-Za-z ]*(?:\d|[a-z][A-Z]))[A-HJ-NP-Za-km-z2-9]{4}(?: ?[A-HJ-NP-Za-km-z2-9]{4}){3}\b/g, HIDDEN)

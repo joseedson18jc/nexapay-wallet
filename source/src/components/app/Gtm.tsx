@@ -1,7 +1,7 @@
 import React from "react";
 import { ArrowRight, BadgeCheck, Calculator, CircleHelp, Copy, Download, ExternalLink, Flag, Handshake, KeyRound, Landmark, Lightbulb, ListChecks, Megaphone, MessageSquare, Pencil, Quote, Reply, Rocket, Scale, Sparkles, StickyNote, Swords, Target, Timer, Trash2, TriangleAlert, Upload, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { T, TA, loc, num, pct, when, type L3 } from "@/lib/i18n";
+import { T, TA, loc, num, pct, when, type L3, aiWho } from "@/lib/i18n";
 import { go, setUI, toast, useApp } from "@/lib/store";
 import { LANG_NAME, aiErr, aiReady, callClaude, mdLite, useAi } from "@/lib/claude";
 import { CHINA_IMPORTS_BN, CHINA_IMPORTS_SRC, TIERS, fit, revBrl, sectorBy, takeRate, usdBrl, type TierK } from "@/lib/radar";
@@ -623,7 +623,7 @@ function AskClaude({ sec }: { sec: SecK }) {
       {err && <Msg tone="bad" className="mt-2">{err}</Msg>}
       {out && (
         <div className="mt-3 rounded-xl bg-s7-soft p-3">
-          <div className="text-[12px] font-semibold text-s7">Claude · {out.q}</div>
+          <div className="text-[12px] font-semibold text-s7">{aiWho()} · {out.q}</div>
           <div className="mt-1 text-[13.5px] leading-relaxed" dangerouslySetInnerHTML={{ __html: mdLite(out.a) }} />
           <div className="mt-2 flex flex-wrap gap-2">
             <Btn sm disabled={!canWrite() || b.mode === "connecting"} onClick={async () => { if (await addNote({ sec, kind: "insight", text: out.q + "\n\n" + out.a, ai: true })) toast(T("Insight salvo no quadro.", "Insight saved to the board.", "洞察已保存到看板。")); }}><StickyNote className="h-3.5 w-3.5" />{T("Salvar no quadro", "Save to the board", "保存到看板")} · {TA(secL(sec))}</Btn>
@@ -737,7 +737,7 @@ function NoteCard({ n }: { n: GNote }) {
           <select value={n.status} disabled={busy} onChange={(ev) => void act(() => updateNote(n.id, { status: ev.target.value as Status }))} aria-label={T("Status", "Status", "状态")}
             className="h-7 rounded-full border border-line2 bg-panel px-2 text-[12px] text-ink">{STATUSES.map((s) => <option key={s} value={s}>{stTxt(s)}</option>)}</select>
         ) : <Chip tone={n.status === "done" ? "ok" : n.status === "doing" ? "info" : ""}>{stTxt(n.status)}</Chip>}
-        {n.ai && <Chip tone="info" icon={false}><Sparkles className="h-3 w-3" />Claude</Chip>}
+        {n.ai && <Chip tone="info" icon={false}><Sparkles className="h-3 w-3" />{aiWho()}</Chip>}
         {n.imp && <Chip tone="mute">{T("importada", "imported", "已导入")}</Chip>}
       </div>
       {edit != null ? (

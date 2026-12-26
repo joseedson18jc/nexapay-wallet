@@ -58,7 +58,7 @@ export default function UsdtWallet() {
     <>
       <PageHead
         title={T("Carteira USDT · Brasil", "USDT Wallet · Brazil", "USDT 钱包 · 巴西")}
-        sub={T("O novo fluxo: Pix → conta em BRL na GOWD → BRL para USDT → um saldo em USDT por lojista → repasse em USD (OwlTing) ou CNY (trilho China). Dados de operação de demonstração; cotações, regras e provedores se atualizam com o Claude.", "The new flow: Pix → BRL account at GOWD → BRL to USDT → one USDT balance per merchant → payout in USD (OwlTing) or CNY (China rail). Demo operating data; rates, rules and providers update with Claude.", "新流程：Pix → GOWD 的 BRL 账户 → BRL 换 USDT → 每个商户一个 USDT 余额 → 以 USD（OwlTing）或 CNY（中国通道）付款。运营数据为演示；汇率、规则和服务商可用 Claude 更新。")}
+        sub={T("O novo fluxo: Pix → conta em BRL na GOWD → BRL para USDT → um saldo em USDT por lojista → repasse em USD (OwlTing) ou CNY (trilho China). Dados de operação de demonstração; cotações, regras e provedores se atualizam com IA.", "The new flow: Pix → BRL account at GOWD → BRL to USDT → one USDT balance per merchant → payout in USD (OwlTing) or CNY (China rail). Demo operating data; rates, rules and providers update using AI.", "新流程：Pix → GOWD 的 BRL 账户 → BRL 换 USDT → 每个商户一个 USDT 余额 → 以 USD（OwlTing）或 CNY（中国通道）付款。运营数据为演示；汇率、规则和服务商可用 AI 更新。")}
         listen="p-usdt"
         right={<div className="flex flex-wrap items-center gap-2">
           <label className="flex items-center gap-2 text-[12.5px] text-ink2">{T("Operando como", "Acting as", "当前身份")}
@@ -362,7 +362,7 @@ function Fx() {
   const RN: Record<string, L3> = { fund: ["Aporte · BRL → USDT", "Funding · BRL → USDT", "充值 · BRL → USDT"], usd: ["Repasse USD · OwlTing", "USD payout · OwlTing", "USD 付款 · OwlTing"], cny: ["Repasse CNY · USDT → CNY", "CNY payout · USDT → CNY", "CNY 付款 · USDT → CNY"] };
   return (
     <>
-      <ModHead title={T("Câmbio e tarifas", "FX and fees", "汇率与费用")} note={T("As cotações de referência e as tarifas de parceiros alimentam todas as cotações da página. Atualize-as com o Claude para usar valores atuais.", "Reference rates and partner fees feed every quote on the page. Update them with Claude to use current values.", "参考汇率和合作方费用用于本页所有报价。用 Claude 更新即可使用最新数值。")} spec={UW_SPECS.rates} />
+      <ModHead title={T("Câmbio e tarifas", "FX and fees", "汇率与费用")} note={T("As cotações de referência e as tarifas de parceiros alimentam todas as cotações da página. Atualize-as com IA para usar valores atuais.", "Reference rates and partner fees feed every quote on the page. Update them using AI to use current values.", "参考汇率和合作方费用用于本页所有报价。用 AI 更新即可使用最新数值。")} spec={UW_SPECS.rates} />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Stat l="USD/BRL" v={num(R.usdBrl, 4)} sub={T("em ", "as of ", "日期 ") + R.asOf} /><Stat l="USD/CNY" v={num(R.usdCny, 4)} sub={T("em ", "as of ", "日期 ") + R.asOf} />
         <Stat l="IOF" v={pct(R.iofPct)} sub={T("sobre o aporte", "on funding", "充值时")} /><Stat l={T("Receita por US$10.000 em USD", "Revenue per US$10,000 in USD", "每 1 万美元 USD 收入")} v={fmt(qu.fee, "USDT")} />

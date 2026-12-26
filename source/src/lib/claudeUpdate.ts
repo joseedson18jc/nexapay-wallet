@@ -1,19 +1,19 @@
 /**
- * "Update with Claude" for any data module of the FX Intel and USDT Wallet menus.
+ * "Update using AI" for any data module of the FX Intel and USDT Wallet menus.
  *
- * Two steps, both on the AI settings the rest of the site uses (Claude Opus 5.5 by default, the visitor's own key or the
- * site proxy; never a key in this code):
+ * Two steps, both on the AI settings the rest of the site uses (Claude Opus 5.5 by default; the visitor's own key, from
+ * Anthropic or any OpenAI-compatible provider, or the site proxy; never a key in this code):
  *  1. Research: Claude searches the web for what changed since the module's data was written and writes dated notes with sources.
  *  2. Draft: a second call without tools turns the notes into JSON Pointer patches (structured output, fixed schema).
  * Every patch is checked against the current data (path exists, same type and shape, ids untouched, values in range,
  * an http(s) source) before the reviewer sees it. Nothing changes until a person applies the patches they tick.
  * An applied update is kept in this browser on top of the published copy, and can be reset at any time.
- * The same module also offers "Translate with Claude" for its English prose, cached per language.
+ * The same module also offers "Translate using AI" for its English prose, cached per language.
  */
 import { useSyncExternalStore } from "react";
 import type { BetaMessage, BetaToolUnion } from "@anthropic-ai/sdk/resources/beta/messages/messages";
 import { T, getLang, store, type L3, type Lang } from "./i18n";
-import { AiError, LANG_NAME, NOT_CONFIGURED, aiErr, aiFull, aiOff, callClaude, fallbackOpts, getAi, hasBuiltIn, isConnErr, markBlocked, sdk, textOf } from "./claude";
+import { AiError, LANG_NAME, NOT_CONFIGURED, aiErr, aiFull, aiOff, aiWeb, callClaude, fallbackOpts, getAi, hasBuiltIn, isConnErr, markBlocked, sdk, textOf } from "./claude";
 import { runAgent, type Cite } from "./agent";
 
 // ========== tiny store ==========
@@ -197,7 +197,7 @@ export interface UpdSpec {
   /** Display names for field keys in the review ("" hides a key). */ names?: () => Record<string, string>;
 }
 export type Phase = "research" | "draft" | "review" | "error";
-export interface Run { id: string; phase: Phase; searches: string[]; notes: string; summary: string; patches: Checked[]; cites: Cite[]; model: string; err?: string; at: number; ctl: AbortController; via: string }
+export interface Run { id: string; phase: Phase; searches: string[]; notes: string; summary: string; patches: Checked[]; cites: Cite[]; model: string; err?: string; at: number; ctl: AbortController; via: string; /** The provider could search the web. */ web: boolean }
 const runs: Record<string, Run> = {};
 export const runOf = (id: string): Run | undefined => runs[id];
 export const anyRunning = () => Object.values(runs).some((r) => r.phase === "research" || r.phase === "draft");
@@ -209,7 +209,7 @@ const MAX_SEARCH = 6;
 export async function startUpdate(spec: UpdSpec): Promise<void> {
   if (runs[spec.id] && (runs[spec.id].phase === "research" || runs[spec.id].phase === "draft")) return;
   const current = dataOf(spec.id, spec.base);
-  const run: Run = { id: spec.id, phase: "research", searches: [], notes: "", summary: "", patches: [], cites: [], model: getAi().model, at: Date.now(), ctl: new AbortController(), via: "" };
+  const run: Run = { id: spec.id, phase: "research", searches: [], notes: "", summary: "", patches: [], cites: [], model: getAi().model, at: Date.now(), ctl: new AbortController(), via: "", web: aiWeb() };
   runs[spec.id] = run; emit();
   const alive = () => runs[spec.id] === run;
   try {
@@ -224,7 +224,7 @@ export async function startUpdate(spec: UpdSpec): Promise<void> {
       onEvent: (e) => { if (!alive()) return; if (e.type === "search") { run.searches.push(e.query); emit(); } else if (e.type === "text") { run.notes += e.delta; emit(); } },
     });
     if (!alive()) return;
-    run.notes = out.text || run.notes; run.cites = out.cites; run.via = out.via; run.phase = "draft"; emit();
+    run.notes = out.text || run.notes; run.cites = out.cites; run.via = out.via; run.web = out.web; run.phase = "draft"; emit();
     const sys2 = "You turn research notes into precise edits of one data section of NexaPay's intel center. Only change a value when the notes give a newer, dated fact with a source URL. " +
       "Keep every value's type and shape exactly: numbers stay numbers; lists keep their item shape; a three-language field [pt, en, zh] stays three strings and you rewrite all three (Brazilian Portuguese, English, Simplified Chinese). " +
       "For text, replace the whole field and keep the existing style: plain words, short sentences, no marketing. Never change ids. Append new list items with the path ending in /-; do not insert in the middle. " +
@@ -288,7 +288,7 @@ function mapStrings<V>(v: V, m: Record<string, string>, skip?: (segs: string[]) 
   if (isObj(v)) { const o: Record<string, unknown> = {}; for (const [k, x] of Object.entries(v)) o[k] = SKIP.has(k) ? x : mapStrings(x, m, skip, [...segs, k]); return o as V; }
   return v;
 }
-/** Shipped translations (English string → text), checked before any "Translate with Claude" result. */
+/** Shipped translations (English string → text), checked before any "Translate using AI" result. */
 const fixed: Partial<Record<Lang, Record<string, string>>> = {};
 export function addFixedTr(lang: Lang, map: Record<string, string>) { fixed[lang] = { ...(fixed[lang] || {}), ...map }; }
 /** True when every string in the data already has a shipped translation, so no button is needed. */

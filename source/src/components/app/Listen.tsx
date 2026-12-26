@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { Captions, ListMusic, Pause, Play, SkipBack, SkipForward, Square, X } from "lucide-react";
 import { capLines } from "@/lib/captions";
 import { cn } from "@/lib/utils";
-import { T, TA, getLang } from "@/lib/i18n";
+import { T, TAudio, getLang } from "@/lib/i18n";
 import { narr } from "@/lib/narration";
 import { AUDIO } from "@/lib/audioIndex";
 import { assetUrl } from "@/lib/locked";
@@ -173,7 +173,7 @@ function playFile(url: string): Promise<boolean> {
 
 async function startNarr(k: string, id: string, title: string, onStop: () => void) {
   stopNarr();
-  const text = TA(narr(k)!), lang = LANG(), lines = capLines(text);
+  const text = TAudio(narr(k)!), lang = LANG(), lines = capLines(text);
   const est = text.length / cps();
   ownerStop = onStop;
   const list = onPage(), at = list.findIndex((e) => e.dataset.lid === id), sm = subMenu();

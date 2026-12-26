@@ -11,7 +11,7 @@ import type { BetaContentBlockParam, BetaMessage, BetaMessageParam, BetaToolUnio
 import { T, getLang } from "./i18n";
 import { app, commit, go, type Page } from "./store";
 import { AREAS } from "./domain";
-import { AiError, NOT_CONFIGURED, aiErr, aiFull, fallbackOpts, getAi, hasBuiltIn, isConnErr, markBlocked, refusalErr, sampleErr, sampleFn, sampleTools, sdk, snapshot } from "./claude";
+import { AiError, NOT_CONFIGURED, aiErr, aiFull, aiWeb, fallbackOpts, getAi, hasBuiltIn, isConnErr, markBlocked, refusalErr, sampleErr, sampleFn, sampleTools, sdk, snapshot } from "./claude";
 import { KPIS, apply, opsBrief, type ApplyOut } from "./aiops";
 import { PEOPLE, SECTORS, byId, fit, icpText, isExp, radar, radarBrief, revBrl, stageOf, txt, volOf } from "./radar";
 import { runForecast } from "./forecast";
@@ -58,6 +58,7 @@ const SCHEMAS: Record<string, BetaToolUnion> = {
   }),
 };
 const webSearch = (max: number): BetaToolUnion => ({ type: "web_search_20260318", name: "web_search", max_uses: max } as BetaToolUnion);
+const isWeb = (t: BetaToolUnion) => String((t as { type?: string }).type || "").startsWith("web_search");
 const CORE = ["set_kpi_goal", "create_alert", "close_alert", "add_task", "complete_task", "set_forecast_stress", "update_prospect"];
 
 /** The page itself is the only thing open_page changes; it is not logged as an AI action. */
@@ -86,6 +87,9 @@ export interface RunOut { text: string; cites: Cite[]; stop: string; steps: numb
 export async function runAgent(o: RunOpts): Promise<RunOut> {
   if (!aiFull() && hasBuiltIn() && o.interactive !== false) return runBuiltIn(o);
   const model = o.model || getAi().model;
+  // Another provider without a web search of its own: same run, and the model is told so.
+  const noWeb = o.tools.some(isWeb) && !aiWeb(), via = noWeb ? "no-web" : "";
+  const tools = noWeb ? o.tools.filter((t) => !isWeb(t)) : o.tools, system = noWeb ? [o.system, NO_WEB_KEY, o.offline].filter(Boolean).join("\n\n") : o.system;
   let steps = 0, pauses = 0, text = "", stop = "";
   const cites = new Map<string, string>();
   for (;;) {
@@ -94,7 +98,7 @@ export async function runAgent(o: RunOpts): Promise<RunOut> {
     let msg: BetaMessage;
     try {
       const stream = (await sdk()).beta.messages.stream({
-        model, max_tokens: o.maxTokens, system: o.system, messages: o.messages, tools: o.tools,
+        model, max_tokens: o.maxTokens, system, messages: o.messages, ...(tools.length ? { tools } : {}),
         thinking: { type: "adaptive" }, output_config: { effort: o.effort },
         ...(o.cache ? { cache_control: { type: "ephemeral" as const } } : {}),
         ...(o.container?.id ? { container: o.container.id } : {}),
@@ -126,7 +130,7 @@ export async function runAgent(o: RunOpts): Promise<RunOut> {
     }
     if (msg.stop_reason === "tool_use" && uses.length) {
       const results = uses.map((u) => {
-        const input = (u.input && typeof u.input === "object" ? u.input : {}) as Record<string, unknown>;
+        const input = { ...(u.input && typeof u.input === "object" ? u.input : {}), ...(via && u.name === "add_prospect" ? { via } : {}) } as Record<string, unknown>;
         let out: ApplyOut;
         try { out = u.name === "open_page" ? openPage(input) : apply(u.name, input, { run: o.run.id, mode: o.run.mode }); }
         catch (e) { out = { ok: false, msg: "Error: " + (e as Error).message }; }
@@ -139,11 +143,13 @@ export async function runAgent(o: RunOpts): Promise<RunOut> {
     }
     stop = msg.stop_reason || "end_turn"; break;
   }
-  return { text: text.trim(), cites: [...cites].map(([url, title]) => ({ url, title })), stop, steps, via: model, web: o.tools.some((t) => String((t as { type?: string }).type || "").startsWith("web_search")) };
+  return { text: text.trim(), cites: [...cites].map(([url, title]) => ({ url, title })), stop, steps, via: model, web: tools.some(isWeb) };
 }
 
 // ========== THE SAME RUN ON CLAUDE.AI ==========
-const NO_WEB = "Web search is not available in this view: the page runs inside claude.ai, which gives it no internet access. Do not say you searched. Work from the data in this conversation and what you reliably know; mark anything from your own knowledge as to verify, and never invent figures, sources or URLs.";
+const FROM_DATA = " Do not say you searched. Work from the data in this conversation and what you reliably know; mark anything from your own knowledge as to verify, and never invent figures, sources or URLs.";
+const NO_WEB = "Web search is not available in this view: the page runs inside claude.ai, which gives it no internet access." + FROM_DATA;
+const NO_WEB_KEY = "Web search is not available with this AI provider." + FROM_DATA;
 type Turn = { role: "user" | "assistant"; content: string };
 /** The API history as plain text turns (tool calls and thinking are dropped; their effects are in the live data). */
 function turnsOf(ms: BetaMessageParam[]): Turn[] {
@@ -156,7 +162,7 @@ function turnsOf(ms: BetaMessageParam[]): Turn[] {
 }
 async function runBuiltIn(o: RunOpts): Promise<RunOut> {
   const sample = sampleFn(); if (!sample) throw new AiError("not_configured", NOT_CONFIGURED());
-  const web = o.tools.some((t) => String((t as { type?: string }).type || "").startsWith("web_search"));
+  const web = o.tools.some(isWeb);
   const custom = o.tools.filter((t) => "input_schema" in t) as unknown as { name: string; description?: string; input_schema: Record<string, unknown> }[];
   const tools = custom.slice(0, sampleTools()).map((t) => ({
     name: t.name, description: String(t.description || t.name).slice(0, 1000), inputSchema: t.input_schema,
@@ -181,7 +187,7 @@ async function runBuiltIn(o: RunOpts): Promise<RunOut> {
     r = await sample([head, ...turns], {
       ...(tools.length ? { tools } : { cache: false }),
       ...(o.signal ? { signal: o.signal } : {}),
-      model: o.model || getAi().model, modelTier: "default",
+      ...(getAi().kind === "openai" ? {} : { model: o.model || getAi().model }), modelTier: "default",
       onText: ({ delta }: { delta: string }) => { if (delta) o.onEvent?.({ type: "text", delta }); },
     });
   } catch (e) { throw sampleErr(e); }
@@ -209,11 +215,15 @@ const CHAT_SYSTEM = [
   "Use web_search only for outside facts (market news, a company on the radar, regulation); cite what you use. Never invent customers, figures or sources. Do not include names of individual people from web pages.",
   "Style: concise (about 200 words unless asked for more), concrete, **bold** key figures, short bullet lists. When you estimate odds, say how confident you are and what would change your view. This is not financial advice. Reply in the language the user writes in; if unsure, use live_data.dashboardLanguage.",
 ].join("\n\n");
-export interface Chat { messages: BetaMessageParam[]; container: { id?: string }; lastSnap: string }
-export const newChat = (): Chat => ({ messages: [], container: {}, lastSnap: "" });
+export interface Chat { messages: BetaMessageParam[]; container: { id?: string }; lastSnap: string; with: string }
+export const newChat = (): Chat => ({ messages: [], container: {}, lastSnap: "", with: "" });
 /** One chat turn. On failure the history is rolled back to before the question (only the tail is removed). */
 export async function chatTurn(chat: Chat, q: string, onEvent: (e: AgentEvent) => void, signal?: AbortSignal, runId = "chat"): Promise<RunOut> {
   record("ai", "Pergunta ao assistente", q);
+  // Tool calls and reasoning only make sense to the provider that wrote them: after a switch, go on from the plain text.
+  const now = getAi().kind + getAi().endpoint;
+  if (chat.with && chat.with !== now) { chat.messages = turnsOf(chat.messages); chat.container = {}; chat.lastSnap = ""; }
+  chat.with = now;
   const base = chat.messages.length, d = liveData(), snap = JSON.stringify({ ...d, now: undefined });
   const content: BetaContentBlockParam[] = [];
   if (snap !== chat.lastSnap) content.push({ type: "text", text: wrap(d) });

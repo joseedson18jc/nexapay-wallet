@@ -21,7 +21,7 @@ const trEntries = Object.entries(FX_TR);
 addFixedTr("pt", Object.fromEntries(trEntries.map(([en, [pt]]) => [en, pt])));
 addFixedTr("zh", Object.fromEntries(trEntries.map(([en, [, zh]]) => [en, zh])));
 
-// ========== modules and their "Update with Claude" briefs ==========
+// ========== modules and their "Update using AI" briefs ==========
 const ints15 = (segs: string[], v: unknown) => {
   const one = (x: unknown) => Number.isInteger(x) && (x as number) >= 1 && (x as number) <= 5;
   if (segs.includes("s")) return (typeof v === "object" && v ? Object.values(v).every(one) : one(v)) ? null : T("notas são inteiros de 1 a 5", "scores are integers 1 to 5", "评分须为 1 至 5 的整数");
@@ -355,7 +355,7 @@ function Providers() {
   return (
     <>
       <ModHead title={T("Nove provedores para a perna de câmbio, em ordem de encaixe", "Nine providers for the FX leg, in order of fit", "九家换汇环节服务商（按匹配度排序）")} note={T("Logos, métricas, tarifas publicadas, países, quem decide e o que conferir. Toque em um card para o perfil completo e em uma pessoa para o perfil dela.", "Logos, metrics, published fees, countries, who decides and what to check. Tap a card for the full profile and a person for theirs.", "标志、指标、公开费率、国家、决策人和待核实事项。点击卡片查看完整资料，点击人名查看其个人资料。")} spec={FX_SPECS.providers} tr={{ data: FX_BASE.providers, skip: skipProv }} />
-      <UpdateBar spec={FX_SPECS.people} tr={{ data: FX_BASE.people }} className="-mt-3 mb-5" compact />
+      <UpdateBar spec={FX_SPECS.people} tr={{ data: FX_BASE.people }} className="-mt-3 mb-5" />
       <Seg size="sm" className="mb-4" value={f} onChange={setF} options={[["all", T("Todos", "All", "全部")], ["rails", T("Trilhos com stablecoin", "Stablecoin rails", "稳定币通道")], ["pay", T("Pagamentos", "Payments", "支付公司")], ["bank", T("Bancos", "Banks", "银行")]]} />
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{list.map(({ p, v }) => (
         <Panel key={p.id} className="flex flex-col">

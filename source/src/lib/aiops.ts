@@ -4,7 +4,7 @@
  * kept in an activity log with what it replaced, and can be undone. In "suggest" mode it is stored as a proposal
  * that a person applies or rejects. The autopilot never moves money, approves anything or touches four-eyes items.
  */
-import { D, H, T, TA, money, num, pct, type L3 } from "./i18n";
+import { D, H, T, TA, money, num, pct, type L3, aiWho } from "./i18n";
 import { app, commit, log, type GoTo } from "./store";
 import { AREAS, cnProjection, overview, type Area } from "./domain";
 import { officialVaR } from "./forecast";
@@ -180,10 +180,10 @@ export function endRun(run: AiRun, p: Partial<AiRun>) { Object.assign(run, p, { 
 export function opsBrief() {
   const o = ops(), now = Date.now();
   return {
-    kpis: KPIS.map((k) => { const g = o.goals[k.k]; return { kpi: k.k, name: k.l[1], better: k.dir === "up" ? "higher" : "lower", now: Math.round(k.get() * 100) / 100, goal: g ? g.target : null, goalSetBy: g ? (g.by === "AI" ? "Claude" : g.by === "S" ? "default" : "operator") : null, goalMet: g ? progress(k, g.target) >= 1 : null, bounds: [k.lo, k.hi] }; }),
+    kpis: KPIS.map((k) => { const g = o.goals[k.k]; return { kpi: k.k, name: k.l[1], better: k.dir === "up" ? "higher" : "lower", now: Math.round(k.get() * 100) / 100, goal: g ? g.target : null, goalSetBy: g ? (g.by === "AI" ? aiWho() : g.by === "S" ? "default" : "operator") : null, goalMet: g ? progress(k, g.target) >= 1 : null, bounds: [k.lo, k.hi] }; }),
     openAlerts: o.alerts.filter((a) => a.st === "open").map((a) => ({ id: a.id, severity: a.sev, title: a.title, area: a.area, ageHours: Math.round((now - a.at) / H * 10) / 10 })),
     openTasks: o.tasks.filter((t) => t.st === "open").map((t) => ({ id: t.id, priority: t.pri, title: t.title, area: t.area, dueInHours: Math.round((t.due - now) / H) })),
-    forecastStress: { volatilityMultiplier: o.stress.vol, volumeShockPct: o.stress.shift, setBy: o.stress.by === "AI" ? "Claude" : o.stress.by ? "operator" : "default" },
+    forecastStress: { volatilityMultiplier: o.stress.vol, volumeShockPct: o.stress.shift, setBy: o.stress.by === "AI" ? aiWho() : o.stress.by ? "operator" : "default" },
     recentActions: o.log.filter((a) => now - a.at < 2 * D).slice(0, 15).map((a) => ({ id: a.id, hoursAgo: Math.round((now - a.at) / H * 10) / 10, tool: a.tool, what: a.sum, status: a.st })),
   };
 }

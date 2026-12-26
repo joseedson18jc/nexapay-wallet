@@ -2,7 +2,7 @@
  * USDT Wallet: the new flow (Pix → GOWD BRL account → BRL→USDT → NexaPay USDT wallet → OwlTing / China rail payout),
  * ported from the "NexaPay Wallet · BR" dashboard. Two kinds of data:
  *  - UW_BASE: real-world reference data (rates, partner fees, rules, KYB and compliance duties, connectors, roadmap).
- *    Each key is a module "Update with Claude" can refresh with sourced patches (lib/claudeUpdate.ts).
+ *    Each key is a module "Update using AI" can refresh with sourced patches (lib/claudeUpdate.ts).
  *  - the demo operating state (merchants, KYB cases, payments, Pix inflows…), kept in this browser and fully interactive.
  * Quotes always read the current reference rates, so an applied rates update moves every price on the page.
  */
@@ -26,7 +26,7 @@ export const UW_BASE = {
   },
   rates: {
     asOf: "2026-12-17", usdBrl: 5.4, usdCny: 7.0, iofPct: 0.38,
-    note: ["Valores de demonstração. Use Atualizar com Claude para trazer as cotações e o IOF atuais, com fonte.", "Demo values. Use Update with Claude to bring in current rates and the current IOF, with sources.", "演示数值。点击“用 Claude 更新”可获取带来源的最新汇率和 IOF 税率。"] as L3,
+    note: ["Valores de demonstração. Use Atualizar com IA para trazer as cotações e o IOF atuais, com fonte.", "Demo values. Use Update using AI to bring in current rates and the current IOF, with sources.", "演示数值。点击“用 AI 更新”可获取带来源的最新汇率和 IOF 税率。"] as L3,
     fees: [
       { id: "owl-usd", n: ["OwlTing · off-ramp em USD", "OwlTing · USD off-ramp", "OwlTing · USD 出金"] as L3, bps: 7, fixUsd: 0 },
       { id: "owl-cn", n: ["OwlTing · para a China", "OwlTing · into China", "OwlTing · 付至中国"] as L3, bps: 22, fixUsd: 2 },

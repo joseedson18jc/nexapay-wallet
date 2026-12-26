@@ -1,5 +1,5 @@
 // Portuguese and Chinese for the English prose in fxdata.ts (FX_BASE), so the FX Intel page reads in one language.
-// Keyed by the exact English string. Generated 18 Dec 2026; a Claude update that changes a string falls back to "Translate with Claude".
+// Keyed by the exact English string. Generated 18 Dec 2026; a Claude update that changes a string falls back to "Translate using AI".
 export const FX_TR: Record<string, [string, string]> = {
 "Stablecoin rails": [
 "Trilhos de stablecoin",

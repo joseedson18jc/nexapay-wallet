@@ -3,7 +3,7 @@ import { Copy, ExternalLink, Languages, Loader2, Mail, Mic, MicOff, RotateCcw, S
 import { cn } from "@/lib/utils";
 import { T, TA, getLang, store, clock, isoDay } from "@/lib/i18n";
 import { setUI, toast } from "@/lib/store";
-import { LANG_NAME, aiErr, aiFull, aiReady, callClaude, hasBuiltIn, mdLite, modelName, useAi } from "@/lib/claude";
+import { LANG_NAME, aiErr, aiFull, aiReady, aiWeb, callClaude, hasBuiltIn, mdLite, modelName, useAi } from "@/lib/claude";
 import { runAgent, type Cite } from "@/lib/agent";
 import { CONTEXT } from "@/lib/claudeUpdate";
 import { copyText } from "@/lib/files";
@@ -13,7 +13,7 @@ import { Btn, Msg, Panel, SafeLink, SecHead, inputCls } from "./ui";
 
 const host = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return u; } };
 const when = (t: number) => isoDay(t).split("-").reverse().join("/") + " " + clock(t);
-const needAi = () => { toast(T("Conecte o Claude primeiro em Configurações de IA.", "Connect Claude first in AI settings.", "请先在“AI 设置”中连接 Claude。"), true); setUI({ dlg: "ai" }); };
+const needAi = () => { toast(T("Conecte uma IA primeiro em Configurações de IA.", "Connect an AI first in AI settings.", "请先在“AI 设置”中连接 AI。"), true); setUI({ dlg: "ai" }); };
 type Named = { id: string; n: string; hq?: string; tl?: string };
 
 // ========== Live intel: Claude with web search, answers kept in this browser ==========
@@ -42,7 +42,7 @@ export function LiveIntel({ all }: { all: (Named & { t?: string })[] }) {
     if (!aiReady(ai)) return needAi();
     if (busy) return;
     const id = "ix" + Date.now();
-    let cur: Ans = { id, label, q: question, at: Date.now(), text: "", cites: [], web: aiFull(), via: "", live: true };
+    let cur: Ans = { id, label, q: question, at: Date.now(), text: "", cites: [], web: aiWeb(), via: "", live: true };
     let l = [cur, ...list.filter((a) => a.q !== question)]; save(l);
     const upd = (p: Partial<Ans>) => { cur = { ...cur, ...p }; l = l.map((a) => (a.id === id ? cur : a)); setList(l); };
     ctl.current = new AbortController();
@@ -61,8 +61,9 @@ export function LiveIntel({ all }: { all: (Named & { t?: string })[] }) {
   return (
     <>
       <SecHead className="mt-0" listen="fx-intel" title={T("Pergunte ao Claude: inteligência ao vivo", "Ask Claude for live intel", "向 Claude 获取实时情报")} note={T("O Claude busca na web no momento da pergunta e responde com fatos datados e links das fontes. As respostas ficam só neste navegador.", "Claude searches the web at the moment you ask and answers with dated facts and links to its sources. Answers are kept in this browser only.", "Claude 在提问时联网搜索，并给出带日期的事实和来源链接。回答仅保存在本浏览器。")} />
-      <Msg tone={aiFull() ? "ok" : hasBuiltIn() ? "warn" : "info"} className="mb-4">
-        {aiFull() ? T("Busca na web ligada · ", "Live web search on · ", "联网搜索已开启 · ") + modelName(ai.model)
+      <Msg tone={aiWeb() ? "ok" : aiFull() || hasBuiltIn() ? "warn" : "info"} className="mb-4">
+        {aiWeb() ? T("Busca na web ligada · ", "Live web search on · ", "联网搜索已开启 · ") + modelName(ai.model)
+          : aiFull() ? modelName(ai.model) + T(": este provedor de IA não pesquisa na web. As respostas vêm do que o modelo já sabe, sem fontes ao vivo.", ": this AI provider does not search the web. Answers come from what the model already knows, without live sources.", "：该 AI 服务商不支持联网搜索。回答来自模型已有的知识，没有实时来源。")
           : hasBuiltIn() ? T("Aqui não há busca na web: as respostas vêm do conhecimento do próprio Claude, sem fontes ao vivo.", "No web search here: answers come from Claude’s own knowledge, without live sources.", "此处无法联网：回答来自 Claude 自身知识，没有实时来源。")
             : T("Conecte sua chave da API em Configurações de IA para usar a busca na web.", "Connect your API key in AI settings to use web search.", "在“AI 设置”中连接 API 密钥即可使用联网搜索。")}
       </Msg>
