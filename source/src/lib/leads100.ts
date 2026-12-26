@@ -1,4 +1,4 @@
-// The verified leads from NexaPay Commander: Phase 4 rounds 1–3 (20 Dec 2026), round 4 (21 Dec 2026) and round 5 (23 Dec 2026, ranks 136–138 appended), document "NexaPay: primeiros leads verificados".
+// The verified leads from NexaPay Commander: Phase 4 rounds 1–3 (20 Dec 2026), round 4 (21 Dec 2026), round 5 (23 Dec 2026, ranks 136–138 appended) and round 6 (25 Dec 2026, ranks 139–149 appended), document "NexaPay: primeiros leads verificados".
 // Generated from that document; text is in Portuguese as in the source. Facts keep their source and confidence; score and fit are hypotheses.
 // Logos and share images are the addresses on each company's own site (trademarks of their owners, for identification only). Nobody was contacted.
 export interface Lead { id: string; rank: number; name: string; round: number; grp: string; sub: string; icp: "A" | "B"; entity: string; cnpj: string[]; city: string; uf: string;
@@ -6,7 +6,7 @@ export interface Lead { id: string; rank: number; name: string; round: number; g
   wave: string | null; who: string | null; channel: string | null; hook: string | null; check: { reg: string; note: string; src: string } | null;
   tpl: { head: string; text: string }[]; radar: string | null; logo: string | null; img: string | null; site: string | null; warn: string | null }
 export const GROUPS: { k: string; l: [string, string, string]; color: string }[] = [{"k": "mkt", "l": ["Marcas asiáticas e marketplaces", "Asian brands and marketplaces", "亚洲品牌与电商平台"], "color": "#ffc414"}, {"k": "ele", "l": ["Eletrônicos", "Electronics", "电子"], "color": "#ff9f1c"}, {"k": "luz", "l": ["Elétrico e iluminação", "Electrical and lighting", "电气与照明"], "color": "#ffd25e"}, {"k": "sol", "l": ["Solar e baterias", "Solar and batteries", "光伏与储能"], "color": "#f9b233"}, {"k": "moto", "l": ["Motos e mobilidade", "Motorcycles and mobility", "摩托与出行"], "color": "#ff6a13"}, {"k": "auto", "l": ["Autopeças e pneus", "Auto parts and tyres", "汽配与轮胎"], "color": "#ff8a4c"}, {"k": "casa", "l": ["Casa, brinquedos e pet", "Home, toys and pets", "家居、玩具与宠物"], "color": "#ffe08a"}, {"k": "fit", "l": ["Fitness e máquinas", "Fitness and machines", "健身与机械"], "color": "#f47230"}, {"k": "moda", "l": ["Moda, têxtil e beleza", "Fashion, textiles and beauty", "时尚、纺织与美妆"], "color": "#ffb347"}, {"k": "ind", "l": ["Ferramentas, EPI e embalagens", "Tools, PPE and packaging", "工具、劳保与包装"], "color": "#e8590c"}];
-export const LEADS_META = {"total": 138, "tierS": 5, "cnpj": 68, "dec": 97, "wave1": 13, "radar": 16, "noimg": 76, "nologo": 41, "r4": 35, "r5": 3, "rounds": [1, 2, 3, 4, 5]};
+export const LEADS_META = {"total": 149, "tierS": 6, "cnpj": 78, "dec": 107, "wave1": 13, "radar": 16, "noimg": 87, "nologo": 45, "r4": 35, "r5": 3, "r6": 11, "rounds": [1, 2, 3, 4, 5, 6]};
 export const LEADS: Lead[] = [
 {
 "id": "baseus",
@@ -5008,5 +5008,432 @@ export const LEADS: Lead[] = [
 "img": null,
 "site": "https://www.positivotecnologia.com.br/",
 "warn": "CNPJ por maisretorno, não conferido em cnpja. As fontes que citam a China são da própria empresa; grupo de capital aberto com tesouraria estruturada."
+},
+{
+"id": "dicomp",
+"rank": 139,
+"name": "Dicomp",
+"round": 6,
+"grp": "ele",
+"sub": "Telecom e segurança eletrônica",
+"icp": "A",
+"entity": "Dicomp Distribuidora de Eletrônicos Ltda, Maringá/PR ([Casa dos Dados](https://casadosdados.com.br/solucao/cnpj/dicomp-distribuidora-de-eletronicos-ltda-02457533000122))",
+"cnpj": [
+"02.457.533/0001-22"
+],
+"city": "Maringá",
+"uf": "PR",
+"ev": "Múltiplas fontes: linha de produção óptica na China com a marca própria Nazda ([RTI/Aranda, 14/06/2022](https://www.arandanet.com.br/revista/rti/noticia/4547-Dicomp-fortalece-atuacao-como-fornecedora-multissolucoes.html)); 57 de 69 embarques de importação vindos da China ([Volza](https://www.volza.com/company-profile/dicomp-distribuidora-de-electronicos-ltda-25793985/)).",
+"fit": "Compra recorrente na China, com linha própria (Nazda) e a maior parte dos embarques vindos de lá; a Trading Wallet pode atender o pagamento a esses fornecedores (hipótese).",
+"score": 86,
+"tier": "S",
+"pri": null,
+"conf": "Média",
+"scoreNote": "Nota da rodada de 25/12/2026, sem detalhamento por critério · grau de verdade: múltiplas fontes.",
+"dec": "Filipe Favoto, presidente ([Huawei, 15/04/2025](https://www.huawei.com/br/news/2025/huawei-e-dicomp-parceria))",
+"wave": null,
+"who": "Filipe Favoto, presidente",
+"channel": "LinkedIn",
+"hook": "Linha de produção óptica na China com a marca Nazda",
+"check": null,
+"tpl": [
+{
+"head": "Dicomp · Filipe Favoto, presidente",
+"text": "Olá Filipe, li na RTI que a Dicomp montou uma linha de produção de equipamentos ópticos na China, com a marca Nazda. A NexaPay está desenhando uma forma de importadores pagarem fornecedores chineses, buscando mais controle e previsibilidade. Queria entender como vocês fazem isso hoje. Teria 20 minutos numa conversa por vídeo?"
+}
+],
+"radar": null,
+"logo": "https://www.dicomp.com.br/assets/img/dicomp.logo.png",
+"img": null,
+"site": "https://www.dicomp.com.br/",
+"warn": "A fonte da linha de produção é de 2022: confirmar se continua."
+},
+{
+"id": "wellmix",
+"rank": 140,
+"name": "Wellmix",
+"round": 6,
+"grp": "casa",
+"sub": "Utilidades domésticas e brinquedos",
+"icp": "A",
+"entity": "Wellmix Importação de Utilidades Ltda, São Paulo/SP ([Casa dos Dados](https://casadosdados.com.br/solucao/cnpj/wellmix-importacao-de-utilidades-ltda-09517464000144))",
+"cnpj": [
+"09.517.464/0001-44"
+],
+"city": "São Paulo",
+"uf": "SP",
+"ev": "Estimada (base privada de comércio): 44 de 50 embarques da China, com fornecedores de Yiwu ([Volza](https://www.volza.com/company-profile/wellmix-importacao-de-utilidades-ltda-114719154/)); declarada: apresenta-se como importadora ([site](https://www.wellmix.com.br/quem-somos)).",
+"fit": "Importadora de utilidades e brinquedos com fornecedores de Yiwu na base privada: perfil que paga fábrica direto (hipótese).",
+"score": 83,
+"tier": "A",
+"pri": null,
+"conf": "Média",
+"scoreNote": "Nota da rodada de 25/12/2026, sem detalhamento por critério · grau de verdade: estimada (base privada de comércio) e declarada pela empresa.",
+"dec": "Wellington Rodrigues Ferreira, sócio-administrador (QSA)",
+"wave": null,
+"who": "Wellington Rodrigues Ferreira, sócio-administrador",
+"channel": "LinkedIn",
+"hook": "Importação de utilidades domésticas e brinquedos",
+"check": null,
+"tpl": [
+{
+"head": "Wellmix · Wellington Rodrigues Ferreira, sócio-administrador",
+"text": "Olá Wellington, vi que a Wellmix importa utilidades domésticas e brinquedos. A NexaPay está desenhando uma forma de importadores pagarem fornecedores na Ásia, buscando mais controle e previsibilidade. Queria entender como vocês fazem isso hoje. Teria 20 minutos numa conversa por vídeo?"
+}
+],
+"radar": null,
+"logo": "https://www.wellmix.com.br/images/icons/logo_top.svg",
+"img": null,
+"site": "https://www.wellmix.com.br/",
+"warn": "O site não cita a China; só a base privada mostra a origem."
+},
+{
+"id": "brw-suprimentos",
+"rank": 141,
+"name": "BRW Suprimentos",
+"round": 6,
+"grp": "casa",
+"sub": "Papelaria",
+"icp": "A",
+"entity": "BRW Suprimentos Escolares e Escritório Ltda, Araucária/PR ([Casa dos Dados](https://casadosdados.com.br/solucao/cnpj/brw-suprimentos-escolares-e-escritorio-ltda-07933371000175))",
+"cnpj": [
+"07.933.371/0001-75"
+],
+"city": "Araucária",
+"uf": "PR",
+"ev": "Múltiplas fontes: começou importando papelaria da China em 2009 ([Escolar Office Brasil](https://escolarofficebrasil.com.br/publicacao/licoes-de-sucesso-a-jornada-da-brw-no-setor-papelaria/)); China como principal país fornecedor ([Trademo](https://www.trademo.com/companies/brw-suprimentos-escolares-e-escritorio-ltda/27653593)).",
+"fit": "Importa papelaria da China desde 2009 e tem o país como principal origem; a Trading Wallet pode atender o pagamento a esses fornecedores (hipótese).",
+"score": 82,
+"tier": "A",
+"pri": null,
+"conf": "Média",
+"scoreNote": "Nota da rodada de 25/12/2026, sem detalhamento por critério · grau de verdade: múltiplas fontes.",
+"dec": "Bruno Borgonovo, fundador e CEO ([Revista da Papelaria, 27/04/2026](https://revistadapapelaria.com.br/noticias/brw-14-de-crescimento.html))",
+"wave": null,
+"who": "Bruno Borgonovo, fundador e CEO",
+"channel": "LinkedIn",
+"hook": "A viagem à China em 2008 e as primeiras mercadorias em 2009",
+"check": null,
+"tpl": [
+{
+"head": "BRW · Bruno Borgonovo, CEO",
+"text": "Olá Bruno, li a história da BRW: a viagem à China em 2008 e as primeiras mercadorias chegando a Curitiba em 2009. A NexaPay está desenhando uma forma de importadores pagarem fornecedores na Ásia, buscando mais controle e previsibilidade. Queria entender como vocês fazem isso hoje. Teria 20 minutos?"
+}
+],
+"radar": null,
+"logo": "https://tfdfgu.vtexassets.com/arquivos/Group%20427320423.png",
+"img": null,
+"site": "https://www.brwoficial.com.br/",
+"warn": "O registro de importação mais recente que é público é de 10/2022; volume atual não confirmado."
+},
+{
+"id": "fun-divirta-se",
+"rank": 142,
+"name": "Fun Divirta-se",
+"round": 6,
+"grp": "casa",
+"sub": "Brinquedos",
+"icp": "A",
+"entity": "FUN Indústria e Comércio de Brinquedos Ltda (Grupo Barão), Guarulhos/SP ([Oficial Data](https://oficialdata.com.br/consulta/20548209000100))",
+"cnpj": [
+"20.548.209/0001-00"
+],
+"city": "Guarulhos",
+"uf": "SP",
+"ev": "Múltiplas bases privadas: 29 embarques, todos da China ([Volza](https://www.volza.com/company-profile/fun-industria-e-comercio-de-brinquedos-ltda-124566164/import/)); China como principal origem, 2022–2023 ([Trademo](https://www.trademo.com/companies/fun-industria-comercio-de-brinquedos-ltda/31622536)).",
+"fit": "Brinquedos importados da China com frequência; encaixe a confirmar, porque o grupo é grande e pode ter câmbio estruturado (hipótese).",
+"score": 80,
+"tier": "A",
+"pri": null,
+"conf": "Média",
+"scoreNote": "Nota da rodada de 25/12/2026, sem detalhamento por critério · grau de verdade: múltiplas bases privadas.",
+"dec": "Rogerio Halim El Ness, sócio-administrador (QSA); André Halim El Ness também administra",
+"wave": null,
+"who": "Rogerio Halim El Ness, sócio-administrador",
+"channel": "LinkedIn",
+"hook": "Importação e nacionalização de brinquedos desde a criação da marca",
+"check": null,
+"tpl": [
+{
+"head": "Fun Divirta-se · Rogerio Halim El Ness, sócio-administrador",
+"text": "Olá Rogerio, vi que a Fun trabalha com importação e nacionalização de brinquedos desde a criação da marca. A NexaPay está desenhando uma forma de importadores pagarem fornecedores na Ásia, buscando mais controle e previsibilidade. Quem cuida desses pagamentos aí?"
+}
+],
+"radar": null,
+"logo": "https://lojafun.vtexassets.com/assets/vtex.file-manager-graphql/images/f4519969-b46a-42cd-ae32-a3f613be7794___dcfa3bf3b8079f91ca9f47288455ac33.png",
+"img": null,
+"site": "https://www.fundivirtase.com.br/",
+"warn": "Grupo de distribuição grande: pode ter câmbio estruturado."
+},
+{
+"id": "ventuno",
+"rank": 143,
+"name": "Ventuno",
+"round": 6,
+"grp": "moda",
+"sub": "Fios têxteis",
+"icp": "A",
+"entity": "Ventuno Produtos Têxteis Ltda, São Paulo/SP ([Econodata](https://www.econodata.com.br/consulta-empresa/01863078000100-ventuno-produtos-texteis-ltda))",
+"cnpj": [
+"01.863.078/0001-00"
+],
+"city": "São Paulo",
+"uf": "SP",
+"ev": "Múltiplas fontes: origens China, Indonésia e Coreia do Sul, com importação em 13/01/2026 ([Tendata](https://www.tendata.com/en/supplier/ventuno-produtos-texteis-ltda-BRAI839c7964cd37c9a117d8d28a775e9c0b.html)); habilitada na investigação de fios de náilon ([Resolução GECEX 908/2026](https://www.tid.gov.hk/en/tradecircular/files/2026/ci1062026a.pdf)).",
+"fit": "Importa fios da China e de outros países asiáticos; a Trading Wallet pode atender parte desses pagamentos (hipótese).",
+"score": 79,
+"tier": "A",
+"pri": null,
+"conf": "Média",
+"scoreNote": "Nota da rodada de 25/12/2026, sem detalhamento por critério · grau de verdade: múltiplas fontes.",
+"dec": "Elias Gomes da Silva e Leonardo James Genis Ghelman, sócios (QSA)",
+"wave": null,
+"who": "Elias Gomes da Silva, sócio",
+"channel": "LinkedIn",
+"hook": "Participação na investigação sobre fios de náilon",
+"check": null,
+"tpl": [
+{
+"head": "Ventuno · Elias Gomes da Silva, sócio",
+"text": "Olá Elias, vi que a Ventuno participou da investigação sobre fios de náilon. A NexaPay está desenhando uma forma de importadores pagarem fornecedores na Ásia, buscando mais controle e previsibilidade. Queria entender como vocês fazem isso hoje. Teria 20 minutos?"
+}
+],
+"radar": null,
+"logo": null,
+"img": null,
+"site": "https://ventunotex.com/",
+"warn": "Parte das compras vem de outros países; fio de náilon da China está sob processo antidumping."
+},
+{
+"id": "mabore",
+"rank": 144,
+"name": "Mabore Ferramentas",
+"round": 6,
+"grp": "ind",
+"sub": "Ferramentas e borracharia",
+"icp": "A",
+"entity": "MBR Máquinas e Ferramentas Ltda, Pradópolis/SP ([Casa dos Dados](https://casadosdados.com.br/solucao/cnpj/mbr-maquinas-e-ferramentas-eireli-15333564000113))",
+"cnpj": [
+"15.333.564/0001-13"
+],
+"city": "Pradópolis",
+"uf": "SP",
+"ev": "Declarada pela empresa, fonte única: em média um contêiner por mês e marca própria Fiontar com fabricantes chineses ([Revide, 15/08/2026](https://www.revide.com.br/noticias/materia-de-capa/a-china-e-logo-aqui/)).",
+"fit": "Em média um contêiner por mês, com marca própria feita por fabricantes chineses: bom perfil para piloto, se o CNPJ importador for confirmado (hipótese).",
+"score": 76,
+"tier": "A",
+"pri": null,
+"conf": "Baixa (fonte única, declarada pela empresa)",
+"scoreNote": "Nota da rodada de 25/12/2026, sem detalhamento por critério · grau de verdade: declarada pela empresa.",
+"dec": "Thiago Dourado, diretor de Operações (Revide); no QSA, Pedro Donizeti Dourado",
+"wave": null,
+"who": "Thiago Dourado, diretor de Operações",
+"channel": "LinkedIn",
+"hook": "Um contêiner por mês e a marca Fiontar, segundo a Revide",
+"check": null,
+"tpl": [
+{
+"head": "Mabore · Thiago Dourado, diretor de Operações",
+"text": "Olá Thiago, li na Revide que a Mabore importa em média um contêiner por mês e desenvolve a Fiontar com fabricantes chineses. A NexaPay está desenhando uma forma de importadores pagarem esses fornecedores, buscando mais controle e previsibilidade. Queria entender como vocês fazem isso hoje. Teria 20 minutos?"
+}
+],
+"radar": null,
+"logo": "https://img.irroba.com.br/filters:format(webp):fill(transparent):quality(80)/maboeiio/catalog/logo.png",
+"img": null,
+"site": "https://www.mabore.com.br/",
+"warn": "Fonte única. Capital de R$ 95 mil: quem importa pode ser outro CNPJ."
+},
+{
+"id": "live-roupas-esportivas",
+"rank": 145,
+"name": "Live!",
+"round": 6,
+"grp": "moda",
+"sub": "Moda fitness",
+"icp": "A",
+"entity": "Live Roupas Esportivas Ltda, Jaraguá do Sul/SC ([Casa dos Dados](https://casadosdados.com.br/solucao/cnpj/live-roupas-esportivas-ltda-05108435000178))",
+"cnpj": [
+"05.108.435/0001-78"
+],
+"city": "Jaraguá do Sul",
+"uf": "SC",
+"ev": "Oficial, com origem inferida: chamada de importadora no processo sobre náilon de fabricante chinesa ([Resolução GECEX 904/2026](https://www.legisweb.com.br/legislacao/?id=496573)).",
+"fit": "Importa matéria-prima para moda fitness; encaixe a confirmar, porque a origem chinesa é inferida (hipótese).",
+"score": 74,
+"tier": "A",
+"pri": null,
+"conf": "Baixa (origem chinesa inferida)",
+"scoreNote": "Nota da rodada de 25/12/2026, sem detalhamento por critério · grau de verdade: oficial, com origem inferida.",
+"dec": "Gabriel Goulart Sens, administrador (QSA)",
+"wave": null,
+"who": "Quem cuida dos pagamentos a fornecedores no exterior (a descobrir), por Gabriel Goulart Sens, administrador",
+"channel": "LinkedIn",
+"hook": "Citada como importadora na resolução sobre fios de náilon",
+"check": null,
+"tpl": [
+{
+"head": "Live! · Gabriel Goulart Sens, administrador",
+"text": "Olá Gabriel, vi na resolução sobre fios de náilon que a Live! importa matéria-prima. A NexaPay está desenhando uma forma de importadores pagarem fornecedores na Ásia, buscando mais controle e previsibilidade. Quem na Live! cuida dos pagamentos a fornecedores no exterior?"
+}
+],
+"radar": null,
+"logo": null,
+"img": null,
+"site": "https://www.liveoficial.com.br/",
+"warn": "Origem chinesa inferida. A resolução não diz com todas as letras que a compra é da China; a segunda fonte não mostra o país."
+},
+{
+"id": "textil-farbe",
+"rank": 146,
+"name": "Têxtil Farbe",
+"round": 6,
+"grp": "moda",
+"sub": "Malhas e tecidos",
+"icp": "A",
+"entity": "Têxtil Farbe S.A., Indaial/SC ([CNPJ API](https://cnpj-api.com/en/cnpj/81303463000124))",
+"cnpj": [
+"81.303.463/0001-24"
+],
+"city": "Indaial",
+"uf": "SC",
+"ev": "Oficial: declarou no processo que importa fio de náilon da China, da Coreia do Sul e de Taipé Chinês há mais de 10 anos ([Resolução GECEX 908/2026](https://www.tid.gov.hk/en/tradecircular/files/2026/ci1062026a.pdf), itens 118 a 120).",
+"fit": "Importa fio de náilon da Ásia há mais de 10 anos; a parte que vem da China não é pública (hipótese).",
+"score": 74,
+"tier": "A",
+"pri": null,
+"conf": "Média (fonte oficial; parte da China não é pública)",
+"scoreNote": "Nota da rodada de 25/12/2026, sem detalhamento por critério · grau de verdade: oficial.",
+"dec": "Ricardo Axt e Fabricio Axt no QSA (cargo não informado na fonte)",
+"wave": null,
+"who": "Financeiro ou compras (a descobrir)",
+"channel": "LinkedIn",
+"hook": "Importação de fio de náilon há mais de 10 anos, declarada no processo",
+"check": null,
+"tpl": [
+{
+"head": "Têxtil Farbe · financeiro ou compras (descobrir)",
+"text": "Olá [nome], li na resolução sobre fios de náilon que a Farbe importa esse fio há anos. A NexaPay está desenhando uma forma de importadores pagarem fornecedores na Ásia, buscando mais controle e previsibilidade. Quem na Farbe cuida dos pagamentos a fornecedores no exterior?"
+}
+],
+"radar": null,
+"logo": "https://www.texneo.com/img/logo-texneo.svg",
+"img": null,
+"site": "https://www.texneo.com/",
+"warn": "A parte da China nas compras não é pública."
+},
+{
+"id": "2flex-telecom",
+"rank": 147,
+"name": "2Flex Telecom",
+"round": 6,
+"grp": "ele",
+"sub": "Equipamentos para provedores",
+"icp": "A",
+"entity": "2 Flex Telecom Ltda, Duque de Caxias/RJ ([Monitor CNPJ](https://monitorcnpj.com.br/cnpj/10984785000138/))",
+"cnpj": [
+"10.984.785/0001-38"
+],
+"city": "Duque de Caxias",
+"uf": "RJ",
+"ev": "Oficial: respondeu ao questionário do importador no processo sobre cabos ópticos da China ([Resolução GECEX 837/2025](https://www.tid.gov.hk/en/tradecircular/files/2026/ci982026a.pdf), item 144); aparelho homologado com fabricante de Shenzhen ([Radar da Telecom](https://www.radardatelecom.com/certificacoes/157062012373)).",
+"fit": "Importa equipamentos para provedores; a Trading Wallet pode atender o pagamento a fabricantes de Shenzhen (hipótese).",
+"score": 73,
+"tier": "A",
+"pri": null,
+"conf": "Média",
+"scoreNote": "Nota da rodada de 25/12/2026, sem detalhamento por critério · grau de verdade: oficial.",
+"dec": "",
+"wave": null,
+"who": "Sócios ou compras (a descobrir)",
+"channel": "LinkedIn",
+"hook": "Resposta, como importadora, ao processo sobre cabos ópticos da China",
+"check": null,
+"tpl": [
+{
+"head": "2Flex · sócios ou compras (descobrir)",
+"text": "Olá [nome], vi que a 2Flex respondeu, como importadora, ao processo sobre cabos ópticos da China. A NexaPay está desenhando uma forma de importadores pagarem fornecedores chineses, buscando mais controle e previsibilidade. Você é a pessoa certa para conversar sobre como vocês fazem isso hoje? Se não for, pode me indicar quem cuida disso?"
+}
+],
+"radar": null,
+"logo": null,
+"img": null,
+"site": "https://2flex.com.br/",
+"warn": "A homologação desse aparelho está suspensa; a empresa também fabrica no Brasil."
+},
+{
+"id": "casa-pavao",
+"rank": 148,
+"name": "Casa Pavão",
+"round": 6,
+"grp": "casa",
+"sub": "Decoração e flores permanentes",
+"icp": "A",
+"entity": "CNPJ da importadora não encontrado; a loja é a Casa Pavão Decorações Ltda, Ribeirão Preto/SP, 61.413.205/0001-93 ([Casa dos Dados](https://casadosdados.com.br/solucao/cnpj/casa-pavao-decoracoes-ltda-61413205000193))",
+"cnpj": [],
+"city": "Ribeirão Preto",
+"uf": "SP",
+"ev": "Múltiplas fontes, declarada pelos donos: negociam direto com fabricantes chineses desde 2008 ([Revide, 15/08/2026](https://www.revide.com.br/noticias/materia-de-capa/a-china-e-logo-aqui/)); importam e distribuem há duas décadas ([Em Ribeirão, 2025](https://emribeirao.com/economia/%F0%9F%A6%9A-chegou-a-era-da-elegancia-casa-pavao-inaugura-loja-conceito-em-ribeirao-preto-69999/)).",
+"fit": "Negocia direto com fabricantes chineses desde 2008, segundo os donos; falta descobrir o CNPJ que importa (hipótese).",
+"score": 70,
+"tier": "A",
+"pri": null,
+"conf": "Média (declarada pelos donos)",
+"scoreNote": "Nota da rodada de 25/12/2026, sem detalhamento por critério · grau de verdade: múltiplas fontes, declarada pelos donos.",
+"dec": "Érica Andrade e Vander Pavão, responsáveis pelo negócio (Revide)",
+"wave": null,
+"who": "Érica Andrade",
+"channel": "LinkedIn",
+"hook": "Negociação direta com fabricantes chineses desde 2008",
+"check": null,
+"tpl": [
+{
+"head": "Casa Pavão · Érica Andrade",
+"text": "Olá Érica, li na Revide que vocês negociam direto com fabricantes chineses desde 2008. A NexaPay está desenhando uma forma de importadores pagarem esses fornecedores, buscando mais controle e previsibilidade. Queria entender como vocês fazem isso hoje. Teria 20 minutos numa conversa por vídeo?"
+}
+],
+"radar": null,
+"logo": null,
+"img": null,
+"site": null,
+"warn": "Falta o CNPJ da empresa que importa. A loja foi aberta em 2025 e Érica não está no QSA dela: descobrir o CNPJ que importa."
+},
+{
+"id": "filadelfia-company",
+"rank": 149,
+"name": "Filadelfia Company",
+"round": 6,
+"grp": "ele",
+"sub": "Telecom e segurança eletrônica",
+"icp": "A",
+"entity": "Filadelfiainfo Comercial Ltda, Feira de Santana/BA ([Casa dos Dados](https://casadosdados.com.br/solucao/cnpj/filadelfiainfo-comercial-ltda-96787858000117))",
+"cnpj": [
+"96.787.858/0001-17"
+],
+"city": "Feira de Santana",
+"uf": "BA",
+"ev": "Oficial, com origem inferida: citada entre as empresas importadoras no processo sobre cabos ópticos da China ([Resolução GECEX 837/2025](https://www.tid.gov.hk/en/tradecircular/files/2026/ci982026a.pdf), item 95); vende YOFC e Hengtong ([site](https://www.filadelfiacompany.com.br/)).",
+"fit": "Distribui marcas asiáticas de telecom e segurança; encaixe a confirmar, porque pode comprar parte delas no Brasil (hipótese).",
+"score": 66,
+"tier": "B",
+"pri": null,
+"conf": "Baixa (origem chinesa inferida)",
+"scoreNote": "Nota da rodada de 25/12/2026, sem detalhamento por critério · grau de verdade: oficial, com origem inferida.",
+"dec": "Lourival Alves do Nascimento Junior, sócio-administrador (QSA)",
+"wave": null,
+"who": "Lourival Alves do Nascimento Junior, sócio-administrador",
+"channel": "LinkedIn",
+"hook": "Distribuição de marcas asiáticas de telecom e segurança",
+"check": null,
+"tpl": [
+{
+"head": "Filadelfia · Lourival Alves do Nascimento Junior, sócio-administrador",
+"text": "Olá Lourival, vi que a Filadelfia distribui marcas asiáticas de telecom e segurança em todo o Brasil. A NexaPay está desenhando uma forma de importadores pagarem fornecedores na Ásia, buscando mais controle e previsibilidade. Vocês importam direto parte do portfólio?"
+}
+],
+"radar": null,
+"logo": "https://static.wixstatic.com/media/213c4d_c1460875d2fa44e08a3995aa2ced7895~mv2.png/v1/fill/w_162,h_53,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/Filadelfia%20Logo-02.png",
+"img": null,
+"site": "https://www.filadelfiacompany.com.br/",
+"warn": "Origem chinesa inferida. Nenhum embarque da China encontrado; pode comprar parte das marcas no Brasil."
 }
 ];
