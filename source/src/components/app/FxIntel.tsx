@@ -51,7 +51,7 @@ export const FX_SPECS: Record<keyof FxBase, UpdSpec> = {
   charts: { id: "fx-charts", title: "Chart data: currency availability, Reclame Aqui scores, trust notes, yearly volume, payment costs, Bitso fee tiers", base: FX_BASE.charts, check: chartCheck,
     brief: "av: per provider one letter per currency in this order " + AVC.join(", ") + " (y live, p partial or via a partner, u not confirmed, n not offered). ra: Reclame Aqui score, label, complaints, % solved, % would return, with its URL. trust: licence and transparency notes. volume: yearly payment volume in US$ billions with what the figure is. pay: published price signals. tiers: Bitso's public USDT book fees by 30-day volume.",
     rules: "av strings keep exactly 9 letters from y, p, u, n. ra.s is 0 to 10 and ra.l is one of Great, Good, Fair, Not recommended. trust.reg and trust.tr are 0 to 100. volume.usdB is US$ billions per year. tiers values are percentages." },
-  countries: { id: "fx-countries", title: "Country risk for LatAm currencies", base: FX_BASE.countries,
+  countries: { id: "fx-countries", title: "Country risk for LatAm currencies", base: FX_BASE.countries, revised: ["5 países revistos em 22/12/2026", "5 countries reviewed on 22 Dec 2026", "5 个国家于 2026-12-22 复核"],
     brief: "For each country: currency controls, sanctions, stablecoin and crypto rules, central bank actions, with dates. Move a country between tiers only on strong evidence.",
     rules: "t is [pt, en, zh]: rewrite all three. To move a country, remove it from one tier and add it to another." },
   rules: { id: "fx-rules", title: "Central Bank of Brazil rules for the route", base: FX_BASE.rules, maxSearch: 6,

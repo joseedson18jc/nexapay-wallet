@@ -12,7 +12,7 @@
  */
 import { useSyncExternalStore } from "react";
 import type { BetaMessage, BetaToolUnion } from "@anthropic-ai/sdk/resources/beta/messages/messages";
-import { T, getLang, store, type Lang } from "./i18n";
+import { T, getLang, store, type L3, type Lang } from "./i18n";
 import { AiError, LANG_NAME, NOT_CONFIGURED, aiErr, aiFull, aiOff, callClaude, fallbackOpts, getAi, hasBuiltIn, isConnErr, markBlocked, sdk, textOf } from "./claude";
 import { runAgent, type Cite } from "./agent";
 
@@ -192,6 +192,7 @@ export interface UpdSpec {
   /** What to check on the web for this module. */ brief: string;
   /** Published data for this module. */ base: unknown;
   /** Extra constraints for the drafting step (ranges, languages, style). */ rules?: string;
+  /** What was refreshed in the published data after the original report, and when: [pt, en, zh]. */ revised?: L3;
   check?: CheckFn; maxSearch?: number;
   /** Display names for field keys in the review ("" hides a key). */ names?: () => Record<string, string>;
 }
